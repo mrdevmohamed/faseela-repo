@@ -4,7 +4,7 @@
 [package]
 name = "setuptools"
 version = "84.2.1"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Python packaging and distribution tools (pure python)"
 license = ["MIT"]
@@ -46,6 +46,7 @@ install = '''
 # PR #237 wave 2, run 46113938187) even though `import setuptools` works.
 # importlib.metadata discovers *.egg-info dirs on sys.path, so copying the
 # sdist's egg-info is enough to register the entry points.
+# The .pth contents are upstream setuptools' own install_with_pth text.
 site=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
 install -d "%{pkgdir}$site"
 cp -r setuptools "%{pkgdir}$site/"

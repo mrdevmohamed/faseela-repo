@@ -2,7 +2,7 @@
 [package]
 name = "json-glib"
 version = "1.10.8"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "JSON parser and generator for GLib"
 license = ["LGPL-2.1-or-later"]

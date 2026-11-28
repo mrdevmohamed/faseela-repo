@@ -31,12 +31,20 @@ require(
     "systemd relations must use Nawa's fail-closed relations marker",
 )
 systemd_sources = systemd_pkg.get("sources", [])
+systemd_source_url = systemd_sources[0].get("url", "") if len(systemd_sources) == 1 else ""
+# SourceForge was the original verified source, but repeated timeouts made it
+# unreliable in CI. The GitHub codeload tag archive is an approved alternative;
+# both locations must remain pinned in [[package.sources]] with a SHA-256.
+approved_systemd_sources = (
+    systemd_source_url.startswith("https://sourceforge.net/projects/systemd.mirror/")
+    or systemd_source_url == "https://codeload.github.com/systemd/systemd/tar.gz/refs/tags/v%{version}"
+)
 require(
     len(systemd_sources) == 1
     and systemd_sources[0]["name"] == "systemd"
-    and systemd_sources[0]["url"].startswith("https://sourceforge.net/projects/systemd.mirror/")
+    and approved_systemd_sources
     and re.fullmatch(r"[0-9a-f]{64}", systemd_sources[0]["sha256"]) is not None,
-    "systemd must keep its verified source pin in the new-schema source table",
+    "systemd must keep its verified SourceForge or GitHub codeload source pin in the new-schema source table",
 )
 require(
     not systemd_pkg.get("sha256")

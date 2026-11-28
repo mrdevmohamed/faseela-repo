@@ -17,7 +17,7 @@ sha256 = "df93cf6534ac3efd7d3c2777ffae9caef11bc18bcf36dad8f0d8e8565af1de8d"
 strip_components = 1
 
 [depends]
-build = ["pkgconf", "glib", "gtk3", "gdk-pixbuf", "gnome-desktop3", "gsettings-desktop-schemas", "gsettings-ubuntu-touch-schemas", "libnotify", "libX11", "libXi", "libXext", "libXt", "libXtst", "libxkbfile", "xkeyboard-config", "fontconfig", "libpulse", "alsa-lib", "libcanberra", "polkit", "accountsservice", "libappindicator", "upower", "colord", "lcms2", "nss", "libgudev", "ibus", "systemd", "mesa", "dbus-glib", "hwdata", "gperf", "gnome-common", "unity-build-shims", "intltool", "autoconf", "automake", "libtool", "gettext"]
+build = ["pkgconf", "glib", "gtk3", "gdk-pixbuf", "gnome-desktop3", "gsettings-desktop-schemas", "gsettings-ubuntu-touch-schemas", "libnotify", "libX11", "libXi", "libXext", "libXt", "libXtst", "libxkbfile", "xkeyboard-config", "fontconfig", "libpulse", "alsa-lib", "libcanberra", "polkit", "accountsservice", "libappindicator", "upower", "colord", "lcms2", "nss", "libgudev", "ibus", "systemd", "mesa", "dbus-glib", "hwdata", "gperf", "gnome-common", "unity-build-shims", "intltool", "autoconf", "automake", "libtool", "gettext", "base-files"]
 run = ["glib", "gtk3", "gdk-pixbuf", "gnome-desktop3", "gsettings-desktop-schemas", "gsettings-ubuntu-touch-schemas", "libnotify", "libX11", "libXi", "libXext", "libXtst", "libxkbfile", "fontconfig", "libpulse", "alsa-lib", "libcanberra", "polkit", "accountsservice", "libappindicator", "upower", "colord", "lcms2", "nss", "libgudev", "ibus", "systemd", "dbus-glib"]
 
 [capabilities]

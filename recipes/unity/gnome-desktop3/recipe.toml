@@ -18,7 +18,7 @@ sha256 = "bb0bc5daad338beb54200d0b298aaa8de0f59a745dc7a75beb1547a0a512415c"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "glib", "gtk3", "gdk-pixbuf", "gsettings-desktop-schemas", "fontconfig", "xkeyboard-config", "iso-codes", "libX11", "libxkbfile", "libseccomp", "bubblewrap", "libgudev", "systemd", "gettext"]
+build = ["meson", "ninja", "pkgconf", "glib", "gtk3", "gdk-pixbuf", "gsettings-desktop-schemas", "fontconfig", "xkeyboard-config", "iso-codes", "libX11", "libxkbfile", "libseccomp", "bubblewrap", "libgudev", "systemd", "gettext", "base-files"]
 run = ["glib", "gtk3", "gdk-pixbuf", "gsettings-desktop-schemas", "fontconfig", "xkeyboard-config", "iso-codes", "libX11", "libxkbfile", "libseccomp", "bubblewrap", "systemd"]
 
 [capabilities]

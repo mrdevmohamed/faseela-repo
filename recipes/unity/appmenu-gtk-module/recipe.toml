@@ -25,7 +25,7 @@ sha256 = "2ab8cc56c4a14cb9e0dd24351392c3c8d965a65c4e02c155c1a2e8cba5b21b86"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "glib", "gtk3", "systemd", "gettext"]
+build = ["meson", "ninja", "pkgconf", "glib", "gtk3", "systemd", "gettext", "base-files"]
 run = ["glib", "gtk3"]
 
 [capabilities]

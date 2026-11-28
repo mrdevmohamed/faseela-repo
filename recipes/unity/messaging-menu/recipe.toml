@@ -32,7 +32,7 @@ sha256 = "11eb715a9ac59bb6a2e0d99d7937e40656801d3f789d7c015e05d7b7d60603c3"
 strip_components = 1
 
 [depends]
-build = ["cmake", "pkgconf", "glib", "accountsservice", "cmake-extras", "gettext", "intltool", "systemd"]
+build = ["cmake", "pkgconf", "glib", "accountsservice", "cmake-extras", "gettext", "intltool", "systemd", "base-files"]
 run = ["glib", "accountsservice", "systemd"]
 
 [capabilities]

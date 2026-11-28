@@ -11,7 +11,10 @@
 # Patches: no-wacom.patch — upstream configure.ac hard-fails without libwacom
 # (PKG_CHECK_MODULES with no fallback); the patch makes the Wacom check fall
 # back to have_wacom=no so the Wacom panel is skipped instead of breaking the
-# build. The Network panel is skipped the same way upstream (the mm-glib check
+# build. gtk-accel-mode-other.patch — keyboard-shortcuts.c uses
+# GTK_CELL_RENDERER_ACCEL_MODE_MODIFIER_TAP, which is Ubuntu's downstream GTK
+# mode, absent from vanilla GTK 3.24.52 (run 46172438442 wave 6); replaced
+# with GTK_CELL_RENDERER_ACCEL_MODE_OTHER. The Network panel is skipped the same way upstream (the mm-glib check
 # already has a fallback) — libmm-glib is intentionally not packaged.
 # Tests are tolerated-failing upstream (dh_auto_test || true) — skipped here.
 # Cheese is disabled (--without-cheese), fcitx is disabled, online-accounts
@@ -21,7 +24,7 @@
 [package]
 name = "unity-control-center"
 version = "15.04.0+23.04.20230220"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Settings center for the Unity 7 session"
 license = ["GPL-2.0-or-later"]
@@ -46,7 +49,7 @@ conflicts = []
 replaces = []
 
 [assets]
-include = ["patches/no-wacom.patch"]
+include = ["patches/no-wacom.patch", "patches/gtk-accel-mode-other.patch"]
 
 [hooks]
 post_install = "glib-compile-schemas /usr/share/glib-2.0/schemas"
@@ -55,6 +58,7 @@ post_remove = "glib-compile-schemas /usr/share/glib-2.0/schemas"
 [build]
 prepare = '''set -eu
 patch -p1 < %{assetsdir}/patches/no-wacom.patch
+patch -p1 < %{assetsdir}/patches/gtk-accel-mode-other.patch
 autoreconf -fi
 '''
 configure = '''export CFLAGS="-O2 -Wno-error -Wno-error=incompatible-pointer-types"

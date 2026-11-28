@@ -3,6 +3,8 @@
 # at 17.04.1; Ubuntu only bumps the version string in debian/rules.
 # The greeter logo text is Faseela's (" Faseela 0.4", from base-files
 # os-release PRETTY_NAME="faseela 0.4") instead of Debian's hardcoded " 25.04".
+# Its Vala code needs liblightdm-gobject-1.vapi, which lightdm only ships
+# once its GIR/Vala bindings are enabled (lightdm rel 11, run 46172438442).
 # The tarball ships NO generated configure script (only configure.ac +
 # autogen.sh; Debian's debian/rules regenerates it via dh_autoreconf), so
 # prepare MUST run autoreconf -fi before ./configure — without it configure
@@ -14,7 +16,7 @@
 [package]
 name = "unity-greeter"
 version = "25.04.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "LightDM greeter for the Unity 7 session"
 license = ["GPL-3.0-only"]

@@ -6,14 +6,14 @@
 # in configure.ac, and the Caja extension stays on (caja is built in this
 # same category). The djvu, dvi, XPS, and PostScript backends auto-disable:
 # libspectre, djvulibre, libgxps, and kpathsea have no recipes.
-# rel 3: --disable-synctex — configure hard-errors without synctex >= 1.21
-# (PR #237 wave 4, run 46139258998) and no recipe provides the synctex
-# library (TeX Live); SyncTeX is LaTeX inverse-search, not needed for a
-# document viewer in the default desktop.
+# rel 4: itstool is a hard configure requirement ("configure: error:
+# itstool not found", PR #237 wave 4, run 46169904428) — the --disable-synctex
+# fix held and configure then reached the itstool check. Same pattern as
+# mate-panel/mate-system-monitor/engrampa/eom, which already declare it.
 [package]
 name = "atril"
 version = "1.28.7"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "MATE document viewer (PDF, PostScript, comics, and more)"
 license = ["GPL-2.0-or-later"]
@@ -26,7 +26,7 @@ sha256 = "91942545e858cb0036b52e2f5d4372cdea813d9fde9702daefdf84854e6bb667"
 strip_components = 1
 
 [depends]
-build = ["autoconf", "automake", "libtool", "pkgconf", "gettext", "glib", "gtk3", "cairo", "libxml2", "mate-desktop", "libX11", "zlib", "libSM", "libICE", "libsecret", "caja", "poppler", "libarchive"]
+build = ["autoconf", "automake", "libtool", "pkgconf", "gettext", "glib", "gtk3", "cairo", "libxml2", "mate-desktop", "libX11", "zlib", "libSM", "libICE", "libsecret", "caja", "poppler", "libarchive", "itstool"]
 run = ["glib", "gtk3", "cairo", "libxml2", "mate-desktop", "libX11", "libSM", "libICE", "libsecret", "caja", "poppler", "libarchive", "zlib"]
 
 [capabilities]

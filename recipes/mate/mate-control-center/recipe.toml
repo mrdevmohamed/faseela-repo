@@ -11,10 +11,19 @@
 # accountsservice is a feature option (auto by default); it is enabled
 # explicitly because the accountsservice recipe exists on this branch.
 # itstool is needed to build the translated help pages (PR #237 wave 5).
+# rel 5: msgfmt "cannot locate ITS rules" for mate-theme-package.xml.in
+# (PR #237 wave 5, run 46169904428): meson's i18n.merge_file(type='xml')
+# passes data_dirs to msgfmt via GETTEXTDATADIRS, and the tarball ships
+# its/mimeinfo.its + its/mimeinfo.loc (root <mime-info> -> mimeinfo.its),
+# but the appearance/data call never passed data_dirs — unlike keybindings,
+# which passes data_dirs: its_dir for the same reason. The new patch adds
+# it. The display .policy merge needs no patch: polkit (a build dep)
+# installs polkit.its/polkit.loc to /usr/share/gettext/its, which msgfmt
+# searches by default.
 [package]
 name = "mate-control-center"
 version = "1.28.2"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "MATE Control Center — system settings"
 license = ["GPL-2.0-or-later"]
@@ -38,7 +47,11 @@ schema = 1
 conflicts = []
 replaces = []
 
+[assets]
+include = ["patches/mate-theme-package-data-dirs.patch"]
+
 [build]
+prepare = "patch -p1 < %{assetsdir}/patches/mate-theme-package-data-dirs.patch"
 configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Daccountsservice=enabled -Dlibappindicator=yes"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

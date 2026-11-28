@@ -6,15 +6,16 @@
 # requirement (PR #237 wave 3, run 46113938187: "configure: error: itstool
 # not found") — it must be a build dep so the planner schedules mate-panel
 # in a later wave than itstool.
-# rel 5: also replace g_variant_builder_init_static in the two generated
-# status-notifier sources. The earlier patch covered the watcher source but
-# missed sn-dbus-menu-gen.c and sn-host-v0-gen.c (PR #237 wave 4):
-# GLib 2.82.2 has no g_variant_builder_init_static; the regular initializer
-# is the portable implementation and matches upstream's older-codegen branch.
+# rel 6: also replace g_variant_builder_init_static in sn-watcher-v0-gen.c
+# and sn-item-v0-gen.c (PR #237 wave 4, run 46169904428): ff7a4fa's sed
+# covered sn-dbus-menu-gen.c + sn-host-v0-gen.c but missed these two, and
+# they still call the glib 2.84-only initializer (13 sites total across
+# 5 files; verified on a pristine 1.28.7 extraction: patch + sed leave
+# zero remaining _static calls).
 [package]
 name = "mate-panel"
 version = "1.28.7"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "MATE panel: taskbar, applets, and menus"
 license = ["GPL-2.0-or-later", "LGPL-2.0-or-later"]
@@ -42,7 +43,7 @@ replaces = []
 include = ["patches/gvariant-builder-init.patch"]
 
 [build]
-prepare = "patch -p1 < %{assetsdir}/patches/gvariant-builder-init.patch && sed -i 's/g_variant_builder_init_static/g_variant_builder_init/g' applets/notification_area/status-notifier/sn-dbus-menu-gen.c applets/notification_area/status-notifier/sn-host-v0-gen.c"
+prepare = "patch -p1 < %{assetsdir}/patches/gvariant-builder-init.patch && sed -i 's/g_variant_builder_init_static/g_variant_builder_init/g' applets/notification_area/status-notifier/sn-dbus-menu-gen.c applets/notification_area/status-notifier/sn-host-v0-gen.c applets/notification_area/status-notifier/sn-watcher-v0-gen.c applets/notification_area/status-notifier/sn-item-v0-gen.c"
 configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static --disable-wayland --enable-x11"
 compile = "make -j%{jobs}"
 install = "make DESTDIR=%{pkgdir} install"

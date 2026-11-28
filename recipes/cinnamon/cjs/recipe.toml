@@ -7,10 +7,14 @@
 # SpiderMonkey needs at JS_Init. The library itself is fine — the CI-built
 # js128 shell was downloaded and verified to run and execute JS. The patch
 # turns the run failure from error into warning (compile/link check kept).
+# rel 4: -Dskip_dbus_tests=true — meson's find_program('dbus-run-session')
+# is required unless tests are skipped, and it is only used by the test
+# suite (installed_tests=false already; CI does not run cjs tests). Adding
+# dbus as a build dep just for that helper would be the wrong fix.
 [package]
 name = "cjs"
 version = "128.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "JavaScript bindings for Cinnamon (Mozilla SpiderMonkey)"
 license = ["MIT", "LGPL-2.0-or-later"]
@@ -42,6 +46,6 @@ include = ["patches/skip-spidermonkey-run-check.patch"]
 prepare = "patch -p1 < %{assetsdir}/patches/skip-spidermonkey-run-check.patch"
 # profiler needs sysprof-capture-4, which has no recipe; it auto-disables,
 # but disable it explicitly so the build is deterministic.
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D profiler=disabled -D installed_tests=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D profiler=disabled -D installed_tests=false -D skip_dbus_tests=true"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

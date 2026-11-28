@@ -3,10 +3,20 @@
 # falls back to a git fetch of mate-submodules, which is forbidden offline.
 # The shipped configure works as-is. The vte recipe (0.84.1) provides the
 # vte-2.91 API this needs (>= 0.49.1).
+# rel 3: IGNORE_HELP_LINGUAS="it ja" — the translated-help merge (itstool
+# -m) segfaults (exit 139) on the ja stamp in CI (PR #237 wave 4, run
+# 46139258998). Reproduced the trigger locally: of all ~100 locales, ONLY
+# it (1) and ja (2) have translations itstool cannot merge ("Could not
+# merge ... translation for msgid"), which force libxml2 error reporting
+# through the repo's Python 3.13 python-libxml2 bindings; engrampa's ja
+# help (no unmergeable translations) built fine in the same run. The
+# English (C) help still builds; only it/ja translated pages are skipped.
+# make command-line variables override help/Makefile.am's empty default
+# and propagate to the recursive help/ make (verified locally).
 [package]
 name = "mate-terminal"
 version = "1.28.3"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "MATE terminal emulator (VTE-based)"
 license = ["GPL-3.0-or-later"]
@@ -32,5 +42,5 @@ replaces = []
 
 [build]
 configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static"
-compile = "make -j%{jobs}"
+compile = "make -j%{jobs} IGNORE_HELP_LINGUAS=\"it ja\""
 install = "make DESTDIR=%{pkgdir} install"

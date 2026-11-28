@@ -1,15 +1,19 @@
 # mate recipe: mate-control-center — MATE Control Center (system settings)
 # The 1.28.2 release: meson only (no prebuilt configure in the tarball).
-# AppIndicator: the meson option is a string (auto/ayatana/appindicator);
-# it accepts EITHER ayatana-appindicator3-0.1 OR appindicator3-0.1, and
-# errors when neither is found. We pin it to `appindicator`, provided by
+# AppIndicator: the meson option is a string (yes/auto/no); it accepts
+# EITHER ayatana-appindicator3-0.1 OR appindicator3-0.1, and errors when
+# neither is found. We pin it to `yes` (Ubuntu appindicator), provided by
 # the recipes/unity/libappindicator recipe (12.10.1) in this same branch.
+# NOTE: the value is `yes`, NOT `appindicator` — any other string falls
+# into the else branch and selects AYATANA, which is not installed
+# (PR #237 wave 5, run 46139258998: "Dependency ayatana-appindicator3-0.1
+# not found" even though appindicator3-0.1 12.10.0 was found).
 # accountsservice is a feature option (auto by default); it is enabled
 # explicitly because the accountsservice recipe exists on this branch.
 [package]
 name = "mate-control-center"
 version = "1.28.2"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "MATE Control Center — system settings"
 license = ["GPL-2.0-or-later"]
@@ -34,6 +38,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Daccountsservice=enabled -Dlibappindicator=appindicator"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Daccountsservice=enabled -Dlibappindicator=yes"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

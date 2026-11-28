@@ -3,6 +3,11 @@
 # LOCAL daemon only (unity-video-lens-daemon): Zeitgeist + local files +
 # thumbnails. unity-scope-video-remote is dropped entirely by patch 01
 # (dead Canonical web service; would need libsoup-gnome-2.4 + json-glib).
+# Patch 02 drops the test-ubuntu-video-search unit test with it: it builds
+# from src/remote-scope-globals.vala + ubuntu-video-search.vala +
+# remote-scope.vala, all deleted by prepare, so `make` died with "No rule
+# to make target '../../src/remote-scope-globals.vala'" (run 46143641392).
+# test-locate and test-utils stay (they use the data/video*.avi|mpg fixtures).
 # json-glib was used ONLY by the remote scope, so it is dropped from the
 # build deps too. No libsoup2. Run dep on unity-lens-music: the video
 # previewer plays previews with music-preview-player.
@@ -17,7 +22,7 @@
 [package]
 name = "unity-lens-video"
 version = "0.3.15+16.04.20160212.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Unity video lens (local only)"
 license = ["GPL-3.0-only"]
@@ -42,7 +47,7 @@ conflicts = []
 replaces = []
 
 [assets]
-include = ["patches/01-drop-video-remote.patch", "patches/series"]
+include = ["patches/01-drop-video-remote.patch", "patches/02-drop-remote-test.patch", "patches/series"]
 
 [build]
 prepare = '''set -eu

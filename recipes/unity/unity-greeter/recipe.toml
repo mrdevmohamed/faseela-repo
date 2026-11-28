@@ -3,6 +3,10 @@
 # at 17.04.1; Ubuntu only bumps the version string in debian/rules.
 # The greeter logo text is Faseela's (" Faseela 0.4", from base-files
 # os-release PRETTY_NAME="faseela 0.4") instead of Debian's hardcoded " 25.04".
+# The tarball ships NO generated configure script (only configure.ac +
+# autogen.sh; Debian's debian/rules regenerates it via dh_autoreconf), so
+# prepare MUST run autoreconf -fi before ./configure — without it configure
+# fails with "./configure: No such file or directory" (run 46143641392).
 # Tests are skipped (need xvfb/valgrind); appmenu-gtk3, fonts-ubuntu and
 # humanity-icon-theme are dropped — none is referenced by configure.ac.
 # unity-settings-daemon must be INSTALLED in the build root: configure queries
@@ -10,7 +14,7 @@
 [package]
 name = "unity-greeter"
 version = "25.04.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "LightDM greeter for the Unity 7 session"
 license = ["GPL-3.0-only"]
@@ -23,7 +27,7 @@ sha256 = "1a63af6f6c2c46eadc7d86ef392481832e8b76005e3ed0dfd053785791d10844"
 strip_components = 1
 
 [depends]
-build = ["pkgconf", "glib", "gtk3", "gdk-pixbuf", "cairo", "pango", "at-spi2-core", "libcanberra", "gnome-desktop3", "libindicator", "ido", "lightdm", "pixman", "freetype", "libX11", "libXext", "unity-settings-daemon", "vala", "intltool", "gettext"]
+build = ["pkgconf", "glib", "gtk3", "gdk-pixbuf", "cairo", "pango", "at-spi2-core", "libcanberra", "gnome-desktop3", "libindicator", "ido", "lightdm", "pixman", "freetype", "libX11", "libXext", "unity-settings-daemon", "vala", "intltool", "gettext", "autoconf", "automake", "libtool"]
 run = ["glib", "gtk3", "gdk-pixbuf", "cairo", "pango", "at-spi2-core", "libcanberra", "gnome-desktop3", "libindicator", "ido", "lightdm", "pixman", "freetype", "libX11", "libXext", "unity-settings-daemon", "dconf", "systemd"]
 
 [capabilities]
@@ -39,6 +43,7 @@ post_install = "glib-compile-schemas /usr/share/glib-2.0/schemas"
 post_remove = "glib-compile-schemas /usr/share/glib-2.0/schemas"
 
 [build]
+prepare = "autoreconf -fi"
 configure = '''export CFLAGS="-O2 -Wno-error"
 ./configure --prefix=/usr --libdir=/usr/lib --disable-static
 '''

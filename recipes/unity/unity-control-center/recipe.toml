@@ -1,6 +1,13 @@
 # unity recipe: unity-control-center — Unity 7 settings center (19 panels).
 # Source: Ubuntu native tarball 15.04.0+23.04.20230220-0ubuntu13 (Resolute).
 # Do NOT use 0ubuntu16: that is the Stonking (26.10) upload.
+# The tarball ships a configure script with mode 644 (NOT executable —
+# Debian regenerates it via dh_autoreconf), and prepare patches configure.ac,
+# so prepare MUST run autoreconf -fi after the patch: it regenerates an
+# executable configure from the patched configure.ac. Without it configure
+# fails with "./configure: Permission denied" (run 46143641392). autoreconf
+# needs gnome-common: configure.ac calls GNOME_DEBUG_CHECK and
+# GNOME_COMPILE_WARNINGS from its macros.
 # Patches: no-wacom.patch — upstream configure.ac hard-fails without libwacom
 # (PKG_CHECK_MODULES with no fallback); the patch makes the Wacom check fall
 # back to have_wacom=no so the Wacom panel is skipped instead of breaking the
@@ -14,7 +21,7 @@
 [package]
 name = "unity-control-center"
 version = "15.04.0+23.04.20230220"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Settings center for the Unity 7 session"
 license = ["GPL-2.0-or-later"]
@@ -27,7 +34,7 @@ sha256 = "843a0dc00caa0cdeede2354693df37248a612bb419fa296db968994852a9d81c"
 strip_components = 1
 
 [depends]
-build = ["pkgconf", "gettext", "intltool", "glib", "gtk3", "gdk-pixbuf", "desktop-file-utils", "gsettings-desktop-schemas", "accountsservice", "libcanberra", "colord", "libcups", "dbus", "dbus-glib", "gnome-desktop3", "libgtop", "ibus", "krb5", "network-manager", "libnma", "libnotify", "polkit", "libpulse", "upower", "libX11", "libXi", "libxkbfile", "libxklavier", "libxml2", "shared-mime-info", "vala", "unity-settings-daemon", "mesa", "fontconfig", "iso-codes", "gnome-menus", "libgnomekbd", "libgeonames", "libpwquality", "timezonemap", "indicator-datetime"]
+build = ["pkgconf", "gettext", "intltool", "glib", "gtk3", "gdk-pixbuf", "desktop-file-utils", "gsettings-desktop-schemas", "accountsservice", "libcanberra", "colord", "libcups", "dbus", "dbus-glib", "gnome-desktop3", "libgtop", "ibus", "krb5", "network-manager", "libnma", "libnotify", "polkit", "libpulse", "upower", "libX11", "libXi", "libxkbfile", "libxklavier", "libxml2", "shared-mime-info", "vala", "unity-settings-daemon", "mesa", "fontconfig", "iso-codes", "gnome-menus", "libgnomekbd", "libgeonames", "libpwquality", "timezonemap", "indicator-datetime", "autoconf", "automake", "libtool", "gnome-common"]
 run = ["glib", "gtk3", "gdk-pixbuf", "accountsservice", "libcanberra", "colord", "libcups", "dbus", "dbus-glib", "gnome-desktop3", "libgtop", "ibus", "krb5", "libnotify", "polkit", "libpulse", "upower", "libX11", "libXi", "libxklavier", "libxml2", "shared-mime-info", "unity-settings-daemon", "mesa", "fontconfig", "gsettings-desktop-schemas", "gsettings-ubuntu-touch-schemas", "gnome-menus", "libgnomekbd", "libgeonames", "libpwquality", "timezonemap", "apg", "indicator-datetime"]
 
 [capabilities]
@@ -48,6 +55,7 @@ post_remove = "glib-compile-schemas /usr/share/glib-2.0/schemas"
 [build]
 prepare = '''set -eu
 patch -p1 < %{assetsdir}/patches/no-wacom.patch
+autoreconf -fi
 '''
 configure = '''export CFLAGS="-O2 -Wno-error -Wno-error=incompatible-pointer-types"
 ./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --disable-static --disable-onlineaccounts --disable-update-mimedb --disable-fcitx --disable-documentation --without-cheese

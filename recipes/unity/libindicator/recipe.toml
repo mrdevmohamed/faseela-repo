@@ -3,7 +3,7 @@
 [package]
 name = "libindicator"
 version = "16.10.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Panel indicator library"
 license = ["GPL-3.0-only"]

@@ -1,0 +1,57 @@
+# mate recipe: mate-control-center — MATE Control Center (system settings)
+# The 1.28.2 release: meson only (no prebuilt configure in the tarball).
+# AppIndicator: the meson option is a string (yes/auto/no); it accepts
+# EITHER ayatana-appindicator3-0.1 OR appindicator3-0.1, and errors when
+# neither is found. We pin it to `yes` (Ubuntu appindicator), provided by
+# the recipes/unity/libappindicator recipe (12.10.1) in this same branch.
+# NOTE: the value is `yes`, NOT `appindicator` — any other string falls
+# into the else branch and selects AYATANA, which is not installed
+# (PR #237 wave 5, run 46139258998: "Dependency ayatana-appindicator3-0.1
+# not found" even though appindicator3-0.1 12.10.0 was found).
+# accountsservice is a feature option (auto by default); it is enabled
+# explicitly because the accountsservice recipe exists on this branch.
+# itstool is needed to build the translated help pages (PR #237 wave 5).
+# rel 5: msgfmt "cannot locate ITS rules" for mate-theme-package.xml.in
+# (PR #237 wave 5, run 46169904428): meson's i18n.merge_file(type='xml')
+# passes data_dirs to msgfmt via GETTEXTDATADIRS, and the tarball ships
+# its/mimeinfo.its + its/mimeinfo.loc (root <mime-info> -> mimeinfo.its),
+# but the appearance/data call never passed data_dirs — unlike keybindings,
+# which passes data_dirs: its_dir for the same reason. The new patch adds
+# it. The display .policy merge needs no patch: polkit (a build dep)
+# installs polkit.its/polkit.loc to /usr/share/gettext/its, which msgfmt
+# searches by default.
+[package]
+name = "mate-control-center"
+version = "1.28.2"
+rel = 5
+arch = ["x86_64"]
+summary = "MATE Control Center — system settings"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "mate-control-center"
+url = "https://github.com/mate-desktop/mate-control-center/releases/download/v1.28.2/mate-control-center-1.28.2.tar.xz"
+sha256 = "6ca6205e6f89502c76bd73c2355a8ef9e3f60e478895820b94be6dde739cc798"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "glib", "gtk3", "mate-desktop", "marco", "mate-menus", "libxml2", "pango", "libXcursor", "dconf", "fontconfig", "libgtop", "udisks2", "polkit", "libmatekbd", "libxklavier", "libX11", "libXi", "libXext", "libXScrnSaver", "accountsservice", "libappindicator", "itstool"]
+run = ["glib", "gtk3", "mate-desktop", "marco", "mate-menus", "libxml2", "pango", "libXcursor", "dconf", "fontconfig", "libgtop", "udisks2", "polkit", "libmatekbd", "libxklavier", "libX11", "libXi", "libXext", "libXScrnSaver", "accountsservice", "libappindicator"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = ["patches/mate-theme-package-data-dirs.patch"]
+
+[build]
+prepare = "patch -p1 < %{assetsdir}/patches/mate-theme-package-data-dirs.patch"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Daccountsservice=enabled -Dlibappindicator=yes"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

@@ -1,0 +1,22 @@
+--- a/applets/notification_area/libstatus-notifier-watcher/gf-sn-watcher-v0-gen.c
++++ b/applets/notification_area/libstatus-notifier-watcher/gf-sn-watcher-v0-gen.c
+@@ -1763,7 +1763,7 @@
+   GVariantBuilder builder;
+   guint n;
+ #if GLIB_VERSION_MAX_ALLOWED >= GLIB_VERSION_2_84
+-  g_variant_builder_init_static (&builder, G_VARIANT_TYPE ("a{sv}"));
++  g_variant_builder_init (&builder, G_VARIANT_TYPE ("a{sv}"));
+ #else
+   g_variant_builder_init(&builder, G_VARIANT_TYPE ("a{sv}"));
+ #endif
+@@ -1930,8 +1930,8 @@
+ 
+   g_mutex_lock (&skeleton->priv->lock);
+ #if GLIB_VERSION_MAX_ALLOWED >= GLIB_VERSION_2_84
+-  g_variant_builder_init_static (&builder, G_VARIANT_TYPE ("a{sv}"));
+-  g_variant_builder_init_static (&invalidated_builder, G_VARIANT_TYPE ("as"));
++  g_variant_builder_init (&builder, G_VARIANT_TYPE ("a{sv}"));
++  g_variant_builder_init (&invalidated_builder, G_VARIANT_TYPE ("as"));
+ #else
+   g_variant_builder_init (&builder, G_VARIANT_TYPE ("a{sv}"));
+   g_variant_builder_init (&invalidated_builder, G_VARIANT_TYPE ("as"));

@@ -1,0 +1,11 @@
+diff -ruN mate-control-center-1.28.2/capplets/appearance/data/meson.build mcc-patched/capplets/appearance/data/meson.build
+--- mate-control-center-1.28.2/capplets/appearance/data/meson.build	2026-08-31 06:23:13.000000000 +0000
++++ mcc-patched/capplets/appearance/data/meson.build	2026-11-28 20:45:07.974877819 +0000
+@@ -41,6 +41,7 @@
+    output: 'mate-theme-package.xml',
+    type: 'xml',
+    po_dir: po_dir,
++   data_dirs: its_dir,
+    install: true,
+    install_dir: mcc_mime,
+  )

@@ -6,7 +6,7 @@
 [package]
 name = "pygobject"
 version = "3.50.2"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Python bindings for GObject Introspection"
 license = ["LGPL-2.1-or-later"]

@@ -1,10 +1,15 @@
 # xfce recipe: lightdm — LightDM display manager
 # no Qt bindings (--disable-liblightdm-qt5/6); the greeter user account is
-# required because lightdm-gtk-greeter runs unprivileged
+# required because lightdm-gtk-greeter runs unprivileged.
+# GIR/Vala bindings are KEPT (not stripped): unity-greeter's valac needs
+# liblightdm-gobject-1.vapi, and without it the greeter fails at compile
+# with "Package `liblightdm-gobject-1' not found" (run 46172438442 wave 6).
+# That needs gobject-introspection + glib-gir + vala + unity-build-shims
+# (owns introspection.m4 for autoreconf) in build deps.
 [package]
 name = "lightdm"
 version = "1.33.1"
-rel = 10
+rel = 11
 arch = ["x86_64"]
 summary = "LightDM display manager (X11 greeters and user sessions)"
 license = ["GPL-2.0-or-later", "LGPL-2.0-or-later"]
@@ -17,8 +22,8 @@ sha256 = "1a3ca2fea2c97065d85d989048a30fc4148fd0eaf94cffd683f0b3f389fe1ed0"
 strip_components = 1
 
 [depends]
-build = ["autoconf", "automake", "libtool", "pkgconf", "glib", "libxklavier", "libX11", "libxcb", "libXdmcp", "xorgproto", "linux-pam", "libgcrypt"]
-run = ["glib", "libxklavier", "libX11", "libxcb", "libXdmcp", "dbus-system", "systemd", "xorg-server", "xorg-xauth", "shadow", "coreutils", "linux-pam", "libgcrypt"]
+build = ["autoconf", "automake", "libtool", "pkgconf", "glib", "libxklavier", "libX11", "libxcb", "libXdmcp", "xorgproto", "linux-pam", "libgcrypt", "gobject-introspection", "glib-gir", "setuptools", "vala", "unity-build-shims"]
+run = ["glib", "glib-gir", "libxklavier", "libX11", "libxcb", "libXdmcp", "dbus-system", "systemd", "xorg-server", "xorg-xauth", "shadow", "coreutils", "linux-pam", "libgcrypt"]
 
 [capabilities]
 provides = []
@@ -31,13 +36,15 @@ replaces = []
 [build]
 configure = '''set -eu
 # The signed release tarball does not ship a generated configure script.
-# Keep optional documentation, GIR/Vala bindings, Yelp help and translations
-# out of this lean build; the daemon, PAM integration and GObject client library
-# remain enabled.
+# Keep optional documentation, Yelp help and translations out of this lean
+# build; the daemon, PAM integration and GObject client library remain
+# enabled. GIR/Vala bindings are KEPT: GOBJECT_INTROSPECTION_CHECK and
+# VAPIGEN_CHECK stay in configure.ac (and the HAVE_INTROSPECTION /
+# ENABLE_VAPIGEN blocks stay in liblightdm-gobject/Makefile.am) so the
+# build installs LightDM-1.gir/.typelib and liblightdm-gobject-1.vapi —
+# unity-greeter's valac needs the .vapi (run 46172438442).
 sed -i \
   -e '/^GTK_DOC_CHECK$/d' \
-  -e '/^GOBJECT_INTROSPECTION_CHECK/d' \
-  -e '/^VAPIGEN_CHECK/d' \
   -e '/^YELP_HELP_INIT/d' \
   -e '/^IT_PROG_INTLTOOL/d' \
   -e '/^doc\/Makefile$/d' \
@@ -45,7 +52,6 @@ sed -i \
   -e '/^po\/Makefile.in$/d' \
   configure.ac
 sed -i 's/^SUBDIRS += data po src doc help$/SUBDIRS += data src/' Makefile.am
-sed -i '/^if HAVE_INTROSPECTION$/,/^endif$/d; /^if ENABLE_VAPIGEN$/,/^endif$/d' liblightdm-gobject/Makefile.am
 sed -i \
   -e '/^polkitdir =/d' \
   -e '/^polkit_in_files =/d' \

@@ -28,10 +28,12 @@ recipes/
 ```
 
 Current set: 12 toolchain + 41 base + 55 system + 8 boot + 98 extra =
-**214 core packages**. Optional categories contain 151 GUI, 23 COSMIC, 2 greeter,
-30 browser, 48 Xfce, 73 Unity, 18 Xorg, 27 media, 15 creative, 2 messaging, 1 networking,
-12 security, 1 peripheral, 13 dev, 4 development, 2 Cinnamon, 20 MATE and 12 Flatpak packages. The recipe tree
-contains **668 recipes** in total (counts generated from the current recipe tree).
+**214 core packages**. Optional categories contain 153 GUI, 23 COSMIC, 2 greeter,
+30 browser, 48 Xfce, 73 Unity, 18 Xorg, 27 media,
+15 creative, 2 messaging, 1 networking,
+12 security, 1 peripheral, 15 dev, 4 development,
+16 Cinnamon, 22 MATE and 12 Flatpak packages. The recipe tree
+contains **688 recipes** in total (counts generated from the current recipe tree).
 
 The normal Stage 2/Stage 3 build uses the core set. The GUI category is added
 only when `WITH_GUI=1`; COSMIC, browser, media, creative, messaging, networking,

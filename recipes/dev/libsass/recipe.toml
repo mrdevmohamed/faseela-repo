@@ -1,0 +1,42 @@
+# dev recipe: libsass — C/C++ implementation of the Sass CSS preprocessor.
+# Provides libsass.so + headers and libsass.pc. Needed by sassc, which
+# cinnamon's meson requires to compile its theme (data/theme/cinnamon-sass:
+# `sassc = find_program('pysassc', 'sassc')` — run 46175150497 wave 4
+# failed at configure with "Program 'pysassc sassc' not found").
+# Upstream ships no generated configure script in the GitHub archive, so
+# prepare runs autoreconf -fi. Built and smoke-tested locally: sassc
+# compiled a test .scss (variables + nesting) against this library.
+[package]
+name = "libsass"
+version = "3.6.6"
+rel = 2
+arch = ["x86_64"]
+summary = "C/C++ implementation of the Sass CSS preprocessor (library)"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libsass"
+url = "https://github.com/sass/libsass/archive/refs/tags/%{version}.tar.gz"
+sha256 = "11f0bb3709a4f20285507419d7618f3877a425c0131ea8df40fe6196129df15d"
+strip_components = 1
+
+[depends]
+build = ["autoconf", "automake", "libtool"]
+run = ["gcc", "glibc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+prepare = "autoreconf -fi"
+configure = "./configure --prefix=/usr --libdir=/usr/lib --disable-static"
+compile = "make -j%{jobs}"
+install = '''make DESTDIR=%{pkgdir} install
+rm -f %{pkgdir}/usr/lib/libsass.la
+'''

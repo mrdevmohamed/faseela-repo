@@ -22,6 +22,21 @@
 #   from the tree root, and MOZCONFIG is exported explicitly so mach finds
 #   the js/src/.mozconfig (Firefox Source Docs: mach is "located in the top
 #   directory of your checkout").
+# - PR #241 wave 2 (run 46152203249): cjs failed at LINK with undefined
+#   `moz_arena_malloc` / `moz_arena_realloc` — libmozjs-128.so carries
+#   those symbols only as WEAK UNDEFINED and contains zero jemalloc
+#   symbols: this build has no jemalloc (Mozilla's default arena
+#   allocator on Linux). Any consumer (cjs) then fails at link, so the
+#   mozconfig enables jemalloc explicitly (--enable-jemalloc).
+# - PR #241 wave 2 (run 46161538799): --enable-jemalloc did NOT fix it (cjs
+#   still failed at link, and the SpiderMonkey sanity check segfaulted).
+#   Root cause (moz.configure memory.configure): jemalloc_default() is False
+#   only when js_package is true, i.e. when the source tree has no browser/
+#   directory. This recipe builds from the FULL Firefox tarball (browser/
+#   present), so the default is jemalloc ON for Linux and libmozjs is built
+#   against a jemalloc/mozglue it does not ship. Debian, BLFS and Yocto all
+#   build standalone SpiderMonkey with --disable-jemalloc, which is what the
+#   mozconfig now does (BLFS: jemalloc is meant only for the Firefox browser).
 # - PR #237 waves 1-2 (runs 46126068976 + 46126226861): `mach install` fails
 #   with "has_build - Must have a build" even though the build succeeded.
 #   Root cause, verified against mozilla-esr128 source
@@ -40,7 +55,7 @@
 [package]
 name = "js128"
 version = "128.14.0"
-rel = 5
+rel = 7
 arch = ["x86_64"]
 summary = "SpiderMonkey JavaScript engine (Firefox 128 ESR)"
 license = ["MPL-2.0"]
@@ -79,6 +94,7 @@ ac_add_options --disable-debug
 ac_add_options --enable-release
 ac_add_options --disable-tests
 ac_add_options --enable-linker=bfd
+ac_add_options --disable-jemalloc
 ac_add_options --with-system-zlib
 ac_add_options --prefix=/usr
 EOF

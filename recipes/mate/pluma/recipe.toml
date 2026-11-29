@@ -18,10 +18,12 @@
 # rel bump: --disable-introspection — Pluma-1.0.gir needs GtkSource-4.gir, which the
 # gtksourceview4 recipe does not ship (run 46161538799). The girepository-1.0
 # header/API use (libpeas plugin engine) is independent of GIR generation.
+# rel 6: itstool in build deps — configure fails "itstool not found"
+# without it (main run 46206202715).
 [package]
 name = "pluma"
 version = "1.28.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "MATE text editor"
 license = ["GPL-2.0-or-later"]
@@ -34,7 +36,7 @@ sha256 = "27137ff1bb1c53a90d2308b8a6b203e5d07f13a644a0d950f3ead7bb9cf1e241"
 strip_components = 1
 
 [depends]
-build = ["autoconf", "automake", "libtool", "pkgconf", "gettext", "glib", "gtk3", "libxml2", "libX11", "libSM", "libICE", "mate-desktop", "gtksourceview4", "libpeas", "gobject-introspection"]
+build = ["autoconf", "automake", "libtool", "pkgconf", "gettext", "glib", "gtk3", "libxml2", "libX11", "libSM", "libICE", "mate-desktop", "gtksourceview4", "libpeas", "gobject-introspection", "itstool"]
 run = ["glib", "gtk3", "libxml2", "libX11", "libSM", "libICE", "mate-desktop", "gtksourceview4", "libpeas", "gobject-introspection"]
 
 [capabilities]

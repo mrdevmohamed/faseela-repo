@@ -1,8 +1,13 @@
 # gui recipe: graphene — Thin layer of graphic data types
+# rel 3: introspection enabled — muffin's cogl GISCAN does
+# --include=Graphene-1.0 and fails without Graphene-1.0.gir (PR #241 wave 3,
+# run 46168063399). g-ir-scanner needs setuptools (distutils shim) +
+# glib-gir, per the repo's GIR rules; run += glib-gir like the other
+# GIR-shipping recipes (pango, gdk-pixbuf, at-spi2-core).
 [package]
 name = "graphene"
 version = "1.10.8"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Thin layer of graphic data types"
 license = ["MIT"]
@@ -15,8 +20,8 @@ sha256 = "a37bb0e78a419dcbeaa9c7027bcff52f5ec2367c25ec859da31dfde2928f279a"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "glib", "python"]
-run = ["glib"]
+build = ["meson", "ninja", "pkgconf", "glib", "python", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir"]
 
 [capabilities]
 provides = []
@@ -28,6 +33,6 @@ replaces = []
 
 [build]
 # gobject_types must stay on: muffin fails to build without graphene-gobject.
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D gobject_types=true -D introspection=disabled -D tests=false -D gtk_doc=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D gobject_types=true -D introspection=enabled -D tests=false -D gtk_doc=false"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

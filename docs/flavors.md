@@ -14,6 +14,7 @@ Nawa; they do not create separate ISO variants.
 | `iso-nogui` | Common live-system base without a desktop. |
 | `iso-sway` | Common base plus the Sway Wayland desktop (console login). |
 | `iso-xfce` | Common base plus Xfce on Xorg and the LightDM packages. |
+| `iso-cinnamon` | Common base plus Cinnamon on Xorg and the LightDM packages. |
 | `iso-mate` | Common base plus MATE on Xorg and the LightDM packages. |
 | `iso-cosmic` | Common base plus COSMIC and COSMIC Greeter (greetd). |
 | `iso-unity` | Common base plus complete Unity 7 (Compiz + Nux) on Xorg, LightDM with Unity's own greeter, Dash lenses, indicators and control-center. |
@@ -63,7 +64,7 @@ python3 -I scripts/flavor.py services iso-cosmic
 ~~~
 
 The COSMIC image enables `cosmic-greeter` and disables `getty-tty1` plus
-LightDM, ensuring only the selected login manager owns VT 1. The Xfce
+LightDM, ensuring only the selected login manager owns VT 1. The Xfce, Cinnamon
 and MATE images contain LightDM and its GTK greeter but deliberately
 leave the service manual-enable until its Xorg privilege path is validated.
 The Unity image is the same in this respect, except it ships LightDM with

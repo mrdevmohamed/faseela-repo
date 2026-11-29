@@ -1,0 +1,40 @@
+# dev recipe: sassc — command-line front end for libsass.
+# Cinnamon's meson requires it to compile its theme (data/theme/cinnamon-sass:
+# `sassc = find_program('pysassc', 'sassc')`, invoked as `sassc input.scss
+# output.css`) — run 46175150497 wave 4 failed at configure with
+# "Program 'pysassc sassc' not found". Only the sassc binary is shipped;
+# libsass is its run dep. Upstream ships no generated configure script in
+# the GitHub archive, so prepare runs autoreconf -fi. Built and
+# smoke-tested locally: compiled a test .scss (variables + nesting).
+[package]
+name = "sassc"
+version = "3.6.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Command-line Sass compiler (libsass front end)"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "sassc"
+url = "https://github.com/sass/sassc/archive/refs/tags/%{version}.tar.gz"
+sha256 = "608dc9002b45a91d11ed59e352469ecc05e4f58fc1259fc9a9f5b8f0f8348a03"
+strip_components = 1
+
+[depends]
+build = ["autoconf", "automake", "libtool", "libsass"]
+run = ["libsass", "gcc", "glibc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+prepare = "autoreconf -fi"
+configure = "./configure --prefix=/usr --libdir=/usr/lib --disable-static --with-libsass=/usr"
+compile = "make -j%{jobs}"
+install = "make DESTDIR=%{pkgdir} install"

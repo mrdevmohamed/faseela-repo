@@ -1,9 +1,14 @@
 # gui recipe: NetworkManager with wpa_supplicant and polkit, integrated with systemd.
 # Installing it replaces the default dhcpcd service: do not run both DHCP managers.
+# rel 12: introspection enabled — cinnamon's GISCAN needs NM-1.0.gir
+# (run 46185226495: "Couldn't find include 'NM-1.0.gir'"). g-ir-scanner needs
+# setuptools (distutils shim) + glib-gir, per the repo's GIR rules; run +=
+# glib-gir like the other GIR-shipping recipes. vapi stays off: no Vala
+# consumer needs it and it would pull vala into the build.
 [package]
 name = "network-manager"
 version = "1.58.1"
-rel = 11
+rel = 12
 arch = ["x86_64"]
 summary = "NetworkManager daemon and nmcli with Wi-Fi, polkit and wpa_supplicant support"
 license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
@@ -24,11 +29,11 @@ conflicts = ["dhcpcd"]
 replaces = ["dhcpcd"]
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "gettext", "dbus", "glib", "systemd", "libndp", "libpsl", "util-linux", "polkit"]
-run = ["glibc", "dbus-system", "glib", "systemd", "libndp", "libpsl", "util-linux", "wpa_supplicant", "polkit", "iproute2"]
+build = ["meson", "ninja", "pkgconf", "gettext", "dbus", "glib", "systemd", "libndp", "libpsl", "util-linux", "polkit", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glibc", "dbus-system", "glib", "systemd", "libndp", "libpsl", "util-linux", "wpa_supplicant", "polkit", "iproute2", "glib-gir"]
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Ddocs=false -Dman=false -Dtests=no -Dqt=false -Dintrospection=false -Dnmcli=true -Dnmtui=false -Dnm_cloud_setup=false -Dwifi=true -Diwd=false -Dconfig_wifi_backend_default=wpa_supplicant -Dconfig_dhcp_default=internal -Dppp=false -Dmodem_manager=false -Dofono=false -Dovs=false -Dteamdctl=false -Dnbft=false -Dclat=false -Dconcheck=false -Dlibaudit=no -Dlibpsl=true -Dcrypto=null -Dpolkit=true -Dpolkit_agent_helper_1=/usr/lib/polkit-1/polkit-agent-helper-1 -Dsystemd_journal=false -Dsystemdsystemunitdir=no -Dsystemdsystemgeneratordir=no -Dsession_tracking=no -Dsuspend_resume=auto -Dsession_tracking_consolekit=false -Dconfig_logging_backend_default=syslog -Dselinux=false -Dfirewalld_zone=false -Difupdown=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Ddocs=false -Dman=false -Dtests=no -Dqt=false -Dintrospection=true -Dvapi=false -Dnmcli=true -Dnmtui=false -Dnm_cloud_setup=false -Dwifi=true -Diwd=false -Dconfig_wifi_backend_default=wpa_supplicant -Dconfig_dhcp_default=internal -Dppp=false -Dmodem_manager=false -Dofono=false -Dovs=false -Dteamdctl=false -Dnbft=false -Dclat=false -Dconcheck=false -Dlibaudit=no -Dlibpsl=true -Dcrypto=null -Dpolkit=true -Dpolkit_agent_helper_1=/usr/lib/polkit-1/polkit-agent-helper-1 -Dsystemd_journal=false -Dsystemdsystemunitdir=no -Dsystemdsystemgeneratordir=no -Dsession_tracking=no -Dsuspend_resume=auto -Dsession_tracking_consolekit=false -Dconfig_logging_backend_default=syslog -Dselinux=false -Dfirewalld_zone=false -Difupdown=false"
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build

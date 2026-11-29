@@ -1,0 +1,82 @@
+--- a/pluma/pluma-plugins-engine.c
++++ b/pluma/pluma-plugins-engine.c
+@@ -36,11 +36,7 @@
+ #include <string.h>
+ 
+ #include <glib/gi18n.h>
+-#ifdef HAVE_GIREPOSITORY_2
+-#include <girepository/girepository.h>
+-#else
+ #include <girepository.h>
+-#endif
+ 
+ #include "pluma-plugins-engine.h"
+ #include "pluma-debug.h"
+@@ -72,39 +68,23 @@
+ 	engine->priv->plugin_settings = g_settings_new (PLUMA_SCHEMA_ID);
+ 
+ 	/* This should be moved to libpeas */
+-#ifdef HAVE_GIREPOSITORY_2
+-	if (!gi_repository_require (gi_repository_dup_default (),
+-	                            "Peas", "1.0", 0, &error))
+-#else
+ 	if (!g_irepository_require (g_irepository_get_default (),
+ 	                            "Peas", "1.0", 0, &error))
+-#endif
+ 	{
+ 		g_warning ("Could not load Peas repository: %s", error->message);
+ 		g_clear_error (&error);
+ 	}
+ 
+-#ifdef HAVE_GIREPOSITORY_2
+-	if (!gi_repository_require (gi_repository_dup_default (),
+-	                            "PeasGtk", "1.0", 0, &error))
+-#else
+ 	if (!g_irepository_require (g_irepository_get_default (),
+ 	                            "PeasGtk", "1.0", 0, &error))
+-#endif
+ 	{
+ 		g_warning ("Could not load PeasGtk repository: %s", error->message);
+ 		g_clear_error (&error);
+ 	}
+ 
+-#ifdef HAVE_GIREPOSITORY_2
+-	if (!gi_repository_require_private (gi_repository_dup_default (),
+-	                                    LIBDIR "/girepository-1.0",
+-	                                    "Pluma", "1.0", 0, &error))
+-#else
+ 	if (!g_irepository_require_private (g_irepository_get_default (),
+ 	                                    LIBDIR "/girepository-1.0",
+ 	                                    "Pluma", "1.0", 0, &error))
+-#endif
+ 	{
+ 		g_warning ("Could not load Pluma repository: %s", error->message);
+ 		g_clear_error (&error);
+--- a/pluma/pluma.c
++++ b/pluma/pluma.c
+@@ -44,12 +44,8 @@
+ #include <gdk/gdkx.h>
+ 
+ #ifdef HAVE_INTROSPECTION
+-#ifdef HAVE_GIREPOSITORY_2
+-#include <girepository/girepository.h>
+-#else
+ #include <girepository.h>
+ #endif
+-#endif
+ 
+ #include "pluma-app.h"
+ #include "pluma-application.h"
+@@ -530,12 +526,8 @@
+ 	g_option_context_add_group (context, egg_sm_client_get_option_group ());
+ 
+ #ifdef HAVE_INTROSPECTION
+-#ifdef HAVE_GIREPOSITORY_2
+-	g_option_context_add_group (context, gi_repository_get_option_group ());
+-#else
+ 	g_option_context_add_group (context, g_irepository_get_option_group ());
+ #endif
+-#endif
+ 
+ 	if (!g_option_context_parse (context, &argc, &argv, &error))
+ 	{

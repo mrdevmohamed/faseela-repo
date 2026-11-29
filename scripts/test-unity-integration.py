@@ -117,8 +117,11 @@ for member in unity_group["mandatory"] + unity_group["default"] + unity_group["o
 recipes_readme = (ROOT / "recipes" / "README.md").read_text(encoding="utf-8")
 assert "├── unity/" in recipes_readme, "recipes/README.md must list the unity category"
 assert "73 Unity" in recipes_readme, "recipes/README.md must count the Unity recipes"
-assert "668 recipes" in recipes_readme, "recipes/README.md total must match the recipe tree"
-assert str(len(all_recipes)) in recipes_readme
+recipe_count = len(list((ROOT / "recipes").glob("*/*/recipe.toml")))
+assert f"{recipe_count} recipes" in recipes_readme, (
+    f"recipes/README.md must report the actual recipe file count ({recipe_count})"
+)
+assert str(recipe_count) in recipes_readme
 layout = (ROOT / "docs" / "repository-layout.md").read_text(encoding="utf-8")
 assert "| **unity** |" in layout, "docs/repository-layout.md must list the unity category"
 

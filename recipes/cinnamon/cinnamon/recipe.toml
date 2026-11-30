@@ -11,7 +11,7 @@
 [package]
 name = "cinnamon"
 version = "6.6.9"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Cinnamon desktop environment (shell and settings)"
 license = ["GPL-2.0-or-later"]
@@ -27,8 +27,15 @@ strip_components = 1
 build = ["meson", "ninja", "pkgconf", "gettext", "cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "gtk3", "gcr", "polkit", "at-spi2-core", "gobject-introspection", "glib-gir", "network-manager", "libsecret", "gstreamer", "gst-plugins-base", "libxml2", "dbus", "libX11", "mesa", "sassc"]
 # accountsservice: the shell reads user data from it over D-Bus at runtime.
 # pygobject: the Python helpers shipped here (cinnamon-settings,
-# cinnamon-killer-daemon) import gi; no pygobject recipe exists yet.
-run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core"]
+# cinnamon-killer-daemon) import gi.
+# setproctitle + psutil: /usr/bin/cinnamon-launcher (the shell entry point)
+# and cinnamon-killer-daemon import them at startup — without them the
+# session respawns and dies (QEMU Cinnamon ISO test 2026-11-30:
+# "ModuleNotFoundError: No module named 'setproctitle'").
+# ibus: the shell's js/ui/keyboardManager.js requires the IBus namespace via
+# GI at startup — without the typelib the shell dies with "Typelib file for
+# namespace 'IBus' (any version) not found" (same test).
+run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core", "setproctitle", "psutil", "ibus"]
 
 [capabilities]
 provides = []

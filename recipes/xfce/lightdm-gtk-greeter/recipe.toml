@@ -5,7 +5,7 @@
 [package]
 name = "lightdm-gtk-greeter"
 version = "2.0.9"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "LightDM GTK+ greeter (login screen for LightDM)"
 license = ["GPL-2.0-or-later"]
@@ -43,4 +43,19 @@ background=/usr/share/backgrounds/faseela/default.png
 default-user-image=#faseela
 GREETER
 chmod 644 %{pkgdir}/etc/lightdm/lightdm-gtk-greeter.conf.d/50-faseela.conf
+# The greeter-session fragment lives HERE, not in the lightdm package: a
+# fragment in /etc/lightdm/lightdm.conf.d overrides unity-greeter's
+# /usr/share/lightdm/lightdm.conf.d/50-unity-greeter.conf, so if lightdm
+# owned this file, the Unity flavor — which installs unity-greeter, not
+# this greeter — would get greeter-session=lightdm-gtk-greeter and LightDM
+# would fail to start ("Failed to find session configuration
+# lightdm-gtk-greeter", black screen on the live ISO; QEMU test 2026-11-30).
+# Xfce/Cinnamon/MATE all install this greeter, so for them nothing changes.
+install -d -m755 %{pkgdir}/etc/lightdm/lightdm.conf.d
+cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf <<'LIGHTDM'
+[Seat:*]
+greeter-session=lightdm-gtk-greeter
+user-session=xfce
+LIGHTDM
+chmod 644 %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf
 '''

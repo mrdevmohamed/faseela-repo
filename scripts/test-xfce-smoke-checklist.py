@@ -244,11 +244,35 @@ for required in (
     "etc/pam.d/lightdm-autologin",
     "pam_systemd.so class=user type=x11 desktop=xfce",
     "pam_systemd.so class=greeter type=x11 desktop=lightdm-greeter",
-    "etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf",
-    "user-session=xfce",
 ):
     assert required in lightdm_install, (
         f"xfce/lightdm: missing login/PAM/service integration: {required}"
+    )
+# Regression test for the Unity live ISO black screen (QEMU test 2026-11-30):
+# the greeter-session fragment must NOT live in the lightdm package. A file in
+# /etc/lightdm/lightdm.conf.d overrides unity-greeter's /usr/share fragment,
+# so lightdm owning it forced greeter-session=lightdm-gtk-greeter onto the
+# Unity flavor (which installs unity-greeter, not the GTK greeter) and
+# LightDM failed with "Failed to find session configuration
+# lightdm-gtk-greeter".
+assert "cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf" not in lightdm_install, (
+    "xfce/lightdm: the greeter-session fragment must live in "
+    "lightdm-gtk-greeter, not lightdm (Unity ISO black screen)"
+)
+
+# The greeter-session fragment lives in the greeter package that it
+# configures, so only flavors installing lightdm-gtk-greeter get it.
+gtk_greeter = require_deps("xfce", "lightdm-gtk-greeter", "run", {
+    "lightdm", "gtk3",
+})
+gtk_greeter_install = gtk_greeter["build"]["install"]
+for required in (
+    "etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf",
+    "greeter-session=lightdm-gtk-greeter",
+    "user-session=xfce",
+):
+    assert required in gtk_greeter_install, (
+        f"xfce/lightdm-gtk-greeter: missing greeter-session fragment: {required}"
     )
 assert "systemctl enable lightdm" not in lightdm_install and "WantedBy=" not in lightdm_unit, (
     "xfce/lightdm: must remain manual-enable until the runtime login test is passed"

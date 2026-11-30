@@ -654,6 +654,23 @@ assert "00-xwayland.conf" in install_script, (
 basu = recipe("gui", "basu")
 assert "gperf" in basu["depends"]["build"], "basu's Meson configure requires gperf"
 
+# Cinnamon shell startup deps (QEMU Cinnamon ISO test 2026-11-30): the shell
+# died at startup twice — first /usr/bin/cinnamon-launcher failed with
+# "ModuleNotFoundError: No module named 'setproctitle'" (it also imports
+# psutil, which was likewise missing from the ISO), then the shell itself
+# died with "Typelib file for namespace 'IBus' (any version) not found"
+# from js/ui/keyboardManager.js. All three are runtime requirements of the
+# cinnamon package, so they live in its run deps.
+require_deps("cinnamon", "cinnamon", "run", {"setproctitle", "psutil", "ibus"})
+
+# The IBus typelib only exists when the ibus recipe builds with introspection.
+ibus = recipe("unity", "ibus")
+assert "-Dintrospection=true" in ibus["build"]["configure"], (
+    "ibus must build with introspection so it ships IBus-1.0.gir/.typelib"
+)
+require_deps("unity", "ibus", "build", {"gobject-introspection", "glib-gir", "setuptools"})
+assert "IBus-1.0.typelib" in ibus["build"]["install"]
+
 deno = recipe("dev", "deno")
 assert rs.url(deno["package"]).endswith(".zip")
 assert "unzip" in deno["depends"]["build"]

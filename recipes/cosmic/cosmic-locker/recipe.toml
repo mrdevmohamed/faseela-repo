@@ -7,7 +7,7 @@
 [package]
 name = "cosmic-locker"
 version = "1.11.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "COSMIC Wayland session lock screen using systemd-logind"
 license = ["GPL-3.0-only"]
@@ -52,7 +52,14 @@ cat > %{pkgdir}/etc/pam.d/cosmic-greeter <<'PAM'
 #%PAM-1.0
 auth      required pam_nologin.so
 auth      required pam_env.so
-auth      required pam_unix.so
+# nullok: the live user has an empty password by design (the initramfs
+# make_live_user creates it passwordless), and greetd authenticates the
+# live user through this service — without nullok the greeter rejects the
+# empty password with "Incorrect password" and the live ISO can never log
+# in (QEMU Cosmic ISO test 2026-11-30). This only affects accounts with an
+# empty password; the installer requires a password for every account it
+# creates on an installed system. Same fix as LightDM's in PR #250.
+auth      required pam_unix.so nullok
 account   required pam_unix.so
 password  required pam_unix.so
 session   required pam_unix.so
@@ -62,4 +69,5 @@ chmod 644 %{pkgdir}/etc/pam.d/cosmic-greeter
 
 test -x %{pkgdir}/usr/bin/cosmic-greeter
 test -s %{pkgdir}/etc/pam.d/cosmic-greeter
+grep -Fq 'pam_unix.so nullok' %{pkgdir}/etc/pam.d/cosmic-greeter
 '''

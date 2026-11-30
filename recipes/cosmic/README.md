@@ -1,6 +1,6 @@
 # recipes/cosmic — COSMIC desktop for Faseela
 
-This category contains 22 recipes for the System76 COSMIC Epoch 1.11.0
+This category contains 23 recipes for the System76 COSMIC Epoch 1.11.0
 desktop. All upstream source archives are pinned to the coordinated
 `epoch-1.11.0` tag; their SHA-256 values are calculated from the downloaded
 archives by `scripts/update-cosmic-epoch.py`. The same updater resolves the
@@ -13,7 +13,7 @@ before the offline build.
 
 | role | recipes |
 |---|---|
-| Session and shell | `cosmic-comp`, `cosmic-session`, `cosmic-panel`, `cosmic-applets`, `cosmic-launcher`, `cosmic-notifications`, `cosmic-workspaces`, `cosmic-osd`, `cosmic-osk`, `cosmic-bg`, `cosmic-idle`, `cosmic-settings`, `cosmic-settings-daemon`, `cosmic-randr` |
+| Session and shell | `cosmic-comp`, `cosmic-session`, `cosmic-panel`, `cosmic-applets`, `cosmic-launcher`, `cosmic-app-library`, `cosmic-notifications`, `cosmic-workspaces`, `cosmic-osd`, `cosmic-osk`, `cosmic-bg`, `cosmic-idle`, `cosmic-settings`, `cosmic-settings-daemon`, `cosmic-randr` |
 | Portal and visual assets | `xdg-desktop-portal-cosmic`, `cosmic-icons`, `cosmic-screenshot` |
 | Applications | `cosmic-files`, `cosmic-term`, `cosmic-edit`, `cosmic-store` |
 | COSMIC login (separate `greeter/` category) | `greetd`, `cosmic-greeter` |

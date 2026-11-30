@@ -4,7 +4,7 @@
 [package]
 name = "xdg-desktop-portal-cosmic"
 version = "1.11.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "XDG Desktop Portal backend for the COSMIC desktop"
 license = ["GPL-3.0-or-later"]
@@ -47,6 +47,21 @@ sed "s|@libexecdir@|/usr/bin|" \
     data/dbus-1/org.freedesktop.impl.portal.desktop.cosmic.service.in \
     > %{pkgdir}/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.cosmic.service
 chmod 644 %{pkgdir}/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.cosmic.service
+# Systemd user unit for the portal backend. xdg-desktop-portal starts its
+# backends through their systemd user units, not D-Bus activation alone:
+# without this file every session logs "Unit
+# org.freedesktop.impl.portal.desktop.cosmic.service not found" and the
+# Settings portal never appears (QEMU Cosmic ISO test 2026-11-30). Upstream
+# ships the template in data/ and the D-Bus activation file above already
+# points at it via SystemdService=. Same @libexecdir@ substitution as the
+# D-Bus file: the binary lives in /usr/bin on Faseela.
+install -d -m755 %{pkgdir}/usr/lib/systemd/user
+sed "s|@libexecdir@|/usr/bin|" \
+    data/org.freedesktop.impl.portal.desktop.cosmic.service.in \
+    > %{pkgdir}/usr/lib/systemd/user/org.freedesktop.impl.portal.desktop.cosmic.service
+chmod 644 %{pkgdir}/usr/lib/systemd/user/org.freedesktop.impl.portal.desktop.cosmic.service
+test -f %{pkgdir}/usr/lib/systemd/user/org.freedesktop.impl.portal.desktop.cosmic.service
+grep -Fq 'ExecStart=/usr/bin/xdg-desktop-portal-cosmic' %{pkgdir}/usr/lib/systemd/user/org.freedesktop.impl.portal.desktop.cosmic.service
 if [ -d data/icons ]; then
     find data/icons -type f | while read -r f; do
         rel=${f#data/icons/}

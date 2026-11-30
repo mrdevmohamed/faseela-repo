@@ -5,7 +5,7 @@
 [package]
 name = "cosmic-greeter"
 version = "1.11.0"
-rel = 10
+rel = 11
 arch = ["x86_64"]
 summary = "COSMIC login greeter (greetd session with PAM authentication)"
 license = ["GPL-3.0-only"]
@@ -75,6 +75,22 @@ cat > %{pkgdir}/usr/libexec/faseela/cosmic-greeter-prepare <<'PREP'
 set -eu
 /usr/libexec/faseela/ensure-system-account group video
 /usr/libexec/faseela/ensure-system-account user cosmic-greeter video "Cosmic Greeter Account" /var/lib/cosmic-greeter /usr/bin/false
+# The greeter compositor needs a seat: cosmic-comp acquires its session
+# through libseat (seatd backend), and /run/seatd.sock is root:seat mode
+# 770, so a greeter account in only `video` can never connect — the
+# compositor exits with "Failed to acquire session" and the greeter never
+# paints (QEMU Cosmic ISO test 2026-11-30). `seat` exists in the image
+# (seatd-systemd creates it); add the account to it here, at service start,
+# so reinstalling the package cannot silently drop the membership.
+# The D-Bus policy for the greeter daemon is scoped to group
+# `cosmic-greeter`, which does not exist by default; create it and add the
+# account to it as well so the policy actually applies to the greeter.
+# ensure-system-account's `user` subcommand only sets the primary group,
+# so supplementary memberships need the `member` subcommand.
+/usr/libexec/faseela/ensure-system-account group seat
+/usr/libexec/faseela/ensure-system-account group cosmic-greeter
+/usr/libexec/faseela/ensure-system-account member cosmic-greeter seat
+/usr/libexec/faseela/ensure-system-account member cosmic-greeter cosmic-greeter
 
 greeter_uid=
 while IFS=: read -r account_name _ account_uid _; do
@@ -102,6 +118,25 @@ done < /etc/group
 
 install -d -m750 /var/lib/cosmic-greeter /run/cosmic-greeter
 chown "$greeter_uid:$video_gid" /var/lib/cosmic-greeter /run/cosmic-greeter
+
+# Fail the unit instead of starting a greeter that can never acquire a seat
+# or talk to its daemon: verify both supplementary memberships above.
+for required_group in seat cosmic-greeter; do
+    required_members=
+    while IFS=: read -r required_name _ _ required_members_field; do
+        if [ "$required_name" = "$required_group" ]; then
+            required_members=$required_members_field
+            break
+        fi
+    done < /etc/group
+    case ",$required_members," in
+        *,cosmic-greeter,*) ;;
+        *)
+            echo "cosmic-greeter: account provisioning failed: cosmic-greeter is not in the $required_group group" >&2
+            exit 1
+            ;;
+    esac
+done
 PREP
 chmod 755 %{pkgdir}/usr/libexec/faseela/cosmic-greeter-prepare
 

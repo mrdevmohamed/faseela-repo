@@ -5,7 +5,7 @@
 [package]
 name = "base-files"
 version = "0.4"
-rel = 15
+rel = 16
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "FHS skeleton, merged-usr symlinks and core /etc files"
@@ -226,6 +226,7 @@ export PATH
 # Usage:
 #   ensure-system-account group NAME
 #   ensure-system-account user NAME GROUP GECOS HOME SHELL
+#   ensure-system-account member USER GROUP
 set -eu
 
 fail() { echo "ensure-system-account: $*" >&2; exit 1; }
@@ -304,6 +305,46 @@ ensure_user() {
     fi
 }
 
+ensure_member() {
+    # Add an existing user to a group as a supplementary member. The `user`
+    # subcommand only sets the primary group, so service accounts that need
+    # a second group (the COSMIC greeter needs `seat` for libseat and
+    # `cosmic-greeter` for its D-Bus policy) go through here. Idempotent:
+    # a user already in the group, primarily or supplementarily, is a no-op.
+    member_user=$1
+    member_group=$2
+    valid_name "$member_user"
+    valid_name "$member_group"
+    [ -f /etc/passwd ] || fail "/etc/passwd is missing"
+    [ -f /etc/group ] || fail "/etc/group is missing"
+    grep -q "^$member_user:" /etc/passwd || fail "user $member_user does not exist"
+    ensure_group "$member_group"
+
+    member_gid=$(grep "^$member_group:" /etc/group | head -n 1 | cut -d: -f3)
+    member_primary_gid=$(grep "^$member_user:" /etc/passwd | head -n 1 | cut -d: -f4)
+    [ "$member_primary_gid" = "$member_gid" ] && return 0
+
+    member_line=$(grep "^$member_group:" /etc/group | head -n 1)
+    case ",${member_line##*:}," in
+        *",$member_user,"*) return 0 ;;
+    esac
+
+    member_tmp=/etc/group.tmp.$$
+    : > "$member_tmp"
+    while IFS=: read -r member_gname member_gpass member_ggid member_gmembers; do
+        if [ "$member_gname" = "$member_group" ]; then
+            if [ -n "$member_gmembers" ]; then
+                member_gmembers="$member_gmembers,$member_user"
+            else
+                member_gmembers="$member_user"
+            fi
+        fi
+        printf '%s:%s:%s:%s\n' "$member_gname" "$member_gpass" "$member_ggid" "$member_gmembers" >> "$member_tmp"
+    done < /etc/group
+    chmod 644 "$member_tmp"
+    mv "$member_tmp" /etc/group
+}
+
 [ "$(id -u)" -eq 0 ] || fail "must run as root"
 case "${1:-}" in
     group)
@@ -314,8 +355,12 @@ case "${1:-}" in
         [ "$#" -eq 6 ] || fail "usage: $0 user NAME GROUP GECOS HOME SHELL"
         ensure_user "$2" "$3" "$4" "$5" "$6"
         ;;
+    member)
+        [ "$#" -eq 3 ] || fail "usage: $0 member USER GROUP"
+        ensure_member "$2" "$3"
+        ;;
     *)
-        fail "usage: $0 {group NAME|user NAME GROUP GECOS HOME SHELL}"
+        fail "usage: $0 {group NAME|user NAME GROUP GECOS HOME SHELL|member USER GROUP}"
         ;;
 esac
 ACCOUNT

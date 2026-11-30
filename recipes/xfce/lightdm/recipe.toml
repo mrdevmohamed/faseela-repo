@@ -9,7 +9,7 @@
 [package]
 name = "lightdm"
 version = "1.33.1"
-rel = 12
+rel = 13
 arch = ["x86_64"]
 summary = "LightDM display manager (X11 greeters and user sessions)"
 license = ["GPL-2.0-or-later", "LGPL-2.0-or-later"]
@@ -72,13 +72,15 @@ install -D -m 0755 tests/src/lightdm-session \
 # data directories the daemon and greeter write into
 install -d -m755 %{pkgdir}/var/lib/lightdm %{pkgdir}/var/cache/lightdm
 install -d -m755 %{pkgdir}/var/log/lightdm
-install -d -m755 %{pkgdir}/etc/lightdm/lightdm.conf.d
-cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf <<'LIGHTDM'
-[Seat:*]
-greeter-session=lightdm-gtk-greeter
-user-session=xfce
-LIGHTDM
-chmod 644 %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf
+# NOTE: this package does NOT install a greeter-session fragment. The
+# 50-faseela-xfce.conf fragment (greeter-session=lightdm-gtk-greeter,
+# user-session=xfce) lives in the lightdm-gtk-greeter recipe: a fragment in
+# /etc/lightdm/lightdm.conf.d overrides unity-greeter's
+# /usr/share/lightdm/lightdm.conf.d/50-unity-greeter.conf, so if lightdm
+# owned it, the Unity flavor — which installs unity-greeter, not
+# lightdm-gtk-greeter — would get greeter-session=lightdm-gtk-greeter and
+# LightDM would fail to start ("Failed to find session configuration
+# lightdm-gtk-greeter", black screen on the live ISO; QEMU test 2026-11-30).
 
 # PAM services: pam_systemd registers each session with systemd-logind.
 install -d -m755 %{pkgdir}/etc/pam.d

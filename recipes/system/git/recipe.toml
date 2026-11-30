@@ -2,7 +2,7 @@
 [package]
 name = "git"
 version = "2.56.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Distributed version-control system"
 license = ["GPL-2.0"]
@@ -39,6 +39,16 @@ printf '#!/bin/sh\nexec env -u MAKEFLAGS -u MFLAGS -u CARGO_MAKEFLAGS %s "$@"\n'
 chmod +x .nawa-shim/cargo
 PATH="$PWD/.nawa-shim:$PATH" CARGO_BUILD_JOBS=%{jobs} make -j%{jobs}
 '''
+# INSTALL_SYMLINKS: git installs ~140 builtins (git-add, git-log, ...) in
+# libexec/git-core as links to the one `git` binary. Hardlinks do not survive
+# the package archive, so each became a full 4-5 MiB copy: libexec/git-core was
+# 646 MiB of a 670 MiB package (338 MiB download) and went into every image.
+# Symlinks keep the package at a few tens of MiB.
 install = '''
-PATH="$PWD/.nawa-shim:$PATH" make DESTDIR=%{pkgdir} install
+PATH="$PWD/.nawa-shim:$PATH" make DESTDIR=%{pkgdir} INSTALL_SYMLINKS=1 install
+core=%{pkgdir}/usr/libexec/git-core
+test -L "$core/git-add" || { echo "git: builtins must be symlinks, not copies" >&2; exit 1; }
+test -e "$core/git-add" || { echo "git: git-add symlink is dangling" >&2; exit 1; }
+size=$(du -sk "$core" | cut -f1)
+test "$size" -lt 200000 || { echo "git: libexec/git-core is ${size} KiB (copies instead of links?)" >&2; exit 1; }
 '''

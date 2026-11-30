@@ -110,8 +110,18 @@ class RealTree(unittest.TestCase):
         recipes = flavor.load_recipes(root / "recipes")
         got = {n: flavor.resolve(flavors, recipes, n) for n in flavors}
         for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-unity", "rootfs-min"):
-            # the bootstrap core must be installable into every image
-            self.assertTrue({"base-devel", "nawa"} <= set(got[n]), n)
+            # nawa must be installable into every image
+            self.assertIn("nawa", got[n], n)
+        self.assertIn("base-devel", got["rootfs-min"])
+        # Live images ship prebuilt packages, not the build toolchain.
+        heavy = {"base-devel", "rust", "binutils", "make", "linux-headers", "cmake", "meson",
+                 "ninja", "autoconf", "automake", "libtool", "gdb", "valgrind"}
+        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-unity"):
+            self.assertFalse(heavy & set(got[n]), f"{n}: {sorted(heavy & set(got[n]))}")
+        # ... but what installed packages load at run time must stay.
+        for n in ("iso-nogui", "iso-xfce"):
+            self.assertTrue({"gcc", "perl", "python", "pkgconf"} <= set(got[n]), n)
+        self.assertIn("llvm", got["iso-xfce"])  # libLLVM for Mesa
         # seed extends bootstrap and deliberately adds the Rust toolchain.
         # Keep the bootstrap core intact without requiring both flavors to be identical.
         self.assertTrue(set(got["bootstrap"]) <= set(got["seed"]))

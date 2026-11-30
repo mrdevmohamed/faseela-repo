@@ -80,6 +80,7 @@ test -s /etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf
 grep -Fqx 'user-session=xfce' /etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf
 grep -q 'pam_systemd.so class=user type=x11 desktop=xfce' /etc/pam.d/lightdm
 grep -q 'pam_systemd.so class=greeter type=x11 desktop=lightdm-greeter' /etc/pam.d/lightdm-greeter
+grep -q 'pam_unix.so nullok' /etc/pam.d/lightdm
 ! grep -R 'pam_elogind.so' /etc/pam.d/
 
 # PAM shadow-password authentication requires this helper to retain SUID.

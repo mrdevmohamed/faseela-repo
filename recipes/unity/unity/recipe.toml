@@ -19,7 +19,7 @@
 [package]
 name = "unity"
 version = "7.7.1"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Unity 7 desktop shell"
 license = ["GPL-3.0-only", "LGPL-3.0-only"]
@@ -79,4 +79,11 @@ install -D -m 0644 uwidgets/uwidgets-runner.desktop %{pkgdir}/etc/xdg/autostart/
 test -x %{pkgdir}/usr/bin/uwidgets-runner
 test -e %{pkgdir}/etc/xdg/autostart/uwidgets-runner.desktop
 ls -d %{pkgdir}/usr/lib/python3*/site-packages/uwidgets/__init__.py >/dev/null
+# unity7.service declares RequiredBy=unity-session.target but nothing enables
+# it: wire it into the Unity session the same way unity-settings-daemon does
+# (QEMU Unity ISO test 2026-11-30: session started, no shell, because
+# nothing launched the Unity shell).
+test -e %{pkgdir}/usr/lib/systemd/user/unity7.service
+install -d %{pkgdir}/usr/lib/systemd/user/unity-session.target.wants
+ln -s ../unity7.service %{pkgdir}/usr/lib/systemd/user/unity-session.target.wants/unity7.service
 '''

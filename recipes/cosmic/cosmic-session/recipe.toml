@@ -8,7 +8,7 @@
 [package]
 name = "cosmic-session"
 version = "1.11.0"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "COSMIC session manager"
 license = ["GPL-3.0-only"]
@@ -22,7 +22,11 @@ strip_components = 1
 
 [depends]
 build = ["rust"]
-run = ["dbus", "dbus-system", "systemd", "xdg-desktop-portal-cosmic", "cosmic-comp", "cosmic-panel", "cosmic-applets", "cosmic-launcher", "cosmic-locker", "cosmic-notifications", "cosmic-workspaces", "cosmic-osd", "cosmic-bg", "cosmic-idle", "cosmic-settings-daemon", "cosmic-files", "cosmic-randr"]
+# cosmic-app-library: cosmic-session starts the app-library process for the
+# installed-application grid — without it the session logs "failed to start
+# cosmic-app-library: No such file or directory" (QEMU Cosmic ISO test
+# 2026-11-30).
+run = ["dbus", "dbus-system", "systemd", "xdg-desktop-portal-cosmic", "cosmic-comp", "cosmic-panel", "cosmic-applets", "cosmic-launcher", "cosmic-locker", "cosmic-notifications", "cosmic-workspaces", "cosmic-osd", "cosmic-bg", "cosmic-idle", "cosmic-settings-daemon", "cosmic-files", "cosmic-randr", "cosmic-app-library"]
 
 [capabilities]
 provides = []

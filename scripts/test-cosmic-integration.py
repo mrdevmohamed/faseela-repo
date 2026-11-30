@@ -11,7 +11,7 @@ import recipe_source as rs  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 COSMIC = ROOT / "recipes" / "cosmic"
 EXPECTED = {
-    "cosmic-applets", "cosmic-bg", "cosmic-comp", "cosmic-desktop",
+    "cosmic-applets", "cosmic-app-library", "cosmic-bg", "cosmic-comp", "cosmic-desktop",
     "cosmic-edit", "cosmic-files", "cosmic-icons",
     "cosmic-idle", "cosmic-launcher", "cosmic-locker", "cosmic-notifications", "cosmic-osk", "cosmic-osd",
     "cosmic-panel", "cosmic-randr", "cosmic-screenshot", "cosmic-session",
@@ -144,9 +144,17 @@ assert "libpulse" in osd["depends"]["run"]
 comp = recipe("cosmic", "cosmic-comp")
 assert "--no-default-features" in comp["build"]["compile"]
 assert "seatd" in comp["depends"]["run"]
+assert "xwayland" in comp["depends"]["run"], (
+    "cosmic-comp spawns Xwayland for X11 clients; without it the session logs "
+    "'Failed to start Xwayland' (QEMU Cosmic ISO test 2026-11-30)"
+)
 session = recipe("cosmic", "cosmic-session")
 assert "systemd" in session["depends"]["run"]
 assert "cosmic-locker" in session["depends"]["run"], "cosmic-session must install its regular-user lock UI"
+assert "cosmic-app-library" in session["depends"]["run"], (
+    "cosmic-session starts cosmic-app-library for the app grid; without it the "
+    "session logs 'failed to start cosmic-app-library' (QEMU Cosmic ISO test 2026-11-30)"
+)
 assert "--no-default-features --features logind,autostart" in session["build"]["compile"]
 assert "systemd" not in session["build"]["compile"]
 assert "start-cosmic" in session["build"]["install"]
@@ -156,6 +164,11 @@ portal = recipe("cosmic", "xdg-desktop-portal-cosmic")
 portal_install = portal["build"]["install"]
 assert "cosmic-portals.conf" in portal_install
 assert "org.freedesktop.impl.portal.desktop.cosmic.service" in portal_install
+# xdg-desktop-portal starts backends through their systemd user units; the
+# D-Bus file alone leaves "Unit org.freedesktop.impl.portal.desktop.cosmic.service
+# not found" in every session (QEMU Cosmic ISO test 2026-11-30).
+assert "usr/lib/systemd/user/org.freedesktop.impl.portal.desktop.cosmic.service" in portal_install
+assert "ExecStart=/usr/bin/xdg-desktop-portal-cosmic" in portal_install
 
 # Optional greeter includes PAM + greetd and ships its service disabled.
 greeter = recipe("greeter", "cosmic-greeter")
@@ -190,6 +203,16 @@ greeter_run_script = greeter["build"]["install"]
 greeter_post_install = greeter["hooks"]["post_install"]
 assert "ensure-system-account user cosmic-greeter" in greeter_run_script
 assert "ensure-system-account group video" in greeter_run_script
+# The greeter compositor acquires its session through libseat (seatd
+# backend, /run/seatd.sock root:seat 770): a greeter account in only `video`
+# exits with "Failed to acquire session" and never paints (QEMU Cosmic ISO
+# test 2026-11-30). The D-Bus policy is scoped to group `cosmic-greeter`,
+# which must exist and contain the account or the policy never applies.
+assert "ensure-system-account group seat" in greeter_run_script
+assert "ensure-system-account group cosmic-greeter" in greeter_run_script
+assert "ensure-system-account member cosmic-greeter seat" in greeter_run_script
+assert "ensure-system-account member cosmic-greeter cosmic-greeter" in greeter_run_script
+assert "is not in the $required_group group" in greeter_run_script
 assert "set -eu" in greeter_run_script
 assert 'while IFS=: read -r account_name _ account_uid _' in greeter_run_script
 assert "done < /etc/passwd" in greeter_run_script
@@ -201,6 +224,20 @@ assert "awk -F:" not in greeter_run_script
 assert "ensure-system-account" not in greeter_post_install
 assert "account_name _ account_uid" not in greeter_post_install
 assert "grep -q 'agreety'" in greeter_post_install
+
+# The greeter authenticates the passwordless live user through the locker's
+# PAM service: without nullok the empty password is rejected ("Incorrect
+# password", QEMU Cosmic ISO test 2026-11-30). Same fix as LightDM's in PR #250.
+assert "pam_unix.so nullok" in locker_install, (
+    "cosmic-greeter PAM must accept the passwordless live user (nullok)"
+)
+
+# The app library is the session's app grid, started by cosmic-session.
+applib = recipe("cosmic", "cosmic-app-library")
+assert "target/release/cosmic-app-library" in applib["build"]["install"]
+assert "com.system76.CosmicAppLibrary.desktop" in applib["build"]["install"]
+assert "com.system76.CosmicAppLibrary.svg" in applib["build"]["install"]
+assert "tokio_unstable" in applib["build"]["compile"]
 
 # The shared account helper is POSIX sh: function variables are global, so
 # ensure_group must never overwrite ensure_user's account fields. This caught
@@ -218,6 +255,13 @@ assert 'ensure_group "$user_group"' in account_helper
 assert 'printf \'%s:x:%s:%s:%s:%s:%s\\n\' "$user_name" "$user_uid" "$user_gid" "$user_gecos" "$user_home" "$user_shell"' in account_helper
 assert "    name=$1" not in account_helper
 assert 'printf \'%s:x:%s:\\n\' "$name" "$gid"' not in account_helper
+# Supplementary memberships: the `user` subcommand only sets the primary
+# group, so accounts needing a second group (COSMIC greeter: `seat` for
+# libseat, `cosmic-greeter` for its D-Bus policy) use `member`.
+assert "ensure_member" in account_helper
+assert 'ensure_member "$2" "$3"' in account_helper
+assert "member USER GROUP" in account_helper
+assert "member_gid=" in account_helper
 
 greetd = recipe("greeter", "greetd")
 assert "linux-pam" in greetd["depends"]["run"]

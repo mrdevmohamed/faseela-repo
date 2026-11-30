@@ -47,10 +47,28 @@ include = ["base-devel", "nawa", "git", "curl", "ca-certificates"]
 
 # Shared live-system base, without a graphical session.
 # Keep full firmware out of the ISO; users can install it through Nawa.
+#
+# Keep the build toolchain out of the ISO too: Rust (568 MiB installed), the
+# autotools/CMake/Meson stack, gdb and valgrind are only useful for compiling,
+# and the image ships prebuilt packages that Nawa installs. They stay in the
+# bootstrap, seed and rootfs-min flavors and are one `nawa install` away.
+# NOT excluded on purpose, because installed packages need them at run time:
+#   gcc    ships libgcc_s and libstdc++ (nawa, btop and every C++ library)
+#   llvm   ships libLLVM for Mesa (software rendering); splitting its libraries
+#          from the compiler would need a new recipe, not an exclude
+#   perl, python, pkgconf, m4, flex (run dependencies of git, curl, bc ...)
 [flavor.iso-nogui]
 summary = "Base live system without a desktop environment"
 include = ["@toolchain", "@base", "@system", "@boot", "@extra", "dosfstools"]
-exclude = ["linux-firmware", "linux-firmware-extra"]
+exclude = [
+    "linux-firmware", "linux-firmware-extra",
+    # build toolchain
+    "base-devel", "rust", "binutils", "make", "linux-headers", "cargo-cbuild", "cbindgen",
+    "bison", "gperf", "texinfo", "cmake", "meson", "ninja", "autoconf", "automake", "libtool",
+    "nasm",
+    # debuggers
+    "gdb", "valgrind"
+]
 
 # Sway desktop image.
 [flavor.iso-sway]

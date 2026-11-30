@@ -7,7 +7,7 @@
 [package]
 name = "compiz"
 version = "0.9.14.2"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "OpenGL compositing window manager (Unity 7 flavour)"
 license = ["GPL-2.0-or-later", "LGPL-2.1-or-later", "MIT"]
@@ -49,11 +49,15 @@ DESTDIR=%{pkgdir} cmake --install build
 test -x %{pkgdir}/usr/bin/compiz
 test -e %{pkgdir}/usr/lib/libcompiz_core.so
 test -e %{pkgdir}/usr/lib/libdecoration.so
-# compiz.service ships with no [Install] section, so nothing ever starts it:
-# wire it into the Unity session the same way unity-settings-daemon does
-# (QEMU Unity ISO test 2026-11-30: session started, no shell, because
-# nothing launched compiz).
+# compiz.service ships with no [Install] section and is deliberately NOT wired
+# into unity-session.target.wants: upstream Unity starts compiz ONLY through
+# unity7.service (which runs compiz-profile-selector first, so the
+# unity-lowgfx profile exists when compiz reads it). Wiring compiz.service
+# too starts a SECOND compiz on the same display — the second instance dies
+# as a duplicate window manager, and the first one starts before the profile
+# exists, so it loads only core+ccp and idles forever (QEMU Unity ISO test
+# 2026-11-30: two compiz starters fought, second went defunct, first never
+# loaded the profile). unity7.service is the only compiz launcher in the
+# session; see recipes/unity/unity/recipe.toml.
 test -e %{pkgdir}/usr/lib/systemd/user/compiz.service
-install -d %{pkgdir}/usr/lib/systemd/user/unity-session.target.wants
-ln -s ../compiz.service %{pkgdir}/usr/lib/systemd/user/unity-session.target.wants/compiz.service
 '''

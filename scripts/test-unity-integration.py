@@ -60,13 +60,20 @@ assert "unity-settings-daemon.service" in usd
 assert "unity-session.target.wants" in usd
 assert "/usr/bin/unity-settings-daemon" in usd
 
-# --- compiz and the Unity shell are started by the session target -----------
-# (QEMU Unity ISO test 2026-11-30: the session started but no shell appeared,
-# because compiz.service ships with no [Install] section and unity7.service
-# is never enabled — both must be wired into unity-session.target.wants.)
+# --- the Unity shell (compiz) is started ONLY by unity7.service ------------
+# (QEMU Unity ISO test 2026-11-30: wiring compiz.service into the session
+# too started a SECOND compiz on the same display — the second instance died
+# as a duplicate window manager, and the first one started before the
+# profile-selector pre-step ran, so it loaded only core+ccp and idled
+# forever. Upstream Unity starts compiz only through unity7.service, which
+# runs compiz-profile-selector first.)
 compiz_install = recipe("unity", "compiz")["build"]["install"]
 assert "usr/lib/systemd/user/compiz.service" in compiz_install
-assert "unity-session.target.wants/compiz.service" in compiz_install
+assert "unity-session.target.wants/compiz.service" not in compiz_install, (
+    "compiz.service must NOT be wired into the session: unity7.service is "
+    "the only compiz launcher, otherwise two compiz instances fight over "
+    "the display"
+)
 shell_install = recipe("unity", "unity")["build"]["install"]
 assert "usr/lib/systemd/user/unity7.service" in shell_install
 assert "unity-session.target.wants/unity7.service" in shell_install

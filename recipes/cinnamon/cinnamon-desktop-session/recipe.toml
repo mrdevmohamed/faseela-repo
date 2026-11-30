@@ -6,7 +6,7 @@
 [package]
 name = "cinnamon-desktop-session"
 version = "0.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Cinnamon 6.6 X11 session integration and core desktop components"
@@ -58,6 +58,32 @@ NoDisplay=true
 X-GNOME-Autostart-enabled=true
 DESKTOP
 chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-audio-session.desktop
+
+# --- LightDM default session: cinnamon, not xfce ---------------------------
+# The shared fragment installed by lightdm-gtk-greeter
+# (/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf) says user-session=xfce,
+# but /usr/share/xsessions/ in the Cinnamon image has only cinnamon.desktop
+# + cinnamon2d.desktop. On the greeter-login path LightDM evidently requests
+# the cinnamon session itself, so this was not fatal there (QEMU Cinnamon
+# ISO test 2026-11-30: lightdm.log shows "Running command
+# /usr/bin/lightdm-session cinnamon-session-cinnamon" with no "Failed to find
+# session configuration xfce" line) — but on the autologin path LightDM uses
+# the configured default and fails exactly as MATE did ("Seat seat0: Failed
+# to find session configuration xfce" / "Can't find session 'xfce'",
+# LightDM falls back to the greeter). The shared fragment must keep
+# user-session=xfce (XFCE needs it; MATE gets its own fragment from a
+# sibling fix), so this package installs an override instead. LightDM reads
+# conf.d files in lexical order with later files overriding earlier keys,
+# so 60-faseela-cinnamon.conf wins over 50-faseela-xfce.conf for
+# user-session while leaving greeter-session untouched. Different filename,
+# so no file-ownership conflict with lightdm-gtk-greeter.
+install -d -m755 %{pkgdir}/etc/lightdm/lightdm.conf.d
+cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-cinnamon.conf <<'LIGHTDM'
+[Seat:*]
+user-session=cinnamon
+LIGHTDM
+chmod 644 %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-cinnamon.conf
+grep -Fqx 'user-session=cinnamon' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-cinnamon.conf
 '''
 
 [hooks]

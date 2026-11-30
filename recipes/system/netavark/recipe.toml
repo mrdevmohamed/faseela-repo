@@ -2,7 +2,7 @@
 [package]
 name = "netavark"
 version = "2.1.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Container network stack for rootful and rootless Podman"
 license = ["Apache-2.0"]
@@ -32,5 +32,12 @@ replaces = []
 dir = "."
 
 [build]
-compile = "cargo build --release --locked --offline --bin netavark"
+# protobuf-compiler lives in a private prefix (see its recipe); prost reads
+# PROTOC instead of searching PATH. Do NOT set PROTOC_INCLUDE: prost then passes
+# `-I <that dir>` to protoc, which stops protoc from using the current directory
+# as proto path and fails with "src/proto/proxy.proto: File does not reside
+# within any path specified using --proto_path" (build.rs lists a `proto`
+# include that does not exist). protoc finds its well-known .proto files in
+# <bindir>/../include by itself.
+compile = "PROTOC=/usr/lib/protoc-36/bin/protoc cargo build --release --locked --offline --bin netavark"
 install = 'install -Dm0755 target/release/netavark "%{pkgdir}/usr/libexec/podman/netavark"'

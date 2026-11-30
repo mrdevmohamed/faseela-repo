@@ -716,6 +716,52 @@ assert "cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf" not in 
     "cinnamon/cinnamon-desktop-session: must not own or rewrite the shared fragment"
 )
 
+# MATE input driver + default session (same QEMU test, run 46387543086): the
+# MATE image shipped no X input driver at all — xf86-input-libinput was
+# absent, so nobody could type or click in any X session — and the shared
+# fragment /etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf (installed by
+# lightdm-gtk-greeter) says user-session=xfce, but the MATE image ships only
+# mate.desktop under /usr/share/xsessions/. The greeter-login path failed
+# ("Seat seat0: Failed to find session configuration xfce" / "Can't find
+# session 'xfce'", LightDM falls back to the greeter); the desktop itself
+# ran fully healthy via live autologin-session=mate. The shared fragment
+# must keep user-session=xfce (XFCE needs it), so the MATE session
+# meta-package installs an override: LightDM reads conf.d files in lexical
+# order with later files overriding earlier keys, so 60-faseela-mate.conf
+# wins over 50-faseela-xfce.conf for user-session.
+mate_session = recipe("mate", "mate-session")
+assert mate_session["package"]["rel"] >= 3, (
+    "Bump mate-session rel when adding the input driver and LightDM default-session override"
+)
+require_deps("mate", "mate-session", "run", {"xf86-input-libinput"})
+mate_session_install = mate_session["build"]["install"]
+for required in (
+    "etc/lightdm/lightdm.conf.d/60-faseela-mate.conf",
+    "[Seat:*]",
+    "user-session=mate",
+):
+    assert required in mate_session_install, (
+        f"mate/mate-session: missing LightDM default-session override: {required}"
+    )
+assert "greeter-session=" not in mate_session_install, (
+    "mate/mate-session: the override must only fix "
+    "user-session; greeter-session stays owned by the shared fragment"
+)
+mate_fragment = re.search(
+    r"cat > %\{pkgdir\}/etc/lightdm/lightdm\.conf\.d/(\S+\.conf)",
+    mate_session_install,
+)
+assert mate_fragment is not None, (
+    "mate/mate-session: could not find the LightDM override filename"
+)
+assert mate_fragment.group(1) > "50-faseela-xfce.conf", (
+    "The override filename must sort after 50-faseela-xfce.conf so LightDM "
+    "reads it later and its user-session wins"
+)
+assert "cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf" not in mate_session_install, (
+    "mate/mate-session: must not own or rewrite the shared fragment"
+)
+
 # The IBus typelib only exists when the ibus recipe builds with introspection.
 ibus = recipe("unity", "ibus")
 assert "-Dintrospection=true" in ibus["build"]["configure"], (

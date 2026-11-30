@@ -9,7 +9,7 @@
 [package]
 name = "lightdm"
 version = "1.33.1"
-rel = 11
+rel = 12
 arch = ["x86_64"]
 summary = "LightDM display manager (X11 greeters and user sessions)"
 license = ["GPL-2.0-or-later", "LGPL-2.0-or-later"]
@@ -129,13 +129,18 @@ Conflicts=getty@tty7.service
 # "_IceTransmkdir: ERROR: euid != 0, directory /tmp/.ICE-unix will not be
 # created" (the ICE sockets are made by an unprivileged user).
 ExecStartPre=/usr/bin/install -d -m1777 -o root -g root /tmp/.X11-unix /tmp/.ICE-unix
-ExecStart=/usr/bin/lightdm
+ExecStart=/usr/sbin/lightdm
 Restart=on-failure
 
 [Install]
 Alias=display-manager.service
 EOF
 chmod 644 %{pkgdir}/usr/lib/systemd/system/lightdm.service
+# lightdm installs its daemon into sbindir (/usr/sbin, a real directory on
+# Faseela, not a link to /usr/bin). The unit's ExecStart must point at it, or
+# systemd fails with status=203/EXEC. Fail the build if the two ever disagree.
+test -x %{pkgdir}/usr/sbin/lightdm
+grep -Fqx 'ExecStart=/usr/sbin/lightdm' %{pkgdir}/usr/lib/systemd/system/lightdm.service
 '''
 
 [hooks]

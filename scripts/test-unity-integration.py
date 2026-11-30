@@ -60,6 +60,17 @@ assert "unity-settings-daemon.service" in usd
 assert "unity-session.target.wants" in usd
 assert "/usr/bin/unity-settings-daemon" in usd
 
+# --- compiz and the Unity shell are started by the session target -----------
+# (QEMU Unity ISO test 2026-11-30: the session started but no shell appeared,
+# because compiz.service ships with no [Install] section and unity7.service
+# is never enabled — both must be wired into unity-session.target.wants.)
+compiz_install = recipe("unity", "compiz")["build"]["install"]
+assert "usr/lib/systemd/user/compiz.service" in compiz_install
+assert "unity-session.target.wants/compiz.service" in compiz_install
+shell_install = recipe("unity", "unity")["build"]["install"]
+assert "usr/lib/systemd/user/unity7.service" in shell_install
+assert "unity-session.target.wants/unity7.service" in shell_install
+
 # --- meta package: Xorg input, audio autostart, portals, device groups --------
 desktop = recipe("unity", "unity-desktop")
 d_install = desktop["build"]["install"]

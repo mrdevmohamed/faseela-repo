@@ -238,6 +238,16 @@ lightdm_unit = extract_heredoc(
 )
 for required in ("[Service]", "ExecStart=", "Conflicts=getty@tty7.service", "Alias=display-manager.service"):
     assert required in lightdm_unit, f"xfce/lightdm: unit is missing: {required}"
+# QEMU Unity ISO test 2026-11-30: the greeter session child re-execs `lightdm`
+# via PATH, and the systemd service PATH has no /usr/sbin — the child died
+# with exit 1 and the service looped. The unit must carry /usr/sbin in PATH.
+assert "Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" in lightdm_unit, (
+    "xfce/lightdm: unit PATH must include /usr/sbin (greeter session re-exec)"
+)
+# The live user has an empty password by design; the greeter must accept it.
+assert "pam_unix.so nullok" in lightdm_install, (
+    "xfce/lightdm: lightdm PAM must accept the passwordless live user (nullok)"
+)
 for required in (
     "etc/pam.d/lightdm",
     "etc/pam.d/lightdm-greeter",

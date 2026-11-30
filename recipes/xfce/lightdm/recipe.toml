@@ -9,7 +9,7 @@
 [package]
 name = "lightdm"
 version = "1.33.1"
-rel = 13
+rel = 14
 arch = ["x86_64"]
 summary = "LightDM display manager (X11 greeters and user sessions)"
 license = ["GPL-2.0-or-later", "LGPL-2.0-or-later"]
@@ -88,7 +88,12 @@ cat > %{pkgdir}/etc/pam.d/lightdm <<'PAM'
 #%PAM-1.0
 auth      required pam_nologin.so
 auth      required pam_env.so
-auth      required pam_unix.so
+# nullok: the live user has an empty password by design (the initramfs
+# make_live_user creates it passwordless), and the greeter would otherwise
+# reject it with "Invalid password" (QEMU Unity ISO test 2026-11-30). This
+# only affects accounts with an empty password; the installer requires a
+# password for every account it creates on an installed system.
+auth      required pam_unix.so nullok
 account   required pam_unix.so
 password  required pam_unix.so
 session   required pam_unix.so
@@ -127,6 +132,13 @@ Wants=dbus.service
 Conflicts=getty@tty7.service
 
 [Service]
+# LightDM's greeter session child re-execs `lightdm` via a PATH lookup, and
+# the systemd service environment ships PATH=/usr/local/bin:/usr/bin (no
+# /usr/sbin). Without /usr/sbin here the child dies with exit 1 before it
+# ever execs the greeter, and the service loops forever (QEMU Unity ISO test
+# 2026-11-30, restart counter 79; from a shell it works because the shell
+# PATH includes /usr/sbin).
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # /tmp is cleared at boot. Without /tmp/.ICE-unix the Xfce session logs
 # "_IceTransmkdir: ERROR: euid != 0, directory /tmp/.ICE-unix will not be
 # created" (the ICE sockets are made by an unprivileged user).
@@ -143,6 +155,8 @@ chmod 644 %{pkgdir}/usr/lib/systemd/system/lightdm.service
 # systemd fails with status=203/EXEC. Fail the build if the two ever disagree.
 test -x %{pkgdir}/usr/sbin/lightdm
 grep -Fqx 'ExecStart=/usr/sbin/lightdm' %{pkgdir}/usr/lib/systemd/system/lightdm.service
+grep -Fqx 'Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' %{pkgdir}/usr/lib/systemd/system/lightdm.service
+grep -Fq 'pam_unix.so nullok' %{pkgdir}/etc/pam.d/lightdm
 '''
 
 [hooks]

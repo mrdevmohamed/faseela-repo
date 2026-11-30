@@ -2,7 +2,7 @@
 [package]
 name = "netavark"
 version = "2.1.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Container network stack for rootful and rootless Podman"
 license = ["Apache-2.0"]
@@ -32,5 +32,7 @@ replaces = []
 dir = "."
 
 [build]
-compile = "cargo build --release --locked --offline --bin netavark"
+# protobuf-compiler lives in a private prefix (see its recipe); tonic/prost read
+# PROTOC and PROTOC_INCLUDE instead of searching PATH.
+compile = "PROTOC=/usr/lib/protoc-36/bin/protoc PROTOC_INCLUDE=/usr/lib/protoc-36/include cargo build --release --locked --offline --bin netavark"
 install = 'install -Dm0755 target/release/netavark "%{pkgdir}/usr/libexec/podman/netavark"'

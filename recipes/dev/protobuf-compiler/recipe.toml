@@ -1,9 +1,17 @@
 # extra recipe: pinned upstream Protocol Buffers compiler for Rust/Cargo builds.
 # The official protoc binary release is used as a build tool, like the pinned Rust toolchain.
+#
+# It installs into its own prefix, /usr/lib/protoc-36, and NOT into /usr/bin and
+# /usr/include: the `protobuf` package (3.21, the C++ runtime Compiz is built
+# against) owns /usr/bin/protoc and /usr/include/google. Two versions of one
+# program cannot share those paths (nawa: "file conflicts ... protoc (owned by
+# protobuf-compiler)" broke the iso-unity image). A versioned private prefix is
+# how other distributions ship a second protobuf (Arch protobuf21, Fedora
+# protobuf3). protoc finds its well-known .proto files in <bindir>/../include.
 [package]
 name = "protobuf-compiler"
 version = "36.2"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1789666294
 summary = "Protocol Buffers compiler and standard .proto definitions"
@@ -31,7 +39,8 @@ replaces = []
 [build]
 install = """
 unzip -q "protoc-%{version}-linux-x86_64.zip" -d extracted
-install -Dm0755 extracted/bin/protoc "%{pkgdir}/usr/bin/protoc"
-mkdir -p "%{pkgdir}/usr/include"
-cp -a extracted/include/google "%{pkgdir}/usr/include/"
+install -Dm0755 extracted/bin/protoc "%{pkgdir}/usr/lib/protoc-36/bin/protoc"
+mkdir -p "%{pkgdir}/usr/lib/protoc-36/include"
+cp -a extracted/include/google "%{pkgdir}/usr/lib/protoc-36/include/"
+test ! -e "%{pkgdir}/usr/bin/protoc"
 """

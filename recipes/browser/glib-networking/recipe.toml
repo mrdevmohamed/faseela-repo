@@ -2,7 +2,7 @@
 [package]
 name = "glib-networking"
 version = "2.80.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "GLib networking modules with GnuTLS support"
 license = ["LGPL-2.1-or-later"]
@@ -29,10 +29,9 @@ replaces = []
 [build]
 # glib-networking 2.80.1 does not define a Meson "tests" option.
 # Its Meson configure step requires the shared GSettings schema package.
-# GnuTLS' .pc file references nettle/hogweed in /usr/lib64/pkgconfig;
-# repeat the search path here because build environments are not inherited
-# between separately built packages.
-configure = "PKG_CONFIG_PATH=/usr/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH} meson setup build --prefix=/usr --libdir=lib --buildtype=release -D gnutls=enabled -D openssl=disabled -D libproxy=disabled"
+# GnuTLS' .pc file references nettle/hogweed, which live in /usr/lib (nettle is
+# built with --libdir=/usr/lib), so the default pkg-config search path suffices.
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D gnutls=enabled -D openssl=disabled -D libproxy=disabled"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"
 

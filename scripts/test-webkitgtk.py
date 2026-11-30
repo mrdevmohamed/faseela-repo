@@ -95,15 +95,20 @@ require_deps("browser", "libsoup3", "build", {"nghttp2"})
 require_deps("browser", "libsoup3", "run", {"nghttp2"})
 require_deps("browser", "gnutls", "build", {"pkgconf", "nettle", "libtasn1", "libidn2", "p11-kit"})
 gnutls_configure = recipe("browser", "gnutls")["build"]["configure"]
-assert "PKG_CONFIG_PATH=/usr/lib64/pkgconfig" in gnutls_configure, (
-    "GnuTLS must search Faseela's /usr/lib64/pkgconfig directory for Nettle"
+assert "/usr/lib64" not in gnutls_configure, (
+    "GnuTLS must not depend on /usr/lib64: Faseela's loader only searches /usr/lib"
+)
+nettle_configure = recipe("browser", "nettle")["build"]["configure"]
+assert "--libdir=/usr/lib" in nettle_configure, (
+    "Nettle must install libnettle/libhogweed into /usr/lib (its configure picks "
+    "/usr/lib64 otherwise, which Faseela's dynamic loader does not search)"
 )
 networking = recipe("browser", "glib-networking")
 assert networking["package"]["rel"] >= 4, "Bump glib-networking rel when changing its runtime module-cache hook"
 require_deps("browser", "glib-networking", "build", {"gsettings-desktop-schemas"})
 networking_configure = networking["build"]["configure"]
-assert "PKG_CONFIG_PATH=/usr/lib64/pkgconfig" in networking_configure, (
-    "glib-networking must resolve GnuTLS' Nettle/Hogweed pkg-config requirements"
+assert "/usr/lib64" not in networking_configure, (
+    "glib-networking must not depend on /usr/lib64: Faseela's loader only searches /usr/lib"
 )
 for required in ("-D gnutls=enabled", "-D openssl=disabled", "-D libproxy=disabled"):
     assert required in networking_configure, (

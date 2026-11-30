@@ -2,7 +2,7 @@
 [package]
 name = "gui-session"
 version = "0.1"
-rel = 30
+rel = 31
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Wayland desktop session: seatd service, start-sway, default fonts/terminal/wallpaper/file manager"
@@ -72,7 +72,8 @@ SES
 chmod 644 %{pkgdir}/etc/sway/config.d/30-session.conf
 
 # --- XDG Desktop Portal: GTK for the general interfaces, wlr for ScreenCast --
-# Sway's XDG_CURRENT_DESKTOP value is set by start-sway. Keep this config in
+# Sway's XDG_CURRENT_DESKTOP value is set by start-sway and, for a plain
+# `sway` from a tty, by /etc/profile.d/gui-session.sh. Keep this config in
 # the vendor data directory so the portal frontend can select its backends:
 # the GTK backend answers the file chooser and friends, xdg-desktop-portal-wlr
 # answers ScreenCast through PipeWire (semicolon-separated preference list).
@@ -203,6 +204,14 @@ if [ -z "$XDG_RUNTIME_DIR" ]; then
     fi
     unset _uid
 fi
+# faseela-audio-session (started by sway's 30-session.conf) dispatches on
+# XDG_CURRENT_DESKTOP and aborts with "unsupported desktop session: unset"
+# when it is empty, so a plain `sway` from a tty never starts PipeWire and
+# Waybar's pulseaudio module then spins on the missing socket. start-sway
+# sets this already; mirror it here so every tty launch path has it. Only
+# fill it in when unset so a real session launcher's value is never clobbered.
+: "${XDG_CURRENT_DESKTOP:=sway}"
+export XDG_CURRENT_DESKTOP
 export LIBSEAT_BACKEND=seatd
 # mesa here ships software rendering only (llvmpipe, softpipe) plus virgl; wlroots
 # refuses software GL unless this is set

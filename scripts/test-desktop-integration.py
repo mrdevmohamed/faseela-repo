@@ -638,6 +638,29 @@ assert session["package"]["rel"] >= 22, "Bump gui-session rel when changing Xway
 assert session["package"]["rel"] >= 27, (
     "Bump gui-session rel when transferring faseela-audio-session ownership"
 )
+assert session["package"]["rel"] >= 31, (
+    "Bump gui-session rel when defaulting XDG_CURRENT_DESKTOP in the tty launch path"
+)
+# QEMU Sway ISO test 2026-11-30 (fresh ISO run 46387543086): Waybar never
+# painted because faseela-audio-session aborted with
+# "unsupported desktop session: unset" — XDG_CURRENT_DESKTOP is unset when
+# sway is launched as a plain `sway` from a tty, and only start-sway set it.
+# /etc/profile.d/gui-session.sh is sourced by every login shell, so it must
+# set the variable too; it may only fill it in when unset so a session
+# launcher's own value is never clobbered. Assert against the profile.d
+# heredoc specifically: start-sway already exports it, which is not the fix.
+gui_session_sh = re.search(
+    r"cat > \%\{pkgdir\}/etc/profile\.d/gui-session\.sh <<'EOF'\n(.*?)\nEOF",
+    install_script,
+    re.DOTALL,
+)
+assert gui_session_sh, "gui-session must install /etc/profile.d/gui-session.sh"
+assert ': "${XDG_CURRENT_DESKTOP:=sway}"' in gui_session_sh.group(1), (
+    "gui-session.sh must default XDG_CURRENT_DESKTOP to sway for a plain sway launch from a tty"
+)
+assert "export XDG_CURRENT_DESKTOP" in gui_session_sh.group(1), (
+    "gui-session.sh must export XDG_CURRENT_DESKTOP so sway's children inherit it"
+)
 assert "cat > %{pkgdir}/usr/bin/faseela-audio-session" not in install_script, (
     "gui-session must not own the helper now provided by audio-session"
 )

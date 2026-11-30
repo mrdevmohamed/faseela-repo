@@ -127,10 +127,10 @@ usermod -aG seat,video,render,input,audio <user> # log out and in again
 start-sway                                    # from a text console
 ```
 
-`start-sway` sets `XDG_RUNTIME_DIR`, `LIBSEAT_BACKEND=seatd` and
-`WLR_RENDERER_ALLOW_SOFTWARE=1` (see limitations). The same variables are
-exported for every login shell by `/etc/profile.d/gui-session.sh`, so a plain
-`sway` works too. The Sway session drop-in also imports the compositor environment into the
+`start-sway` sets `XDG_RUNTIME_DIR`, `XDG_CURRENT_DESKTOP=sway`,
+`LIBSEAT_BACKEND=seatd` and `WLR_RENDERER_ALLOW_SOFTWARE=1` (see limitations).
+The same variables are exported for every login shell by
+`/etc/profile.d/gui-session.sh`, so a plain `sway` works too. The Sway session drop-in also imports the compositor environment into the
 session D-Bus activation environment for desktop portals, and starts
 `faseela-audio-session`, which brings up PipeWire, WirePlumber and
 `pipewire-pulse` for the logged-in user even when Sway is launched directly.

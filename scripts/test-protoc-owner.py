@@ -26,6 +26,8 @@ if "/usr/lib/protoc-36/bin/protoc" not in compiler:
 netavark = load("recipes/system/netavark/recipe.toml")["build"]["compile"]
 if "PROTOC=/usr/lib/protoc-36/bin/protoc" not in netavark:
     errors.append("netavark must set PROTOC to the private protoc")
+if "PROTOC_INCLUDE" in netavark:
+    errors.append("netavark must not set PROTOC_INCLUDE (protoc then loses the cwd proto path)")
 
 protobuf = load("recipes/unity/protobuf/recipe.toml")["build"]["install"]
 if "usr/bin/protoc" not in protobuf:

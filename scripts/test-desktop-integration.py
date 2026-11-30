@@ -149,6 +149,13 @@ assert "*XFCE*) session_process=xfce4-session ;;" in audio_install, (
 )
 assert "*sway*|*Sway*) session_process=sway ;;" in audio_install
 assert "*COSMIC*|*cosmic*) session_process=cosmic-session ;;" in audio_install
+assert "*Cinnamon*|*cinnamon*) session_process=cinnamon ;;" in audio_install, (
+    "The audio helper must stay alive for a Cinnamon session (X-Cinnamon), "
+    "not exit 1 with 'unsupported desktop session'"
+)
+assert audio_session["package"]["rel"] >= 6, (
+    "Bump audio-session rel when adding the Cinnamon session branch"
+)
 assert "unsupported desktop session" in audio_install
 assert "exec /usr/bin/faseela-audio-session" in install_script
 

@@ -4,7 +4,7 @@
 [package]
 name = "audio-session"
 version = "0.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Shared per-user PipeWire, WirePlumber and PulseAudio-compatible session startup"
@@ -98,6 +98,16 @@ case "${XDG_CURRENT_DESKTOP:-}" in
     *XFCE*) session_process=xfce4-session ;;
     *Unity*) session_process=compiz ;;
     *sway*|*Sway*) session_process=sway ;;
+    # Cinnamon: bind to the shell, not the session manager. The session
+    # manager binary is cinnamon-session-binary, longer than the kernel's
+    # 15-character comm limit, so `pgrep -x` can never match it (pgrep
+    # itself warns a >15-char pattern yields zero matches) and the helper
+    # would exit at once and kill the daemons it just started. The shell
+    # `cinnamon` runs for the whole session, same pattern as Unity binding
+    # to compiz. XDG_CURRENT_DESKTOP is X-Cinnamon here (QEMU Cinnamon ISO
+    # test 2026-11-30: without this branch the helper exits 1 with
+    # "unsupported desktop session" and no audio starts).
+    *Cinnamon*|*cinnamon*) session_process=cinnamon ;;
     *)
         echo "faseela-audio-session: unsupported desktop session: ${XDG_CURRENT_DESKTOP:-unset}" >&2
         exit 1

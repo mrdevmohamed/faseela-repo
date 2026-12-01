@@ -170,4 +170,24 @@ for required_text in (
 ):
     assert required_text in doc, f"docs/unity-smoke-tests.md: missing: {required_text}"
 
+# --- Unity needs Ubuntu's ubuntu-lock-on-suspend screensaver key --------------
+# (QEMU Unity ISO test 2026-12-01: compiz crashed in a loop with
+# "Settings schema 'org.gnome.desktop.screensaver' does not contain a key
+# named 'ubuntu-lock-on-suspend'" followed by "trap int3 ... in
+# libglib-2.0.so.0.8200.2", status=5/TRAP — the Unity lockscreen reads the
+# key with g_settings_get_boolean() during unityshell startup, and glib's
+# missing-key path is g_error(), which is fatal before any caller code runs.
+# The key must exist in the schema shipped in the image.)
+gds = recipe("gui", "gsettings-desktop-schemas")
+assert gds["package"]["rel"] >= 3
+assert "patches/ubuntu-lock-on-suspend.patch" in gds["assets"]["include"]
+assert "ubuntu-lock-on-suspend.patch" in gds["build"]["prepare"]
+assert "ubuntu-lock-on-suspend" in gds["build"]["install"]
+patch = ROOT / "recipes" / "gui" / "gsettings-desktop-schemas" / "patches" / "ubuntu-lock-on-suspend.patch"
+assert patch.is_file()
+patch_text = patch.read_text(encoding="utf-8")
+assert '<key name="ubuntu-lock-on-suspend" type="b">' in patch_text
+assert "<default>true</default>" in patch_text
+assert "org.gnome.desktop.screensaver.gschema.xml.in" in patch_text
+
 print("Unity integration checks passed")

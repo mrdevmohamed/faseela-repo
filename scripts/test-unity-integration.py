@@ -125,9 +125,7 @@ unity_group = next(g for g in groups if g["id"] == "unity")
 assert unity_group["mandatory"] == ["unity-desktop"]
 assert {"lightdm", "unity-greeter", "firefox"} <= set(unity_group["default"])
 # The group mirrors iso-unity's desktop applications (minus the meta package).
-# TEMPORARY DEBUG: gdb is a debug tool, not a desktop application — it is
-# re-included in iso-unity only for the one-off debug ISO (revert with flavors.toml).
-assert set(unity_flavor["include"]) - {"unity-desktop", "gdb"} <= set(unity_group["default"])
+assert set(unity_flavor["include"]) - {"unity-desktop"} <= set(unity_group["default"])
 # Every group member must be a real recipe (check-groups.py also enforces this).
 all_recipes = {p.parent.name for p in (ROOT / "recipes").glob("*/*/recipe.toml")}
 for member in unity_group["mandatory"] + unity_group["default"] + unity_group["optional"]:

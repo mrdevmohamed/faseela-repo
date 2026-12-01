@@ -190,4 +190,25 @@ assert '<key name="ubuntu-lock-on-suspend" type="b">' in patch_text
 assert "<default>true</default>" in patch_text
 assert "org.gnome.desktop.screensaver.gschema.xml.in" in patch_text
 
+# --- Unity must not segfault in the DBusProxy async callbacks -----------------
+# (QEMU Unity ISO retest 2026-12-01, run 46579571050: every compiz instance
+# died ~5 s after unityshell started with "segfault at 18 ... in
+# libsigc-2.0.so.0.0.0", status=11/SEGV, restart loop ~11 s/cycle. The fault
+# address pins the crash to a sigc::signal at offset 0x10 of a NULL object,
+# which in the bus-connection-arrival path is glib::DBusProxy::connected,
+# emitted as owner_->connected.emit() in OnProxyConnectCallback /
+# OnProxyNameOwnerChanged — the async creation callback can run after the
+# proxy was destroyed. The recipe patch guards both emit sites.)
+assert shell["package"]["rel"] >= 6
+assert "patches/dbusproxy-null-owner-guard.patch" in shell["assets"]["include"]
+assert "dbusproxy-null-owner-guard.patch" in shell["build"]["prepare"]
+dbusproxy_patch = ROOT / "recipes" / "unity" / "unity" / "patches" / "dbusproxy-null-owner-guard.patch"
+assert dbusproxy_patch.is_file()
+dbusproxy_patch_text = dbusproxy_patch.read_text(encoding="utf-8")
+assert "if (!self->owner_)" in dbusproxy_patch_text
+assert "if (!owner_)" in dbusproxy_patch_text
+assert "OnProxyConnectCallback" in dbusproxy_patch_text
+assert "OnProxyNameOwnerChanged" in dbusproxy_patch_text
+assert "UnityCore/GLibDBusProxy.cpp" in dbusproxy_patch_text
+
 print("Unity integration checks passed")

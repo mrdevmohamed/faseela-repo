@@ -36,13 +36,37 @@ class ShardedWorkflowTests(unittest.TestCase):
             self.assertLessEqual(passed, set(declared), (name, passed - set(declared)))
             self.assertLessEqual(required, passed, name)
 
-    def test_every_shard_compiles_the_pinned_nawa(self):
+    def test_every_shard_gets_the_pinned_nawa(self):
         # The rootfs nawa is the previous release's and cannot read schema-v5
-        # recipes; there is no transition package to fall back on.
-        text = yaml.dump(called)
+        # recipes; there is no transition package to fall back on. A shard
+        # compiles the pinned source on a cache miss (the build path below)
+        # and reuses the cached binary when the pin is unchanged.
+        # (Raw file text: yaml.dump folds long lines, so it can split a phrase.)
+        text = (ROOT / ".github/workflows/packages-build.yml").read_text(encoding="utf-8")
         self.assertIn("Bootstrapping the selected Nawa source", text)
         self.assertNotIn("nawa-transition", text)
         self.assertNotIn("NAWA_SELECTED", text)
+
+    def test_pinned_nawa_binary_is_cached_by_its_recipe_pin(self):
+        restore = [s for s in steps if s.get("id") == "nawa_restore"]
+        self.assertEqual(len(restore), 1)
+        self.assertTrue(str(restore[0].get("uses", "")).startswith("actions/cache/restore"))
+        self.assertIn("nawa-cache", str(restore[0]["with"]["path"]))
+        self.assertIn("recipes/base/nawa/recipe.toml", str(restore[0]["with"]["key"]))
+        self.assertIn("recipes/base/rust/recipe.toml", str(restore[0]["with"]["key"]))
+        save = [s for s in steps if s.get("name") == "Save the pinned Nawa binary to the cache"]
+        self.assertEqual(len(save), 1)
+        self.assertTrue(str(save[0].get("uses", "")).startswith("actions/cache/save"))
+        self.assertEqual(save[0]["with"]["key"], restore[0]["with"]["key"])
+        self.assertIn("prepare-root", str(save[0].get("if", "")))
+        # the save must not fail the job when several shards of one run race
+        # to store the same key
+        self.assertIs(save[0].get("continue-on-error"), True)
+        prepare = next(s for s in steps if s.get("id") == "prepare-root")
+        run = prepare["run"]
+        self.assertIn("nawa_restore", str(prepare["env"]["NAWA_CACHE_HIT"]))
+        self.assertIn("nawa.sha256", run)  # a cached binary is checksummed before use
+        self.assertIn("nawa_cache_save=true", run)  # a fresh build is staged for saving
 
     def test_every_wave_is_a_non_failfast_matrix_over_its_own_output(self):
         for number, name in enumerate(waves):

@@ -197,9 +197,23 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           sudo sysctl -w kernel.unprivileged_userns_clone=1 || true
 
+      # The pinned Nawa binary is a pure function of its recipe pin and the
+      # Rust toolchain that builds it, so it is cached under a key of exactly
+      # those two recipe files and shared by every shard of every run. In run
+      # 46712002096 compiling it from source took ~97 s of this step's ~100 s.
+      - name: Restore the pinned Nawa binary from the cache
+        id: nawa_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/nawa-cache
+          key: nawa-${{ hashFiles('recipes/base/nawa/recipe.toml', 'recipes/base/rust/recipe.toml') }}
+
       - name: Prepare the build root
+        id: prepare-root
         env:
           GH_TOKEN: ${{ github.token }}
+          NAWA_CACHE_DIR: ${{ runner.temp }}/nawa-cache
+          NAWA_CACHE_HIT: ${{ steps.nawa_restore.outputs.cache-hit }}
         run: |
           set -euo pipefail
           # network for source downloads inside the root
@@ -226,10 +240,43 @@ jobs:
           # Build the pinned Nawa client from the seed source before asking
           # any Nawa binary to parse its own multi-source / Cargo-fetch recipe.
           # Schema-v3 repo support alone does not imply recipe-schema support.
-          # Every shard compiles the same pinned Nawa: the rootfs client is the
+          # Every shard needs the same pinned Nawa: the rootfs client is the
           # previous release's and may predate the recipe and repository schemas.
           # (No transition package is involved.)
-          if true; then
+          #
+          # The binary is a pure function of the Nawa pin and the Rust toolchain
+          # that builds it, so a shard reuses the cached binary when the pin is
+          # unchanged and only compiles from source on a cache miss. A cached
+          # binary is checksummed before use; a bad checksum falls back to a
+          # rebuild, and the freshly built binary is staged for the save step.
+          use_cache=false
+          if [[ "${NAWA_CACHE_HIT:-}" == 'true' && -s "$NAWA_CACHE_DIR/nawa" ]]; then
+            if (cd "$NAWA_CACHE_DIR" && sha256sum --check --status nawa.sha256 2>/dev/null); then
+              use_cache=true
+            else
+              echo "::warning::cached Nawa binary failed its checksum; rebuilding from source"
+            fi
+          fi
+          if [[ "$use_cache" == true ]]; then
+            echo "Reusing the cached pinned Nawa binary (recipe pin unchanged)."
+            sudo install -m 0755 "$NAWA_CACHE_DIR/nawa" "$T/usr/bin/.nawa-bootstrap-new"
+            sudo bash distro/bootstrap/enter-root.sh "$T" /usr/bin/env HOME=/root PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/bash -c '
+              set -euo pipefail
+              candidate=/usr/bin/.nawa-bootstrap-new
+              [[ -x "$candidate" ]] || {
+                echo "cached Nawa binary is missing or not executable" >&2
+                exit 1
+              }
+              "$candidate" --version
+              # This loads and validates recipes/base/nawa/recipe.toml,
+              # including package.sources and [fetch.cargo], without building.
+              "$candidate" --recipes /faseela/recipes deps nawa >/dev/null
+              "$candidate" repo-create --help | grep -q -- --index-version
+              mv -f "$candidate" /usr/bin/nawa
+              /usr/bin/nawa --version
+            '
+            echo "Pinned Nawa binary reused from the cache (no rebuild)." >> "$GITHUB_STEP_SUMMARY"
+          else
             [[ "$ROOTFS_KIND" == seed ]] || {
               echo "::error::the pinned Nawa is compiled in every shard, which requires the seed rootfs (Rust/Cargo)"
               exit 1
@@ -297,6 +344,11 @@ jobs:
                 /usr/bin/nawa --version
               '
             echo "Pinned Nawa source compiled with seed Rust and installed before package builds." >> "$GITHUB_STEP_SUMMARY"
+            # Stage the fresh binary (+ checksum) for the save step below.
+            mkdir -p "$NAWA_CACHE_DIR"
+            sudo install -m 0755 "$T/usr/bin/nawa" "$NAWA_CACHE_DIR/nawa"
+            (cd "$NAWA_CACHE_DIR" && sha256sum nawa > nawa.sha256)
+            echo "nawa_cache_save=true" >> "$GITHUB_OUTPUT"
           fi
 
       # Keep one small metadata request; archive bytes are fetched from the
@@ -642,6 +694,17 @@ jobs:
         with:
           path: ${{ runner.temp }}/toolchain-cache
           key: ${{ steps.tc_key.outputs.key }}
+
+      # Every shard that compiled Nawa from source saves the binary so the
+      # next run (any shard, any branch) reuses it. Several shards of one run
+      # miss at once and race to save the same key; the losers only warn.
+      - name: Save the pinned Nawa binary to the cache
+        if: ${{ always() && steps.prepare-root.outputs.nawa_cache_save == 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/nawa-cache
+          key: nawa-${{ hashFiles('recipes/base/nawa/recipe.toml', 'recipes/base/rust/recipe.toml') }}
 
       # Every shard uploads what it built itself (archives newer than the start of
       # the run, even when a later package failed) as its own artifact; the next

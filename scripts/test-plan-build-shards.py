@@ -30,8 +30,8 @@ def shards(result):
 class PlanTests(unittest.TestCase):
     def test_dependency_is_never_in_a_later_wave_than_its_dependent(self):
         chain = [recipe(f"p{i}", build=[f"p{i-1}"] if i else []) for i in range(10)]
-        result = planner.plan(make(*chain), [r["name"] for r in chain], [], set(), set(), {}, max_waves=4, max_levels=2) \
-            if False else planner.plan(make(*chain), [r["name"] for r in chain], [], set(), set(), {}, max_waves=4)
+        result = planner.plan(make(*chain), [r["name"] for r in chain], [], set(), set(), {"p0": 55}, max_waves=4, max_levels=2) \
+            if False else planner.plan(make(*chain), [r["name"] for r in chain], [], set(), set(), {"p0": 55}, max_waves=4)
         wave_of = {n: s["wave"] for s in shards(result) for n in s["pkgs"].split()}
         for i in range(1, 10):
             self.assertGreaterEqual(wave_of[f"p{i}"], wave_of[f"p{i-1}"])
@@ -79,7 +79,8 @@ class PlanTests(unittest.TestCase):
 
     def test_waits_lists_selected_dependencies_of_earlier_waves(self):
         chain = [recipe(f"p{i}", build=[f"p{i-1}"] if i else []) for i in range(8)]
-        result = planner.plan(make(*chain), [r["name"] for r in chain], [], set(), set(), {}, max_waves=4)
+        # keep the total above the small-build threshold so the chain is not collapsed
+        result = planner.plan(make(*chain), [r["name"] for r in chain], [], set(), set(), {"p0": 60}, max_waves=4)
         last = shards(result)[-1]
         self.assertIn("p0", last["waits"].split())
 
@@ -110,6 +111,70 @@ class PlanTests(unittest.TestCase):
         for name, rec in recipes.items():
             for dep in planner.closure(recipes, {name}):
                 self.assertTrue(wave[dep] < wave[name] or owner[dep] == owner[name], (dep, name))
+
+
+class SmallBuildTests(unittest.TestCase):
+    def test_small_todo_collapses_to_one_wave_one_shard(self):
+        chain = [recipe(f"p{i}", build=[f"p{i-1}"] if i else []) for i in range(6)]
+        result = planner.plan(make(*chain), [r["name"] for r in chain], [], set(), set(), {}, max_waves=8)
+        self.assertEqual(len(result["waves"]), 1)
+        (shard,) = shards(result)
+        self.assertEqual(shard["id"], "w1s1")
+        self.assertEqual(shard["pkgs"], "p0 p1 p2 p3 p4 p5")
+        # no earlier wave builds a selected dependency of this shard
+        self.assertEqual(shard["waits"], "")
+        # needs is the dependency closure minus the shard's own packages:
+        # it builds those itself and must not download them
+        self.assertEqual(shard["needs"], "")
+        self.assertEqual(shard["est_min"], round(6 * planner.DEFAULT_MINUTES + planner.SETUP_MINUTES))
+
+    def test_collapsed_shard_needs_the_full_closure_of_unselected_dependencies(self):
+        recipes = make(recipe("base"), recipe("mid", build=["base"]), recipe("top", run=["mid"]))
+        result = planner.plan(recipes, ["mid", "top"], [], {"mid-1.0-1"}, set(), {})
+        (shard,) = shards(result)
+        self.assertEqual(len(result["waves"]), 1)
+        self.assertEqual(shard["pkgs"], "top")
+        self.assertEqual(shard["needs"].split(), ["base", "mid"])
+        self.assertEqual(shard["waits"], "")
+
+    def test_collapsed_plan_still_plans_every_todo_package_exactly_once(self):
+        items = [recipe(f"p{i}", build=[f"p{j}" for j in range(i) if (i + j) % 3 == 0]) for i in range(60)]
+        recipes = make(*items)
+        result = planner.plan(recipes, list(recipes), [], set(), set(), {}, max_waves=8, shard_minutes=5)
+        planned = [n for s in shards(result) for n in s["pkgs"].split()]
+        self.assertEqual(len(result["waves"]), 1)
+        self.assertEqual(sorted(planned), sorted(recipes))
+        self.assertEqual(len(planned), len(set(planned)))
+
+    def test_large_todo_keeps_multiple_waves(self):
+        chain = [recipe(f"p{i}", build=[f"p{i-1}"] if i else []) for i in range(6)]
+        result = planner.plan(make(*chain), [r["name"] for r in chain], [], set(), set(), {"p0": 100}, max_waves=8)
+        self.assertGreater(len(result["waves"]), 1)
+
+    def test_collapse_boundary_is_the_cost_model_threshold(self):
+        chain = [recipe(f"p{i}", build=[f"p{i-1}"] if i else []) for i in range(4)]
+        names = [r["name"] for r in chain]
+        under = planner.plan(make(*chain), names, [], set(), set(),
+                             {n: 12.9 for n in names}, max_waves=8)
+        self.assertEqual(len(under["waves"]), 1)  # 4*12.9 + 8 = 59.6 < 60
+        over = planner.plan(make(*chain), names, [], set(), set(),
+                            {n: 13.0 for n in names}, max_waves=8)
+        self.assertGreater(len(over["waves"]), 1)  # 4*13 + 8 = 60, not < 60
+
+    def test_collapsed_plan_emits_one_wave_and_empty_later_waves(self):
+        recipes = make(recipe("a"), recipe("b", build=["a"]))
+        result = planner.plan(recipes, ["a", "b"], [], set(), set(), {})
+        with tempfile.TemporaryDirectory() as tmp:
+            plan_file = Path(tmp) / "plan.json"
+            out = Path(tmp) / "out"
+            plan_file.write_text(json.dumps(result), encoding="utf-8")
+            self.assertEqual(planner.main(["emit", "--plan", str(plan_file), "--github-output", str(out)]), 0)
+            values = dict(line.split("=", 1) for line in out.read_text().splitlines())
+        self.assertEqual(values["wave1_count"], "1")
+        self.assertEqual(len(json.loads(values["wave1"])["include"]), 1)
+        for number in range(2, planner.MAX_WAVES + 1):
+            self.assertEqual(values[f"wave{number}_count"], "0")
+            self.assertEqual(json.loads(values[f"wave{number}"])["include"], [])
 
 
 class ShallowWaveTests(unittest.TestCase):

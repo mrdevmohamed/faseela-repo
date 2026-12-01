@@ -9,6 +9,11 @@ turns the selected package list into
     wave 1.. packages cut at dependency-level boundaries; the packages of one
              wave are split into shards that GitHub runs in parallel
 
+  When the whole todo is small (build minutes + one setup under
+  SMALL_BUILD_MINUTES), the split buys nothing and costs a setup per shard
+  plus inter-wave waiting, so the plan collapses to one wave with one shard;
+  the shard still builds in dependency order (see `runnable`).
+
 Rules that keep the result correct, not merely fast:
 
   * a package is only in a wave after every selected package it depends on
@@ -43,6 +48,14 @@ from pathlib import Path
 MAX_WAVES = 8
 DEFAULT_MINUTES = 0.4
 SETUP_MINUTES = 8.0  # rootfs download + build root preparation of every shard
+# When the whole todo fits in about an hour (build minutes + one setup),
+# splitting it into waves only pays the fixed setup once per shard and adds
+# inter-wave artifact passing for no parallelism gain: every shard of a wave
+# repeats the ~8 min setup, and later waves wait on earlier ones. One wave
+# with one shard is then faster, and still correct: the shard's build orders
+# packages by dependencies internally (see `runnable`), so the wave split is
+# a scheduling aid, not a correctness requirement.
+SMALL_BUILD_MINUTES = 60.0
 
 
 class PlanError(Exception):
@@ -216,28 +229,42 @@ def plan(
 
     cost = {n: float(minutes.get(n, DEFAULT_MINUTES)) for n in todo}
     todo_deps_cache = {n: closure(recipes, {n}) & todo for n in todo}
-    by_level: dict[int, list[str]] = defaultdict(list)
-    for name, level in levels(todo, todo_deps_cache).items():
-        by_level[level].append(name)
-    waves = split_waves(by_level, cost, max_waves) if todo else []
-
-    out_waves: list[list[dict]] = []
-    for number, wave in enumerate(waves, start=1):
-        shards = []
-        for index, names in enumerate(pack(components(wave, recipes), cost, shard_minutes, max_shards), start=1):
-            members = set(names)
-            needs = sorted(closure(recipes, members))
-            waits = sorted(set().union(*(todo_deps_cache[n] for n in names)) - members)
-            shards.append({
-                "id": f"w{number}s{index}",
-                "wave": number,
-                "pkgs": " ".join(names),
-                "count": len(names),
-                "est_min": round(sum(cost[n] for n in names) + SETUP_MINUTES),
-                "needs": " ".join(needs),
-                "waits": " ".join(waits),
-            })
-        out_waves.append(shards)
+    # Small todo: one wave, one shard. Everything still builds in dependency
+    # order inside the shard, and `waits` stays empty because no earlier wave
+    # builds a selected dependency of this one.
+    if todo and sum(cost.values()) + SETUP_MINUTES < SMALL_BUILD_MINUTES:
+        names = sorted(todo)
+        out_waves = [[{
+            "id": "w1s1",
+            "wave": 1,
+            "pkgs": " ".join(names),
+            "count": len(names),
+            "est_min": round(sum(cost.values()) + SETUP_MINUTES),
+            "needs": " ".join(sorted(closure(recipes, set(names)))),
+            "waits": "",
+        }]]
+    else:
+        by_level: dict[int, list[str]] = defaultdict(list)
+        for name, level in levels(todo, todo_deps_cache).items():
+            by_level[level].append(name)
+        waves = split_waves(by_level, cost, max_waves) if todo else []
+        out_waves = []
+        for number, wave in enumerate(waves, start=1):
+            shards = []
+            for index, names in enumerate(pack(components(wave, recipes), cost, shard_minutes, max_shards), start=1):
+                members = set(names)
+                needs = sorted(closure(recipes, members))
+                waits = sorted(set().union(*(todo_deps_cache[n] for n in names)) - members)
+                shards.append({
+                    "id": f"w{number}s{index}",
+                    "wave": number,
+                    "pkgs": " ".join(names),
+                    "count": len(names),
+                    "est_min": round(sum(cost[n] for n in names) + SETUP_MINUTES),
+                    "needs": " ".join(needs),
+                    "waits": " ".join(waits),
+                })
+            out_waves.append(shards)
 
     # Bootstrap takes about an hour: when the repository already publishes the
     # archive of every requested Toolchain package, wave 0 is not repeated

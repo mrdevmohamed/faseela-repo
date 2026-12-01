@@ -51,6 +51,9 @@ class Flavors(unittest.TestCase):
             extends = ["min"]
             include = ["@gui"]
             exclude = ["vim"]
+            [flavor.big-plus-vim]
+            extends = ["big"]
+            include = ["vim"]
         """))
         self.flavors = flavor.load_flavors(d / "f.toml")
 
@@ -71,6 +74,12 @@ class Flavors(unittest.TestCase):
 
     def test_extends_include_exclude(self):
         self.assertEqual(self.r("big"), ["nawa", "libc", "sway"])
+
+    def test_explicit_include_overrides_inherited_exclude(self):
+        # big excludes vim (inherited from min's include); re-including it
+        # in a child flavor wins over the inherited exclude.
+        self.assertNotIn("vim", self.r("big"))
+        self.assertIn("vim", self.r("big-plus-vim"))
 
     def test_unknown_things_are_errors(self):
         for bad in ({"include": ["nope"]}, {"include": ["@nope"]}, {"extends": ["nope"]},
@@ -117,7 +126,11 @@ class RealTree(unittest.TestCase):
         heavy = {"base-devel", "rust", "binutils", "make", "linux-headers", "cmake", "meson",
                  "ninja", "autoconf", "automake", "libtool", "gdb", "valgrind"}
         for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-unity"):
-            self.assertFalse(heavy & set(got[n]), f"{n}: {sorted(heavy & set(got[n]))}")
+            # TEMPORARY DEBUG: gdb is re-included in iso-unity only for the
+            # one-off debug ISO (revert this exception with flavors.toml).
+            forbidden = heavy - ({"gdb"} if n == "iso-unity" else set())
+            self.assertFalse(forbidden & set(got[n]), f"{n}: {sorted(forbidden & set(got[n]))}")
+        self.assertIn("gdb", got["iso-unity"])  # TEMPORARY DEBUG, see above
         # ... but what installed packages load at run time must stay.
         for n in ("iso-nogui", "iso-xfce"):
             self.assertTrue({"gcc", "perl", "python", "pkgconf"} <= set(got[n]), n)

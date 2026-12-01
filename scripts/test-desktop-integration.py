@@ -1175,7 +1175,6 @@ _check_gschema_override("cinnamon", "cinnamon-desktop-session", 4,
                             "cursor-theme='Adwaita'",
                             "[org.cinnamon.desktop.background]",
                             "picture-uri='file:///usr/share/backgrounds/faseela/default.png'",
-                            "picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'",
                         ))
 cinnamon_session = recipe("cinnamon", "cinnamon-desktop-session")
 assert "adwaita-icon-theme" in cinnamon_session["depends"]["run"], (
@@ -1188,9 +1187,10 @@ _check_gschema_override("mate", "mate-session", 4,
                             "[org.mate.interface]",
                             "gtk-theme='Faseela-Dark'",
                             "icon-theme='Adwaita'",
-                            "cursor-theme='Adwaita'",
                             "[org.mate.background]",
                             "picture-filename='/usr/share/backgrounds/faseela/default.png'",
+                            "[org.mate.peripherals-mouse]",
+                            "cursor-theme='Adwaita'",
                         ))
 mate_session = recipe("mate", "mate-session")
 assert "adwaita-icon-theme" in mate_session["depends"]["run"], (

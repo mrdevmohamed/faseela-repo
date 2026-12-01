@@ -7,7 +7,7 @@
 [package]
 name = "mate-session"
 version = "0.1"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "MATE 1.28 X11 session integration and core desktop components"
@@ -21,9 +21,10 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 # icon-theme `menta`, neither of which exists in the tree, and the theme
 # was not even in the iso-mate closure — the desktop shipped no real icon
 # theme at all (only the hicolor fallback) and no Adwaita cursor either.
-# Adwaita is the stage-1 icon/cursor default until Papirus lands (stage 2).
+# Adwaita stays installed as a fallback theme; the default is now
+# Papirus-Dark (stage 2).
 build = []
-run = ["marco", "mate-session-manager", "mate-settings-daemon", "mate-desktop", "mate-menus", "caja", "mate-terminal", "engrampa", "mate-screensaver", "mate-power-manager", "mate-panel", "mate-control-center", "atril", "eom", "pluma", "mate-media", "mate-system-monitor", "mate-polkit", "polkit", "network-manager", "network-manager-applet", "bluez", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-branding", "faseela-themes", "adwaita-icon-theme", "audio-session", "xorg-server", "xf86-input-libinput", "xkeyboard-config", "xkbcomp", "xorg-setxkbmap", "mesa", "dejavu-fonts", "noto-fonts", "noto-fonts-arabic"]
+run = ["marco", "mate-session-manager", "mate-settings-daemon", "mate-desktop", "mate-menus", "caja", "mate-terminal", "engrampa", "mate-screensaver", "mate-power-manager", "mate-panel", "mate-control-center", "atril", "eom", "pluma", "mate-media", "mate-system-monitor", "mate-polkit", "polkit", "network-manager", "network-manager-applet", "bluez", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-branding", "faseela-themes", "papirus-icon-theme", "adwaita-icon-theme", "audio-session", "xorg-server", "xf86-input-libinput", "xkeyboard-config", "xkbcomp", "xorg-setxkbmap", "mesa", "dejavu-fonts", "noto-fonts", "noto-fonts-arabic"]
 
 [capabilities]
 provides = []
@@ -99,7 +100,7 @@ install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
 cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override <<'GSCHEMA'
 [org.mate.interface]
 gtk-theme='Faseela-Dark'
-icon-theme='Adwaita'
+icon-theme='Papirus-Dark'
 [org.mate.background]
 picture-filename='/usr/share/backgrounds/faseela/default.png'
 [org.mate.peripherals-mouse]
@@ -107,6 +108,7 @@ cursor-theme='Adwaita'
 GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
+grep -Fqx "icon-theme='Papirus-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
 grep -Fqx "picture-filename='/usr/share/backgrounds/faseela/default.png'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
 '''
 

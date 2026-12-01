@@ -5,7 +5,7 @@
 [package]
 name = "lightdm-gtk-greeter"
 version = "2.0.9"
-rel = 7
+rel = 8
 arch = ["x86_64"]
 summary = "LightDM GTK+ greeter (login screen for LightDM)"
 license = ["GPL-2.0-or-later"]
@@ -21,8 +21,9 @@ strip_components = 1
 build = ["pkgconf", "lightdm", "gtk3", "libxklavier", "libX11", "glib", "xfce4-dev-tools"]
 # faseela-themes: the greeter config below names Faseela-Dark, so the
 # theme must be installed with the greeter (the session packages pull it
-# in too, but the greeter is usable on its own).
-run = ["faseela-branding", "faseela-themes", "lightdm", "gtk3", "libxklavier", "libX11", "glib", "hicolor-icon-theme", "dejavu-fonts"]
+# in too, but the greeter is usable on its own). papirus-icon-theme: the
+# config names Papirus-Dark for the same reason.
+run = ["faseela-branding", "faseela-themes", "papirus-icon-theme", "lightdm", "gtk3", "libxklavier", "libX11", "glib", "hicolor-icon-theme", "dejavu-fonts"]
 
 [capabilities]
 provides = []
@@ -44,13 +45,13 @@ cat > %{pkgdir}/etc/lightdm/lightdm-gtk-greeter.conf.d/50-faseela.conf <<'GREETE
 [greeter]
 background=/usr/share/backgrounds/faseela/default.png
 theme-name=Faseela-Dark
-icon-theme-name=Adwaita
+icon-theme-name=Papirus-Dark
 cursor-theme-name=Adwaita
 default-user-image=#faseela
 GREETER
 chmod 644 %{pkgdir}/etc/lightdm/lightdm-gtk-greeter.conf.d/50-faseela.conf
 grep -Fqx 'theme-name=Faseela-Dark' %{pkgdir}/etc/lightdm/lightdm-gtk-greeter.conf.d/50-faseela.conf
-grep -Fqx 'icon-theme-name=Adwaita' %{pkgdir}/etc/lightdm/lightdm-gtk-greeter.conf.d/50-faseela.conf
+grep -Fqx 'icon-theme-name=Papirus-Dark' %{pkgdir}/etc/lightdm/lightdm-gtk-greeter.conf.d/50-faseela.conf
 # The greeter-session fragment lives HERE, not in the lightdm package: a
 # fragment in /etc/lightdm/lightdm.conf.d overrides unity-greeter's
 # /usr/share/lightdm/lightdm.conf.d/50-unity-greeter.conf, so if lightdm

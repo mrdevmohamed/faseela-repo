@@ -241,12 +241,13 @@ assert "fm = GnomeFileManager::Get();" in fm_patch_text
 # lapis wallpaper, plus the faseela-themes package itself. The hook
 # compiles the schemas so the override takes effect at install time.
 unity_desktop = recipe("unity", "unity-desktop")
-assert unity_desktop["package"]["rel"] >= 4, "Bump unity-desktop rel for the Faseela theme defaults"
+assert unity_desktop["package"]["rel"] >= 5, "Bump unity-desktop rel for the Papirus-Dark icon default"
 assert "faseela-themes" in unity_desktop["depends"]["run"]
+assert "papirus-icon-theme" in unity_desktop["depends"]["run"]
 unity_desktop_install = unity_desktop["build"]["install"]
 assert "90-faseela-unity.gschema.override" in unity_desktop_install
 assert "gtk-theme='Faseela-Dark'" in unity_desktop_install
-assert "icon-theme='Adwaita'" in unity_desktop_install
+assert "icon-theme='Papirus-Dark'" in unity_desktop_install
 assert "cursor-theme='Adwaita'" in unity_desktop_install
 assert "picture-uri='file:///usr/share/backgrounds/faseela/default.png'" in unity_desktop_install
 assert "picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'" in unity_desktop_install

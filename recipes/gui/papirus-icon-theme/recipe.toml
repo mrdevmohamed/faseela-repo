@@ -1,0 +1,107 @@
+# gui recipe: papirus-icon-theme — Papirus icon theme (base + Dark + Light).
+# Papirus 20260801, GPL-3.0. Makefile install, no compilation: `make
+# install` copies the three theme dirs to /usr/share/icons. Installed
+# size measured locally from the 20260801 tarball: Papirus 109.7 MB of
+# files (213 MB block usage), Papirus-Dark 3.5 MB, Papirus-Light 4.8 MB —
+# ~118 MB of files in total (~244 MB block usage on a 4K-block fs; the
+# squashfs-compressed ISO delta will be smaller, SVG text compresses
+# well). Papirus-Dark/Light are sparse by design: their large size dirs
+# are symlinks into ../Papirus, and they only override the panel/status
+# icons that must be light on a dark panel (Papirus-Dark) or dark on a
+# light panel (Papirus-Light) — so all three must ship together in the
+# one package, and the recolor below must run on the real files only
+# (find -type f does not follow the symlinked dirs, so nothing is
+# processed twice).
+#
+# Gold folders: Papirus folders are two-tone blue by default — front
+# #5294e2, back/tab #4877b1 (22x22 and up; the 16x16 glyphs use
+# currentColor and adapt to the UI text color, so they are left alone).
+# The prepare step recolors the folder icons to the Faseela palette
+# (front gold #EBC156, back gold deep #D9A21B) with a sed scoped to
+# folder SVGs only — the same mechanism the papirus-folders tool uses,
+# without adding the tool. The sed must NOT touch non-folder blue icons
+# (e.g. system-file-manager.svg), so it is scoped to folder*.svg and
+# guarded both ways below.
+[package]
+name = "papirus-icon-theme"
+version = "20260801"
+rel = 2
+arch = ["x86_64"]
+summary = "Papirus icon theme (base + Dark + Light) with gold folders"
+license = ["GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "papirus-icon-theme"
+url = "https://github.com/PapirusDevelopmentTeam/papirus-icon-theme/archive/refs/tags/20260801.tar.gz"
+sha256 = "646f622e9e7e9e65eef9d0ab58999d4920ddb33d98e6a75232627cfe3bd508f9"
+strip_components = 1
+
+[depends]
+# librsvg: Papirus is all SVG — without the librsvg pixbuf loader the
+# icons render nothing in GTK apps (the loader is enabled in the
+# librsvg recipe). gtk3: gtk-update-icon-cache for the post_install
+# hook below.
+build = []
+run = ["librsvg", "gtk3"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+prepare = '''# Faseela gold folders: recolor the two-tone blue folder icons
+# (front #5294e2 -> gold #EBC156, back #4877b1 -> gold deep #D9A21B)
+# in every folder SVG of all three variants. Scoped to folder*.svg
+# only — blue app icons (e.g. system-file-manager.svg) keep their blue.
+find Papirus Papirus-Dark Papirus-Light -type f -path '*/places/folder*.svg' \
+    -exec sed -i 's/#5294e2/#EBC156/g; s/#4877b1/#D9A21B/g' {} +
+# Build-time guards: no folder icon may still carry Papirus blue, the
+# gold must be in the default folder, and non-folder blue icons must be
+# untouched.
+if grep -rq '#5294e2' --include='folder*.svg' Papirus Papirus-Dark Papirus-Light; then
+    echo "papirus-icon-theme: Papirus blue #5294e2 survived the folder recolor" >&2
+    exit 1
+fi
+if grep -rq '#4877b1' --include='folder*.svg' Papirus Papirus-Dark Papirus-Light; then
+    echo "papirus-icon-theme: Papirus blue #4877b1 survived the folder recolor" >&2
+    exit 1
+fi
+grep -Fq '#EBC156' Papirus/48x48/places/folder.svg
+grep -Fq '#D9A21B' Papirus/48x48/places/folder.svg
+grep -Fq '#5294e2' Papirus/48x48/apps/system-file-manager.svg
+'''
+compile = "true"
+install = '''# Plain Makefile install (DESTDIR skips the upstream
+# gtk-update-icon-cache step — the post_install hook does it on the
+# target instead, where the tool is guaranteed present via the gtk3
+# run dep). All three variants install: the Dark/Light size dirs are
+# symlinks into ../Papirus and must survive as symlinks.
+make install DESTDIR=%{pkgdir} PREFIX=/usr
+# Build-time guards: all three theme indexes exist, the default folder
+# is gold, and the Dark variant's symlinked size dirs survived.
+test -f %{pkgdir}/usr/share/icons/Papirus/index.theme
+test -f %{pkgdir}/usr/share/icons/Papirus-Dark/index.theme
+test -f %{pkgdir}/usr/share/icons/Papirus-Light/index.theme
+grep -Fq '#EBC156' %{pkgdir}/usr/share/icons/Papirus/48x48/places/folder.svg
+test -L %{pkgdir}/usr/share/icons/Papirus-Dark/48x48
+test -L %{pkgdir}/usr/share/icons/Papirus-Light/48x48
+'''
+
+[hooks]
+post_install = '''
+set -eu
+# Refresh the icon caches so GTK does not have to scan ~100k files on
+# first use. The cache is only an optimization — GTK falls back to
+# directory scanning without it — so never fail the install on it.
+# gtk-update-icon-cache comes from gtk3 (a run dep of this package).
+for theme_dir in /usr/share/icons/Papirus /usr/share/icons/Papirus-Dark /usr/share/icons/Papirus-Light; do
+    if [ -s "$theme_dir/index.theme" ]; then
+        gtk-update-icon-cache --force "$theme_dir" 2>/dev/null || true
+    fi
+done
+'''

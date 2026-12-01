@@ -1,10 +1,14 @@
 # gui recipe: UPower — D-Bus system service for power-device information.
 # UPower is activated on demand by the system D-Bus; systemd supervises dbus-system,
 # not a second always-running UPower service. Systemd unit installation is disabled.
+# GObject introspection IS enabled: the Cinnamon shell's calendar + power
+# applets require the UPowerGlib namespace via GI at runtime (QEMU Cinnamon
+# ISO retest 2026-12-01: "Typelib file for namespace 'UPowerGlib' (any
+# version) not found"), so the package must ship UPowerGlib-1.0.gir/.typelib.
 [package]
 name = "upower"
 version = "1.91.5"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Power-device enumeration and statistics service"
 license = ["GPL-2.0-or-later"]
@@ -17,8 +21,8 @@ sha256 = "c465a1c7fc05d00ac2bc7321c19b9b7e479410d8392bd7eb3e714275729629fd"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "glib", "libgudev", "libusb", "polkit"]
-run = ["dbus-system", "glib", "libgudev", "libusb", "polkit"]
+build = ["meson", "ninja", "pkgconf", "glib", "libgudev", "libusb", "polkit", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["dbus-system", "glib", "libgudev", "libusb", "polkit", "glib-gir"]
 
 [capabilities]
 provides = []
@@ -29,7 +33,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release -D gtk-doc=false -D man=false -D systemdsystemunitdir=no -D udevrulesdir=/usr/lib/udev/rules.d"
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release -D gtk-doc=false -D man=false -D systemdsystemunitdir=no -D udevrulesdir=/usr/lib/udev/rules.d -D introspection=enabled"
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build
@@ -43,6 +47,10 @@ test -s "$DBUS_SERVICE"
 test -s "$DBUS_POLICY"
 grep -Fq 'Name=org.freedesktop.UPower' "$DBUS_SERVICE"
 grep -Fq 'Exec=/usr/libexec/upowerd' "$DBUS_SERVICE"
+# The UPowerGlib typelib is the reason introspection is on (Cinnamon shell's
+# calendar + power applets need it).
+test -e %{pkgdir}/usr/share/gir-1.0/UPowerGlib-1.0.gir
+test -e %{pkgdir}/usr/lib/girepository-1.0/UPowerGlib-1.0.typelib
 '''
 
 [hooks]

@@ -13,7 +13,7 @@
 [package]
 name = "cinnamon"
 version = "6.6.9"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Cinnamon desktop environment (shell and settings)"
 license = ["GPL-2.0-or-later"]
@@ -37,7 +37,12 @@ build = ["meson", "ninja", "pkgconf", "gettext", "cjs", "muffin", "cinnamon-desk
 # ibus: the shell's js/ui/keyboardManager.js requires the IBus namespace via
 # GI at startup — without the typelib the shell dies with "Typelib file for
 # namespace 'IBus' (any version) not found" (same test).
-run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core", "setproctitle", "psutil", "ibus"]
+# upower + libnma: the shell's calendar + power applets require the
+# UPowerGlib namespace and the network applet requires the NMA namespace via
+# GI at runtime — without the typelibs the applets fail to import and the
+# shell shows a startup-problems dialog (QEMU Cinnamon ISO retest
+# 2026-12-01, run 46579571050).
+run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core", "setproctitle", "psutil", "ibus", "upower", "libnma"]
 
 [capabilities]
 provides = []

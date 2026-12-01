@@ -100,9 +100,10 @@ cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override <<'G
 [org.mate.interface]
 gtk-theme='Faseela-Dark'
 icon-theme='Adwaita'
-cursor-theme='Adwaita'
 [org.mate.background]
 picture-filename='/usr/share/backgrounds/faseela/default.png'
+[org.mate.peripherals-mouse]
+cursor-theme='Adwaita'
 GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override

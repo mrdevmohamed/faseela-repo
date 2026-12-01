@@ -30,10 +30,24 @@
 # it); owner_ then reads as NULL. The guard drops the result when there is
 # nobody left to notify. If the retest still crashes, the next step is a
 # debug ISO with gdb to capture the backtrace and identify the proxy.
+# filemanager-unknown-handler-fallback: fallback in
+# unity-shared/FileManager.cpp — the gdb backtrace (QEMU Unity ISO debug
+# run 2026-12-01, run 46621926705) PROVED the crash is NOT the DBusProxy
+# emit #261 guarded: it is sigc::signal_base::connect() in the
+# StorageLauncherIcon constructor, on the locations_changed signal at
+# offset 0x10 of a null FileManager. FileManager::GetDefault() returns a
+# FileManager only when the default handler for inode/directory is
+# Nautilus or Nemo (or when there is no default at all); Faseela's Unity
+# flavor ships Thunar as the only file manager, so GetDefault() returned
+# null on every boot and compiz died the first time the launcher
+# enumerated a volume. The patch falls back to GnomeFileManager::Get()
+# for any other handler — its Open() is fully generic
+# (g_app_info_launch_default_for_uri), so device icons open in Thunar.
+# Not fixed by shipping Nautilus/Nemo (minimal-path rule).
 [package]
 name = "unity"
 version = "7.7.1"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 summary = "Unity 7 desktop shell"
 license = ["GPL-3.0-only", "LGPL-3.0-only"]
@@ -58,7 +72,7 @@ conflicts = []
 replaces = []
 
 [assets]
-include = ["patches/no-geis-no-appstream.patch", "patches/dbusproxy-null-owner-guard.patch"]
+include = ["patches/no-geis-no-appstream.patch", "patches/dbusproxy-null-owner-guard.patch", "patches/filemanager-unknown-handler-fallback.patch"]
 
 [hooks]
 post_install = "glib-compile-schemas /usr/share/glib-2.0/schemas"
@@ -68,6 +82,11 @@ post_remove = "glib-compile-schemas /usr/share/glib-2.0/schemas"
 prepare = '''set -eu
 patch -p1 < %{assetsdir}/patches/no-geis-no-appstream.patch
 patch -p1 < %{assetsdir}/patches/dbusproxy-null-owner-guard.patch
+patch -p1 < %{assetsdir}/patches/filemanager-unknown-handler-fallback.patch
+# Build-time guard: the FileManager fallback for unknown default handlers
+# must be in the patched source (without it GetDefault() returns null for
+# Thunar and compiz segfaults building launcher device icons).
+grep -Fq 'Faseela: the default handler may be neither Nautilus nor Nemo' unity-shared/FileManager.cpp
 '''
 # Makefiles generator: Ninja cannot lex the pre-distcheck custom target.
 configure = '''MP=$(dirname $(ls /usr/share/cmake-*/FindCompiz.cmake | head -1))

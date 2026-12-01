@@ -110,6 +110,12 @@ def _flat(flavors, name, seen=()):
             closure = "build"
     include += f.get("include", [])
     exclude += f.get("exclude", [])
+    # A flavor may deliberately re-include a package an ancestor excluded:
+    # its own explicit include wins over inherited excludes (same override
+    # rule as resolve_services for service choices). Excludes stay in force
+    # for packages pulled in only as dependencies.
+    own = {i for i in f.get("include", []) if not i.startswith("@")}
+    exclude = [e for e in exclude if e not in own]
     return include, exclude, closure
 
 

@@ -1,13 +1,16 @@
 # boot recipe: saq — initramfs generator for the installed system
 #
 # The source lives in its own repository (github.com/mrdevmohamed/saq) and is
-# pinned to a tested commit by SHA-256. The live ISO keeps its own initramfs
+# pinned to a tested commit by SHA-256.
+# c10fc48 fixes is_static_elf's ldd fallback under `set -o pipefail` (saq PR #6):
+# without it the ISO build fails at linux's post_install once binutils/readelf
+# is excluded from the ISO flavors (PR #247). The live ISO keeps its own initramfs
 # (bootstrap/initramfs.sh); saq builds disk-boot images and is called by the
 # linux package's hooks. Needs a static busybox with findfs/modprobe.
 [package]
 name = "saq"
 version = "1.2.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Initramfs generator and kernel boot-image maintenance for Faseela"
 license = ["GPL-2.0"]
@@ -15,8 +18,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "saq"
-url = "https://github.com/mrdevmohamed/saq/archive/9103517acdfa9755b4d45733c680530d4a88db43.tar.gz"
-sha256 = "5621395645ac95888e324d9798596bc92801a7c9a4fa26a81f9acef37ac49826"
+url = "https://github.com/mrdevmohamed/saq/archive/c10fc48821f6088ab229a4e032752fd3adebd372.tar.gz"
+sha256 = "3e478dcbecdf4965d0f002222abbeeab6b37c44af086f51e98b0e051ec68d96c"
 strip_components = 1
 
 [depends]

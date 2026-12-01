@@ -31,7 +31,7 @@ dir = "."
 
 [build]
 # -Dpixbuf-loader=enabled: build the gdk-pixbuf SVG loader
-# (libpixbufloader-svg.so). gdk-pixbuf is built PNG+JPEG only and this
+# (libpixbufloader_svg.so). gdk-pixbuf is built PNG+JPEG only and this
 # loader was disabled, so NO SVG icon theme (Papirus, Yaru, Numix) could
 # render in GTK apps — every SVG icon came out blank. Enabling the loader
 # is a small diff with a wide blast radius (every GTK app can now load
@@ -42,7 +42,7 @@ compile = "ninja -C build"
 install = '''DESTDIR=%{pkgdir} meson install -C build
 # Build-time guard: the pixbuf loader must have been built and installed —
 # without it Papirus SVGs render nothing in GTK apps.
-test -n "$(find %{pkgdir}/usr/lib/gdk-pixbuf-2.0 -name 'libpixbufloader-svg.so' -print -quit)"
+test -n "$(find %{pkgdir}/usr/lib/gdk-pixbuf-2.0 -name 'libpixbufloader_svg.so' -print -quit)"
 '''
 
 [hooks]

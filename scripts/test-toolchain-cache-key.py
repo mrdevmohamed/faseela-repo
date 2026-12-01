@@ -83,7 +83,14 @@ class WorkflowWiringTests(unittest.TestCase):
             "name: Build this shard (Bootstrap Toolchain targets in wave 0, packages otherwise)",
             "uses: actions/cache/save@v4",
         ]
-        positions = [self.wf.index(item) for item in order]
+        # The workflow has a second restore/save pair (pinned Nawa binary,
+        # earlier in the file), so search the Toolchain pair from its key step.
+        start = self.wf.index(order[0])
+        positions = [start]
+        cursor = start
+        for item in order[1:]:
+            cursor = self.wf.index(item, cursor)
+            positions.append(cursor)
         self.assertEqual(positions, sorted(positions))
 
     def test_full_toolchain_runs_never_use_the_cache(self):

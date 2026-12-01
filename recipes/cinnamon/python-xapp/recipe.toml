@@ -1,0 +1,52 @@
+# cinnamon recipe: python-xapp — the Python `xapp` module shared by the
+# Cinnamon ecosystem (session detection, settings widgets).
+# Required by cinnamon-screensaver: its util/utils.py does `import xapp.os`
+# (is_live_session/is_guest_session — the screensaver must not lock in live
+# or guest sessions), and without the module the screensaver dies at startup
+# with "ModuleNotFoundError: No module named 'xapp'" (QEMU Cinnamon ISO test
+# 2026-12-01).
+# Source: the module lives in its own repo, linuxmint/python3-xapp — NOT in
+# linuxmint/xapp (that repo holds the C library, schemas and status applets
+# only; there is no xapp/*.py in it) and NOT in linuxmint/xapps (libxapp
+# source; only the pygobject overrides + xapp-sn-watcher live there).
+# The repo has no numeric version tags, only per-release tags; master.mint27
+# (3.0.6, 2026-11-24) matches the 3.4.3 generation of libxapp/xapp already
+# in the tree, and the tarball is pinned by sha256.
+# Run deps: xapp/os.py imports psutil; the widgets modules import gi, so
+# pygobject is needed by the package as a whole.
+[package]
+name = "python-xapp"
+version = "3.0.6"
+rel = 2
+arch = ["x86_64"]
+summary = "Python xapp module (session detection and settings widgets) for Cinnamon"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "python-xapp"
+url = "https://github.com/linuxmint/python3-xapp/archive/refs/tags/master.mint27.tar.gz"
+sha256 = "1f0a6e200bff87efee463fc0d51d3a05a98f179f15a4dd1a8229e0f81e0f2833"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "python", "gettext"]
+run = ["python", "psutil", "pygobject"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+# The screensaver imports xapp.os; the path is version-proofed because
+# meson installs under site-packages for the repo's Python.
+test -n "$(find %{pkgdir}/usr/lib -path '*/site-packages/xapp/os.py' -print -quit)"
+'''

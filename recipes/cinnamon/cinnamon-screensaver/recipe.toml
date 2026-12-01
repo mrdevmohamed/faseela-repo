@@ -4,10 +4,14 @@
 # dependency('libxdo', required: false) + find_library fallback), so no
 # libxdo recipe is added; if the lookup ever hard-errors, it should be
 # patched out instead. Neither cinnamon-desktop nor libxapp is linked here.
+# python-xapp: util/utils.py does `import xapp.os` — without the module the
+# screensaver dies at startup with "ModuleNotFoundError: No module named
+# 'xapp'" (QEMU Cinnamon ISO test 2026-12-01). python itself is a direct
+# run dep: the screensaver entry point is a Python script.
 [package]
 name = "cinnamon-screensaver"
 version = "6.6.3"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Cinnamon screen saver and locker"
 license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
@@ -22,7 +26,7 @@ strip_components = 1
 [depends]
 # linux-pam provides libpam, used for unlocking.
 build = ["meson", "ninja", "pkgconf", "gtk3", "glib", "dbus", "libX11", "libXext", "libXrandr", "libXinerama", "linux-pam", "gobject-introspection", "glib-gir", "libxdo"]
-run = ["gtk3", "glib", "glib-gir", "dbus", "libX11", "libXext", "linux-pam", "libxdo"]
+run = ["gtk3", "glib", "glib-gir", "dbus", "libX11", "libXext", "linux-pam", "libxdo", "python", "python-xapp"]
 
 [capabilities]
 provides = []

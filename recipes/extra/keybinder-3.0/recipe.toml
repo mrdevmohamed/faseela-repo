@@ -1,8 +1,13 @@
 # extra recipe: keybinder-3.0 — global keyboard shortcut support for GTK 3/X11.
+# GObject introspection IS enabled: cinnamon-killer-daemon (shipped by the
+# cinnamon package) does gi.require_version('Keybinder', '3.0') at startup —
+# without the typelib it dies with "ValueError: Namespace Keybinder not
+# available" (QEMU Cinnamon ISO test 2026-12-01). Same treatment PR #252
+# gave ibus.
 [package]
 name = "keybinder-3.0"
 version = "0.3.2"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Library for registering global keyboard shortcuts in GTK 3 applications"
 license = ["MIT"]
@@ -15,8 +20,8 @@ sha256 = "e6e3de4e1f3b201814a956ab8f16dfc8a262db1937ff1eee4d855365398c6020"
 strip_components = 1
 
 [depends]
-build = ["pkgconf", "gtk3"]
-run = ["gtk3"]
+build = ["pkgconf", "gtk3", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["gtk3", "glib-gir"]
 
 [capabilities]
 provides = []
@@ -27,6 +32,12 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "./configure --prefix=/usr --libdir=/usr/lib --disable-gtk-doc"
+configure = "./configure --prefix=/usr --libdir=/usr/lib --disable-gtk-doc --enable-introspection=yes"
 compile = "make -j%{jobs}"
-install = "make DESTDIR=%{pkgdir} install"
+install = '''
+make DESTDIR=%{pkgdir} install
+# The Keybinder typelib is the reason introspection is on
+# (cinnamon-killer-daemon requires the Keybinder namespace via GI).
+test -e %{pkgdir}/usr/share/gir-1.0/Keybinder-3.0.gir
+test -e %{pkgdir}/usr/lib/girepository-1.0/Keybinder-3.0.typelib
+'''

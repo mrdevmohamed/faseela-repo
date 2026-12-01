@@ -82,6 +82,10 @@ grep -q 'pam_systemd.so class=user type=x11 desktop=xfce' /etc/pam.d/lightdm
 grep -q 'pam_systemd.so class=greeter type=x11 desktop=lightdm-greeter' /etc/pam.d/lightdm-greeter
 grep -q 'pam_unix.so nullok' /etc/pam.d/lightdm
 ! grep -R 'pam_elogind.so' /etc/pam.d/
+# The desktop defaults to the Faseela theme (xfce4-settings' shipped
+# xsettings.xml) and the lapis wallpaper (per-monitor, at login).
+grep -Fq 'value="Faseela-Dark"' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+test -x /usr/libexec/faseela/faseela-xfce-wallpaper
 
 # PAM shadow-password authentication requires this helper to retain SUID.
 test -f /usr/sbin/unix_chkpwd

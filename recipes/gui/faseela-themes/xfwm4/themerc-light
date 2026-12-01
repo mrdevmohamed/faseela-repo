@@ -1,0 +1,21 @@
+# Faseela-Light xfwm4 theme — sand titlebar, lapis title, gold buttons.
+# The button glyphs are generated at build time by xfwm4/gen-buttons.py.
+active_color=#EADFC8
+inactive_color=#E5DCC0
+active_text_color=#0F196C
+inactive_text_color=#5A5F7A
+title_shadow_active=false
+title_shadow_inactive=false
+title_vertical_offset_active=1
+title_vertical_offset_inactive=1
+title_horizontal_offset=4
+button_layout=O|SHMC
+button_spacing=2
+full_width_title=true
+maximized_offset=0
+shadow_delta_width=0
+shadow_delta_height=0
+shadow_delta_x=0
+shadow_delta_y=0
+shadow_opacity=0
+show_app_icon=false

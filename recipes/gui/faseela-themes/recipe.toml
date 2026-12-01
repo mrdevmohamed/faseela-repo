@@ -1,0 +1,131 @@
+# gui recipe: faseela-themes — the Faseela GTK themes (Dark + Light).
+# Adwaita 3.24.52's SCSS (from the gtk3 tarball) recolored to the approved
+# Faseela palette (BRAND.md): lapis #0F196C / lapis deep #0A1248 /
+# cream #F4EBD3 / sand #EADFC8 / gold #EBC156 / gold deep #D9A21B.
+# Only the eight base variables in _colors.scss change — everything else
+# in Adwaita is derived from them, so the whole theme follows from the one
+# patch (patches/faseela-colors.patch). The SCSS is compiled with sassc at
+# build time, using the same flags gtk's own meson build uses; before the
+# recolor, that compile was verified locally to reproduce upstream's
+# shipped gtk-contained.css byte-for-byte. The brand kit's own CSS files
+# (~/workspace/your_files/faseela-brand/gtk/) are only 67-line partial
+# snippets, so they are the design reference, not the shipped theme.
+# Also ships the metacity-1 window-border theme (MATE marco, Unity
+# gtk-window-decorator) and the xfwm4 title-bar theme (Xfce), both drawn
+# from the same palette; the xfwm4 button glyphs are generated at build
+# time by xfwm4/gen-buttons.py. No gtk-4.0 part: no gtk4/libadwaita recipe
+# exists in the tree, so no GTK4 app can run in the image (follow-up if
+# gtk4 is ever packaged). No Cinnamon shell part: Cinnamon's panel/menus
+# are styled by cinnamon.css inside the cinnamon package, not by the GTK
+# theme (follow-up if a shell recolor is wanted).
+[package]
+name = "faseela-themes"
+version = "1.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Faseela GTK themes (Dark + Light) — lapis and gold"
+license = ["LGPL-2.0-or-later", "MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gtk3"
+url = "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"
+sha256 = "80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f"
+strip_components = 1
+
+[depends]
+build = ["sassc", "python"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = [
+  "patches/faseela-colors.patch",
+  "index.theme-dark",
+  "index.theme-light",
+  "metacity-1/metacity-theme-3-dark.xml",
+  "metacity-1/metacity-theme-3-light.xml",
+  "xfwm4/themerc-dark",
+  "xfwm4/themerc-light",
+  "xfwm4/gen-buttons.py",
+]
+
+[build]
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/patches/faseela-colors.patch
+# Build-time guard: the recolor must be in the patched source.
+grep -Fq 'Faseela recolor' gtk/theme/Adwaita/_colors.scss
+grep -Fq '#EBC156' gtk/theme/Adwaita/_colors.scss
+'''
+compile = '''set -eu
+mkdir -p build
+# Same flags gtk's own meson build uses for the Adwaita theme.
+sassc -a -M -t compact gtk/theme/Adwaita/gtk-contained.scss build/faseela-light.css
+sassc -a -M -t compact gtk/theme/Adwaita/gtk-contained-dark.scss build/faseela-dark.css
+# Build-time guard: the compiled CSS must carry the Faseela palette and no
+# Adwaita blue (#3584e4, the old selection colour) may survive the recolor.
+grep -Fq '#EBC156' build/faseela-light.css
+grep -Fq '#0F196C' build/faseela-dark.css
+if grep -Fq '#3584e4' build/faseela-light.css build/faseela-dark.css; then
+    echo "faseela-themes: Adwaita blue #3584e4 survived the recolor" >&2
+    exit 1
+fi
+'''
+install = '''set -eu
+# One theme directory per variant. gtk.css is each variant's own
+# stylesheet; gtk-dark.css is the dark stylesheet in both dirs, so
+# dark-preferring apps keep the dark look even under the Light theme.
+for variant in Dark Light; do
+    lower=$(printf '%s' "$variant" | tr 'A-Z' 'a-z')
+    theme_dir="%{pkgdir}/usr/share/themes/Faseela-$variant"
+    install -d -m755 "$theme_dir/gtk-3.0"
+    install -Dm644 "build/faseela-$lower.css" "$theme_dir/gtk-3.0/gtk.css"
+    install -Dm644 build/faseela-dark.css "$theme_dir/gtk-3.0/gtk-dark.css"
+    # The compiled CSS references assets/*.svg with a *.png fallback; ship
+    # the whole assets dir (each file loads where its loader exists).
+    cp -a gtk/theme/Adwaita/assets "$theme_dir/gtk-3.0/assets"
+    install -Dm644 "%{assetsdir}/index.theme-$lower" "$theme_dir/index.theme"
+    # Window borders: metacity-1 (MATE marco, Unity gtk-window-decorator).
+    install -d -m755 "$theme_dir/metacity-1"
+    install -Dm644 "%{assetsdir}/metacity-1/metacity-theme-3-$lower.xml" \
+        "$theme_dir/metacity-1/metacity-theme-3.xml"
+    # Window borders: xfwm4 (Xfce title bars) — themerc + generated buttons.
+    install -d -m755 "$theme_dir/xfwm4"
+    install -Dm644 "%{assetsdir}/xfwm4/themerc-$lower" "$theme_dir/xfwm4/themerc"
+    case "$variant" in
+        Dark) glyph="#EBC156"; inactive="#7A82B0"; prelight="#F4EBD3"; pressed="#D9A21B" ;;
+        Light) glyph="#0F196C"; inactive="#5A5F7A"; prelight="#EBC156"; pressed="#D9A21B" ;;
+    esac
+    python3 "%{assetsdir}/xfwm4/gen-buttons.py" --out "$theme_dir/xfwm4" \
+        --glyph "$glyph" --inactive "$inactive" --prelight "$prelight" --pressed "$pressed"
+done
+# --- build-time guards ------------------------------------------------------
+# Both theme dirs, their stylesheets, borders and button sets must exist.
+for variant in Dark Light; do
+    lower=$(printf '%s' "$variant" | tr 'A-Z' 'a-z')
+    theme_dir="%{pkgdir}/usr/share/themes/Faseela-$variant"
+    test -f "$theme_dir/gtk-3.0/gtk.css"
+    test -f "$theme_dir/gtk-3.0/gtk-dark.css"
+    test -f "$theme_dir/index.theme"
+    test -f "$theme_dir/metacity-1/metacity-theme-3.xml"
+    test -f "$theme_dir/xfwm4/themerc"
+    test -f "$theme_dir/xfwm4/close-active.xpm"
+    test -f "$theme_dir/xfwm4/maximize-toggled-active.xpm"
+    grep -Fq "GtkTheme=Faseela-$variant" "$theme_dir/index.theme"
+    grep -Fq '#EBC156' "$theme_dir/gtk-3.0/gtk.css"
+    # The metacity XML must be well-formed (marco falls back silently on a
+    # broken theme, so a parse error here would ship invisible breakage).
+    python3 -c "import xml.etree.ElementTree as ET, sys; ET.parse(sys.argv[1])" \
+        "$theme_dir/metacity-1/metacity-theme-3.xml"
+done
+# The Dark stylesheet must be lapis-based and the Light one cream-based.
+grep -Fq 'theme_bg_color #0F196C' %{pkgdir}/usr/share/themes/Faseela-Dark/gtk-3.0/gtk.css
+grep -Fq 'theme_bg_color #F4EBD3' %{pkgdir}/usr/share/themes/Faseela-Light/gtk-3.0/gtk.css
+'''

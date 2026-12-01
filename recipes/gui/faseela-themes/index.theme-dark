@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Faseela-Dark
+Comment=Faseela dark theme — lapis and gold
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Faseela-Dark
+MetacityTheme=Faseela-Dark
+IconTheme=Adwaita
+CursorTheme=Adwaita
+ButtonLayout=:minimize,maximize,close

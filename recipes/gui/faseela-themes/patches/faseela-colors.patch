@@ -1,0 +1,47 @@
+--- a/gtk/theme/Adwaita/_colors.scss	2026-12-01 11:57:44.060528373 +0000
++++ b/gtk/theme/Adwaita/_colors.scss	2026-12-01 11:57:44.076634564 +0000
+@@ -1,14 +1,20 @@
++// Faseela recolor: Adwaita 3.24.52 palette replaced with the approved
++// Faseela palette (BRAND.md) — lapis #0F196C / lapis deep #0A1248 /
++// cream #F4EBD3 / sand #EADFC8 / gold #EBC156 / gold deep #D9A21B.
++// Everything else in this file is derived from the eight base
++// variables below, so the whole theme follows from this one change.
++
+ // When color definition differs for dark and light variant
+ // it gets @if ed depending on $variant
+ 
+-$base_color: if($variant == 'light', #ffffff, lighten(desaturate(#241f31, 100%), 2%));
+-$text_color: if($variant == 'light', black, white);
++$base_color: if($variant == 'light', #FFF8E6, #0A1248);
++$text_color: if($variant == 'light', #0F196C, #F4EBD3);
+ $caret_color: if($variant == 'light', lighten($text_color, 5%), darken($text_color, 3%));
+-$bg_color: if($variant == 'light', #f6f5f4, darken(desaturate(#3d3846, 100%), 4%));
+-$fg_color: if($variant == 'light', #2e3436, #eeeeec);
++$bg_color: if($variant == 'light', #F4EBD3, #0F196C);
++$fg_color: if($variant == 'light', #0F196C, #F4EBD3);
+ 
+-$selected_fg_color: #ffffff;
+-$selected_bg_color: if($variant == 'light', #3584e4, darken(#3584e4, 20%));
++$selected_fg_color: #0A1248;
++$selected_bg_color: #EBC156;
+ $selected_borders_color: if($variant== 'light', darken($selected_bg_color, 15%), darken($selected_bg_color, 30%));
+ $borders_color: if($variant == 'light', darken($bg_color, 18%), darken($bg_color, 10%));
+ $alt_borders_color: if($variant == 'light', darken($bg_color, 24%), darken($bg_color, 18%));
+@@ -17,7 +23,7 @@
+ $link_visited_color: if($variant == 'light', darken($selected_bg_color, 20%), lighten($selected_bg_color, 10%));
+ $top_hilight: $borders_edge;
+ $dark_fill: mix($borders_color, $bg_color, 50%);
+-$headerbar_color: if($variant == 'light', lighten($bg_color, 5%), darken($bg_color, 3%));
++$headerbar_color: if($variant == 'light', #EADFC8, #0A1248);
+ $menu_color: if($variant == 'light', $base_color, mix($bg_color, $base_color, 20%));
+ $popover_bg_color: $bg_color;
+ $popover_hover_color: lighten($bg_color, 5%);
+@@ -34,7 +40,7 @@
+ 
+ $osd_fg_color: #eeeeec;
+ $osd_text_color: white;
+-$osd_bg_color: if($variant == 'light', transparentize(darken(desaturate(#3d3846, 100%), 4%),0.1), transparentize(darken(desaturate(#3d3846, 100%), 10%),0.1));
++$osd_bg_color: transparentize(#0A1248, 0.1);
+ $osd_insensitive_bg_color: transparentize(mix($osd_fg_color, opacify($osd_bg_color, 1), 10%), 0.5);
+ $osd_insensitive_fg_color: mix($osd_fg_color, opacify($osd_bg_color, 1), 50%);
+ $osd_borders_color: transparentize(black, 0.3);

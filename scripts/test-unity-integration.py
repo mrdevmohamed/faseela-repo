@@ -234,4 +234,22 @@ assert "GetDefault()" in fm_patch_text
 assert "Faseela: the default handler may be neither Nautilus nor Nemo" in fm_patch_text
 assert "fm = GnomeFileManager::Get();" in fm_patch_text
 
+# --- Unity session defaults: Faseela theme, icons, cursor, wallpaper -------
+# Unity's schema defaults are Adwaita/Adwaita; the session meta-package
+# carries a per-package gschema override naming Faseela-Dark (theme),
+# Adwaita (icons, stage 1 — Papirus lands in stage 2) and the shipped
+# lapis wallpaper, plus the faseela-themes package itself. The hook
+# compiles the schemas so the override takes effect at install time.
+unity_desktop = recipe("unity", "unity-desktop")
+assert unity_desktop["package"]["rel"] >= 4, "Bump unity-desktop rel for the Faseela theme defaults"
+assert "faseela-themes" in unity_desktop["depends"]["run"]
+unity_desktop_install = unity_desktop["build"]["install"]
+assert "90-faseela-unity.gschema.override" in unity_desktop_install
+assert "gtk-theme='Faseela-Dark'" in unity_desktop_install
+assert "icon-theme='Adwaita'" in unity_desktop_install
+assert "cursor-theme='Adwaita'" in unity_desktop_install
+assert "picture-uri='file:///usr/share/backgrounds/faseela/default.png'" in unity_desktop_install
+assert "picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'" in unity_desktop_install
+assert "glib-compile-schemas /usr/share/glib-2.0/schemas" in unity_desktop.get("hooks", {}).get("post_install", "")
+
 print("Unity integration checks passed")

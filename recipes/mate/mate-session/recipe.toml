@@ -7,7 +7,7 @@
 [package]
 name = "mate-session"
 version = "0.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "MATE 1.28 X11 session integration and core desktop components"
@@ -17,8 +17,13 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [depends]
 # xf86-input-libinput: Xorg ships no input driver without it — no
 # keyboard or mouse in any X session (QEMU MATE ISO test 2026-11-30).
+# adwaita-icon-theme: MATE's schema defaults are gtk-theme `Menta` and
+# icon-theme `menta`, neither of which exists in the tree, and the theme
+# was not even in the iso-mate closure — the desktop shipped no real icon
+# theme at all (only the hicolor fallback) and no Adwaita cursor either.
+# Adwaita is the stage-1 icon/cursor default until Papirus lands (stage 2).
 build = []
-run = ["marco", "mate-session-manager", "mate-settings-daemon", "mate-desktop", "mate-menus", "caja", "mate-terminal", "engrampa", "mate-screensaver", "mate-power-manager", "mate-panel", "mate-control-center", "atril", "eom", "pluma", "mate-media", "mate-system-monitor", "mate-polkit", "polkit", "network-manager", "network-manager-applet", "bluez", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-branding", "audio-session", "xorg-server", "xf86-input-libinput", "xkeyboard-config", "xkbcomp", "xorg-setxkbmap", "mesa", "dejavu-fonts", "noto-fonts", "noto-fonts-arabic"]
+run = ["marco", "mate-session-manager", "mate-settings-daemon", "mate-desktop", "mate-menus", "caja", "mate-terminal", "engrampa", "mate-screensaver", "mate-power-manager", "mate-panel", "mate-control-center", "atril", "eom", "pluma", "mate-media", "mate-system-monitor", "mate-polkit", "polkit", "network-manager", "network-manager-applet", "bluez", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-branding", "faseela-themes", "adwaita-icon-theme", "audio-session", "xorg-server", "xf86-input-libinput", "xkeyboard-config", "xkbcomp", "xorg-setxkbmap", "mesa", "dejavu-fonts", "noto-fonts", "noto-fonts-arabic"]
 
 [capabilities]
 provides = []
@@ -81,6 +86,27 @@ user-session=mate
 LIGHTDM
 chmod 644 %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-mate.conf
 grep -Fqx 'user-session=mate' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-mate.conf
+
+# --- Faseela defaults: theme, icons, cursor, wallpaper -----------------------
+# MATE's schema defaults are gtk-theme `Menta` and icon-theme `menta`,
+# neither of which exists in the tree (no mate-themes recipe), so GTK fell
+# back to Adwaita and icons to hicolor only. This override sets the
+# Faseela theme and the shipped lapis wallpaper; the filename is
+# per-package so no two packages own the same override file
+# (file-ownership rule). The post_install hook compiles the schemas.
+# The metacity-1 part of the Faseela theme styles marco's title bars.
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override <<'GSCHEMA'
+[org.mate.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Adwaita'
+cursor-theme='Adwaita'
+[org.mate.background]
+picture-filename='/usr/share/backgrounds/faseela/default.png'
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
+grep -Fqx "picture-filename='/usr/share/backgrounds/faseela/default.png'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
 '''
 
 [hooks]
@@ -94,6 +120,10 @@ done
 for group in video render input audio; do
     /usr/libexec/faseela/ensure-system-account group "$group"
 done
+
+# The Faseela gschema override above only takes effect once the schemas are
+# compiled (same hook the gtk3 recipe runs); never fail the install on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
 
 echo "mate-session: add your user to video,render,input,audio for Xorg device access."
 echo "mate-session: LightDM is optional; install lightdm and lightdm-gtk-greeter for a graphical login."

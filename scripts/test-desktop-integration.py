@@ -1087,4 +1087,170 @@ assert first_config_line.endswith("\\\\") is False and first_config_line.endswit
 for option in ("CONFIG_NAMESPACES", "CONFIG_USER_NS", "CONFIG_FUSE_FS"):
     assert f"require_config {option} y" in kernel_config
 
+# --- Faseela themes: one shared Dark (+ Light) theme for every desktop -----
+# The brand kit's own CSS is only a 67-line partial snippet, so the theme
+# is Adwaita 3.24.52's SCSS (from the gtk3 tarball) recolored to the
+# approved Faseela palette (BRAND.md): lapis #0F196C / lapis deep
+# #0A1248 / cream #F4EBD3 / sand #EADFC8 / gold #EBC156 / gold deep
+# #D9A21B. Only the eight base variables in _colors.scss change — the
+# rest of Adwaita derives from them. The SCSS is compiled with sassc at
+# build time (same flags gtk's own meson build uses); before the recolor
+# that compile was verified locally to reproduce upstream's shipped
+# gtk-contained.css byte-for-byte.
+themes = recipe("gui", "faseela-themes")
+assert themes["package"]["version"] == "1.0"
+assert themes["package"]["rel"] >= 2, "New recipes must start at rel >= 2"
+assert themes["package"]["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
+themes_source = themes["package"]["sources"][0]
+assert themes_source["url"] == "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"
+assert themes_source["sha256"] == "80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f"
+assert {"sassc", "python"} <= set(themes["depends"]["build"])
+assert "sassc" in themes["depends"]["build"]
+for asset in (
+    "patches/faseela-colors.patch",
+    "index.theme-dark",
+    "index.theme-light",
+    "metacity-1/metacity-theme-3-dark.xml",
+    "metacity-1/metacity-theme-3-light.xml",
+    "xfwm4/themerc-dark",
+    "xfwm4/themerc-light",
+    "xfwm4/gen-buttons.py",
+):
+    assert asset in themes["assets"]["include"], f"faseela-themes is missing asset: {asset}"
+    assert (ROOT / "recipes" / "gui" / "faseela-themes" / asset).is_file()
+themes_patch = (ROOT / "recipes" / "gui" / "faseela-themes" / "patches" / "faseela-colors.patch").read_text(encoding="utf-8")
+assert "Faseela recolor" in themes_patch
+assert "#EBC156" in themes_patch
+assert "#0F196C" in themes_patch
+assert "gtk/theme/Adwaita/_colors.scss" in themes_patch
+assert "patches/faseela-colors.patch" in themes["build"]["prepare"]
+assert "sassc -a -M -t compact gtk/theme/Adwaita/gtk-contained.scss" in themes["build"]["compile"]
+assert "sassc -a -M -t compact gtk/theme/Adwaita/gtk-contained-dark.scss" in themes["build"]["compile"]
+assert "#3584e4" in themes["build"]["compile"], (
+    "The compile must guard against Adwaita blue surviving the recolor"
+)
+themes_install = themes["build"]["install"]
+for required in (
+    '"$theme_dir/gtk-3.0/gtk.css"',
+    '"$theme_dir/gtk-3.0/gtk-dark.css"',
+    '"$theme_dir/metacity-1/metacity-theme-3.xml"',
+    '"$theme_dir/xfwm4/themerc"',
+    "xfwm4/gen-buttons.py",
+    "close-active.xpm",
+    "maximize-toggled-active.xpm",
+    "theme_bg_color #0F196C",
+    "theme_bg_color #F4EBD3",
+):
+    assert required in themes_install, f"faseela-themes install is missing: {required}"
+# The metacity themes must be well-formed XML — marco falls back silently
+# on a broken theme, so a parse error here would ship invisible breakage.
+import xml.etree.ElementTree as _et
+for variant in ("dark", "light"):
+    _xml = ROOT / "recipes" / "gui" / "faseela-themes" / "metacity-1" / f"metacity-theme-3-{variant}.xml"
+    _root = _et.parse(_xml).getroot()
+    assert _root.tag == "metacity_theme", f"{_xml.name}: wrong root element"
+
+# --- Session defaults: every graphical session names Faseela-Dark ----------
+# The override filenames are per-package so no two packages own the same
+# file (file-ownership rule); each post_install hook compiles the schemas.
+def _check_gschema_override(category, name, rel, override, keys, hook=True):
+    pkg = recipe(category, name)
+    assert pkg["package"]["rel"] >= rel, f"Bump {name} rel for the Faseela theme defaults"
+    assert "faseela-themes" in pkg["depends"]["run"], f"{name} must pull in faseela-themes"
+    install = pkg["build"]["install"]
+    assert override in install, f"{name} is missing its Faseela gschema override"
+    for key in keys:
+        assert key in install, f"{name}: missing override key: {key}"
+    if hook:
+        assert "glib-compile-schemas /usr/share/glib-2.0/schemas" in pkg.get("hooks", {}).get("post_install", ""), (
+            f"{name}: post_install must compile the schemas for the override"
+        )
+    return pkg
+
+_check_gschema_override("cinnamon", "cinnamon-desktop-session", 4,
+                        "90-faseela-cinnamon.gschema.override", (
+                            "[org.cinnamon.desktop.interface]",
+                            "gtk-theme='Faseela-Dark'",
+                            "icon-theme='Adwaita'",
+                            "cursor-theme='Adwaita'",
+                            "[org.cinnamon.desktop.background]",
+                            "picture-uri='file:///usr/share/backgrounds/faseela/default.png'",
+                            "picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'",
+                        ))
+cinnamon_session = recipe("cinnamon", "cinnamon-desktop-session")
+assert "adwaita-icon-theme" in cinnamon_session["depends"]["run"], (
+    "Cinnamon's schema default icon-theme is `gnome` (dead) and the theme "
+    "was not even in the iso-cinnamon closure — Adwaita is the stage-1 default"
+)
+
+_check_gschema_override("mate", "mate-session", 4,
+                        "90-faseela-mate.gschema.override", (
+                            "[org.mate.interface]",
+                            "gtk-theme='Faseela-Dark'",
+                            "icon-theme='Adwaita'",
+                            "cursor-theme='Adwaita'",
+                            "[org.mate.background]",
+                            "picture-filename='/usr/share/backgrounds/faseela/default.png'",
+                        ))
+mate_session = recipe("mate", "mate-session")
+assert "adwaita-icon-theme" in mate_session["depends"]["run"], (
+    "MATE's schema defaults are gtk-theme `Menta` / icon-theme `menta` "
+    "(both dead) and the theme was not in the iso-mate closure — Adwaita "
+    "is the stage-1 default"
+)
+
+# XFCE: the theme comes from xfce4-settings' shipped xsettings.xml (the
+# source of the defaults xfsettingsd applies), not from a gschema override.
+xfce_settings = recipe("xfce", "xfce4-settings")
+assert xfce_settings["package"]["rel"] >= 4, "Bump xfce4-settings rel for the Faseela theme defaults"
+assert "Faseela-Dark" in xfce_settings["build"]["prepare"]
+assert 'name="CursorThemeName" type="string" value="Adwaita"' in xfce_settings["build"]["prepare"]
+xfce_session = recipe("xfce", "xfce-session")
+assert xfce_session["package"]["rel"] >= 17, "Bump xfce-session rel for the Faseela theme defaults"
+assert "faseela-themes" in xfce_session["depends"]["run"]
+xfce_session_install = xfce_session["build"]["install"]
+# xfdesktop addresses backdrops by RandR connector name, so a static
+# xfce4-desktop.xml with `monitor0` would match nothing — the wallpaper
+# is set per connected monitor at login, only where none is set yet.
+assert "faseela-xfce-wallpaper" in xfce_session_install
+assert "default.png" in xfce_session_install
+assert "xrandr" in xfce_session_install
+assert "xfconf-query" in xfce_session_install
+assert "faseela-xfce-wallpaper.desktop" in xfce_session_install
+assert "OnlyShowIn=XFCE;" in xfce_session_install
+
+# The greeter paints in Faseela-Dark too.
+greeter = recipe("xfce", "lightdm-gtk-greeter")
+assert greeter["package"]["rel"] >= 7, "Bump lightdm-gtk-greeter rel for the Faseela theme defaults"
+assert "faseela-themes" in greeter["depends"]["run"]
+greeter_install = greeter["build"]["install"]
+assert "theme-name=Faseela-Dark" in greeter_install
+assert "icon-theme-name=Adwaita" in greeter_install
+assert "cursor-theme-name=Adwaita" in greeter_install
+
+# Sway has no settings daemon: GTK apps read /etc/xdg/gtk-3.0/settings.ini.
+sway_session = recipe("gui", "gui-session")
+assert sway_session["package"]["rel"] >= 32, "Bump gui-session rel for the Faseela theme defaults"
+assert "faseela-themes" in sway_session["depends"]["run"]
+assert "adwaita-icon-theme" in sway_session["depends"]["run"]
+sway_install = sway_session["build"]["install"]
+assert "etc/xdg/gtk-3.0/settings.ini" in sway_install
+assert "gtk-theme-name=Faseela-Dark" in sway_install
+assert "gtk-icon-theme-name=Adwaita" in sway_install
+assert "gtk-cursor-theme-name=Adwaita" in sway_install
+
+# --- Closure: faseela-themes must reach every graphical flavor -------------
+# (and stay out of the text-only flavor, which ships no GTK session).
+for flavor in ("iso-unity", "iso-cinnamon", "iso-mate", "iso-xfce", "iso-cosmic", "iso-sway"):
+    resolved = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "flavor.py"), "resolve", flavor],
+        capture_output=True, text=True, check=True,
+    ).stdout.split()
+    assert "faseela-themes" in resolved, f"{flavor} does not resolve faseela-themes"
+nogui_resolved = subprocess.run(
+    [sys.executable, str(ROOT / "scripts" / "flavor.py"), "resolve", "iso-nogui"],
+    capture_output=True, text=True, check=True,
+).stdout.split()
+assert "faseela-themes" not in nogui_resolved, "iso-nogui must not pull in the GTK themes"
+
 print("DESKTOP INTEGRATION VALIDATION PASSED")

@@ -1270,7 +1270,7 @@ assert librsvg["package"]["rel"] >= 3, "Bump librsvg rel when enabling the pixbu
 assert "-Dpixbuf-loader=enabled" in librsvg["build"]["configure"]
 assert "-Dpixbuf-loader=disabled" not in librsvg["build"]["configure"]
 librsvg_install = librsvg["build"]["install"]
-assert "libpixbufloader-svg.so" in librsvg_install, (
+assert "libpixbufloader_svg.so" in librsvg_install, (
     "librsvg must guard that the pixbuf loader .so was built and installed"
 )
 assert "gdk-pixbuf-query-loaders --update-cache" in librsvg.get("hooks", {}).get("post_install", ""), (

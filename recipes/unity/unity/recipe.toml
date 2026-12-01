@@ -16,10 +16,24 @@
 # ships in the `libunity` recipe (Ubuntu's unity-scopes-runner .deb, Source:
 # libunity, contains only that one file, byte-identical to the tarball copy).
 # unity-scope-home (the master scope) is a run dep below.
+# dbusproxy-null-owner-guard: guard in UnityCore/GLibDBusProxy.cpp —
+# QEMU Unity ISO retest 2026-12-01 (run 46579571050): every compiz instance
+# segfaulted ~5 s after unityshell started, fault at 0x18 inside
+# sigc::signal_base::impl() in libsigc++. Disassembling the exact image
+# binary shows the faulting signal sits at address 0x10, i.e. a sigc::signal
+# member at offset 0x10 of a NULL object — in the code that runs when the
+# session-bus connection arrives, that is glib::DBusProxy::connected,
+# emitted as owner_->connected.emit() in OnProxyConnectCallback /
+# OnProxyNameOwnerChanged. The async proxy-creation callback can run after
+# the proxy was destroyed (its result may already be queued when the
+# Cancellable is cancelled, so the cancelled-error guard does not catch
+# it); owner_ then reads as NULL. The guard drops the result when there is
+# nobody left to notify. If the retest still crashes, the next step is a
+# debug ISO with gdb to capture the backtrace and identify the proxy.
 [package]
 name = "unity"
 version = "7.7.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Unity 7 desktop shell"
 license = ["GPL-3.0-only", "LGPL-3.0-only"]
@@ -44,7 +58,7 @@ conflicts = []
 replaces = []
 
 [assets]
-include = ["patches/no-geis-no-appstream.patch"]
+include = ["patches/no-geis-no-appstream.patch", "patches/dbusproxy-null-owner-guard.patch"]
 
 [hooks]
 post_install = "glib-compile-schemas /usr/share/glib-2.0/schemas"
@@ -53,6 +67,7 @@ post_remove = "glib-compile-schemas /usr/share/glib-2.0/schemas"
 [build]
 prepare = '''set -eu
 patch -p1 < %{assetsdir}/patches/no-geis-no-appstream.patch
+patch -p1 < %{assetsdir}/patches/dbusproxy-null-owner-guard.patch
 '''
 # Makefiles generator: Ninja cannot lex the pre-distcheck custom target.
 configure = '''MP=$(dirname $(ls /usr/share/cmake-*/FindCompiz.cmake | head -1))

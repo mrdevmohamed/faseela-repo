@@ -1,8 +1,13 @@
 # unity recipe: accountsservice — D-Bus service for user account information
+# GObject introspection IS enabled: the Cinnamon shell requires the
+# AccountsService namespace via GI at startup
+# (js/ui/polkitAuthenticationAgent.js:25) — without the typelib the shell dies
+# with "Typelib file for namespace 'AccountsService' (any version) not found"
+# (QEMU Cinnamon ISO test 2026-12-01). Same treatment PR #252 gave ibus.
 [package]
 name = "accountsservice"
 version = "26.27.3"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "D-Bus interface for querying and manipulating user accounts"
 license = ["GPL-3.0-or-later"]
@@ -15,8 +20,8 @@ sha256 = "77e26080fd644df3e339fef561bb77f901e43557dc73e620afb6c10789b9a9e8"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "glib", "polkit", "systemd", "json-c", "libxcrypt", "dbus", "gettext", "base-files"]
-run = ["glib", "polkit", "systemd", "json-c", "libxcrypt", "dbus"]
+build = ["meson", "ninja", "pkgconf", "glib", "polkit", "systemd", "json-c", "libxcrypt", "dbus", "gettext", "base-files", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "polkit", "systemd", "json-c", "libxcrypt", "dbus", "glib-gir"]
 
 [capabilities]
 provides = []
@@ -31,11 +36,15 @@ prepare = '''set -eu
 # the version script needs a git checkout or a specially named directory
 printf '#!/bin/sh\necho %{version}\n' > generate-version.sh
 '''
-configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --localstatedir=/var --buildtype=release -Dintrospection=false -Dvapi=false -Dtests=false -Dgtk_doc=false -Ddocbook=false -Dsystemdsystemunitdir=/usr/lib/systemd/system -Dadmin_group=wheel -Dlibxcrypt=true -Dminimum_uid=1000"
+configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --localstatedir=/var --buildtype=release -Dintrospection=true -Dvapi=false -Dtests=false -Dgtk_doc=false -Ddocbook=false -Dsystemdsystemunitdir=/usr/lib/systemd/system -Dadmin_group=wheel -Dlibxcrypt=true -Dminimum_uid=1000"
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build
 rm -rf %{pkgdir}/var
 test -x %{pkgdir}/usr/libexec/accounts-daemon
 test -e %{pkgdir}/usr/lib/libaccountsservice.so
+# The AccountsService typelib is the reason introspection is on (Cinnamon
+# shell needs it at startup).
+test -e %{pkgdir}/usr/share/gir-1.0/AccountsService-1.0.gir
+test -e %{pkgdir}/usr/lib/girepository-1.0/AccountsService-1.0.typelib
 '''

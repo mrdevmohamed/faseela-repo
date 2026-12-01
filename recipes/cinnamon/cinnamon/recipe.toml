@@ -1,8 +1,10 @@
 # cinnamon recipe: cinnamon — Cinnamon desktop environment (shell + settings)
 # The shell itself is JavaScript on top of cjs/muffin; the C library it links
 # (libxapp) is used through GObject Introspection, not through python-xapp:
-# python-xapp is not referenced anywhere in the cinnamon 6.6 sources, so no
-# python-xapp recipe is needed. The keybinder-3.0 and accountsservice
+# python-xapp is not referenced anywhere in the cinnamon 6.6 sources, so the
+# cinnamon package itself does not run-depend on it — but cinnamon-screensaver
+# does (its util/utils.py imports xapp.os), so the python-xapp recipe exists
+# for the screensaver. The keybinder-3.0 and accountsservice
 # requirements are runtime-only (cinnamon-killer-daemon imports Keybinder
 # via GI; the shell talks to AccountsService over D-Bus), so they live in
 # run deps, not build deps. sassc is a build dep: meson needs it to compile

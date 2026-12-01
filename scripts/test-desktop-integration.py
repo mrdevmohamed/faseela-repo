@@ -691,7 +691,33 @@ assert "gperf" in basu["depends"]["build"], "basu's Meson configure requires gpe
 # died with "Typelib file for namespace 'IBus' (any version) not found"
 # from js/ui/keyboardManager.js. All three are runtime requirements of the
 # cinnamon package, so they live in its run deps.
-require_deps("cinnamon", "cinnamon", "run", {"setproctitle", "psutil", "ibus"})
+# (QEMU Cinnamon ISO retest 2026-12-01, run 46556322388: the same bug class
+# struck two namespaces further along — the shell died with "Typelib file
+# for namespace 'AccountsService' (any version) not found" from
+# js/ui/polkitAuthenticationAgent.js:25, and cinnamon-killer-daemon died
+# with "ValueError: Namespace Keybinder not available". Both typelibs are
+# runtime requirements of the cinnamon package too.)
+require_deps("cinnamon", "cinnamon", "run", {"setproctitle", "psutil", "ibus", "accountsservice", "keybinder-3.0"})
+
+# The AccountsService + Keybinder typelibs must actually be built: both
+# providers ship them only when introspection is on (same treatment PR #252
+# gave ibus), with a build-time assert that the gir/typelib land in the
+# package.
+accts = recipe("unity", "accountsservice")
+assert "-Dintrospection=true" in accts["build"]["configure"]
+assert "AccountsService-1.0.gir" in accts["build"]["install"]
+assert "AccountsService-1.0.typelib" in accts["build"]["install"]
+keybinder = recipe("extra", "keybinder-3.0")
+assert "--enable-introspection=yes" in keybinder["build"]["configure"]
+assert "Keybinder-3.0.gir" in keybinder["build"]["install"]
+assert "Keybinder-3.0.typelib" in keybinder["build"]["install"]
+
+# Cinnamon screensaver needs the Python xapp module (same retest: its
+# util/utils.py does `import xapp.os` and died with "ModuleNotFoundError:
+# No module named 'xapp'").
+pxapp = recipe("cinnamon", "python-xapp")
+assert pxapp["package"]["rel"] >= 2
+require_deps("cinnamon", "cinnamon-screensaver", "run", {"python", "python-xapp"})
 
 # Cinnamon default session (same QEMU test, run 46387543086): the shared
 # fragment /etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf (installed by

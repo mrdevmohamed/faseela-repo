@@ -4,7 +4,7 @@
 [package]
 name = "unity-desktop"
 version = "0.1"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Unity 7 X11 session integration and core desktop components"
@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [depends]
 build = []
-run = ["unity-session", "unity", "unity-settings-daemon", "unity-gtk-module", "appmenu-gtk-module", "indicator-application", "indicator-appmenu", "unity-lens-applications", "unity-lens-files", "unity-lens-music", "unity-lens-photos", "unity-lens-video", "unity-scope-home", "indicator-sound", "indicator-session", "indicator-datetime", "indicator-power", "unity-control-center", "notify-osd", "bamf", "zeitgeist", "compiz", "nux", "appimage-support", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "faseela-branding", "faseela-themes", "thunar", "gvfs", "udisks2", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "network-manager", "network-manager-applet", "bluez", "polkit", "xfce-polkit", "systemd", "dbus-system", "shadow", "base-files", "coreutils", "audio-session", "alsa-utils", "brightnessctl", "upower", "gnome-keyring", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
+run = ["unity-session", "unity", "unity-settings-daemon", "unity-gtk-module", "appmenu-gtk-module", "indicator-application", "indicator-appmenu", "unity-lens-applications", "unity-lens-files", "unity-lens-music", "unity-lens-photos", "unity-lens-video", "unity-scope-home", "indicator-sound", "indicator-session", "indicator-datetime", "indicator-power", "unity-control-center", "notify-osd", "bamf", "zeitgeist", "compiz", "nux", "appimage-support", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "faseela-branding", "faseela-themes", "papirus-icon-theme", "thunar", "gvfs", "udisks2", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "network-manager", "network-manager-applet", "bluez", "polkit", "xfce-polkit", "systemd", "dbus-system", "shadow", "base-files", "coreutils", "audio-session", "alsa-utils", "brightnessctl", "upower", "gnome-keyring", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
 
 [capabilities]
 provides = []
@@ -70,7 +70,7 @@ install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
 cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-unity.gschema.override <<'GSCHEMA'
 [org.gnome.desktop.interface]
 gtk-theme='Faseela-Dark'
-icon-theme='Adwaita'
+icon-theme='Papirus-Dark'
 cursor-theme='Adwaita'
 [org.gnome.desktop.background]
 picture-uri='file:///usr/share/backgrounds/faseela/default.png'
@@ -78,6 +78,7 @@ picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'
 GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-unity.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-unity.gschema.override
+grep -Fqx "icon-theme='Papirus-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-unity.gschema.override
 grep -Fqx "picture-uri='file:///usr/share/backgrounds/faseela/default.png'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-unity.gschema.override
 '''
 

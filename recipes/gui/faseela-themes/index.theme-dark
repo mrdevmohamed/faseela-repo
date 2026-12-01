@@ -7,6 +7,6 @@ Encoding=UTF-8
 [X-GNOME-Metatheme]
 GtkTheme=Faseela-Dark
 MetacityTheme=Faseela-Dark
-IconTheme=Adwaita
+IconTheme=Papirus-Dark
 CursorTheme=Adwaita
 ButtonLayout=:minimize,maximize,close

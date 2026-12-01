@@ -2,7 +2,7 @@
 [package]
 name = "librsvg"
 version = "2.63.4"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "SVG rendering library"
 license = ["LGPL-2.1-only"]
@@ -30,6 +30,28 @@ replaces = []
 dir = "."
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dintrospection=disabled -Dvala=disabled -Ddocs=disabled -Dtests=false -Davif=disabled -Dpixbuf-loader=disabled -Drsvg-convert=enabled"
+# -Dpixbuf-loader=enabled: build the gdk-pixbuf SVG loader
+# (libpixbufloader-svg.so). gdk-pixbuf is built PNG+JPEG only and this
+# loader was disabled, so NO SVG icon theme (Papirus, Yaru, Numix) could
+# render in GTK apps — every SVG icon came out blank. Enabling the loader
+# is a small diff with a wide blast radius (every GTK app can now load
+# SVGs), so the post_install hook registers it and the install guard
+# proves the loader .so was built.
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dintrospection=disabled -Dvala=disabled -Ddocs=disabled -Dtests=false -Davif=disabled -Dpixbuf-loader=enabled -Drsvg-convert=enabled"
 compile = "ninja -C build"
-install = "DESTDIR=%{pkgdir} meson install -C build"
+install = '''DESTDIR=%{pkgdir} meson install -C build
+# Build-time guard: the pixbuf loader must have been built and installed —
+# without it Papirus SVGs render nothing in GTK apps.
+test -n "$(find %{pkgdir}/usr/lib/gdk-pixbuf-2.0 -name 'libpixbufloader-svg.so' -print -quit)"
+'''
+
+[hooks]
+post_install = '''
+# Register the SVG loader with gdk-pixbuf so GTK apps can render SVG
+# icons (Papirus). The cache must be regenerated whenever a loader lands;
+# the loader itself is in this package, so this hook is the right place
+# (gdk-pixbuf's own install ships no cache file — its builtin PNG/JPEG
+# loaders need none). Never fail the install on it: without the cache
+# entry, GTK just cannot load SVGs until the cache is rebuilt by hand.
+gdk-pixbuf-query-loaders --update-cache 2>/dev/null || true
+'''

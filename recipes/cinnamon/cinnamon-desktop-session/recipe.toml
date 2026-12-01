@@ -6,7 +6,7 @@
 [package]
 name = "cinnamon-desktop-session"
 version = "0.1"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Cinnamon 6.6 X11 session integration and core desktop components"
@@ -21,9 +21,9 @@ build = []
 # adwaita-icon-theme: Cinnamon's schema default icon-theme is `gnome`,
 # which does not exist in the image, and the theme was not even in the
 # iso-cinnamon closure — the desktop shipped no real icon theme at all
-# (only the hicolor fallback) and no Adwaita cursor either. Adwaita is the
-# stage-1 icon/cursor default until Papirus lands (stage 2).
-run = ["cinnamon", "muffin", "nemo", "cinnamon-desktop", "cinnamon-menus", "cinnamon-translations", "cinnamon-control-center", "cinnamon-settings-daemon", "cinnamon-screensaver", "cinnamon-session", "libxapp", "gsound", "accountsservice", "polkit", "network-manager", "network-manager-applet", "bluez", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-branding", "faseela-themes", "adwaita-icon-theme", "audio-session", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "dejavu-fonts", "noto-fonts", "noto-fonts-arabic", "python"]
+# (only the hicolor fallback) and no Adwaita cursor either. Adwaita stays
+# installed as a fallback theme; the default is now Papirus-Dark (stage 2).
+run = ["cinnamon", "muffin", "nemo", "cinnamon-desktop", "cinnamon-menus", "cinnamon-translations", "cinnamon-control-center", "cinnamon-settings-daemon", "cinnamon-screensaver", "cinnamon-session", "libxapp", "gsound", "accountsservice", "polkit", "network-manager", "network-manager-applet", "bluez", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-branding", "faseela-themes", "papirus-icon-theme", "adwaita-icon-theme", "audio-session", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "dejavu-fonts", "noto-fonts", "noto-fonts-arabic", "python"]
 
 [capabilities]
 provides = []
@@ -104,13 +104,14 @@ install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
 cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override <<'GSCHEMA'
 [org.cinnamon.desktop.interface]
 gtk-theme='Faseela-Dark'
-icon-theme='Adwaita'
+icon-theme='Papirus-Dark'
 cursor-theme='Adwaita'
 [org.cinnamon.desktop.background]
 picture-uri='file:///usr/share/backgrounds/faseela/default.png'
 GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override
+grep -Fqx "icon-theme='Papirus-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override
 grep -Fqx "picture-uri='file:///usr/share/backgrounds/faseela/default.png'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override
 '''
 

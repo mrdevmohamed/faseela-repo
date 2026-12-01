@@ -1099,7 +1099,7 @@ for option in ("CONFIG_NAMESPACES", "CONFIG_USER_NS", "CONFIG_FUSE_FS"):
 # gtk-contained.css byte-for-byte.
 themes = recipe("gui", "faseela-themes")
 assert themes["package"]["version"] == "1.0"
-assert themes["package"]["rel"] >= 2, "New recipes must start at rel >= 2"
+assert themes["package"]["rel"] >= 3, "Bump faseela-themes rel when changing its shipped files"
 assert themes["package"]["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
 themes_source = themes["package"]["sources"][0]
 assert themes_source["url"] == "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"
@@ -1150,7 +1150,16 @@ for variant in ("dark", "light"):
     _root = _et.parse(_xml).getroot()
     assert _root.tag == "metacity_theme", f"{_xml.name}: wrong root element"
 
+# The theme's own index.theme names the matching icon theme (Dark pairs
+# with Papirus-Dark, Light with Papirus-Light — stage 2 wiring).
+themes_dark_index = (ROOT / "recipes" / "gui" / "faseela-themes" / "index.theme-dark").read_text(encoding="utf-8")
+themes_light_index = (ROOT / "recipes" / "gui" / "faseela-themes" / "index.theme-light").read_text(encoding="utf-8")
+assert "IconTheme=Papirus-Dark" in themes_dark_index
+assert "IconTheme=Papirus-Light" in themes_light_index
+
 # --- Session defaults: every graphical session names Faseela-Dark ----------
+# The override filenames are per-package so no two packages own the same
+# file (file-ownership rule); each post_install hook compiles the schemas.
 # The override filenames are per-package so no two packages own the same
 # file (file-ownership rule); each post_install hook compiles the schemas.
 def _check_gschema_override(category, name, rel, override, keys, hook=True):
@@ -1167,47 +1176,52 @@ def _check_gschema_override(category, name, rel, override, keys, hook=True):
         )
     return pkg
 
-_check_gschema_override("cinnamon", "cinnamon-desktop-session", 4,
+_check_gschema_override("cinnamon", "cinnamon-desktop-session", 5,
                         "90-faseela-cinnamon.gschema.override", (
                             "[org.cinnamon.desktop.interface]",
                             "gtk-theme='Faseela-Dark'",
-                            "icon-theme='Adwaita'",
+                            "icon-theme='Papirus-Dark'",
                             "cursor-theme='Adwaita'",
                             "[org.cinnamon.desktop.background]",
                             "picture-uri='file:///usr/share/backgrounds/faseela/default.png'",
                         ))
 cinnamon_session = recipe("cinnamon", "cinnamon-desktop-session")
+assert "papirus-icon-theme" in cinnamon_session["depends"]["run"], (
+    "Cinnamon must ship Papirus-Dark, its default icon theme"
+)
 assert "adwaita-icon-theme" in cinnamon_session["depends"]["run"], (
-    "Cinnamon's schema default icon-theme is `gnome` (dead) and the theme "
-    "was not even in the iso-cinnamon closure — Adwaita is the stage-1 default"
+    "Adwaita stays installed as a fallback icon theme"
 )
 
-_check_gschema_override("mate", "mate-session", 4,
+_check_gschema_override("mate", "mate-session", 5,
                         "90-faseela-mate.gschema.override", (
                             "[org.mate.interface]",
                             "gtk-theme='Faseela-Dark'",
-                            "icon-theme='Adwaita'",
+                            "icon-theme='Papirus-Dark'",
                             "[org.mate.background]",
                             "picture-filename='/usr/share/backgrounds/faseela/default.png'",
                             "[org.mate.peripherals-mouse]",
                             "cursor-theme='Adwaita'",
                         ))
 mate_session = recipe("mate", "mate-session")
+assert "papirus-icon-theme" in mate_session["depends"]["run"], (
+    "MATE must ship Papirus-Dark, its default icon theme"
+)
 assert "adwaita-icon-theme" in mate_session["depends"]["run"], (
-    "MATE's schema defaults are gtk-theme `Menta` / icon-theme `menta` "
-    "(both dead) and the theme was not in the iso-mate closure — Adwaita "
-    "is the stage-1 default"
+    "Adwaita stays installed as a fallback icon theme"
 )
 
 # XFCE: the theme comes from xfce4-settings' shipped xsettings.xml (the
 # source of the defaults xfsettingsd applies), not from a gschema override.
 xfce_settings = recipe("xfce", "xfce4-settings")
-assert xfce_settings["package"]["rel"] >= 4, "Bump xfce4-settings rel for the Faseela theme defaults"
+assert xfce_settings["package"]["rel"] >= 5, "Bump xfce4-settings rel for the Papirus-Dark icon default"
 assert "Faseela-Dark" in xfce_settings["build"]["prepare"]
 assert 'name="CursorThemeName" type="string" value="Adwaita"' in xfce_settings["build"]["prepare"]
+assert 'name="IconThemeName" type="string" value="Papirus-Dark"' in xfce_settings["build"]["prepare"]
 xfce_session = recipe("xfce", "xfce-session")
-assert xfce_session["package"]["rel"] >= 17, "Bump xfce-session rel for the Faseela theme defaults"
+assert xfce_session["package"]["rel"] >= 18, "Bump xfce-session rel for the Papirus-Dark icon default"
 assert "faseela-themes" in xfce_session["depends"]["run"]
+assert "papirus-icon-theme" in xfce_session["depends"]["run"]
 xfce_session_install = xfce_session["build"]["install"]
 # xfdesktop addresses backdrops by RandR connector name, so a static
 # xfce4-desktop.xml with `monitor0` would match nothing — the wallpaper
@@ -1221,36 +1235,111 @@ assert "OnlyShowIn=XFCE;" in xfce_session_install
 
 # The greeter paints in Faseela-Dark too.
 greeter = recipe("xfce", "lightdm-gtk-greeter")
-assert greeter["package"]["rel"] >= 7, "Bump lightdm-gtk-greeter rel for the Faseela theme defaults"
+assert greeter["package"]["rel"] >= 8, "Bump lightdm-gtk-greeter rel for the Papirus-Dark icon default"
 assert "faseela-themes" in greeter["depends"]["run"]
+assert "papirus-icon-theme" in greeter["depends"]["run"]
 greeter_install = greeter["build"]["install"]
 assert "theme-name=Faseela-Dark" in greeter_install
-assert "icon-theme-name=Adwaita" in greeter_install
+assert "icon-theme-name=Papirus-Dark" in greeter_install
 assert "cursor-theme-name=Adwaita" in greeter_install
 
 # Sway has no settings daemon: GTK apps read /etc/xdg/gtk-3.0/settings.ini.
 sway_session = recipe("gui", "gui-session")
-assert sway_session["package"]["rel"] >= 32, "Bump gui-session rel for the Faseela theme defaults"
+assert sway_session["package"]["rel"] >= 33, "Bump gui-session rel for the Papirus-Dark icon default"
 assert "faseela-themes" in sway_session["depends"]["run"]
+assert "papirus-icon-theme" in sway_session["depends"]["run"]
 assert "adwaita-icon-theme" in sway_session["depends"]["run"]
 sway_install = sway_session["build"]["install"]
 assert "etc/xdg/gtk-3.0/settings.ini" in sway_install
 assert "gtk-theme-name=Faseela-Dark" in sway_install
-assert "gtk-icon-theme-name=Adwaita" in sway_install
+assert "gtk-icon-theme-name=Papirus-Dark" in sway_install
 assert "gtk-cursor-theme-name=Adwaita" in sway_install
+
+# --- Papirus + the SVG loader: stage 2 --------------------------------------
+# gdk-pixbuf is built PNG+JPEG only and librsvg's pixbuf loader was
+# disabled, so no SVG icon theme could render in GTK apps. Stage 2
+# enables the loader, registers it in the post_install hook, and ships
+# Papirus (base + Dark + Light) with gold folders as the default icon
+# theme of the four GTK flavors. Papirus-Dark is the dark pairing:
+# its light panel/status icons are what a dark bar needs (the base
+# Papirus panel icons are dark-on-dark). Its large size dirs are
+# symlinks into ../Papirus, so all three variants ship in the one
+# package and resolve together.
+librsvg = recipe("gui", "librsvg")
+assert librsvg["package"]["rel"] >= 3, "Bump librsvg rel when enabling the pixbuf loader"
+assert "-Dpixbuf-loader=enabled" in librsvg["build"]["configure"]
+assert "-Dpixbuf-loader=disabled" not in librsvg["build"]["configure"]
+librsvg_install = librsvg["build"]["install"]
+assert "libpixbufloader-svg.so" in librsvg_install, (
+    "librsvg must guard that the pixbuf loader .so was built and installed"
+)
+assert "gdk-pixbuf-query-loaders --update-cache" in librsvg.get("hooks", {}).get("post_install", ""), (
+    "librsvg must register its loader in the gdk-pixbuf cache at install time"
+)
+
+papirus = recipe("gui", "papirus-icon-theme")
+assert papirus["package"]["version"] == "20260801"
+assert papirus["package"]["rel"] >= 2, "New recipes must start at rel >= 2"
+assert papirus["package"]["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
+papirus_source = papirus["package"]["sources"][0]
+assert papirus_source["url"] == "https://github.com/PapirusDevelopmentTeam/papirus-icon-theme/archive/refs/tags/20260801.tar.gz"
+assert papirus_source["sha256"] == "646f622e9e7e9e65eef9d0ab58999d4920ddb33d98e6a75232627cfe3bd508f9"
+assert {"librsvg", "gtk3"} <= set(papirus["depends"]["run"]), (
+    "Papirus needs the librsvg pixbuf loader to render and gtk3 for "
+    "gtk-update-icon-cache in its post_install hook"
+)
+papirus_prepare = papirus["build"]["prepare"]
+for required in (
+    "*/places/folder*.svg",
+    "s/#5294e2/#EBC156/g",
+    "s/#4877b1/#D9A21B/g",
+    "Papirus/48x48/places/folder.svg",
+    "Papirus/48x48/apps/system-file-manager.svg",
+):
+    assert required in papirus_prepare, f"papirus-icon-theme prepare is missing: {required}"
+papirus_install = papirus["build"]["install"]
+for required in (
+    "make install DESTDIR=%{pkgdir} PREFIX=/usr",
+    "usr/share/icons/Papirus/index.theme",
+    "usr/share/icons/Papirus-Dark/index.theme",
+    "usr/share/icons/Papirus-Light/index.theme",
+    "Papirus/48x48/places/folder.svg",
+    "Papirus-Dark/48x48",
+    "Papirus-Light/48x48",
+):
+    assert required in papirus_install, f"papirus-icon-theme install is missing: {required}"
+papirus_hook = papirus.get("hooks", {}).get("post_install", "")
+assert "gtk-update-icon-cache --force" in papirus_hook, (
+    "papirus-icon-theme must refresh the icon caches at install time"
+)
+assert "/usr/share/icons/Papirus-Dark" in papirus_hook
 
 # --- Closure: faseela-themes must reach every graphical flavor -------------
 # (and stay out of the text-only flavor, which ships no GTK session).
-for flavor in ("iso-unity", "iso-cinnamon", "iso-mate", "iso-xfce", "iso-cosmic", "iso-sway"):
+# Papirus + the librsvg loader reach the four GTK flavors and Sway through
+# their sessions; COSMIC keeps cosmic-icons and pulls neither (its GTK apps
+# render SVG via librsvg only if something else in its closure needs it).
+for flavor in ("iso-unity", "iso-cinnamon", "iso-mate", "iso-xfce", "iso-sway"):
     resolved = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "flavor.py"), "resolve", flavor],
         capture_output=True, text=True, check=True,
     ).stdout.split()
     assert "faseela-themes" in resolved, f"{flavor} does not resolve faseela-themes"
+    assert "papirus-icon-theme" in resolved, f"{flavor} does not resolve papirus-icon-theme"
+    assert "librsvg" in resolved, f"{flavor} does not resolve librsvg"
+cosmic_resolved = subprocess.run(
+    [sys.executable, str(ROOT / "scripts" / "flavor.py"), "resolve", "iso-cosmic"],
+    capture_output=True, text=True, check=True,
+).stdout.split()
+assert "faseela-themes" in cosmic_resolved, "iso-cosmic does not resolve faseela-themes"
+assert "papirus-icon-theme" not in cosmic_resolved, (
+    "iso-cosmic keeps cosmic-icons; it must not pull in Papirus"
+)
 nogui_resolved = subprocess.run(
     [sys.executable, str(ROOT / "scripts" / "flavor.py"), "resolve", "iso-nogui"],
     capture_output=True, text=True, check=True,
 ).stdout.split()
 assert "faseela-themes" not in nogui_resolved, "iso-nogui must not pull in the GTK themes"
+assert "papirus-icon-theme" not in nogui_resolved, "iso-nogui must not pull in Papirus"
 
 print("DESKTOP INTEGRATION VALIDATION PASSED")

@@ -697,7 +697,12 @@ assert "gperf" in basu["depends"]["build"], "basu's Meson configure requires gpe
 # js/ui/polkitAuthenticationAgent.js:25, and cinnamon-killer-daemon died
 # with "ValueError: Namespace Keybinder not available". Both typelibs are
 # runtime requirements of the cinnamon package too.)
-require_deps("cinnamon", "cinnamon", "run", {"setproctitle", "psutil", "ibus", "accountsservice", "keybinder-3.0"})
+# (QEMU Cinnamon ISO retest round 3, 2026-12-01, run 46579571050: the same
+# bug class struck three applets further along — calendar + power failed on
+# "Typelib file for namespace 'UPowerGlib' (any version) not found" and
+# network on "Typelib file for namespace 'NMA' (any version) not found".
+# upower + libnma are runtime requirements of the cinnamon package too.)
+require_deps("cinnamon", "cinnamon", "run", {"setproctitle", "psutil", "ibus", "accountsservice", "keybinder-3.0", "upower", "libnma"})
 
 # The AccountsService + Keybinder typelibs must actually be built: both
 # providers ship them only when introspection is on (same treatment PR #252
@@ -818,6 +823,24 @@ assert "-Dintrospection=true" in ibus["build"]["configure"], (
 )
 require_deps("unity", "ibus", "build", {"gobject-introspection", "glib-gir", "setuptools"})
 assert "IBus-1.0.typelib" in ibus["build"]["install"]
+
+# The UPowerGlib + NMA typelibs only exist when their recipes build with
+# introspection (same bug class as ibus: the Cinnamon applets fail to import
+# without them — QEMU Cinnamon ISO retest round 3, 2026-12-01).
+upower = recipe("gui", "upower")
+assert "introspection=enabled" in upower["build"]["configure"], (
+    "upower must build with introspection so it ships UPowerGlib-1.0.gir/.typelib"
+)
+require_deps("gui", "upower", "build", {"gobject-introspection", "glib-gir", "setuptools"})
+assert "UPowerGlib-1.0.gir" in upower["build"]["install"]
+assert "UPowerGlib-1.0.typelib" in upower["build"]["install"]
+libnma = recipe("gui", "libnma")
+assert "-Dintrospection=true" in libnma["build"]["configure"], (
+    "libnma must build with introspection so it ships NMA-1.0.gir/.typelib"
+)
+require_deps("gui", "libnma", "build", {"gobject-introspection", "glib-gir", "setuptools"})
+assert "NMA-1.0.gir" in libnma["build"]["install"]
+assert "NMA-1.0.typelib" in libnma["build"]["install"]
 
 deno = recipe("dev", "deno")
 assert rs.url(deno["package"]).endswith(".zip")

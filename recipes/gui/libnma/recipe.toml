@@ -1,8 +1,12 @@
 # gui recipe: libnma — GTK user-interface library for NetworkManager
+# GObject introspection IS enabled: the Cinnamon shell's network applet
+# requires the NMA namespace via GI at runtime (QEMU Cinnamon ISO retest
+# 2026-12-01: "Typelib file for namespace 'NMA' (any version) not found"),
+# so the package must ship NMA-1.0.gir/.typelib.
 [package]
 name = "libnma"
 version = "1.10.6"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "GTK library for NetworkManager connection dialogs"
 license = ["GPL-2.0-only"]
@@ -15,8 +19,8 @@ sha256 = "53a6fb2b190ad37c5986caed3e98bede7c3c602399ee4f93c8fc054303d76dab"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gcr", "gtk3", "iso-codes", "network-manager"]
-run = ["glib", "gcr", "gtk3", "iso-codes", "network-manager"]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gcr", "gtk3", "iso-codes", "network-manager", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "gcr", "gtk3", "iso-codes", "network-manager", "glib-gir"]
 
 [capabilities]
 provides = []
@@ -27,6 +31,13 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dgtk_doc=false -Dintrospection=false -Dvapi=false -Dlibnma_gtk4=false -Dmobile_broadband_provider_info=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dgtk_doc=false -Dintrospection=true -Dvapi=false -Dlibnma_gtk4=false -Dmobile_broadband_provider_info=false"
 compile = "ninja -C build"
-install = "DESTDIR=%{pkgdir} meson install -C build && rm -f %{pkgdir}/usr/share/glib-2.0/schemas/org.gnome.nm-applet.gschema.xml"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+rm -f %{pkgdir}/usr/share/glib-2.0/schemas/org.gnome.nm-applet.gschema.xml
+# The NMA typelib is the reason introspection is on (Cinnamon shell's
+# network applet needs it).
+test -e %{pkgdir}/usr/share/gir-1.0/NMA-1.0.gir
+test -e %{pkgdir}/usr/lib/girepository-1.0/NMA-1.0.typelib
+'''

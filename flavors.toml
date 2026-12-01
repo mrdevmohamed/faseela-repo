@@ -164,5 +164,8 @@ include = [
     "thunar-archive-plugin",
     "xarchiver",
     "pavucontrol",
-    "firefox"
+    "firefox",
+    # TEMPORARY DEBUG (revert after the compiz backtrace is captured):
+    # gdb is excluded by iso-nogui; re-included here for the one-off debug ISO only.
+    "gdb"
 ]

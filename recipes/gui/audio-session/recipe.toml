@@ -1,10 +1,15 @@
 # gui recipe: audio-session — shared per-user PipeWire session startup
-# Used by Sway and Xfce. LightDM has no logind integration, so the Xfce
-# launcher supplies a safe per-user XDG_RUNTIME_DIR before the session starts.
+# Two starters, both idempotent: a systemd user service
+# (faseela-audio-session.service, WantedBy=default.target) starts audio at
+# user login, independent of any desktop session; the per-desktop XDG
+# autostart entries (and Sway's exec) remain as a fallback for a session
+# whose user manager is not running. LightDM has no logind integration, so
+# the Xfce launcher supplies a safe per-user XDG_RUNTIME_DIR before the
+# session starts.
 [package]
 name = "audio-session"
 version = "0.1"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Shared per-user PipeWire, WirePlumber and PulseAudio-compatible session startup"
@@ -88,6 +93,28 @@ done
     exit 1
 }
 
+# Service mode (systemd user unit faseela-audio-session.service): the unit
+# starts at user login, before any desktop session exists — XDG_CURRENT_DESKTOP
+# is unset there and no shell process exists to bind to. Do not bind to a
+# session at all: stay alive until the user manager stops us; the EXIT trap
+# then kills the daemons this instance started. Set by the unit via
+# Environment=FASEELA_AUDIO_SERVICE=1. (QEMU Cinnamon ISO test 2026-12-01:
+# cinnamon-session misses its 60 s registration timeout under TCG, so the
+# autostart phase never runs and audio never starts; the service starts
+# audio at login regardless.)
+if [ -n "${FASEELA_AUDIO_SERVICE:-}" ]; then
+    if [ -n "$pw_pid$wp_pid$pp_pid" ]; then
+        # Wait on the daemons this instance started.
+        wait
+    else
+        # Daemons were already running (e.g. a session autostart entry
+        # started them first): nothing of ours to wait on, so sleep until
+        # the user manager stops us.
+        while :; do sleep 3600; done
+    fi
+    exit 0
+fi
+
 # Keep the daemons scoped to the desktop session that launched this helper.
 # Bind the helper lifetime to the desktop session that launched it.
 # Do not default to Sway: doing so makes XFCE start audio and then immediately
@@ -119,4 +146,45 @@ done
 exit 0
 AUDIOSESSION
 chmod 755 %{pkgdir}/usr/bin/faseela-audio-session
+
+# Systemd user service: audio starts at user login, independent of the
+# desktop session (see the service-mode branch in faseela-audio-session).
+# Enabled by default via the default.target.wants symlink — the same
+# install-time enablement pattern as the compiz/unity7 wants symlinks.
+# After=dbus.socket: WirePlumber talks to the session bus; the dbus
+# package installs the user units, so the socket exists. If it ever did
+# not, After/Wants on a missing unit is ignored and Restart=on-failure
+# below retries the start.
+install -d -m755 %{pkgdir}/usr/lib/systemd/user
+cat > %{pkgdir}/usr/lib/systemd/user/faseela-audio-session.service <<'SERVICE'
+[Unit]
+Description=Faseela per-user audio session (PipeWire, WirePlumber, pipewire-pulse)
+# Starts at user login, independent of any desktop session: Cinnamon's
+# session manager can miss its 60 s registration timeout under slow
+# emulation and never run the autostart phase, which used to be the only
+# audio starter. This unit must NOT wait for a graphical session.
+After=dbus.socket
+Wants=dbus.socket
+
+[Service]
+Type=simple
+Environment=FASEELA_AUDIO_SERVICE=1
+ExecStart=/usr/bin/faseela-audio-session
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
+SERVICE
+chmod 644 %{pkgdir}/usr/lib/systemd/user/faseela-audio-session.service
+install -d -m755 %{pkgdir}/usr/lib/systemd/user/default.target.wants
+ln -s ../faseela-audio-session.service %{pkgdir}/usr/lib/systemd/user/default.target.wants/faseela-audio-session.service
+# Build-time guards: the unit, its enablement symlink, and the
+# service-mode branch in the helper all exist.
+test -f %{pkgdir}/usr/lib/systemd/user/faseela-audio-session.service
+test -L %{pkgdir}/usr/lib/systemd/user/default.target.wants/faseela-audio-session.service
+grep -Fq 'WantedBy=default.target' %{pkgdir}/usr/lib/systemd/user/faseela-audio-session.service
+grep -Fq 'Environment=FASEELA_AUDIO_SERVICE=1' %{pkgdir}/usr/lib/systemd/user/faseela-audio-session.service
+grep -Fq 'ExecStart=/usr/bin/faseela-audio-session' %{pkgdir}/usr/lib/systemd/user/faseela-audio-session.service
+grep -Fq 'FASEELA_AUDIO_SERVICE' %{pkgdir}/usr/bin/faseela-audio-session
 '''

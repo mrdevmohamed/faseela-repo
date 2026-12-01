@@ -157,6 +157,32 @@ assert audio_session["package"]["rel"] >= 6, (
     "Bump audio-session rel when adding the Cinnamon session branch"
 )
 assert "unsupported desktop session" in audio_install
+assert audio_session["package"]["rel"] >= 7, (
+    "Bump audio-session rel when adding the independent user service"
+)
+# Independent user service: audio starts at user login, not in the session
+# autostart phase (Cinnamon's session can miss its 60 s registration
+# timeout under TCG, which used to mean no audio at all).
+for required in (
+    "usr/lib/systemd/user/faseela-audio-session.service",
+    "WantedBy=default.target",
+    "Environment=FASEELA_AUDIO_SERVICE=1",
+    "ExecStart=/usr/bin/faseela-audio-session",
+    "Restart=on-failure",
+    "usr/lib/systemd/user/default.target.wants/faseela-audio-session.service",
+    'if [ -n "${FASEELA_AUDIO_SERVICE:-}" ]; then',
+):
+    assert required in audio_install, f"audio-session must install: {required}"
+# No double-start: the helper starts each daemon only when its socket /
+# process is absent, so the service and a session autostart entry can both
+# run and the second one starts nothing.
+for guard in (
+    'if [ ! -S "$XDG_RUNTIME_DIR/pipewire-0" ]',
+    '! pgrep -u "$uid" -x pipewire',
+    '! pgrep -u "$uid" -x wireplumber',
+    'if [ ! -S "$XDG_RUNTIME_DIR/pulse/native" ]',
+):
+    assert guard in audio_install, f"audio-session must keep the no-double-start guard: {guard}"
 assert "exec /usr/bin/faseela-audio-session" in install_script
 
 # Desktop files advertise MIME handlers; desktop-file-utils builds the

@@ -108,7 +108,6 @@ icon-theme='Adwaita'
 cursor-theme='Adwaita'
 [org.cinnamon.desktop.background]
 picture-uri='file:///usr/share/backgrounds/faseela/default.png'
-picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'
 GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override

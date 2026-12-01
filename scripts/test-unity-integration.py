@@ -211,4 +211,27 @@ assert "OnProxyConnectCallback" in dbusproxy_patch_text
 assert "OnProxyNameOwnerChanged" in dbusproxy_patch_text
 assert "UnityCore/GLibDBusProxy.cpp" in dbusproxy_patch_text
 
+# --- Unity must not segfault building launcher device icons ------------------
+# (QEMU Unity ISO debug run 2026-12-01, run 46621926705: the gdb backtrace
+# PROVED the crash is sigc::signal_base::connect() in the
+# StorageLauncherIcon constructor — FileManager::GetDefault() returns null
+# when the default handler for inode/directory is neither Nautilus nor
+# Nemo (Faseela ships Thunar as the only file manager), and the constructor
+# does file_manager_->locations_changed.connect(...) on the signal at
+# offset 0x10 of a null object → SIGSEGV at 0x18, compiz dies ~5 s after
+# unityshell starts, shell never paints. The recipe patch falls back to
+# GnomeFileManager::Get() for unknown handlers; its Open() delegates to
+# the default handler via g_app_info_launch_default_for_uri, so device
+# icons open in Thunar.)
+assert shell["package"]["rel"] >= 7
+assert "patches/filemanager-unknown-handler-fallback.patch" in shell["assets"]["include"]
+assert "filemanager-unknown-handler-fallback.patch" in shell["build"]["prepare"]
+fm_patch = ROOT / "recipes" / "unity" / "unity" / "patches" / "filemanager-unknown-handler-fallback.patch"
+assert fm_patch.is_file()
+fm_patch_text = fm_patch.read_text(encoding="utf-8")
+assert "unity-shared/FileManager.cpp" in fm_patch_text
+assert "GetDefault()" in fm_patch_text
+assert "Faseela: the default handler may be neither Nautilus nor Nemo" in fm_patch_text
+assert "fm = GnomeFileManager::Get();" in fm_patch_text
+
 print("Unity integration checks passed")

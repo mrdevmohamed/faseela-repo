@@ -13,7 +13,7 @@
 [package]
 name = "cosmic-desktop"
 version = "0.1"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "COSMIC Wayland desktop session integration for Faseela (systemd + dbus)"
@@ -22,7 +22,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [depends]
 build = []
-run = ["appimage-support", "flatpak", "mate-polkit", "cosmic-session", "cosmic-osk", "cosmic-comp", "cosmic-panel", "cosmic-applets", "cosmic-launcher", "cosmic-notifications", "cosmic-workspaces", "cosmic-osd", "cosmic-bg", "cosmic-idle", "cosmic-settings", "cosmic-settings-daemon", "cosmic-screenshot", "cosmic-randr", "cosmic-icons", "xdg-desktop-portal-cosmic", "mesa", "dbus", "dbus-system", "systemd", "polkit", "pipewire", "wireplumber", "network-manager", "bluez", "upower", "seatd-systemd", "base-files", "faseela-branding", "coreutils", "audio-session", "alsa-utils", "brightnessctl", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
+run = ["appimage-support", "flatpak", "mate-polkit", "cosmic-session", "cosmic-osk", "cosmic-comp", "cosmic-panel", "cosmic-applets", "cosmic-launcher", "cosmic-notifications", "cosmic-workspaces", "cosmic-osd", "cosmic-bg", "cosmic-idle", "cosmic-settings", "cosmic-settings-daemon", "cosmic-screenshot", "cosmic-randr", "cosmic-icons", "xdg-desktop-portal-cosmic", "mesa", "dbus", "dbus-system", "systemd", "polkit", "pipewire", "wireplumber", "network-manager", "bluez", "upower", "seatd-systemd", "base-files", "faseela-branding", "faseela-themes", "coreutils", "audio-session", "alsa-utils", "brightnessctl", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
 
 [capabilities]
 provides = []
@@ -93,6 +93,24 @@ chmod 644 %{pkgdir}/usr/share/cosmic/com.system76.CosmicComp/v1/xkb_config
 # xdg-desktop-portal-cosmic already ships /usr/share/xdg-desktop-portal/
 # cosmic-portals.conf (default=cosmic;gtk, Secret=gnome-keyring); nothing to
 # add here.
+
+# --- Faseela defaults for GTK apps: theme, icons, cursor --------------------
+# COSMIC itself does not read GTK settings, but its GTK applications do
+# (Firefox, the portal backends, anything using libadwaita/GTK). The
+# interface theme is set here; icons stay cosmic-icons (COSMIC's own,
+# kept on purpose) and the wallpaper stays wired by cosmic-bg to
+# /usr/share/backgrounds/faseela/default.png. The filename is per-package
+# so no two packages own the same override file (file-ownership rule).
+# The post_install hook compiles the schemas.
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cosmic.gschema.override <<'GSCHEMA'
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='cosmic-icons'
+cursor-theme='Adwaita'
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cosmic.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cosmic.gschema.override
 '''
 
 [hooks]
@@ -100,6 +118,10 @@ post_install = '''
 # The shared seatd-systemd package creates seat/video/render/input groups.
 # COSMIC's per-user audio helper needs the audio group.
 /usr/libexec/faseela/ensure-system-account group audio
+
+# The Faseela gschema override above only takes effect once the schemas are
+# compiled (same hook the gtk3 recipe runs); never fail the install on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
 
 echo "cosmic-desktop: add your user to the desktop groups:"
 echo "cosmic-desktop:   usermod -aG seat,video,render,input,audio <user>"

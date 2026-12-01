@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Faseela-Light
+Comment=Faseela light theme — cream and gold
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Faseela-Light
+MetacityTheme=Faseela-Light
+IconTheme=Adwaita
+CursorTheme=Adwaita
+ButtonLayout=:minimize,maximize,close

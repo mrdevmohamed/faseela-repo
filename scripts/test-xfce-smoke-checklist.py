@@ -108,7 +108,7 @@ xfce = require_deps("xfce", "xfce-session", "run", {
     "xfce-polkit", "audio-session", "dbus-system",
     "systemd", "polkit", "network-manager", "gvfs",
     "udisks2", "thunar", "thunar-volman", "upower",
-    "xdg-desktop-portal", "xdg-desktop-portal-gtk",
+    "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-themes",
 })
 xfce_install = xfce["build"]["install"]
 assert xfce["package"]["rel"] >= 14
@@ -133,6 +133,41 @@ for label, desktop, exec_line in (
     assert "Type=Application" in desktop, f"{label}: wrong desktop entry type"
     assert exec_line in desktop, f"{label}: wrong Exec command"
     assert "OnlyShowIn=XFCE;" in desktop, f"{label}: not scoped to XFCE"
+
+# Faseela wallpaper: xfdesktop addresses backdrops by RandR connector name,
+# so a static xfce4-desktop.xml with `monitor0` would match nothing. The
+# helper runs at login and sets the shipped lapis image per connected
+# monitor, only where no wallpaper is set yet (a user's own choice wins).
+wallpaper_desktop = extract_heredoc(
+    xfce_install,
+    "etc/xdg/autostart/faseela-xfce-wallpaper.desktop",
+    "DESKTOP",
+)
+assert "[Desktop Entry]" in wallpaper_desktop
+assert "Exec=/usr/libexec/faseela/faseela-xfce-wallpaper" in wallpaper_desktop
+assert "OnlyShowIn=XFCE;" in wallpaper_desktop
+for required in (
+    "usr/libexec/faseela/faseela-xfce-wallpaper",
+    "/usr/share/backgrounds/faseela/default.png",
+    "xrandr --query",
+    "xfconf-query -c xfce4-desktop",
+    "last-image",
+    "image-style",
+):
+    assert required in xfce_install, f"xfce/xfce-session: missing wallpaper integration: {required}"
+
+# Faseela theme defaults come from xfce4-settings' shipped xsettings.xml
+# (the source of the defaults xfsettingsd applies when no user settings
+# exist yet): ThemeName Adwaita -> Faseela-Dark, empty CursorThemeName ->
+# Adwaita. IconThemeName stays Adwaita in stage 1.
+xfce4_settings = recipe("xfce", "xfce4-settings")
+assert xfce4_settings["package"]["rel"] >= 4, (
+    "Bump xfce4-settings rel when changing the Faseela theme defaults"
+)
+xfce4_settings_prepare = xfce4_settings["build"]["prepare"]
+assert 'value="Faseela-Dark"' in xfce4_settings_prepare
+assert 'name="CursorThemeName" type="string" value="Adwaita"' in xfce4_settings_prepare
+assert "xfsettingsd/xsettings.xml" in xfce4_settings_prepare
 
 # The Xsession file must point at the Faseela wrapper, which creates a
 # user-owned XDG_RUNTIME_DIR before starting the session.
@@ -280,10 +315,19 @@ for required in (
     "etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf",
     "greeter-session=lightdm-gtk-greeter",
     "user-session=xfce",
+    # The greeter paints in the Faseela theme too (background already
+    # pointed at default.png); the theme must be a run dep of the greeter.
+    "theme-name=Faseela-Dark",
+    "icon-theme-name=Adwaita",
+    "cursor-theme-name=Adwaita",
 ):
     assert required in gtk_greeter_install, (
         f"xfce/lightdm-gtk-greeter: missing greeter-session fragment: {required}"
     )
+assert "faseela-themes" in gtk_greeter["depends"]["run"], (
+    "xfce/lightdm-gtk-greeter: the greeter names Faseela-Dark, so it must "
+    "run-depend on faseela-themes"
+)
 assert "systemctl enable lightdm" not in lightdm_install and "WantedBy=" not in lightdm_unit, (
     "xfce/lightdm: must remain manual-enable until the runtime login test is passed"
 )

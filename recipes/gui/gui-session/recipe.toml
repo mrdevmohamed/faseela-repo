@@ -2,7 +2,7 @@
 [package]
 name = "gui-session"
 version = "0.1"
-rel = 31
+rel = 32
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Wayland desktop session: seatd service, start-sway, default fonts/terminal/wallpaper/file manager"
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [depends]
 build = ["shadow"]
-run = ["appimage-support", "sway", "swaybg", "foot", "wmenu", "swaylock", "swayidle", "grim", "slurp", "wl-clipboard", "brightnessctl", "alsa-utils", "pipewire", "wireplumber", "audio-session", "network-manager", "bluez", "polkit", "dbus-system", "seatd-systemd", "mesa", "dejavu-fonts", "nerd-fonts-symbols", "systemd", "shadow", "base-files", "faseela-branding", "coreutils", "xdg-utils", "gnome-keyring", "upower", "rsync", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "mako", "waybar", "xdg-user-dirs", "pavucontrol", "pcmanfm", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
+run = ["appimage-support", "sway", "swaybg", "foot", "wmenu", "swaylock", "swayidle", "grim", "slurp", "wl-clipboard", "brightnessctl", "alsa-utils", "pipewire", "wireplumber", "audio-session", "network-manager", "bluez", "polkit", "dbus-system", "seatd-systemd", "mesa", "dejavu-fonts", "nerd-fonts-symbols", "systemd", "shadow", "base-files", "faseela-branding", "faseela-themes", "adwaita-icon-theme", "coreutils", "xdg-utils", "gnome-keyring", "upower", "rsync", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "mako", "waybar", "xdg-user-dirs", "pavucontrol", "pcmanfm", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
 
 [capabilities]
 provides = []
@@ -219,6 +219,21 @@ export LIBSEAT_BACKEND=seatd
 export WLR_RENDERER_ALLOW_SOFTWARE
 EOF
 chmod 644 %{pkgdir}/etc/profile.d/gui-session.sh
+
+# --- GTK defaults for GTK apps under Sway -------------------------------------
+# Sway has no settings daemon, so GTK applications (pcmanfm, pavucontrol,
+# the portal file chooser) read their theme from /etc/xdg/gtk-3.0/settings.ini.
+# Icons are Adwaita in stage 1 (Papirus lands in stage 2); the wallpaper is
+# already the Faseela image via the sway config drop-in above.
+install -d -m755 %{pkgdir}/etc/xdg/gtk-3.0
+cat > %{pkgdir}/etc/xdg/gtk-3.0/settings.ini <<'GTKINI'
+[Settings]
+gtk-theme-name=Faseela-Dark
+gtk-icon-theme-name=Adwaita
+gtk-cursor-theme-name=Adwaita
+GTKINI
+chmod 644 %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
 '''
 
 [hooks]

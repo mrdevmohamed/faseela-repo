@@ -6,7 +6,7 @@
 [package]
 name = "cinnamon-desktop-session"
 version = "0.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Cinnamon 6.6 X11 session integration and core desktop components"
@@ -18,7 +18,12 @@ build = []
 # accountsservice: no recipe exists on this branch yet (it is part of the
 # Unity work in PR #236); the session needs it at runtime for user
 # switching and backgrounds, so it is listed here anyway.
-run = ["cinnamon", "muffin", "nemo", "cinnamon-desktop", "cinnamon-menus", "cinnamon-translations", "cinnamon-control-center", "cinnamon-settings-daemon", "cinnamon-screensaver", "cinnamon-session", "libxapp", "gsound", "accountsservice", "polkit", "network-manager", "network-manager-applet", "bluez", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-branding", "audio-session", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "dejavu-fonts", "noto-fonts", "noto-fonts-arabic", "python"]
+# adwaita-icon-theme: Cinnamon's schema default icon-theme is `gnome`,
+# which does not exist in the image, and the theme was not even in the
+# iso-cinnamon closure — the desktop shipped no real icon theme at all
+# (only the hicolor fallback) and no Adwaita cursor either. Adwaita is the
+# stage-1 icon/cursor default until Papirus lands (stage 2).
+run = ["cinnamon", "muffin", "nemo", "cinnamon-desktop", "cinnamon-menus", "cinnamon-translations", "cinnamon-control-center", "cinnamon-settings-daemon", "cinnamon-screensaver", "cinnamon-session", "libxapp", "gsound", "accountsservice", "polkit", "network-manager", "network-manager-applet", "bluez", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-branding", "faseela-themes", "adwaita-icon-theme", "audio-session", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "dejavu-fonts", "noto-fonts", "noto-fonts-arabic", "python"]
 
 [capabilities]
 provides = []
@@ -84,6 +89,29 @@ user-session=cinnamon
 LIGHTDM
 chmod 644 %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-cinnamon.conf
 grep -Fqx 'user-session=cinnamon' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-cinnamon.conf
+
+# --- Faseela defaults: theme, icons, cursor, wallpaper -----------------------
+# Cinnamon's schema defaults are gtk-theme Adwaita, icon-theme `gnome`
+# (a theme that does not exist in the image) and cursor Adwaita; the
+# default picture-uri points at an Adwaita timed-XML that the gtk3
+# tarball does not ship, so the desktop rendered a black wallpaper
+# (QEMU Cinnamon ISO tests 2026-11-30/12-01). This override fixes all
+# four: the filename is per-package so no two packages own the same
+# override file (file-ownership rule). The post_install hook compiles
+# the schemas. The Cinnamon *shell* theme (panel/menus) stays the
+# cinnamon package's own cinnamon.css — a GTK theme does not change it.
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override <<'GSCHEMA'
+[org.cinnamon.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Adwaita'
+cursor-theme='Adwaita'
+[org.cinnamon.desktop.background]
+picture-uri='file:///usr/share/backgrounds/faseela/default.png'
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override
+grep -Fqx "picture-uri='file:///usr/share/backgrounds/faseela/default.png'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override
 '''
 
 [hooks]
@@ -97,6 +125,10 @@ done
 for group in video render input audio; do
     /usr/libexec/faseela/ensure-system-account group "$group"
 done
+
+# The Faseela gschema override above only takes effect once the schemas are
+# compiled (same hook the gtk3 recipe runs); never fail the install on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
 
 echo "cinnamon-desktop-session: add your user to video,render,input,audio for Xorg device access."
 echo "cinnamon-desktop-session: LightDM is optional; install lightdm and lightdm-gtk-greeter for a graphical login."

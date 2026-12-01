@@ -4,7 +4,7 @@
 [package]
 name = "xfce-session"
 version = "0.1"
-rel = 16
+rel = 17
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Xfce 4.20 X11 session integration and core desktop components"
@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [depends]
 build = []
-run = ["appimage-support", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "faseela-branding", "xfce4-session", "xfwm4", "xfdesktop", "xfce4-panel", "xfce4-notifyd", "xfce4-power-manager", "xfce4-screenshooter", "xfce4-screensaver", "xfce4-clipman-plugin", "xfce4-settings", "xfce4-appfinder", "xfconf", "libxfce4ui", "libxfce4windowing", "exo", "garcon", "thunar", "thunar-volman", "gvfs", "tumbler", "thunar-archive-plugin", "xarchiver", "udisks2", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "network-manager", "network-manager-applet", "bluez", "polkit", "systemd", "xfce-polkit", "dbus-system", "shadow", "base-files", "coreutils", "audio-session", "alsa-utils", "brightnessctl", "upower", "gnome-keyring", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
+run = ["appimage-support", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "faseela-branding", "faseela-themes", "xfce4-session", "xfwm4", "xfdesktop", "xfce4-panel", "xfce4-notifyd", "xfce4-power-manager", "xfce4-screenshooter", "xfce4-screensaver", "xfce4-clipman-plugin", "xfce4-settings", "xfce4-appfinder", "xfconf", "libxfce4ui", "libxfce4windowing", "exo", "garcon", "thunar", "thunar-volman", "gvfs", "tumbler", "thunar-archive-plugin", "xarchiver", "udisks2", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "network-manager", "network-manager-applet", "bluez", "polkit", "systemd", "xfce-polkit", "dbus-system", "shadow", "base-files", "coreutils", "audio-session", "alsa-utils", "brightnessctl", "upower", "gnome-keyring", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
 
 [capabilities]
 provides = []
@@ -70,6 +70,51 @@ NoDisplay=true
 X-GNOME-Autostart-enabled=true
 THUNAR
 chmod 644 %{pkgdir}/etc/xdg/autostart/thunar-daemon.desktop
+
+# --- Faseela wallpaper: point every monitor at the shipped lapis image ------
+# xfdesktop addresses backdrops by RandR connector name (e.g. Virtual-1,
+# HDMI-1), so a static xfce4-desktop.xml with `monitor0` would match
+# nothing — the wallpaper must be set per connected monitor at login.
+# This helper runs as an XFCE autostart entry and, for each connected
+# monitor from xrandr, sets the backdrop (last-image + zoomed style) on
+# workspaces 0-3 ONLY where the property is absent, so a user's own
+# wallpaper choice is never overwritten. xrandr (xorg-xrandr) and xfconf
+# are already run deps of this package.
+install -d -m755 %{pkgdir}/usr/libexec/faseela
+cat > %{pkgdir}/usr/libexec/faseela/faseela-xfce-wallpaper <<'WALLPAPER'
+#!/bin/sh
+# faseela-xfce-wallpaper — set the Faseela lapis wallpaper on every
+# connected monitor, but only where no wallpaper is set yet.
+WALLPAPER=/usr/share/backgrounds/faseela/default.png
+[ -f "$WALLPAPER" ] || exit 0
+command -v xrandr >/dev/null 2>&1 || exit 0
+command -v xfconf-query >/dev/null 2>&1 || exit 0
+xrandr --query 2>/dev/null | awk '$2 == "connected" {print $1}' | while read -r monitor; do
+    for ws in 0 1 2 3; do
+        prop="/backdrop/screen0/monitor${monitor}/workspace${ws}/last-image"
+        # The query prints nothing when the property is absent; only then set it.
+        if [ -z "$(xfconf-query -c xfce4-desktop -p "$prop" 2>/dev/null)" ]; then
+            xfconf-query -c xfce4-desktop -p "$prop" -n -t string -s "$WALLPAPER" 2>/dev/null || true
+            xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor${monitor}/workspace${ws}/image-style" -n -t int -s 5 2>/dev/null || true
+        fi
+    done
+done
+WALLPAPER
+chmod 755 %{pkgdir}/usr/libexec/faseela/faseela-xfce-wallpaper
+cat > %{pkgdir}/etc/xdg/autostart/faseela-xfce-wallpaper.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Faseela Wallpaper
+Comment=Set the Faseela wallpaper on connected monitors (only where unset)
+Exec=/usr/libexec/faseela/faseela-xfce-wallpaper
+TryExec=/usr/libexec/faseela/faseela-xfce-wallpaper
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-xfce-wallpaper.desktop
+test -x %{pkgdir}/usr/libexec/faseela/faseela-xfce-wallpaper
+grep -Fq 'default.png' %{pkgdir}/usr/libexec/faseela/faseela-xfce-wallpaper
 '''
 
 [hooks]

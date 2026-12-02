@@ -1,8 +1,8 @@
 # browser recipe: glib-networking — GIO TLS modules used by libsoup3 for HTTPS.
 [package]
 name = "glib-networking"
-version = "2.80.1"
-rel = 6
+version = "2.90.1"
+rel = 7
 arch = ["x86_64"]
 summary = "GLib networking modules with GnuTLS support"
 license = ["LGPL-2.1-or-later"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "glib-networking"
-url = "https://download.gnome.org/sources/glib-networking/2.80/glib-networking-%{version}.tar.xz"
-sha256 = "b80e2874157cd55071f1b6710fa0b911d5ac5de106a9ee2a4c9c7bee61782f8e"
+url = "https://download.gnome.org/sources/glib-networking/2.90/glib-networking-%{version}.tar.xz"
+sha256 = "ea95636590098355a05e3027579dba1a9a950b05e456b2488ea03d82e4b6c18a"
 strip_components = 1
 
 [depends]

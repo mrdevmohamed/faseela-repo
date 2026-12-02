@@ -1,8 +1,8 @@
 # gui recipe: pango — Text layout and rendering library
 [package]
 name = "pango"
-version = "1.54.0"
-rel = 4
+version = "1.90.0"
+rel = 5
 arch = ["x86_64"]
 summary = "Text layout and rendering library"
 license = ["LGPL-2.1-or-later"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "pango"
-url = "https://download.gnome.org/sources/pango/1.54/pango-%{version}.tar.xz"
-sha256 = "8a9eed75021ee734d7fc0fdf3a65c3bba51dfefe4ae51a9b414a60c70b2d1ed8"
+url = "https://download.gnome.org/sources/pango/1.90/pango-%{version}.tar.xz"
+sha256 = "f138f964a8390c8aecc6c79dc18756989cc2d4db624b12f94a01a92ec57111ff"
 strip_components = 1
 
 [depends]
@@ -31,6 +31,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D introspection=enabled -D gtk_doc=false -D build-testsuite=false -D build-examples=false -D xft=disabled -D libthai=disabled -D sysprof=disabled -D cairo=enabled -D fontconfig=enabled"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D introspection=enabled -D documentation=false -D libthai=disabled -D sysprof=disabled -D cairo=enabled"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

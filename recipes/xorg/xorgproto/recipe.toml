@@ -8,8 +8,8 @@
 # libXdamage) are in recipes/browser, so the GUI image gets just what cairo needs.
 [package]
 name = "xorgproto"
-version = "2024.1"
-rel = 2
+version = "2026.1"
+rel = 3
 arch = ["x86_64"]
 summary = "X.Org protocol headers and pkg-config files"
 license = ["MIT"]
@@ -18,7 +18,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "xorgproto"
 url = "https://xorg.freedesktop.org/archive/individual/proto/xorgproto-%{version}.tar.xz"
-sha256 = "372225fd40815b8423547f5d890c5debc72e88b91088fbfb13158c20495ccb59"
+sha256 = "f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290"
 strip_components = 1
 
 [depends]

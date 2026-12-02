@@ -25,8 +25,8 @@
 # The Xwayland meson.build falls back gracefully when audit/selinux are off.
 [package]
 name = "xwayland"
-version = "24.1.14"
-rel = 3
+version = "24.1.15"
+rel = 4
 arch = ["x86_64"]
 summary = "Xwayland — X11 server as a Wayland client, for X11 applications under sway"
 license = ["MIT"]
@@ -35,7 +35,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "xwayland"
 url = "https://xorg.freedesktop.org/archive/individual/xserver/xwayland-%{version}.tar.xz"
-sha256 = "4eb6b98d678299a4b96138d886345b294130695760345ef84596225a8224078a"
+sha256 = "7311b4bcda22cfc19cb99680eb1c35cfc1ea885981310639f0429fe2948c122e"
 strip_components = 1
 
 [depends]

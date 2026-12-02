@@ -1,8 +1,8 @@
 # xfce recipe: xfce4-whiskermenu-plugin — Whisker Menu panel plugin
 [package]
 name = "xfce4-whiskermenu-plugin"
-version = "2.9.2"
-rel = 5
+version = "2.10.1"
+rel = 6
 arch = ["x86_64"]
 summary = "Whisker Menu panel plugin (application menu with search)"
 license = ["GPL-2.0-or-later"]
@@ -10,12 +10,12 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "xfce4-whiskermenu-plugin"
-url = "https://archive.xfce.org/src/panel-plugins/xfce4-whiskermenu-plugin/2.9/xfce4-whiskermenu-plugin-2.9.2.tar.bz2"
-sha256 = "e2f28c066709bdcfe30236307026a562ec9aed790f9929a4e40aa411a5c7e3de"
+url = "https://archive.xfce.org/src/panel-plugins/xfce4-whiskermenu-plugin/2.10/xfce4-whiskermenu-plugin-%{version}.tar.xz"
+sha256 = "8b5a777a5d9df1f1c39b109ba8b2d045cb2cc02c41a9a297aa00dcb2a4520530"
 strip_components = 1
 
 [depends]
-build = ["cmake", "pkgconf", "xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "gtk-layer-shell", "glib", "garcon", "exo"]
+build = ["meson", "ninja", "pkgconf", "gettext", "xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "gtk-layer-shell", "glib", "garcon", "exo"]
 run = ["xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "gtk-layer-shell", "glib", "hicolor-icon-theme", "garcon", "exo"]
 
 [capabilities]
@@ -28,6 +28,6 @@ replaces = []
 
 [build]
 # AccountsService is an optional upstream integration and is not part of Faseela.
-configure = "cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DCMAKE_SKIP_RPATH=ON -DENABLE_ACCOUNTS_SERVICE=OFF"
-compile = "make -C build -j%{jobs}"
-install = '''make -C build DESTDIR=%{pkgdir} install'''
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Daccountsservice=disabled"
+compile = "ninja -C build"
+install = '''DESTDIR=%{pkgdir} meson install -C build'''

@@ -1,8 +1,8 @@
 # gui recipe: gobject-introspection — Middleware for language bindings of GNOME libraries
 [package]
 name = "gobject-introspection"
-version = "1.82.0"
-rel = 4
+version = "1.86.0"
+rel = 5
 arch = ["x86_64"]
 summary = "Middleware for language bindings of GNOME libraries"
 license = ["LGPL-2.1-or-later", "GPL-2.0-or-later"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "gobject-introspection"
-url = "https://download.gnome.org/sources/gobject-introspection/1.82/gobject-introspection-%{version}.tar.xz"
-sha256 = "0f5a4c1908424bf26bc41e9361168c363685080fbdb87a196c891c8401ca2f09"
+url = "https://download.gnome.org/sources/gobject-introspection/1.86/gobject-introspection-%{version}.tar.xz"
+sha256 = "920d1a3fcedeadc32acff95c2e203b319039dd4b4a08dd1a2dfd283d19c0b9ae"
 strip_components = 1
 
 [depends]

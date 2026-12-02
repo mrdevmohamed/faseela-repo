@@ -434,7 +434,7 @@ assert "runit" not in udisks2["depends"]["run"], (
 )
 
 gvfs = recipe("desktop", "gvfs")
-assert gvfs["package"]["version"] == "1.56.3"
+assert gvfs["package"]["version"] == "1.62.0"
 assert re.fullmatch(r"[0-9a-f]{64}", rs.sha256(gvfs["package"]))
 require_deps("desktop", "gvfs", "run", {"dbus", "udisks2", "libgudev", "fuse3", "gsettings-desktop-schemas"})
 gvfs_configure = gvfs["build"]["configure"]
@@ -528,7 +528,7 @@ libnma = recipe("desktop", "libnma")
 assert libnma["package"]["version"] == "1.10.6"
 require_deps("desktop", "libnma", "run", {"gtk3", "gcr", "iso-codes", "network-manager"})
 libsecret = recipe("desktop", "libsecret")
-assert libsecret["package"]["version"] == "0.20.5"
+assert libsecret["package"]["version"] == "0.21.8.2"
 require_deps("desktop", "libsecret", "run", {"glib", "libgcrypt"})
 
 notifyd = recipe("xfce", "xfce4-notifyd")

@@ -2,7 +2,7 @@
 [package]
 name = "gmp"
 version = "6.3.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "GNU multiple-precision arithmetic library"
 license = ["LGPL-3.0", "GPL-2.0"]
@@ -26,7 +26,20 @@ schema = 1
 conflicts = []
 replaces = []
 
+# GCC 16 defaults to C23, under which the configure probe program "long long
+# reliability test 1" no longer compiles: it defines `void g(){}` (no parameters
+# in C23) and calls it with 6 arguments ("too many arguments to function 'g'"),
+# so configure dies with "could not find a working compiler" for every ABI.
+# The patch gives g a prototype matching the call (both occurrences in the
+# generated configure); the library source itself builds clean under C23.
+# 6.3.0 is the latest stable GMP release, so there is no version to bump to.
+[assets]
+include = ["patches/c23-configure-test.patch"]
+
 [build]
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/patches/c23-configure-test.patch
+'''
 # Build a fat x86 binary so GMP selects optimized routines at runtime.
 # This keeps the package compatible across different x86_64 CPUs.
 configure = """

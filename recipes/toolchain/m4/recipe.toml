@@ -1,8 +1,13 @@
 # Toolchain recipe: GNU M4 (required by GMP's configure).
+# 1.4.21: 1.4.19's bundled gnulib fails under GCC 16 (C23 default):
+# gl_oset.h:275 `GL_OSET_INLINE _GL_ATTRIBUTE_NODISCARD int` errors with
+# "expected identifier or '(' before 'int'" — 1.4.20 updated gnulib to
+# comply with newer C standards (attribute moved before the inline
+# specifier) and 1.4.21 ports to C23 compilers.
 [package]
 name = "m4"
-version = "1.4.19"
-rel = 2
+version = "1.4.21"
+rel = 3
 arch = ["x86_64"]
 summary = "GNU macro processor"
 license = ["GPL-3.0"]
@@ -11,7 +16,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "m4"
 url = "https://mirrors.kernel.org/gnu/m4/m4-%{version}.tar.xz"
-sha256 = "63aede5c6d33b6d9b13511cd0be2cac046f2e70fd0a07aa9573a04a82783af96"
+sha256 = "f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66"
 strip_components = 1
 
 [depends]

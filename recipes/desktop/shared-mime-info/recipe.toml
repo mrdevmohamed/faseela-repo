@@ -5,7 +5,7 @@
 [package]
 name = "shared-mime-info"
 version = "2.4"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "shared-mime-info — freedesktop.org MIME type database"
 license = ["GPL-2.0-or-later"]
@@ -32,7 +32,34 @@ replaces = []
 [build]
 configure = "meson setup build --prefix=/usr --buildtype=release -D update-mimedb=false -D build-tests=false -D build-translations=false"
 compile = "ninja -C build"
-install = "DESTDIR=%{pkgdir} meson install -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+
+# Nawa runs these distribution triggers once after each package transaction,
+# so the shared MIME database is rebuilt from the XML files actually
+# installed — no matter which order packages land in. This trigger used to
+# live in desktop-file-utils, but that package is not in the Cinnamon/MATE
+# closures, so the trigger file never reached those images and the MIME
+# database was never generated (QEMU round 8: mime.cache 316 bytes,
+# xdg-open failed for every file type). shared-mime-info owns
+# /usr/share/mime and is installed in every graphical image, so the
+# trigger is always present. (update-desktop-database rides along in the
+# same script; it is a no-op where desktop-file-utils is not installed.)
+install -d -m755 %{pkgdir}/usr/lib/nawa/transaction-hooks.d
+cat > %{pkgdir}/usr/lib/nawa/transaction-hooks.d/10-desktop-mime-cache.sh <<'TRIGGER'
+#!/bin/sh
+set -eu
+
+if [ -d /usr/share/mime ] && command -v update-mime-database >/dev/null 2>&1; then
+    update-mime-database /usr/share/mime
+fi
+
+if [ -d /usr/share/applications ] && command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database -q /usr/share/applications
+fi
+TRIGGER
+chmod 755 %{pkgdir}/usr/lib/nawa/transaction-hooks.d/10-desktop-mime-cache.sh
+'''
 
 [hooks]
 post_install = '''update-mime-database /usr/share/mime 2>/dev/null || true

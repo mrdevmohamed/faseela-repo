@@ -2,7 +2,7 @@
 [package]
 name = "desktop-file-utils"
 version = "0.29"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Utilities for desktop entries and MIME application database"
 license = ["GPL-2.0-or-later"]
@@ -29,26 +29,13 @@ replaces = []
 [build]
 configure = "meson setup build --prefix=/usr --buildtype=release"
 compile = "ninja -C build"
-install = '''
-DESTDIR=%{pkgdir} meson install -C build
+install = "DESTDIR=%{pkgdir} meson install -C build"
 
-# Nawa runs these distribution triggers once after each package transaction,
-# so every newly installed/removed application updates the shared databases.
-install -d -m755 %{pkgdir}/usr/lib/nawa/transaction-hooks.d
-cat > %{pkgdir}/usr/lib/nawa/transaction-hooks.d/10-desktop-mime-cache.sh <<'TRIGGER'
-#!/bin/sh
-set -eu
-
-if [ -d /usr/share/mime ] && command -v update-mime-database >/dev/null 2>&1; then
-    update-mime-database /usr/share/mime
-fi
-
-if [ -d /usr/share/applications ] && command -v update-desktop-database >/dev/null 2>&1; then
-    update-desktop-database -q /usr/share/applications
-fi
-TRIGGER
-chmod 755 %{pkgdir}/usr/lib/nawa/transaction-hooks.d/10-desktop-mime-cache.sh
-'''
+# NOTE: the Nawa transaction trigger that rebuilds the MIME/desktop
+# databases used to be installed here; it moved to shared-mime-info
+# (10-desktop-mime-cache.sh), which is installed in every graphical
+# image, while this package is not in the Cinnamon/MATE closures — the
+# trigger file never reached those images (QEMU round 8).
 
 [hooks]
 post_install = "if [ -d /usr/share/applications ]; then update-desktop-database -q /usr/share/applications; fi"

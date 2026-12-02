@@ -1,0 +1,38 @@
+# webencodings — character encoding definitions for the web.
+# Pure-Python wheel; the only runtime dependency of tinycss2
+# (tinycss2 1.5.1 requires webencodings>=0.4). No recipe for it existed
+# in the tree yet.
+[package]
+name = "python-webencodings"
+version = "0.6.1"
+rel = 2
+arch = ["x86_64"]
+license = "BSD-3-Clause"
+source_date_epoch = 1767225600
+summary = "webencodings — character encoding definitions for the web"
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "webencodings"
+url = "https://files.pythonhosted.org/packages/77/c6/040cbc72480d789a5f40d63fb484d3106554c4dfa2d2b70ad5022057750f/webencodings-0.6.1-py3-none-any.whl"
+sha256 = "7fab6269c8bf237c657876b52058ccb182e861518d1c695c1a9aaa8c1c105d5b"
+unpack = false
+
+[depends]
+build = ["python"]
+run = ["python"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = """
+site=%{pkgdir}/usr/lib/python3.13/site-packages
+install -d "$site"
+python3 -m zipfile -e %{srcdir}/webencodings-0.6.1-py3-none-any.whl "$site"
+"""

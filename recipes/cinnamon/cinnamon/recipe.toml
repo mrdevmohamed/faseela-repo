@@ -13,7 +13,7 @@
 [package]
 name = "cinnamon"
 version = "6.6.9"
-rel = 7
+rel = 8
 arch = ["x86_64"]
 summary = "Cinnamon desktop environment (shell and settings)"
 license = ["GPL-2.0-or-later"]
@@ -45,7 +45,10 @@ build = ["meson", "ninja", "pkgconf", "gettext", "cjs", "muffin", "cinnamon-desk
 # GI at runtime — without the typelibs the applets fail to import and the
 # shell shows a startup-problems dialog (QEMU Cinnamon ISO retest
 # 2026-12-01, run 46579571050).
-run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core", "setproctitle", "psutil", "ibus", "upower", "libnma"]
+# python-tinycss2: cinnamon-settings themes tab parses CSS with it — without
+# it the tab crashes with ModuleNotFoundError: No module named 'tinycss2'
+# (QEMU retest round 8, ISO run 46796388205).
+run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core", "setproctitle", "psutil", "ibus", "upower", "libnma", "python-tinycss2"]
 
 [capabilities]
 provides = []

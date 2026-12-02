@@ -237,8 +237,16 @@ for flavor_name in ("bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", 
         assert package_name not in resolved, (
             f"{package_name} unexpectedly entered the {flavor_name} flavor"
         )
-    assert "xdg-dbus-proxy" not in resolved, (
-        f"xdg-dbus-proxy unexpectedly entered the {flavor_name} flavor"
-    )
+    # xdg-dbus-proxy is also flatpak's system D-Bus proxy (meson
+    # -Dsystem_dbus_proxy=xdg-dbus-proxy), so a flavor that deliberately
+    # ships flatpak legitimately contains it. The proxy is inert unless
+    # invoked and does not conflict with the portal stack; the guard's
+    # intent -- keeping the large WebKitGTK stack out -- is preserved by
+    # the webkit2gtk-4.1 / telegram-desktop / harfbuzz-icu / gstreamer
+    # assertions above, which stay unconditional.
+    if "flatpak" not in resolved:
+        assert "xdg-dbus-proxy" not in resolved, (
+            f"xdg-dbus-proxy unexpectedly entered the {flavor_name} flavor"
+        )
 
 print("WEBKITGTK / TELEGRAM WEB APPS VALIDATION PASSED")

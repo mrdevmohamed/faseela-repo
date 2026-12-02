@@ -8,8 +8,8 @@
 # The tarball is identical to linux-firmware's, hence the same sha256.
 [package]
 name = "linux-firmware-lite"
-version = "20260910"
-rel = 3
+version = "20261124"
+rel = 4
 arch = ["x86_64"]
 summary = "Curated subset of the Linux kernel firmware (GPU, wifi, bluetooth, NICs, audio DSP)"
 license = ["Redistributable-firmware"]
@@ -18,7 +18,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "linux-firmware-lite"
 url = "https://cdn.kernel.org/pub/linux/kernel/firmware/linux-firmware-%{version}.tar.xz"
-sha256 = "f3937ca282ba256242e2b6dbe523df8a80007d29ffd61f56d270190865492ea8"
+sha256 = "2cabe10253005f55bf4bbc0ebb25c0964d66f7c4121ffa47853ff1e70ea1aa54"
 strip_components = 1
 
 [depends]

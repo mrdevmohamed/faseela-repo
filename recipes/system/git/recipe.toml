@@ -1,8 +1,8 @@
 # system recipe: Distributed version-control system
 [package]
 name = "git"
-version = "2.56.0"
-rel = 4
+version = "2.56.1"
+rel = 5
 arch = ["x86_64"]
 summary = "Distributed version-control system"
 license = ["GPL-2.0"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "git"
-url = "https://cdn.kernel.org/pub/software/scm/git/git-2.56.0.tar.xz"
-sha256 = "26c56c296b38c0695b26fa95f475f1d01704d2d38e73465ca30b0b2f5dc789d3"
+url = "https://cdn.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz"
+sha256 = "f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f"
 strip_components = 1
 
 [depends]

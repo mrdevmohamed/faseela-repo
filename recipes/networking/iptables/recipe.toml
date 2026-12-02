@@ -1,8 +1,8 @@
 # extra recipe: iptables — administration tool for IPv4/IPv6 packet filtering and NAT
 [package]
 name = "iptables"
-version = "1.8.11"
-rel = 2
+version = "1.8.13"
+rel = 3
 arch = ["x86_64"]
 summary = "iptables — administration tool for IPv4/IPv6 packet filtering and NAT"
 license = ["GPL-2.0-or-later"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "iptables"
 url = "https://netfilter.org/projects/iptables/files/iptables-%{version}.tar.xz"
-sha256 = "d87303d55ef8c92bcad4dd3f978b26d272013642b029425775f5bad1009fe7b2"
+sha256 = "1afcd33da9e8f913ace6a2126788162e207e26f5d5e29c6573c0e581ffc58b99"
 strip_components = 1
 
 [depends]

@@ -1,8 +1,8 @@
 # base recipe: GNU internationalization library and tools
 [package]
 name = "gettext"
-version = "0.26"
-rel = 5
+version = "1.0"
+rel = 6
 arch = ["x86_64"]
 summary = "GNU internationalization library and tools"
 license = ["GPL-3.0", "LGPL-2.1"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "gettext"
-url = "https://mirrors.kernel.org/gnu/gettext/gettext-0.26.tar.xz"
-sha256 = "d1fb86e260cfe7da6031f94d2e44c0da55903dbae0a2fa0fae78c91ae1b56f00"
+url = "https://mirrors.kernel.org/gnu/gettext/gettext-1.0.tar.xz"
+sha256 = "71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7"
 strip_components = 1
 
 [depends]

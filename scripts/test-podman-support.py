@@ -18,7 +18,7 @@ def recipe(path: str) -> dict:
 
 
 shadow = recipe("recipes/system/shadow/recipe.toml")
-assert shadow["package"]["rel"] == 6
+assert shadow["package"]["rel"] == 7
 assert "--enable-subids" in shadow["build"]["configure"]
 shadow_install = shadow["build"]["install"]
 for helper in ("newuidmap", "newgidmap"):
@@ -46,7 +46,7 @@ assert "libseccomp" in systemd["depends"]["build"]
 crun = recipe("recipes/containers/crun/recipe.toml")
 crun_pkg = crun["package"]
 assert crun_pkg["name"] == "crun"
-assert crun_pkg["version"] == "1.30.1"
+assert crun_pkg["version"] == "1.31"
 assert rs.sha256(crun_pkg) == (
     "99d036d95113552b6df66c7c879432835504bf0e525fc0372745071df129527b"
 )
@@ -58,7 +58,7 @@ assert "systemd" not in crun["depends"].get("run", [])
 
 passt = recipe("recipes/containers/passt/recipe.toml")
 passt_pkg = passt["package"]
-assert passt_pkg["version"] == "2026_07_16.090d739"
+assert passt_pkg["version"] == "2026_10_02.cba3570"
 assert rs.sha256(passt_pkg) == "503e1f91cb52a8c0d04e6671a66063475b8a2d5d0b7fd428aad48ad6ef0443ee"
 assert rs.url(passt_pkg).startswith("https://passt.top/passt/snapshot/")
 assert {"make", "gcc"} <= set(passt["depends"]["build"])
@@ -101,7 +101,7 @@ assert "/usr/libexec/podman/aardvark-dns" in aardvark["build"]["install"]
 
 podman = recipe("recipes/containers/podman/recipe.toml")
 podman_pkg = podman["package"]
-assert podman_pkg["version"] == "6.1.4"
+assert podman_pkg["version"] == "6.2.1"
 assert rs.sha256(podman_pkg) == "200fd9b4b6d820cae24fc99d8e290ec945512365cf3cda8283b3905c0c284ea8"
 assert "golang" in podman["depends"]["build"]
 assert {"libseccomp", "sqlite"} <= set(podman["depends"]["build"])
@@ -181,7 +181,7 @@ assert registries_conf["short-name-mode"] == "enforcing"
 seccomp = recipe("recipes/system/libseccomp/recipe.toml")
 pkg = seccomp["package"]
 assert pkg["name"] == "libseccomp"
-assert pkg["version"] == "2.6.1", "use the security-fixed upstream release"
+assert pkg["version"] == "2.6.2", "use the security-fixed upstream release"
 assert rs.url(pkg) == (
     "https://github.com/seccomp/libseccomp/releases/download/"
     "v%{version}/libseccomp-%{version}.tar.gz"

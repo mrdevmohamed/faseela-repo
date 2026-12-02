@@ -23,7 +23,7 @@ def require(condition: bool, message: str) -> None:
 systemd = recipe("system", "systemd")
 systemd_pkg = systemd["package"]
 require(systemd_pkg["name"] == "systemd", "system/systemd package name changed")
-require(systemd_pkg["version"] == "261.5", "Review the pinned systemd version and update this test")
+require(systemd_pkg["version"] == "262.2", "Review the pinned systemd version and update this test")
 require(systemd_pkg["rel"] >= 6, "Bump systemd rel when changing its authenticated package metadata")
 require(systemd_pkg["arch"] == ["x86_64"], "systemd must be restricted to the supported architecture")
 require(

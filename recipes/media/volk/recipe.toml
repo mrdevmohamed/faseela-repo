@@ -1,8 +1,8 @@
 # Volk — Vulkan API meta-loader and CMake headers target for Vulkan-Tools.
 [package]
 name = "volk"
-version = "1.4.350"
-rel = 4
+version = "1.3.296"
+rel = 3
 arch = ["x86_64"]
 summary = "Vulkan API meta-loader"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "volk"
 url = "https://github.com/zeux/volk/archive/refs/tags/vulkan-sdk-%{version}.0.tar.gz"
-sha256 = "a04f26f76e9a4f9acf936bd2c159f5c4c8348f8ebaf118ff72ba6a9637ad3e80"
+sha256 = "8ffd0e81e29688f4abaa39e598937160b098228f37503903b10d481d4862ab85"
 strip_components = 1
 
 [depends]

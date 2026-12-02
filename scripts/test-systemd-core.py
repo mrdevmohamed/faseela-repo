@@ -68,7 +68,7 @@ require(
 # These existing recipe comments already describe real supersession behavior.
 # Make it solver-visible rather than leaving it as prose only.
 for category, name, old_package, expected_workdir in (
-    ("system", "iw", "wireless-tools", "iw-6.9"),
+    ("system", "iw", "wireless-tools", "iw-6.17"),
     ("desktop", "network-manager", "dhcpcd", "NetworkManager-1.58.1"),
 ):
     package_doc = recipe(category, name)

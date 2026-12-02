@@ -7,8 +7,8 @@
 # gudev-1.0 (PR #241 wave 3, run 46152203249).
 [package]
 name = "muffin"
-version = "6.6.3"
-rel = 4
+version = "6.8.6"
+rel = 5
 arch = ["x86_64"]
 summary = "Cinnamon window manager and compositor (Mutter fork)"
 license = ["GPL-2.0-or-later"]
@@ -17,7 +17,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "muffin"
 url = "https://github.com/linuxmint/muffin/archive/refs/tags/%{version}.tar.gz"
-sha256 = "af1aa8e68699895a841415c007c7f3f48efc06f07c50d219d30f8131a981248e"
+sha256 = "ab3862cbb78925c978e1878a809c9a45dddde150a4adb3d378de359af8da6a26"
 strip_components = 1
 
 [depends]

@@ -5,8 +5,8 @@
 # metadata parser (jackpot51/appstream) is pure Rust.
 [package]
 name = "cosmic-store"
-version = "1.11.0"
-rel = 4
+version = "1.12.0"
+rel = 5
 arch = ["x86_64"]
 summary = "COSMIC application store frontend"
 license = ["GPL-3.0-only"]
@@ -14,8 +14,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "cosmic-store"
-url = "https://codeload.github.com/pop-os/cosmic-store/tar.gz/refs/tags/epoch-1.11.0"
-sha256 = "d8c95307e4a865ab4681a0be86fea98f82fb052ecc7bcea98fad2b8165c34e83"
+url = "https://codeload.github.com/pop-os/cosmic-store/tar.gz/refs/tags/epoch-1.12.0"
+sha256 = "edacee33e7a0e9d111fc9d200048c044fbfe37676434e90c6330ef32ec967252"
 strip_components = 1
 
 [depends]

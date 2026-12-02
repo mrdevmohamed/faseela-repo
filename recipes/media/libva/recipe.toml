@@ -6,8 +6,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r libva` pins it.
 [package]
 name = "libva"
-version = "2.22.0"
-rel = 2
+version = "2.24.1"
+rel = 3
 arch = ["x86_64"]
 summary = "libva — VA-API hardware video acceleration interface (DRM + Wayland)"
 license = ["MIT"]
@@ -16,7 +16,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libva"
 url = "https://github.com/intel/libva/releases/download/%{version}/libva-%{version}.tar.bz2"
-sha256 = "e3da2250654c8d52b3f59f8cb3f3d8e7fb1a2ee64378dbc400fbc5663de7edb8"
+sha256 = "eec6050b52876f229bd35e9df17cd31a06785e18e6f7990c445b584628483d67"
 strip_components = 1
 
 [depends]

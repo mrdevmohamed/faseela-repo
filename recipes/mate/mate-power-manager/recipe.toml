@@ -5,8 +5,8 @@
 # is off, libsecret stays on, and tests are off.
 [package]
 name = "mate-power-manager"
-version = "1.28.1"
-rel = 2
+version = "1.29.1"
+rel = 3
 arch = ["x86_64"]
 summary = "MATE power manager: battery, brightness, and suspend"
 license = ["GPL-2.0-or-later"]
@@ -15,7 +15,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "mate-power-manager"
 url = "https://github.com/mate-desktop/mate-power-manager/releases/download/v%{version}/mate-power-manager-%{version}.tar.xz"
-sha256 = "8ebdcb74b607e868336ba9a8146cdef8f97bce535c2b0cb3bf650c58f71eee21"
+sha256 = "2f3604ff1cb6ad8f6ac17780d042481fba6c29687e346029e5120fe5f34a2d8c"
 strip_components = 1
 
 [depends]

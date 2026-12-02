@@ -7,8 +7,8 @@
 # systemd-logind on Faseela) and "autostart" for XDG autostart entries.
 [package]
 name = "cosmic-session"
-version = "1.11.0"
-rel = 5
+version = "1.12.0"
+rel = 6
 arch = ["x86_64"]
 summary = "COSMIC session manager"
 license = ["GPL-3.0-only"]
@@ -16,8 +16,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "cosmic-session"
-url = "https://codeload.github.com/pop-os/cosmic-session/tar.gz/refs/tags/epoch-1.11.0"
-sha256 = "0c3d3e1f0ef534a063621932cdcc15c8af258df5c12ce6023615dc33222ebca5"
+url = "https://codeload.github.com/pop-os/cosmic-session/tar.gz/refs/tags/epoch-1.12.0"
+sha256 = "b193591595716052a77c8b3620c31bc447725394ce4a78ebcd43ca630a51006e"
 strip_components = 1
 
 [depends]

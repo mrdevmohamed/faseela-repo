@@ -6,8 +6,8 @@
 # package keep the `cosmic-app-library` name).
 [package]
 name = "cosmic-app-library"
-version = "1.11.0"
-rel = 2
+version = "1.12.0"
+rel = 3
 arch = ["x86_64"]
 summary = "COSMIC application library (installed-application grid)"
 license = ["GPL-3.0-only"]
@@ -15,8 +15,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "cosmic-app-library"
-url = "https://codeload.github.com/pop-os/cosmic-applibrary/tar.gz/refs/tags/epoch-1.11.0"
-sha256 = "9ce3f012af1f885b0a99c589e77803c8d7fb76cba7a7202030cae19f1ac2dd55"
+url = "https://codeload.github.com/pop-os/cosmic-applibrary/tar.gz/refs/tags/epoch-1.12.0"
+sha256 = "effa9de263dd882ca02b5748a9ec852f53cf2ea34ae4bc97755b2a1fe85d57fc"
 strip_components = 1
 
 [depends]

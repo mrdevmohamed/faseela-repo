@@ -2,8 +2,8 @@
 # Shared libluv (+ luv.pc and headers); the release tarball ships lua-compat-5.3.
 [package]
 name = "luv"
-version = "1.51.0-1"
-rel = 2
+version = "1.53.0-1"
+rel = 3
 arch = ["x86_64"]
 summary = "luv — libuv bindings for Lua (vim.uv in Neovim)"
 license = ["Apache-2.0"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "luv"
 url = "https://github.com/luvit/luv/releases/download/%{version}/luv-%{version}.tar.gz"
-sha256 = "dc706d9141c185bdce08b6fc8a9d4df05c3ac3676809ee4e9e37e1553d821237"
+sha256 = "569b488d5d31609ea466a6c70e008a42661ec773ea1584d3d766d46280ab7cf4"
 strip_components = 1
 
 [depends]

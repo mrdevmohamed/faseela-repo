@@ -3,8 +3,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r gdb` pins it.
 [package]
 name = "gdb"
-version = "16.1"
-rel = 2
+version = "18.1"
+rel = 3
 arch = ["x86_64"]
 summary = "GDB — the GNU debugger"
 license = ["GPL-3.0-or-later"]
@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "gdb"
 url = "https://mirrors.kernel.org/gnu/gdb/gdb-%{version}.tar.xz"
-sha256 = "c2cc5ccca029b7a7c3879ce8a96528fdfd056b4d884f2b0511e8f7bc723355c6"
+sha256 = "cd9fc3fe2b47743840e42c1592d3d87f8302eb18639c0b8b4ba0898002e2348f"
 strip_components = 1
 
 [depends]

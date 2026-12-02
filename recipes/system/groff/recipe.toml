@@ -1,8 +1,8 @@
 # system recipe: GNU typesetting system for roff documents (man pages)
 [package]
 name = "groff"
-version = "1.24.2"
-rel = 2
+version = "1.25.0"
+rel = 3
 arch = ["x86_64"]
 summary = "GNU typesetting system for roff documents (man pages)"
 license = ["GPL-3.0"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "groff"
-url = "https://mirrors.kernel.org/gnu/groff/groff-1.24.2.tar.gz"
-sha256 = "f9c1efd5bebbe37fc6e1063db7473ce8df1e3e0be4ff0f43ce04fce57e9c5dd9"
+url = "https://mirrors.kernel.org/gnu/groff/groff-1.25.0.tar.gz"
+sha256 = "24d103a07eb79e418963bce206c8771b649871f83bda2fd4c2e65529c1c56921"
 strip_components = 1
 
 [depends]

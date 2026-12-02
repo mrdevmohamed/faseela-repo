@@ -4,8 +4,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r lvm2` pins it.
 [package]
 name = "lvm2"
-version = "2.03.30"
-rel = 2
+version = "2.03.44"
+rel = 3
 arch = ["x86_64"]
 summary = "LVM2 and device-mapper: logical volume manager, libdevmapper, dmsetup"
 license = ["GPL-2.0-only", "LGPL-2.1-only"]
@@ -14,7 +14,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "lvm2"
 url = "https://sourceware.org/pub/lvm2/LVM2.%{version}.tgz"
-sha256 = "ad76abecb8dc887733e06c449cb9add04a3506f9f0780c128817a6e1a17cec05"
+sha256 = "42f829927d2d459f5733fcdb38a5bf2455a8b84072193092450a9c69d6596eca"
 strip_components = 1
 
 [depends]

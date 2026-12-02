@@ -1,8 +1,8 @@
 # extra recipe: mdadm — manage MD (software RAID) devices
 [package]
 name = "mdadm"
-version = "4.3"
-rel = 2
+version = "4.4"
+rel = 3
 arch = ["x86_64"]
 summary = "mdadm — manage MD (software RAID) devices"
 license = ["GPL-2.0-or-later"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "mdadm"
 url = "https://kernel.org/pub/linux/utils/raid/mdadm/mdadm-%{version}.tar.xz"
-sha256 = "416727ae1f1080ea6e3090cea36dd076826fc369151e36ab736557ba92196f9f"
+sha256 = "9b488f35ed153df99924b5fe41eed380e8512de8f18a118628cacdd681b1d573"
 strip_components = 1
 
 [depends]

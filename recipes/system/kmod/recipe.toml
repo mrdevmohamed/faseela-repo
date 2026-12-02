@@ -1,8 +1,8 @@
 # system recipe: Kernel module management tools (modprobe, depmod)
 [package]
 name = "kmod"
-version = "34.2"
-rel = 2
+version = "34.4"
+rel = 3
 arch = ["x86_64"]
 summary = "Kernel module management tools (modprobe, depmod)"
 license = ["GPL-2.0", "LGPL-2.1"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "kmod"
-url = "https://cdn.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.2.tar.xz"
-sha256 = "5a5d5073070cc7e0c7a7a3c6ec2a0e1780850c8b47b3e3892226b93ffcb9cb54"
+url = "https://cdn.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.4.tar.xz"
+sha256 = "4c7942dda4793d08f975270322db582c9701438afd4d76ed9e6e7cf4094cb967"
 strip_components = 1
 
 [depends]

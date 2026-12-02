@@ -31,7 +31,7 @@ replaces = []
 [build]
 install = """
 
-install -Dm644 cacert-2025-02-25.pem %{pkgdir}/etc/ssl/certs/ca-certificates.crt
+install -Dm644 cacert-2026-11-05.pem %{pkgdir}/etc/ssl/certs/ca-certificates.crt
 ln -sf certs/ca-certificates.crt %{pkgdir}/etc/ssl/cert.pem
 
 """

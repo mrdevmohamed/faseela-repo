@@ -2,7 +2,7 @@
 [package]
 name = "mdadm"
 version = "4.4"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "mdadm — manage MD (software RAID) devices"
 license = ["GPL-2.0-or-later"]
@@ -39,6 +39,10 @@ replaces = []
 # serial, but %d can write up to 11 — so the patch switches both sprintf
 # calls to snprintf bounded by the field size (the index is small in
 # practice, so behaviour is unchanged).
+# GCC 16 then errors (-Werror=format-truncation) on the same calls: snprintf
+# can still truncate a 21-byte " MISSING_%d" into the 16-byte field, so the
+# patch clamps the index to six digits — it is below 512 in practice, since
+# num_members is __u8 — so the output provably fits.
 [assets]
 include = ["patches/gcc16-dead-stores.patch"]
 

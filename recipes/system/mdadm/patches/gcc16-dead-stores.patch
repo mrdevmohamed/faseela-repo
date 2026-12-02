@@ -60,8 +60,7 @@
  	#define IMSM_VMD_OROM_COMPAT_SIGNATURE "$VMD"
 --- a/super-intel.c
 +++ b/super-intel.c
-@@ -10031,10 +10031,12 @@
- 			du->fd = -1;
+@@ -10032,10 +10032,22 @@
  			du->minor = 0;
  			du->major = 0;
  			du->index = (i * 2) + 1;
@@ -69,11 +68,22 @@
 -				" MISSING_%d", du->index);
 -			sprintf((char *)du->serial,
 -				"MISSING_%d", du->index);
++			/* The serial fields hold 16 bytes and " MISSING_" takes 9
++			 * of them, so the index must fit in six digits. In practice
++			 * it is below 512 (num_members is __u8); clamp it so GCC's
++			 * -Werror=format-truncation can prove the snprintf calls
++			 * cannot truncate. */
++			int missing_idx = du->index;
++			if (missing_idx < 0)
++				missing_idx = 0;
++			if (missing_idx > 999999)
++				missing_idx = 999999;
 +			snprintf((char *)du->disk.serial,
 +				 sizeof(du->disk.serial),
-+				 " MISSING_%d", du->index);
++				 " MISSING_%d", missing_idx);
 +			snprintf((char *)du->serial,
 +				 sizeof(du->serial),
-+				 "MISSING_%d", du->index);
++				 "MISSING_%d", missing_idx);
  			du->next = super->missing;
  			super->missing = du;
+ 		}

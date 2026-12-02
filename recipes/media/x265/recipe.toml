@@ -34,8 +34,8 @@ replaces = []
 
 [build]
 configure = '''
-grep -q 'cmake_policy(SET CMP0025 OLD)' source/CMakeLists.txt
-grep -q 'cmake_policy(SET CMP0054 OLD)' source/CMakeLists.txt
+# 4.2 dropped the CMP0025/CMP0054 OLD policy lines upstream (4.1 had them);
+# the sed below is a no-op on 4.2 - kept in case a later version reintroduces them;
 sed -i \
   -e 's/cmake_policy(SET CMP0025 OLD)/cmake_policy(SET CMP0025 NEW)/' \
   -e 's/cmake_policy(SET CMP0054 OLD)/cmake_policy(SET CMP0054 NEW)/' \

@@ -8,7 +8,7 @@
 [package]
 name = "wlroots"
 version = "0.18.2"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Modular Wayland compositor library (with Xwayland support)"
 license = ["MIT"]
@@ -22,7 +22,8 @@ strip_components = 1
 
 [depends]
 build = ["meson", "ninja", "pkgconf", "wayland", "wayland-protocols", "libdrm", "libxkbcommon", "libinput", "pixman", "seatd", "libdisplay-info", "mesa", "systemd", "libxcb", "xcb-util-wm", "xwayland"]
-run = ["wayland", "libdrm", "libxkbcommon", "libinput", "pixman", "seatd", "libdisplay-info", "mesa", "systemd", "libxcb", "xwayland"]
+# xcb-util-wm is a RUN dep too: libwlroots links libxcb-icccm.so.4 + libxcb-ewmh.so.2.
+run = ["wayland", "libdrm", "libxkbcommon", "libinput", "pixman", "seatd", "libdisplay-info", "mesa", "systemd", "libxcb", "xcb-util-wm", "xwayland"]
 
 [capabilities]
 provides = []

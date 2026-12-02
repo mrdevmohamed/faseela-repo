@@ -1,8 +1,8 @@
 # system recipe: ext2/3/4 filesystem utilities
 [package]
 name = "e2fsprogs"
-version = "1.47.3"
-rel = 2
+version = "1.47.4"
+rel = 3
 arch = ["x86_64"]
 summary = "ext2/3/4 filesystem utilities"
 license = ["GPL-2.0", "LGPL-2.0", "MIT", "BSD-3-Clause"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "e2fsprogs"
-url = "https://cdn.kernel.org/pub/linux/kernel/people/tytso/e2fsprogs/v1.47.3/e2fsprogs-1.47.3.tar.xz"
-sha256 = "857e6ef800feaa2bb4578fbc810214be5d3c88b072ea53c5384733a965737329"
+url = "https://cdn.kernel.org/pub/linux/kernel/people/tytso/e2fsprogs/v1.47.4/e2fsprogs-1.47.4.tar.xz"
+sha256 = "fd5bf388cbdbe006a3d3b318d983b2948382440acc85a87f1e7d108653e8db0b"
 strip_components = 1
 
 [depends]

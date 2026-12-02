@@ -2,8 +2,8 @@
 # 1.11 series no longer needs libsoup (the imgur uploader was removed)
 [package]
 name = "xfce4-screenshooter"
-version = "1.11.1"
-rel = 3
+version = "1.11.3"
+rel = 4
 arch = ["x86_64"]
 summary = "Xfce screenshot utility (panel plugin, dialog and xfce4-screenshooter CLI)"
 license = ["GPL-2.0-or-later"]
@@ -11,8 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "xfce4-screenshooter"
-url = "https://archive.xfce.org/src/apps/xfce4-screenshooter/1.11/xfce4-screenshooter-1.11.1.tar.bz2"
-sha256 = "d94c4a37ac9b26f6d73214bdc254624a4ede4e111bee8d34e689f8f04c37d34d"
+url = "https://archive.xfce.org/src/apps/xfce4-screenshooter/1.11/xfce4-screenshooter-1.11.3.tar.xz"
+sha256 = "1f6a14f7d1b0c440f31e24a8cc4fe2996185357fa786f0c2cdfe564ef673a710"
 strip_components = 1
 
 [depends]

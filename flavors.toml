@@ -73,7 +73,9 @@ exclude = [
 [flavor.iso-sway]
 summary = "Live system with Sway, PipeWire, Firefox, networking and Bluetooth"
 extends = ["iso-nogui"]
-include = ["@gui", "firefox"]
+include = ["@gui", "firefox", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak"]
+# zed stays optional (test-vulkan-stack.py, test-flavor.py): it is not a
+# default desktop app; mousepad is the Sway GUI editor instead.
 exclude = ["zed"]
 
 # Xfce desktop image.
@@ -98,7 +100,12 @@ include = [
     "tumbler",
     "thunar-archive-plugin",
     "xarchiver",
-    "pavucontrol"
+    "pavucontrol",
+    "mpv",
+    "atril",
+    "eom",
+    "engrampa",
+    "flatpak"
 ]
 
 # Cinnamon desktop image.
@@ -117,6 +124,12 @@ include = [
     "thunar-archive-plugin",
     "xarchiver",
     "pavucontrol",
+    "mpv",
+    "atril",
+    "eom",
+    "engrampa",
+    "xfce4-screenshooter",
+    "flatpak",
     "firefox"
 ]
 
@@ -132,6 +145,9 @@ include = [
     "network-manager-applet",
     "xarchiver",
     "pavucontrol",
+    "mpv",
+    "xfce4-screenshooter",
+    "flatpak",
     "firefox"
 ]
 
@@ -140,7 +156,7 @@ include = [
 [flavor.iso-cosmic]
 summary = "Live system with COSMIC, COSMIC Greeter, PipeWire, Firefox and networking"
 extends = ["iso-nogui"]
-include = ["@cosmic", "firefox", "greetd", "cosmic-greeter"]
+include = ["@cosmic", "firefox", "mpv", "greetd", "cosmic-greeter"]
 exclude = ["lightdm", "lightdm-gtk-greeter"]
 disable_services = ["getty@tty1", "lightdm"]
 enable_services = ["cosmic-greeter"]

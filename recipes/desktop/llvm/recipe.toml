@@ -2,10 +2,13 @@
 # clangd is built from clang-tools-extra in the same llvm-project release so its
 # compiler interfaces, headers and libraries match the shipped Clang.
 # Keep the LLVM tools required by libclc's SPIR-V builtin build alongside the Clang tools.
+# GCC 16 errors on SmallVector.h: it uses uint64_t/uint32_t without including
+# <cstdint> and newer libstdc++ no longer provides it transitively, so the
+# patch adds the missing include (the same fix upstream carries in LLVM 19).
 [package]
 name = "llvm"
 version = "18.1.8"
-rel = 9
+rel = 10
 arch = ["x86_64"]
 summary = "LLVM, Clang compiler and clangd language server (X86 + AMDGPU)"
 license = ["Apache-2.0 WITH LLVM-exception"]
@@ -29,7 +32,11 @@ schema = 1
 conflicts = []
 replaces = []
 
+[assets]
+include = ["patches/gcc16-cstdint.patch"]
+
 [build]
+prepare = "patch -p1 < %{assetsdir}/patches/gcc16-cstdint.patch"
 configure = """
 cmake -S llvm -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \

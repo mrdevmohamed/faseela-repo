@@ -9,8 +9,8 @@
 #     dbus-run-session -- sway
 [package]
 name = "dbus"
-version = "1.16.0"
-rel = 4
+version = "1.16.4"
+rel = 5
 arch = ["x86_64"]
 summary = "D-Bus message bus library, daemon, tools and system-bus policy"
 license = ["AFL-2.1", "GPL-2.0-or-later"]
@@ -19,7 +19,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "dbus"
 url = "https://dbus.freedesktop.org/releases/dbus/dbus-%{version}.tar.xz"
-sha256 = "9f8ca5eb51cbe09951aec8624b86c292990ae2428b41b856e2bed17ec65c8849"
+sha256 = "d08b05526c2cb7966a5fb79210d6112b1aca3d135f315c1b302e14b4b0297dac"
 strip_components = 1
 
 [depends]

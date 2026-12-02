@@ -4,8 +4,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r wpa_supplicant` pins it.
 [package]
 name = "wpa_supplicant"
-version = "2.12"
-rel = 5
+version = "2.12.1"
+rel = 6
 arch = ["x86_64"]
 summary = "WPA/WPA2/WPA3 supplicant for Wi-Fi (nl80211, OpenSSL, D-Bus control interface)"
 license = ["BSD-3-Clause"]
@@ -14,7 +14,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "wpa_supplicant"
 url = "https://w1.fi/releases/wpa_supplicant-%{version}.tar.gz"
-sha256 = "08e23937e16d0155e55cab2b51f51fbe10d80a1aa91c4e15442645059b737ef6"
+sha256 = "0685fa6cdc89e22e0c90d94f6ae90b12c8f52dbfc41178d61336950e3c8d23da"
 strip_components = 1
 
 [depends]

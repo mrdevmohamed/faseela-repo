@@ -1,8 +1,8 @@
 # gui recipe: libevdev — Wrapper library for evdev input devices
 [package]
 name = "libevdev"
-version = "1.13.3"
-rel = 2
+version = "1.14.0"
+rel = 3
 arch = ["x86_64"]
 summary = "Wrapper library for evdev input devices"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libevdev"
 url = "https://www.freedesktop.org/software/libevdev/libevdev-%{version}.tar.xz"
-sha256 = "abf1aace86208eebdd5d3550ffded4c8d73bb405b796d51c389c9d0604cbcfbf"
+sha256 = "5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332"
 strip_components = 1
 
 [depends]

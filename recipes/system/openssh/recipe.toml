@@ -1,8 +1,8 @@
 # extra recipe: OpenSSH — Secure Shell client and server
 [package]
 name = "openssh"
-version = "9.9p1"
-rel = 3
+version = "10.6p2"
+rel = 4
 arch = ["x86_64"]
 summary = "OpenSSH — Secure Shell client and server"
 license = ["BSD-2-Clause", "BSD-3-Clause", "ISC"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "openssh"
 url = "https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-%{version}.tar.gz"
-sha256 = "b343fbcdbff87f15b1986e6e15d6d4fc9a7d36066be6b7fb507087ba8f966c02"
+sha256 = "9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b"
 strip_components = 1
 
 [depends]

@@ -1,8 +1,8 @@
 # extra recipe: libpcap — packet capture library
 [package]
 name = "libpcap"
-version = "1.10.5"
-rel = 2
+version = "1.11.1"
+rel = 3
 arch = ["x86_64"]
 summary = "libpcap — packet capture library"
 license = ["BSD-3-Clause"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libpcap"
 url = "https://www.tcpdump.org/release/libpcap-%{version}.tar.gz"
-sha256 = "37ced90a19a302a7f32e458224a00c365c117905c2cd35ac544b6880a81488f0"
+sha256 = "7985b1d20ff82c1e384115038046e0b15034648c6f45c92e08601d4ee1b369ed"
 strip_components = 1
 
 [depends]

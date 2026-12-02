@@ -1,8 +1,8 @@
 # gui recipe: seatd — Minimal seat management daemon and library
 [package]
 name = "seatd"
-version = "0.9.1"
-rel = 2
+version = "0.9.3"
+rel = 3
 arch = ["x86_64"]
 summary = "Minimal seat management daemon and library"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "seatd"
 url = "https://git.sr.ht/~kennylevinsen/seatd/archive/%{version}.tar.gz"
-sha256 = "819979c922a0be258aed133d93920bce6a3d3565a60588d6d372ce9db2712cd3"
+sha256 = "302564d54d8e28191fadfd734f2675ecb0c9e0615a58011b89ef15dfa4dbaa96"
 strip_components = 1
 
 [depends]

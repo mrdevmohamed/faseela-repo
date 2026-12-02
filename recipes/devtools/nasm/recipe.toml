@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r nasm` pins it.
 [package]
 name = "nasm"
-version = "2.16.03"
-rel = 2
+version = "3.02"
+rel = 3
 arch = ["x86_64"]
 summary = "NASM — the Netwide Assembler"
 license = ["BSD-2-Clause"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "nasm"
 url = "https://www.nasm.us/pub/nasm/releasebuilds/%{version}/nasm-%{version}.tar.xz"
-sha256 = "1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148"
+sha256 = "87336eba53b4acfe917424ab5d500d2b0054d9f5148d35c2273ccf2cfb712f0d"
 strip_components = 1
 
 [depends]

@@ -2,8 +2,8 @@
 # Google Chrome's official Linux package requires libnspr4.
 [package]
 name = "nspr"
-version = "4.40"
-rel = 2
+version = "4.41"
+rel = 3
 arch = ["x86_64"]
 summary = "Mozilla Netscape Portable Runtime"
 license = ["MPL-2.0"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "nspr"
 url = "https://archive.mozilla.org/pub/nspr/releases/v%{version}/src/nspr-%{version}.tar.gz"
-sha256 = "c0c1884c627f3db7a783f7c7314c695226b2043696791d15519e7e0578c19bdc"
+sha256 = "c562b8ddfe93704b7dc077be013f01448fdc6c124b1821c0f10471a71cb2e9e6"
 strip_components = 1
 
 [depends]

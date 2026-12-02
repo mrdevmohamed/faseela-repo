@@ -1,8 +1,8 @@
 # system recipe: Manual-page database and viewer
 [package]
 name = "man-db"
-version = "2.13.1"
-rel = 2
+version = "2.13.3"
+rel = 3
 arch = ["x86_64"]
 summary = "Manual-page database and viewer"
 license = ["GPL-2.0", "LGPL-2.1"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "man-db"
-url = "https://mirror.csclub.uwaterloo.ca/nongnu/man-db/man-db-2.13.1.tar.xz"
-sha256 = "8afebb6f7eb6bb8542929458841f5c7e6f240e30c86358c1fbcefbea076c87d9"
+url = "https://mirror.csclub.uwaterloo.ca/nongnu/man-db/man-db-2.13.3.tar.xz"
+sha256 = "7c10ac705433c740af91264fc29eee471090ead63a408541ab9736284a8c9deb"
 strip_components = 1
 
 [depends]

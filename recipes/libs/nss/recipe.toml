@@ -7,8 +7,8 @@
 # wave 2, run 46126068976). The install step below creates that symlink.
 [package]
 name = "nss"
-version = "3.133"
-rel = 6
+version = "3.134"
+rel = 7
 arch = ["x86_64"]
 summary = "Mozilla Network Security Services libraries"
 license = ["MPL-2.0"]
@@ -16,8 +16,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "nss"
-url = "https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_133_RTM/src/nss-%{version}.tar.gz"
-sha256 = "4d752526b9846a1d962588cfbd09b7cc2a4f6a4effbd9157d58a30e8a2573065"
+url = "https://ftp.mozilla.org/pub/security/nss/releases/NSS_3_134_RTM/src/nss-%{version}.tar.gz"
+sha256 = "bb3b300b457f44da9a9486917c3b33bbc5935ae3cdf60aa759a6880889439c50"
 strip_components = 1
 
 [depends]

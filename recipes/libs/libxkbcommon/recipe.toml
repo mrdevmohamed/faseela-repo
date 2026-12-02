@@ -2,8 +2,8 @@
 # Enable xkbregistry: Waybar's keyboard-state module requires xkbregistry.pc.
 [package]
 name = "libxkbcommon"
-version = "1.7.0"
-rel = 4
+version = "1.13.2"
+rel = 5
 arch = ["x86_64"]
 summary = "Keyboard handling library (xkb)"
 license = ["MIT"]
@@ -11,8 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "libxkbcommon"
-url = "https://xkbcommon.org/download/libxkbcommon-%{version}.tar.xz"
-sha256 = "65782f0a10a4b455af9c6baab7040e2f537520caa2ec2092805cdfd36863b247"
+url = "https://codeload.github.com/xkbcommon/libxkbcommon/tar.gz/refs/tags/xkbcommon-%{version}"
+sha256 = "acc4d5f7c3cbba5f9f8d08d8bdbeede84ecede46792f47929aa9321873385528"
 strip_components = 1
 
 [depends]

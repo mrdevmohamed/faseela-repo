@@ -1,8 +1,8 @@
 # gui recipe: foot — Fast, lightweight Wayland terminal emulator
 [package]
 name = "foot"
-version = "1.19.0"
-rel = 3
+version = "1.28.0"
+rel = 4
 arch = ["x86_64"]
 summary = "Fast, lightweight Wayland terminal emulator"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "foot"
 url = "https://codeberg.org/dnkl/foot/archive/%{version}.tar.gz"
-sha256 = "aa537908dff8a573adb68137974f8b317eed3b779d3e6954da84e0baff7b13a0"
+sha256 = "4296be402b5684d049534598e69db92b918f92beac9dab76b585207045f0b037"
 strip_components = 1
 
 [depends]

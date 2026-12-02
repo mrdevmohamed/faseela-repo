@@ -7,8 +7,8 @@
 # Mesa SPIR-V builtins and the matching LLVM/SPIR-V translator.
 [package]
 name = "mesa"
-version = "24.3.0"
-rel = 11
+version = "26.3.1"
+rel = 12
 arch = ["x86_64"]
 summary = "OpenGL/GLES/EGL/GBM + AMD/Intel Vulkan and lavapipe fallback"
 license = ["MIT"]
@@ -17,7 +17,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "mesa"
 url = "https://archive.mesa3d.org/mesa-%{version}.tar.xz"
-sha256 = "97813fe65028ef21b4d4e54164563059e8408d8fee3489a2323468d198bf2efc"
+sha256 = "4e4e438eac7b840a9383988cbb7c08dad8041da544b9319fc26d319fa7348961"
 strip_components = 1
 
 [depends]

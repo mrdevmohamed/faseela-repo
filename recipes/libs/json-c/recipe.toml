@@ -1,8 +1,8 @@
 # gui recipe: json-c — JSON implementation in C
 [package]
 name = "json-c"
-version = "0.18"
-rel = 2
+version = "0.19"
+rel = 3
 arch = ["x86_64"]
 summary = "JSON implementation in C"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "json-c"
 url = "https://s3.amazonaws.com/json-c_releases/releases/json-c-%{version}.tar.gz"
-sha256 = "876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724"
+sha256 = "37ad0249902e301bd9052bf712e511fcc6acff4ecaad4b5900aad9ce564e26de"
 strip_components = 1
 
 [depends]

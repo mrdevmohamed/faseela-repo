@@ -3,7 +3,7 @@
 [package]
 name = "gnome-common"
 version = "3.14.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Autoconf macros shared by older GNOME projects"
 license = ["GPL-2.0-or-later"]
@@ -16,8 +16,10 @@ sha256 = "4c00242f781bb441289f49dd80ed1d895d84de0c94bfc2c6818a104c9e39262c"
 strip_components = 1
 
 [depends]
-build = []
-run = ["autoconf", "automake", "libtool"]
+# The macros/autogen script are only used at build time by consumers
+# (libindicator, ido, libappindicator); nothing needs them at runtime.
+build = ["autoconf", "automake", "libtool"]
+run = []
 
 [capabilities]
 provides = []

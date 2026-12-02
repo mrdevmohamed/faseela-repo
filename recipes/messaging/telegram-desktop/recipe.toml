@@ -5,8 +5,8 @@
 # the official release SHA-256. Faseela/Nawa owns updates after installation.
 [package]
 name = "telegram-desktop"
-version = "7.3.3"
-rel = 3
+version = "7.4.7"
+rel = 4
 arch = ["x86_64"]
 summary = "Official Telegram Desktop instant messaging client"
 license = ["GPL-3.0-or-later WITH OpenSSL-exception"]
@@ -15,7 +15,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "telegram-desktop"
 url = "https://github.com/telegramdesktop/tdesktop/releases/download/v%{version}/td-setup-linux-x64-%{version}.tar.xz"
-sha256 = "7bcd524ea17f3eefda95b2ffdb3d5b355e7f727d44045a6ff2316cd077355df9"
+sha256 = "c05120bc445ae35c5f401c38f37462681f6985172a73067890048ccbdee551eb"
 strip_components = 1
 
 [depends]

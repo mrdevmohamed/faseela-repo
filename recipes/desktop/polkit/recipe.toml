@@ -1,8 +1,8 @@
 # gui recipe: PolicyKit authorization framework (systemd-logind session tracking, shadow authentication).
 [package]
 name = "polkit"
-version = "126"
-rel = 11
+version = "128"
+rel = 12
 arch = ["x86_64"]
 summary = "PolicyKit authorization framework and privileged action helper"
 license = ["GPL-2.0-or-later"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "polkit"
 url = "https://github.com/polkit-org/polkit/archive/refs/tags/%{version}.tar.gz"
-sha256 = "2814a7281989f6baa9e57bd33bbc5e148827e2721ccef22aaf28ab2b376068e8"
+sha256 = "6edb06bf1448e49e428f9597a97af6a05d62146dd0b58f86eeaebcee3f5ecfaa"
 strip_components = 1
 
 [depends]
@@ -31,32 +31,8 @@ conflicts = []
 replaces = []
 
 [build]
-prepare = '''set -eu
-# Polkit 126 selects the logind library for session tracking, but its polkitd target
-# does not inherit that dependency from the static backend library. The daemon
-# itself includes systemd/sd-daemon.h and calls sd_notify(), so give the target
-# the selected logind dependency directly (headers + link flags).
-python3 - <<'PY'
-from pathlib import Path
-
-path = Path("src/polkitbackend/meson.build")
-data = path.read_text(encoding="utf-8")
-old = """  dependencies: libpolkit_gobject_dep,
-  c_args: c_flags,
-  link_with: libpolkit_backend,
-"""
-new = """  dependencies: [libpolkit_gobject_dep, logind_dep],
-  c_args: c_flags,
-  link_with: libpolkit_backend,
-"""
-count = data.count(old)
-if count != 1:
-    raise SystemExit(
-        f"Polkit 126 polkitd dependency block: expected exactly one match, found {count}"
-    )
-path.write_text(data.replace(old, new, 1), encoding="utf-8")
-PY
-'''
+# Polkit 128 wires logind_dep into polkitd's own dependencies (and
+# the backend static library), so the 126-era prepare patch is gone.
 configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release -Dauthfw=shadow -Dsession_tracking=logind -Dpolkitd_user=polkitd -Dprivileged_group=wheel -Dos_type=lfs -Dintrospection=true -Dgettext=false -Dgtk_doc=false -Dman=false -Dexamples=false -Dtests=false -Dsystemdsystemunitdir=no"
 compile = "ninja -C build"
 install = '''

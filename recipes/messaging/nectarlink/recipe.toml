@@ -3,8 +3,8 @@
 # Nawa owns the files and all package upgrades/removals on Faseela.
 [package]
 name = "nectarlink"
-version = "0.1.5"
-rel = 2
+version = "0.1.6"
+rel = 3
 arch = ["x86_64"]
 summary = "Connect an Android phone and Linux PC with end-to-end encryption"
 license = ["GPL-3.0-or-later", "MPL-2.0", "OFL-1.1"]
@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "nectarlink"
 url = "https://github.com/thtbee/nectarlink/releases/download/v%{version}/Nectarlink-%{version}-linux-x86_64.tar.gz"
-sha256 = "2df6432710de457f7dfad293f2e45c4698b19b0952e9af5cd426625e12ddc8a1"
+sha256 = "8a77f7c0ac0e50f297c041aa49fb172c13c993d2231f0a1ec6cf197d3d366b9c"
 strip_components = 1
 
 [depends]

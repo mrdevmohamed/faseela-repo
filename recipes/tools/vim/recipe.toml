@@ -1,8 +1,8 @@
 # extra recipe: Vim — Vi IMproved, a programmer's text editor
 [package]
 name = "vim"
-version = "9.1.1045"
-rel = 2
+version = "9.2.1448"
+rel = 3
 arch = ["x86_64"]
 summary = "Vim — Vi IMproved, a programmer's text editor"
 license = ["Vim"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "vim"
 url = "https://github.com/vim/vim/archive/refs/tags/v%{version}.tar.gz"
-sha256 = "741fcd999bdcecb544fc231adc57bfdde426a008fce1e2586eb0b6be585ebee3"
+sha256 = "e483c63f0be58183033a7d818566eb9eef172ba768bf9cee64db416508794736"
 strip_components = 1
 
 [depends]

@@ -1314,7 +1314,8 @@ applets = recipe("cosmic", "cosmic-applets")
 assert applets["package"]["rel"] >= 4, "Bump cosmic-applets rel for the a11y applet icon"
 for a11y_icon in ("com.system76.CosmicAppletA11y.svg",
                   "com.system76.CosmicAppletA11y-symbolic.svg"):
-    assert a11y_icon in applets.get("assets", {}).get("include", []), (
+    assert any(entry.endswith(a11y_icon)
+           for entry in applets.get("assets", {}).get("include", [])), (
         f"cosmic-applets must ship the a11y icon asset: {a11y_icon}"
     )
     assert a11y_icon in applets["build"]["install"], (

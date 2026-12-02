@@ -1,0 +1,31 @@
+--- a/files/usr/share/cinnamon/applets/calendar@cinnamon.org/metadata.json
++++ b/files/usr/share/cinnamon/applets/calendar@cinnamon.org/metadata.json
+@@ -2,6 +2,6 @@
+  "uuid": "calendar@cinnamon.org",
+  "name": "Calendar",
+  "description": "The Cinnamon calendar applet",
+- "icon": "gnome-calendar",
++ "icon": "x-office-calendar",
+  "max-instances": -1
+ }
+--- a/files/usr/share/cinnamon/applets/removable-drives@cinnamon.org/metadata.json
++++ b/files/usr/share/cinnamon/applets/removable-drives@cinnamon.org/metadata.json
+@@ -2,6 +2,6 @@
+  "uuid": "removable-drives@cinnamon.org",
+  "name": "Removable drives",
+  "description": "Access removable drives",
+- "icon": "gnome-device-manager",
++ "icon": "drive-harddisk",
+  "max-instances": -1
+ }
+--- a/files/usr/share/applications/cinnamon-menu-editor.desktop
++++ b/files/usr/share/applications/cinnamon-menu-editor.desktop
+@@ -2,7 +2,7 @@
+ Name=Cinnamon Menu Editor
+ Comment=Edit the entries of the Cinnamon menu applet
+ Exec=cinnamon-menu-editor
+-Icon=alacarte
++Icon=cs-applets
+ OnlyShowIn=X-Cinnamon;
+ Terminal=false
+ Type=Application

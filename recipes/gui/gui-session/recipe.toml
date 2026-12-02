@@ -2,7 +2,7 @@
 [package]
 name = "gui-session"
 version = "0.1"
-rel = 33
+rel = 34
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Wayland desktop session: seatd service, start-sway, default fonts/terminal/wallpaper/file manager"
@@ -236,6 +236,48 @@ GTKINI
 chmod 644 %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
 grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
 grep -Fqx 'gtk-icon-theme-name=Papirus-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+
+# --- Default applications: wire the flavor's apps as the system defaults --
+# Without mimeapps.list / defaults.list, file-open, link-open and
+# "default browser/editor" fall back to upstream guesses — and Cinnamon
+# ships two file managers (Nemo + Thunar) with no rule saying which one
+# is default. One data file per session (same file in both XDG spots).
+install -d -m755 %{pkgdir}/etc/xdg
+install -d -m755 %{pkgdir}/usr/share/applications
+cat > %{pkgdir}/etc/xdg/mimeapps.list <<'MIMEAPPS'
+[Default Applications]
+inode/directory=pcmanfm.desktop
+text/plain=org.xfce.mousepad.desktop
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+image/png=eom.desktop
+image/jpeg=eom.desktop
+image/gif=eom.desktop
+image/svg+xml=eom.desktop
+image/webp=eom.desktop
+image/bmp=eom.desktop
+image/tiff=eom.desktop
+image/*=eom.desktop
+application/pdf=atril.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/*=mpv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/*=mpv.desktop
+MIMEAPPS
+chmod 644 %{pkgdir}/etc/xdg/mimeapps.list
+cp %{pkgdir}/etc/xdg/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+chmod 644 %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'text/plain=org.xfce.mousepad.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/usr/share/applications/defaults.list
 '''
 
 [hooks]

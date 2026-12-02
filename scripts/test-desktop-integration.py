@@ -494,7 +494,8 @@ xfce_default = set(xfce_group["default"])
 for package_name in (
     "xfce4-power-manager", "xfce4-notifyd", "xfce4-screenshooter",
     "xfce4-clipman-plugin", "network-manager-applet", "tumbler",
-    "thunar-archive-plugin", "xarchiver",
+    "thunar-archive-plugin", "xarchiver", "mpv", "atril", "eom",
+    "engrampa", "flatpak",
 ):
     assert package_name in xfce_default, f"{package_name} must be a default XFCE package"
 assert "xfce4-clipman-plugin" not in xfce_group["optional"], (
@@ -1254,6 +1255,72 @@ assert "etc/xdg/gtk-3.0/settings.ini" in sway_install
 assert "gtk-theme-name=Faseela-Dark" in sway_install
 assert "gtk-icon-theme-name=Papirus-Dark" in sway_install
 assert "gtk-cursor-theme-name=Adwaita" in sway_install
+
+# --- P0 UX wiring: default applications + missing icons ----------------------
+# Every graphical session ships /etc/xdg/mimeapps.list and
+# /usr/share/applications/defaults.list so file-open, link-open and
+# "default browser/editor" stop being upstream fallbacks (and Cinnamon's
+# Nemo-vs-Thunar default stops being a coin flip).
+def _check_mimeapps_defaults(category, name, rel, fm, editor, image, pdf):
+    pkg = recipe(category, name)
+    assert pkg["package"]["rel"] >= rel, f"Bump {name} rel for the default applications"
+    install = pkg["build"]["install"]
+    for path in ("etc/xdg/mimeapps.list", "usr/share/applications/defaults.list"):
+        assert path in install, f"{name} must ship {path}"
+    for mapping in (
+        f"inode/directory={fm}",
+        f"text/plain={editor}",
+        "text/html=firefox.desktop",
+        "x-scheme-handler/http=firefox.desktop",
+        "x-scheme-handler/https=firefox.desktop",
+        "audio/*=mpv.desktop",
+        "video/*=mpv.desktop",
+    ):
+        assert mapping in install, f"{name}: missing default mapping: {mapping}"
+    if image:
+        assert f"image/*={image}" in install, f"{name}: missing image viewer default"
+    if pdf:
+        assert f"application/pdf={pdf}" in install, f"{name}: missing PDF viewer default"
+    return pkg
+
+_check_mimeapps_defaults("cinnamon", "cinnamon-desktop-session", 6,
+                         "nemo.desktop", "org.xfce.mousepad.desktop",
+                         "org.xfce.ristretto.desktop", "atril.desktop")
+_check_mimeapps_defaults("mate", "mate-session", 6,
+                         "caja.desktop", "pluma.desktop",
+                         "eom.desktop", "atril.desktop")
+_check_mimeapps_defaults("xfce", "xfce-session", 19,
+                         "thunar.desktop", "org.xfce.mousepad.desktop",
+                         "org.xfce.ristretto.desktop", "atril.desktop")
+_check_mimeapps_defaults("gui", "gui-session", 34,
+                         "pcmanfm.desktop", "org.xfce.mousepad.desktop",
+                         "eom.desktop", "atril.desktop")
+
+# Cinnamon: the three missing icons (calendar + removable-drives applets,
+# menu editor) are retargeted to names Papirus/Adwaita resolve, via a patch
+# on the cinnamon recipe.
+cinnamon = recipe("cinnamon", "cinnamon")
+assert cinnamon["package"]["rel"] >= 6, "Bump cinnamon rel for the icon retarget patch"
+assert "patches/faseela-icon-retarget.patch" in cinnamon.get("assets", {}).get("include", []), (
+    "cinnamon must ship the icon-retarget patch as an asset"
+)
+assert "patches/faseela-icon-retarget.patch" in cinnamon["build"]["prepare"], (
+    "cinnamon must apply the icon-retarget patch"
+)
+
+# COSMIC: the accessibility applet ships no icon upstream; the Papirus
+# accessibility-symbolic icon is bundled under both lookup names.
+applets = recipe("cosmic", "cosmic-applets")
+assert applets["package"]["rel"] >= 4, "Bump cosmic-applets rel for the a11y applet icon"
+for a11y_icon in ("com.system76.CosmicAppletA11y.svg",
+                  "com.system76.CosmicAppletA11y-symbolic.svg"):
+    assert any(entry.endswith(a11y_icon)
+           for entry in applets.get("assets", {}).get("include", [])), (
+        f"cosmic-applets must ship the a11y icon asset: {a11y_icon}"
+    )
+    assert a11y_icon in applets["build"]["install"], (
+        f"cosmic-applets must install the a11y icon: {a11y_icon}"
+    )
 
 # --- Papirus + the SVG loader: stage 2 --------------------------------------
 # gdk-pixbuf is built PNG+JPEG only and librsvg's pixbuf loader was

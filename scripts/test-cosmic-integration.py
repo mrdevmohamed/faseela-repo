@@ -99,6 +99,24 @@ assert "icon-theme='cosmic-icons'" in desktop_install
 assert "cursor-theme='Adwaita'" in desktop_install
 assert "glib-compile-schemas /usr/share/glib-2.0/schemas" in desktop.get("hooks", {}).get("post_install", "")
 
+# Default applications: COSMIC ships no image/PDF viewer yet, so those
+# mappings are deliberately absent — file manager, editor, browser and
+# media player only.
+assert "etc/xdg/mimeapps.list" in desktop_install
+assert "usr/share/applications/defaults.list" in desktop_install
+for mapping in (
+    "inode/directory=com.system76.CosmicFiles.desktop",
+    "text/plain=com.system76.CosmicEdit.desktop",
+    "text/html=firefox.desktop",
+    "x-scheme-handler/http=firefox.desktop",
+    "x-scheme-handler/https=firefox.desktop",
+    "audio/*=mpv.desktop",
+    "video/*=mpv.desktop",
+):
+    assert mapping in desktop_install, f"cosmic-desktop: missing default mapping: {mapping}"
+assert "image/*" not in desktop_install, "COSMIC has no image viewer wired yet"
+assert "application/pdf" not in desktop_install, "COSMIC has no PDF viewer wired yet"
+
 # GTK/GLib bindings need the GLib development files at build time and the
 # matching runtime library after installation.
 edit = recipe("cosmic", "cosmic-edit")
@@ -300,10 +318,11 @@ groups = tomllib.loads((ROOT / "groups.toml").read_text(encoding="utf-8"))
 cosmic_group = next(g for g in groups["group"] if g["id"] == "cosmic")
 assert cosmic_group["mandatory"] == ["cosmic-desktop"]
 assert cosmic_group["optional"] == ["cosmic-greeter"]
+assert "mpv" in cosmic_group["default"], "mpv must be a default COSMIC package"
 
 flavors = tomllib.loads((ROOT / "flavors.toml").read_text(encoding="utf-8"))
 cosmic_flavor = flavors["flavor"]["iso-cosmic"]
-assert {"@cosmic", "greetd", "cosmic-greeter"} <= set(cosmic_flavor["include"])
+assert {"@cosmic", "mpv", "greetd", "cosmic-greeter"} <= set(cosmic_flavor["include"])
 assert {"lightdm", "lightdm-gtk-greeter"} <= set(cosmic_flavor["exclude"])
 assert {"getty@tty1", "lightdm"} <= set(cosmic_flavor["disable_services"])
 assert cosmic_flavor["enable_services"] == ["cosmic-greeter"]

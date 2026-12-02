@@ -1,9 +1,8 @@
 # gui recipe: libdbusmenu — D-Bus menu transport used by Waybar's StatusNotifier tray
 # Build the GLib and GTK 3 libraries from the same upstream source tree.
 # GTK 2, the dumper, tests and gtk-doc are not needed by the Faseela desktop.
-# Introspection and Vala bindings ARE built: libunity's public API exposes
-# Dbusmenu.Menuitem, so its Unity-7.0.gir includes Dbusmenu-0.4 and the
-# typelib compile needs Dbusmenu-0.4.gir; and valac needs Dbusmenu-0.4.vapi
+# Introspection and Vala bindings ARE built: the Dbusmenu-0.4.gir is part
+# of the package's public API, and valac needs Dbusmenu-0.4.vapi
 # (no .vapi ships in the tarball, and vala's own vapi dir has none either).
 # The GTK subdir's DbusmenuGtk3-0.4.gir additionally includes Gtk-3.0, which
 # is why gtk3/pango/harfbuzz/at-spi2-core/gdk-pixbuf build with introspection
@@ -116,8 +115,9 @@ make DESTDIR=%{pkgdir} install
 test -s %{pkgdir}/usr/lib/pkgconfig/dbusmenu-gtk3-0.4.pc
 test -e %{pkgdir}/usr/lib/libdbusmenu-glib.so.4
 test -e %{pkgdir}/usr/lib/libdbusmenu-gtk3.so.4
-# libunity needs these: Dbusmenu-0.4.vapi for valac, Dbusmenu-0.4.gir for its
-# Unity-7.0.typelib compile, and the Gtk3 variants from the gtk subdir build.
+# These are the binding files the package ships: Dbusmenu-0.4.vapi for
+# valac, Dbusmenu-0.4.gir for GI consumers, and the Gtk3 variants from the
+# gtk subdir build.
 test -e %{pkgdir}/usr/share/vala/vapi/Dbusmenu-0.4.vapi
 test -e %{pkgdir}/usr/share/vala/vapi/DbusmenuGtk3-0.4.vapi
 test -e %{pkgdir}/usr/share/gir-1.0/Dbusmenu-0.4.gir

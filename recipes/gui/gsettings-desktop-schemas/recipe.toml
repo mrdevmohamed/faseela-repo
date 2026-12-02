@@ -1,21 +1,8 @@
 # gui recipe: gsettings-desktop-schemas — shared GNOME desktop GSettings schemas.
-# Ubuntu downstream key: the org.gnome.desktop.screensaver schema gains the
-# `ubuntu-lock-on-suspend` key (Ubuntu patch by Marc Deslauriers, 2012,
-# https://bugs.launchpad.net/bugs/938076). Unity 7's lockscreen reads it in
-# lockscreen/LockScreenSettings.cpp (UpdateGSSettings) via
-# g_settings_get_boolean(); with the key absent, glib's
-# g_settings_schema_get_value() hits g_error(), which raises SIGTRAP
-# (int3 in libglib) — compiz dies 3 s after unityshell starts and loops
-# forever, so the Unity shell never paints (QEMU Unity ISO test 2026-12-01:
-# "Settings schema 'org.gnome.desktop.screensaver' does not contain a key
-# named 'ubuntu-lock-on-suspend'" followed by "trap int3 ... in
-# libglib-2.0.so.0.8200.2", unity7.service restart counter 25). Shipping the
-# key is the Ubuntu-faithful fix; the reader cannot guard against it because
-# g_error is fatal before any caller code runs.
 [package]
 name = "gsettings-desktop-schemas"
 version = "46.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Shared desktop-wide GSettings schemas"
 license = ["LGPL-2.1-or-later"]
@@ -39,13 +26,7 @@ schema = 1
 conflicts = []
 replaces = []
 
-[assets]
-include = ["patches/ubuntu-lock-on-suspend.patch"]
-
 [build]
-prepare = '''set -eu
-patch -p1 < %{assetsdir}/patches/ubuntu-lock-on-suspend.patch
-'''
 configure = """
 sed -i -r 's:"(/system):"/org/gnome\\1:g' schemas/*.in &&
 meson setup build --prefix=/usr --libdir=lib --buildtype=release -D introspection=false
@@ -53,10 +34,6 @@ meson setup build --prefix=/usr --libdir=lib --buildtype=release -D introspectio
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build
-# The ubuntu-lock-on-suspend key must survive into the installed schema:
-# Unity's lockscreen reads it at startup and a missing key is a fatal
-# g_error (SIGTRAP) in compiz, not a warning.
-grep -Fq 'ubuntu-lock-on-suspend' %{pkgdir}/usr/share/glib-2.0/schemas/org.gnome.desktop.screensaver.gschema.xml
 '''
 
 [hooks]

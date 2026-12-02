@@ -109,14 +109,14 @@ class RealTree(unittest.TestCase):
         flavors = flavor.load_flavors(root / "flavors.toml")
         recipes = flavor.load_recipes(root / "recipes")
         got = {n: flavor.resolve(flavors, recipes, n) for n in flavors}
-        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-unity", "rootfs-min"):
+        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "rootfs-min"):
             # nawa must be installable into every image
             self.assertIn("nawa", got[n], n)
         self.assertIn("base-devel", got["rootfs-min"])
         # Live images ship prebuilt packages, not the build toolchain.
         heavy = {"base-devel", "rust", "binutils", "make", "linux-headers", "cmake", "meson",
                  "ninja", "autoconf", "automake", "libtool", "gdb", "valgrind"}
-        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-unity"):
+        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic"):
             self.assertFalse(heavy & set(got[n]), f"{n}: {sorted(heavy & set(got[n]))}")
         # ... but what installed packages load at run time must stay.
         for n in ("iso-nogui", "iso-xfce"):
@@ -152,12 +152,6 @@ class RealTree(unittest.TestCase):
         self.assertNotIn("cinnamon-desktop-session", got["iso-mate"])
         self.assertNotIn("greetd", got["iso-xfce"])
         self.assertNotIn("cosmic-greeter", got["iso-xfce"])
-        for pkg in ("unity-desktop", "unity", "compiz", "unity-session", "lightdm", "unity-greeter"):
-            self.assertIn(pkg, got["iso-unity"])
-        self.assertNotIn("lightdm-gtk-greeter", got["iso-unity"])
-        self.assertNotIn("greetd", got["iso-unity"])
-        self.assertNotIn("cosmic-greeter", got["iso-unity"])
-        self.assertNotIn("sway", got["iso-unity"])
         self.assertEqual(
             flavor.resolve_services(flavors, "iso-cosmic"),
             [("disable", "getty@tty1"), ("disable", "lightdm"), ("enable", "cosmic-greeter")],
@@ -172,7 +166,7 @@ class RealTree(unittest.TestCase):
         self.assertNotIn("telegram-desktop", got["iso-sway"])
         self.assertEqual(
             set(flavors),
-            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-unity"},
+            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic"},
         )
 
     def test_base_files_first_everywhere(self):

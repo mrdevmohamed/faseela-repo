@@ -1,9 +1,8 @@
 # xfce recipe: lightdm — LightDM display manager
 # no Qt bindings (--disable-liblightdm-qt5/6); the greeter user account is
 # required because lightdm-gtk-greeter runs unprivileged.
-# GIR/Vala bindings are KEPT (not stripped): unity-greeter's valac needs
-# liblightdm-gobject-1.vapi, and without it the greeter fails at compile
-# with "Package `liblightdm-gobject-1' not found" (run 46172438442 wave 6).
+# GIR/Vala bindings are KEPT (not stripped): they are part of LightDM's
+# public client API (liblightdm-gobject-1.vapi, LightDM-1.gir/.typelib).
 # That needs gobject-introspection + glib-gir + vala + unity-build-shims
 # (owns introspection.m4 for autoreconf) in build deps.
 [package]
@@ -41,8 +40,7 @@ configure = '''set -eu
 # enabled. GIR/Vala bindings are KEPT: GOBJECT_INTROSPECTION_CHECK and
 # VAPIGEN_CHECK stay in configure.ac (and the HAVE_INTROSPECTION /
 # ENABLE_VAPIGEN blocks stay in liblightdm-gobject/Makefile.am) so the
-# build installs LightDM-1.gir/.typelib and liblightdm-gobject-1.vapi —
-# unity-greeter's valac needs the .vapi (run 46172438442).
+# build installs LightDM-1.gir/.typelib and liblightdm-gobject-1.vapi.
 sed -i \
   -e '/^GTK_DOC_CHECK$/d' \
   -e '/^YELP_HELP_INIT/d' \
@@ -75,11 +73,10 @@ install -d -m755 %{pkgdir}/var/log/lightdm
 # NOTE: this package does NOT install a greeter-session fragment. The
 # 50-faseela-xfce.conf fragment (greeter-session=lightdm-gtk-greeter,
 # user-session=xfce) lives in the lightdm-gtk-greeter recipe: a fragment in
-# /etc/lightdm/lightdm.conf.d overrides unity-greeter's
-# /usr/share/lightdm/lightdm.conf.d/50-unity-greeter.conf, so if lightdm
-# owned it, the Unity flavor — which installs unity-greeter, not
-# lightdm-gtk-greeter — would get greeter-session=lightdm-gtk-greeter and
-# LightDM would fail to start ("Failed to find session configuration
+# /etc/lightdm/lightdm.conf.d overrides the greeter's own
+# /usr/share/lightdm/lightdm.conf.d/ fragment, so if lightdm owned it,
+# a flavor whose greeter is not the GTK greeter would get
+# greeter-session=lightdm-gtk-greeter and LightDM would fail to start ("Failed to find session configuration
 # lightdm-gtk-greeter", black screen on the live ISO; QEMU test 2026-11-30).
 
 # PAM services: pam_systemd registers each session with systemd-logind.

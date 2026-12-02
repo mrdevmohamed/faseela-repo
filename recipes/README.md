@@ -14,7 +14,6 @@ recipes/
 ├── greeter/     optional login daemon and greeter packages (opt-in)
 ├── browser/     optional Firefox/Google Chrome and their GTK3 browser stack (opt-in, on top of gui/)
 ├── xfce/        optional Xfce 4.20 desktop, applications, LightDM and greeter (opt-in)
-├── unity/       optional complete Unity 7 desktop: own greeter, Dash lenses, indicators, control-center, Compiz shell, LightDM session (opt-in)
 ├── xorg/        optional X11 display stack: Xorg server, input driver and client utilities (opt-in)
 ├── media/       optional ffmpeg, mpv, Vulkan tools and codec/subtitle/render libs (opt-in)
 ├── creative/    optional Storytold Craft desktop apps for Wayland (opt-in)
@@ -27,17 +26,17 @@ recipes/
 └── dev/         opt-in developer runtimes and toolchains
 ```
 
-Current set: 12 toolchain + 41 base + 55 system + 8 boot + 98 extra =
-**214 core packages**. Optional categories contain 155 GUI, 24 COSMIC, 2 greeter,
-30 browser, 48 Xfce, 73 Unity, 18 Xorg, 27 media,
+Current set: 12 toolchain + 52 base + 55 system + 8 boot + 98 extra =
+**225 core packages**. Optional categories contain 155 GUI, 24 COSMIC, 2 greeter,
+30 browser, 48 Xfce, 18 Xorg, 27 media,
 15 creative, 2 messaging, 1 networking,
-12 security, 1 peripheral, 15 dev, 4 development,
+12 security, 1 peripheral, 17 dev, 4 development,
 17 Cinnamon, 22 MATE and 12 Flatpak packages. The recipe tree
-contains **692 recipes** in total (counts generated from the current recipe tree).
+contains **632 recipes** in total (counts generated from the current recipe tree).
 
 The normal Stage 2/Stage 3 build uses the core set. The GUI category is added
 only when `WITH_GUI=1`; COSMIC, browser, media, creative, messaging, networking,
-security, peripheral, developer, Xfce, Unity and Xorg packages remain opt-in.
+security, peripheral, developer, Xfce and Xorg packages remain opt-in.
 
 The low-level `glib` library belongs to `base/`, not the optional GUI category:
 non-desktop packages such as `gdk-pixbuf` need it even when `WITH_GUI` is off.

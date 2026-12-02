@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- Faseela-Dark window borders (MATE marco, Unity gtk-window-decorator).
+<!-- Faseela-Dark window borders (MATE marco).
      Minimal metacity theme: solid lapis titlebar, cream title, gold close
      button. Validated against metacity 3.54's own theme parser
      (libmetacity/meta-theme-metacity.c): element and attribute names used

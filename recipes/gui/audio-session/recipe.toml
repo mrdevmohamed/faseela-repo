@@ -9,7 +9,7 @@
 [package]
 name = "audio-session"
 version = "0.1"
-rel = 7
+rel = 8
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Shared per-user PipeWire, WirePlumber and PulseAudio-compatible session startup"
@@ -123,15 +123,15 @@ session_process=
 case "${XDG_CURRENT_DESKTOP:-}" in
     *COSMIC*|*cosmic*) session_process=cosmic-session ;;
     *XFCE*) session_process=xfce4-session ;;
-    *Unity*) session_process=compiz ;;
     *sway*|*Sway*) session_process=sway ;;
     # Cinnamon: bind to the shell, not the session manager. The session
     # manager binary is cinnamon-session-binary, longer than the kernel's
     # 15-character comm limit, so `pgrep -x` can never match it (pgrep
     # itself warns a >15-char pattern yields zero matches) and the helper
     # would exit at once and kill the daemons it just started. The shell
-    # `cinnamon` runs for the whole session, same pattern as Unity binding
-    # to compiz. XDG_CURRENT_DESKTOP is X-Cinnamon here (QEMU Cinnamon ISO
+    # `cinnamon` runs for the whole session, so bind to it the way the
+    # other branches bind to their session's long-running process.
+    # XDG_CURRENT_DESKTOP is X-Cinnamon here (QEMU Cinnamon ISO
     # test 2026-11-30: without this branch the helper exits 1 with
     # "unsupported desktop session" and no audio starts).
     *Cinnamon*|*cinnamon*) session_process=cinnamon ;;
@@ -149,8 +149,8 @@ chmod 755 %{pkgdir}/usr/bin/faseela-audio-session
 
 # Systemd user service: audio starts at user login, independent of the
 # desktop session (see the service-mode branch in faseela-audio-session).
-# Enabled by default via the default.target.wants symlink — the same
-# install-time enablement pattern as the compiz/unity7 wants symlinks.
+# Enabled by default via the default.target.wants symlink, the standard
+# install-time enablement pattern for user services.
 # After=dbus.socket: WirePlumber talks to the session bus; the dbus
 # package installs the user units, so the socket exists. If it ever did
 # not, After/Wants on a missing unit is ignored and Restart=on-failure

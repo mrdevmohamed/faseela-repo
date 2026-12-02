@@ -295,16 +295,15 @@ for required in (
     assert required in lightdm_install, (
         f"xfce/lightdm: missing login/PAM/service integration: {required}"
     )
-# Regression test for the Unity live ISO black screen (QEMU test 2026-11-30):
-# the greeter-session fragment must NOT live in the lightdm package. A file in
-# /etc/lightdm/lightdm.conf.d overrides unity-greeter's /usr/share fragment,
-# so lightdm owning it forced greeter-session=lightdm-gtk-greeter onto the
-# Unity flavor (which installs unity-greeter, not the GTK greeter) and
-# LightDM failed with "Failed to find session configuration
-# lightdm-gtk-greeter".
+# Regression test (QEMU test 2026-11-30): the greeter-session fragment must
+# NOT live in the lightdm package. A file in /etc/lightdm/lightdm.conf.d
+# overrides the greeter's own /usr/share fragment, so lightdm owning it
+# forced greeter-session=lightdm-gtk-greeter onto a flavor whose greeter
+# is not the GTK greeter, and LightDM failed with "Failed to find session
+# configuration lightdm-gtk-greeter".
 assert "cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf" not in lightdm_install, (
     "xfce/lightdm: the greeter-session fragment must live in "
-    "lightdm-gtk-greeter, not lightdm (Unity ISO black screen)"
+    "lightdm-gtk-greeter, not lightdm"
 )
 
 # The greeter-session fragment lives in the greeter package that it

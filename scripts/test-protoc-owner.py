@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Guard: only `protobuf` may own /usr/bin/protoc and /usr/include/google.
+"""Guard: protobuf-compiler's private protoc stays private, and netavark keeps pointing at it.
 
-protobuf-compiler (pinned modern protoc for Rust builds) and protobuf (3.21 for
-Compiz) used to install the same files; installing both into one image failed
-with "file conflicts" (iso-unity, --from auto pulls netavark's build deps).
+protobuf-compiler (pinned modern protoc for Rust builds) installs its protoc
+under /usr/lib/protoc-36/bin/protoc and must not install below /usr/bin or
+/usr/include (those paths belonged to protobuf 3.21, removed with Unity);
+netavark must set PROTOC to the private protoc.
 """
 from __future__ import annotations
 
@@ -28,10 +29,6 @@ if "PROTOC=/usr/lib/protoc-36/bin/protoc" not in netavark:
     errors.append("netavark must set PROTOC to the private protoc")
 if "PROTOC_INCLUDE" in netavark:
     errors.append("netavark must not set PROTOC_INCLUDE (protoc then loses the cwd proto path)")
-
-protobuf = load("recipes/unity/protobuf/recipe.toml")["build"]["install"]
-if "usr/bin/protoc" not in protobuf:
-    errors.append("protobuf is expected to keep /usr/bin/protoc")
 
 if errors:
     print("PROTOC OWNERSHIP VIOLATIONS:", *errors, sep="\n  - ", file=sys.stderr)

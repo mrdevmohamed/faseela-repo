@@ -3,7 +3,7 @@
 # AppIndicator: the meson option is a string (yes/auto/no); it accepts
 # EITHER ayatana-appindicator3-0.1 OR appindicator3-0.1, and errors when
 # neither is found. We pin it to `yes` (Ubuntu appindicator), provided by
-# the recipes/unity/libappindicator recipe (12.10.1) in this same branch.
+# the recipes/base/libappindicator recipe (12.10.1) in this same branch.
 # NOTE: the value is `yes`, NOT `appindicator` — any other string falls
 # into the else branch and selects AYATANA, which is not installed
 # (PR #237 wave 5, run 46139258998: "Dependency ayatana-appindicator3-0.1

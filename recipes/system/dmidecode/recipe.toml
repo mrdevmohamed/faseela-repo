@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r dmidecode` pins it.
 [package]
 name = "dmidecode"
-version = "3.6"
-rel = 2
+version = "3.7"
+rel = 3
 arch = ["x86_64"]
 summary = "dmidecode: read BIOS/DMI hardware tables"
 license = ["GPL-2.0-or-later"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "dmidecode"
 url = "https://download.savannah.gnu.org/releases/dmidecode/dmidecode-%{version}.tar.xz"
-sha256 = "e40c65f3ec3dafe31ad8349a4ef1a97122d38f65004ed66575e1a8d575dd8bae"
+sha256 = "2c3aed12c85a1e6a9410d406d5e417c455466dc1bc7c89278bb32cf7cad91e8a"
 strip_components = 1
 
 [depends]

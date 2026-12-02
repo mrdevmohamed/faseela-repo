@@ -1,8 +1,8 @@
 # gui recipe: freetype — TrueType/OpenType font rendering library
 [package]
 name = "freetype"
-version = "2.13.3"
-rel = 2
+version = "2.15.0"
+rel = 3
 arch = ["x86_64"]
 summary = "TrueType/OpenType font rendering library"
 license = ["FTL"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "freetype"
 url = "https://download.savannah.gnu.org/releases/freetype/freetype-%{version}.tar.xz"
-sha256 = "0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289"
+sha256 = "93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5"
 strip_components = 1
 
 [depends]

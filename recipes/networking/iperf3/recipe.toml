@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r iperf3` pins it.
 [package]
 name = "iperf3"
-version = "3.17.1"
-rel = 2
+version = "3.22.1"
+rel = 3
 arch = ["x86_64"]
 summary = "iperf3: TCP/UDP/SCTP network throughput measurement"
 license = ["BSD-3-Clause"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "iperf3"
 url = "https://downloads.es.net/pub/iperf/iperf-%{version}.tar.gz"
-sha256 = "84404ca8431b595e86c473d8f23d8bb102810001f15feaf610effd3b318788aa"
+sha256 = "de018b5252e2a7068c89fac8b35a295d83334f2b7814aa9532a2a8107b04a4a9"
 strip_components = 1
 
 [depends]

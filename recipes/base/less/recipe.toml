@@ -1,8 +1,8 @@
 # base recipe: Terminal pager similar to more
 [package]
 name = "less"
-version = "668"
-rel = 2
+version = "710"
+rel = 3
 arch = ["x86_64"]
 summary = "Terminal pager similar to more"
 license = ["GPL-3.0", "BSD-2-Clause"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "less"
-url = "https://www.greenwoodsoftware.com/less/less-668.tar.gz"
-sha256 = "2819f55564d86d542abbecafd82ff61e819a3eec967faa36cd3e68f1596a44b8"
+url = "https://www.greenwoodsoftware.com/less/less-710.tar.gz"
+sha256 = "d1008fb78dcae1323ddab664bcb352a61f022b1b131bd8018548e021d975ec7a"
 strip_components = 1
 
 [depends]

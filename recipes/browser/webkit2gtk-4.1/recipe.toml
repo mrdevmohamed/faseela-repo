@@ -5,8 +5,8 @@
 # HTTPS remains enabled through libsoup3 + glib-networking/GnuTLS.
 [package]
 name = "webkit2gtk-4.1"
-version = "2.54.2"
-rel = 8
+version = "2.54.4"
+rel = 9
 arch = ["x86_64"]
 summary = "WebKitGTK 4.1 web rendering engine for GTK3 applications"
 license = ["LGPL-2.1-or-later", "BSD-2-Clause", "MPL-2.0"]
@@ -15,7 +15,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "webkit2gtk-4.1"
 url = "https://webkitgtk.org/releases/webkitgtk-%{version}.tar.xz"
-sha256 = "a76345b391bef6211fb5ab6cfab2e86b285d18cda17cbb9ade595f1252b86065"
+sha256 = "de57254e61b024d60f2a17455c7bcee50722a118f2b623afa0ad42ad1d2c0b6d"
 strip_components = 1
 
 [depends]

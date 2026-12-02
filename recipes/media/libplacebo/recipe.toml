@@ -6,8 +6,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r libplacebo` pins it.
 [package]
 name = "libplacebo"
-version = "7.349.0"
-rel = 3
+version = "7.387.0"
+rel = 4
 arch = ["x86_64"]
 summary = "libplacebo — GPU-accelerated video/image rendering primitives (OpenGL backend)"
 license = ["LGPL-2.1-or-later"]
@@ -16,7 +16,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libplacebo"
 url = "https://code.videolan.org/videolan/libplacebo/-/archive/v%{version}/libplacebo-v%{version}.tar.gz"
-sha256 = "79120e685a1836344b51b13b6a5661622486a84e4d4a35f6c8d01679a20fbc86"
+sha256 = "3bf5d72786682c194387c33d563872f6bfe202a9816f9dde6535a31a9b2e0d74"
 strip_components = 1
 
 [depends]

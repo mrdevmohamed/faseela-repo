@@ -1,8 +1,8 @@
 # Developer runtime: Node.js and npm, official Linux x64 binary release.
 [package]
 name = "nodejs"
-version = "26.13.0"
-rel = 2
+version = "26.14.0"
+rel = 3
 arch = ["x86_64"]
 summary = "Node.js JavaScript runtime and npm"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "nodejs"
 url = "https://nodejs.org/dist/v%{version}/node-v%{version}-linux-x64.tar.xz"
-sha256 = "d28a96af6c38596f6d9d97c0ee531c13d238d757742387d1928de822d959e997"
+sha256 = "9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1"
 strip_components = 1
 
 [depends]

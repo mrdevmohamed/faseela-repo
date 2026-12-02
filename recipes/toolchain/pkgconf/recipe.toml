@@ -1,8 +1,8 @@
 # Toolchain recipe: pkg-config replacement (pkgconf).
 [package]
 name = "pkgconf"
-version = "2.3.0"
-rel = 2
+version = "3.0.11"
+rel = 3
 arch = ["x86_64"]
 summary = "Package compiler and linker metadata toolkit"
 license = ["ISC"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "pkgconf"
 url = "https://distfiles.ariadne.space/pkgconf/pkgconf-%{version}.tar.xz"
-sha256 = "3a9080ac51d03615e7c1910a0a2a8df08424892b5f13b0628a204d3fcce0ea8b"
+sha256 = "d0cd841bc8e55b9da888106c00dc256d05b7d1d8e5a46f4be4eb4c5125bd2dc4"
 strip_components = 1
 
 [depends]

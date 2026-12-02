@@ -1,8 +1,8 @@
 # extra recipe: tcpdump — dump traffic on a network
 [package]
 name = "tcpdump"
-version = "4.99.5"
-rel = 2
+version = "4.99.7"
+rel = 3
 arch = ["x86_64"]
 summary = "tcpdump — dump traffic on a network"
 license = ["BSD-3-Clause"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "tcpdump"
 url = "https://www.tcpdump.org/release/tcpdump-%{version}.tar.gz"
-sha256 = "8c75856e00addeeadf70dad67c9ff3dd368536b2b8563abf6854d7c764cd3adb"
+sha256 = "39675dfa06fb0e99be8da5d4a1784acbaab58ae0870231d956ff7870cb99eec1"
 strip_components = 1
 
 [depends]

@@ -1,8 +1,8 @@
 # Developer runtime: Go compiler and toolchain, official go.dev Linux amd64 archive.
 [package]
 name = "golang"
-version = "1.27.3"
-rel = 2
+version = "1.27.4"
+rel = 3
 arch = ["x86_64"]
 summary = "Go programming language compiler and toolchain"
 license = ["BSD-3-Clause"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "golang"
 url = "https://go.dev/dl/go%{version}.linux-amd64.tar.gz"
-sha256 = "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40"
+sha256 = "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840"
 strip_components = 1
 
 [depends]

@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r pv` pins it.
 [package]
 name = "pv"
-version = "1.9.31"
-rel = 2
+version = "1.12.7"
+rel = 3
 arch = ["x86_64"]
 summary = "pv — pipe viewer: progress bar for data through a pipe"
 license = ["Artistic-2.0"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "pv"
 url = "https://www.ivarch.com/programs/sources/pv-%{version}.tar.gz"
-sha256 = "a35e92ec4ac0e8f380e8e840088167ae01014bfa008a3a9d6506b848079daedf"
+sha256 = "5326ed7ee95ef18039390c0b17891ac28985ac7c7a4235070fab767c1fe37bd8"
 strip_components = 1
 
 [depends]

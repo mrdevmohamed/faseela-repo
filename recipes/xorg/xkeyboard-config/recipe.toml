@@ -1,8 +1,8 @@
 # gui recipe: xkeyboard-config — X keyboard layout data
 [package]
 name = "xkeyboard-config"
-version = "2.42"
-rel = 2
+version = "2.48"
+rel = 3
 arch = ["x86_64"]
 summary = "X keyboard layout data"
 license = ["MIT"]
@@ -14,7 +14,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "xkeyboard-config"
 url = "https://www.x.org/archive/individual/data/xkeyboard-config/xkeyboard-config-%{version}.tar.xz"
-sha256 = "a6b06ebfc1f01fc505f2f05f265f95f67cc8873a54dd247e3c2d754b8f7e0807"
+sha256 = "b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5"
 strip_components = 1
 
 [depends]

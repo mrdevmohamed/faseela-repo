@@ -1,8 +1,8 @@
 # gui recipe: mtdev — Multitouch protocol translation library
 [package]
 name = "mtdev"
-version = "1.1.6"
-rel = 2
+version = "1.1.7"
+rel = 3
 arch = ["x86_64"]
 summary = "Multitouch protocol translation library"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "mtdev"
 url = "https://bitmath.org/code/mtdev/mtdev-%{version}.tar.bz2"
-sha256 = "15d7b28da8ac71d8bc8c9287c2045fd174267bc740bec10cfda332dc1204e0e0"
+sha256 = "a107adad2101fecac54ac7f9f0e0a0dd155d954193da55c2340c97f2ff1d814e"
 # bitmath.org's TLS certificate has expired; the mirror must serve identical bytes.
 mirrors = ["https://repository.timesys.com/buildsources/m/mtdev/mtdev-%{version}/mtdev-%{version}.tar.bz2"]
 strip_components = 1

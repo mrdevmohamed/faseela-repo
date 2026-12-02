@@ -4,7 +4,7 @@
 [package]
 name = "xfce4-clipman-plugin"
 version = "1.7.0"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 summary = "Clipboard manager panel plugin with history"
 license = ["GPL-2.0-or-later"]
@@ -22,7 +22,8 @@ strip_components = 1
 # and Wayland backends (explicit -D flags below). qrencode stays disabled:
 # libqrencode is not in the tree (same as the old autotools build).
 build = ["meson", "ninja", "pkgconf", "gettext", "xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "wayland", "libX11", "libXtst", "xorgproto"]
-run = ["xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "hicolor-icon-theme", "wayland"]
+# libXtst is a RUN dep too: the clipman binaries link libXtst.so.6 (XTest).
+run = ["xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "hicolor-icon-theme", "wayland", "libXtst"]
 
 [capabilities]
 provides = []

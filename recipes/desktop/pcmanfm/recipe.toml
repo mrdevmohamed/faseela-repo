@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "pcmanfm"
-url = "https://deb.debian.org/debian/pool/main/p/pcmanfm/pcmanfm_%{version}.orig.tar.xz"
+url = "https://deb.debian.org/debian/pool/main/p/pcmanfm/pcmanfm_%{version}.orig.tar.gz"
 sha256 = "cda4f5ad7e049dcdf3b051b9de4c779adcd55bd720e9c96c45275389aa84264e"
 strip_components = 1
 

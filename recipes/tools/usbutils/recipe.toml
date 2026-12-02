@@ -1,4 +1,5 @@
 # extra recipe: usbutils — USB utilities (lsusb)
+# 020 dropped autotools: upstream is Meson-only now (no configure script in the tarball).
 [package]
 name = "usbutils"
 version = "020"
@@ -15,7 +16,7 @@ sha256 = "20287d68fcd9ebb50a05ba0645a4af7583bd8dfc7307215ba121e4bc6d057aa1"
 strip_components = 1
 
 [depends]
-build = ["libusb", "systemd"]
+build = ["meson", "ninja", "pkgconf", "libusb", "systemd"]
 run = ["libusb", "systemd"]
 
 [capabilities]
@@ -27,6 +28,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "./configure --prefix=/usr"
-compile = "make -j%{jobs}"
-install = "make DESTDIR=%{pkgdir} install"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

@@ -15,7 +15,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "libfm"
-url = "https://deb.debian.org/debian/pool/main/libf/libfm/libfm_%{version}.orig.tar.xz"
+url = "https://deb.debian.org/debian/pool/main/libf/libfm/libfm_%{version}.orig.tar.gz"
 sha256 = "efcd1ddcf967606053bd8b65feeb04c2921238ee5353cda2e67d13e7dc82f0ee"
 strip_components = 1
 

@@ -4,8 +4,8 @@
 # generated sources; docs, examples and tests are off.
 [package]
 name = "cairomm"
-version = "1.18.1"
-rel = 3
+version = "1.14.6"
+rel = 2
 arch = ["x86_64"]
 summary = "cairomm — C++ bindings for cairo (pangomm dependency)"
 license = ["LGPL-2.1-or-later"]
@@ -14,7 +14,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "cairomm"
 url = "https://www.cairographics.org/releases/cairomm-%{version}.tar.xz"
-sha256 = "e0e996a979ee52c840dca3ee74f5d005e3259b94ddce58f255d3b6f47c8cb41d"
+sha256 = "7e0d5c7f29175d573a03ab5c45aef63f48dd91a5caf335a404cd763e4b7cea4a"
 strip_components = 1
 
 [depends]

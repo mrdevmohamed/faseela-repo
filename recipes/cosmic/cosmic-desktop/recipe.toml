@@ -13,7 +13,7 @@
 [package]
 name = "cosmic-desktop"
 version = "0.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "COSMIC Wayland desktop session integration for Faseela (systemd + dbus)"
@@ -111,6 +111,41 @@ cursor-theme='Adwaita'
 GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cosmic.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cosmic.gschema.override
+
+# --- Default applications: wire the flavor's apps as the system defaults --
+# Without mimeapps.list / defaults.list, file-open, link-open and
+# "default browser/editor" fall back to upstream guesses — and Cinnamon
+# ships two file managers (Nemo + Thunar) with no rule saying which one
+# is default. One data file per session (same file in both XDG spots).
+# COSMIC ships no image or PDF viewer yet, so those mappings are
+# deliberately absent — add them when a viewer is wired in.
+install -d -m755 %{pkgdir}/etc/xdg
+install -d -m755 %{pkgdir}/usr/share/applications
+cat > %{pkgdir}/etc/xdg/mimeapps.list <<'MIMEAPPS'
+[Default Applications]
+inode/directory=com.system76.CosmicFiles.desktop
+text/plain=com.system76.CosmicEdit.desktop
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/*=mpv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/*=mpv.desktop
+MIMEAPPS
+chmod 644 %{pkgdir}/etc/xdg/mimeapps.list
+cp %{pkgdir}/etc/xdg/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+chmod 644 %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=com.system76.CosmicFiles.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'text/plain=com.system76.CosmicEdit.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'inode/directory=com.system76.CosmicFiles.desktop' %{pkgdir}/usr/share/applications/defaults.list
 '''
 
 [hooks]

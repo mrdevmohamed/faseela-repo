@@ -2,7 +2,7 @@
 [package]
 name = "foot"
 version = "1.19.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Fast, lightweight Wayland terminal emulator"
 license = ["MIT"]
@@ -26,7 +26,17 @@ schema = 1
 conflicts = []
 replaces = []
 
+# wayland-protocols 1.50 added CONSTRAINED_* toplevel states (xdg-shell v7)
+# and foot 1.19.0's switch over them has no default, so GCC 16 fails the
+# build with -Werror=switch. The patch lists the four new states as no-ops
+# (foot ignores them), guarded so older protocol versions still build.
+[assets]
+include = ["patches/wayland-protocols-1.50-constrained-states.patch"]
+
 [build]
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/patches/wayland-protocols-1.50-constrained-states.patch
+'''
 configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D docs=disabled -D grapheme-clustering=disabled -D utmp-backend=none -D terminfo=enabled -D b_lto=false"
 compile = "ninja -C build"
 # ncurses already ships the `foot` and `foot-direct` terminfo entries

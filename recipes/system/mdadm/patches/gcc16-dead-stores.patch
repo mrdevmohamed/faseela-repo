@@ -58,3 +58,22 @@
  	#define IMSM_OROM_SIGNATURE "$VER"
  	#define IMSM_NVME_OROM_COMPAT_SIGNATURE "$NVM"
  	#define IMSM_VMD_OROM_COMPAT_SIGNATURE "$VMD"
+--- a/super-intel.c
++++ b/super-intel.c
+@@ -10031,10 +10031,12 @@
+ 			du->fd = -1;
+ 			du->minor = 0;
+ 			du->major = 0;
+ 			du->index = (i * 2) + 1;
+-			sprintf((char *)du->disk.serial,
+-				" MISSING_%d", du->index);
+-			sprintf((char *)du->serial,
+-				"MISSING_%d", du->index);
++			snprintf((char *)du->disk.serial,
++				 sizeof(du->disk.serial),
++				 " MISSING_%d", du->index);
++			snprintf((char *)du->serial,
++				 sizeof(du->serial),
++				 "MISSING_%d", du->index);
+ 			du->next = super->missing;
+ 			super->missing = du;

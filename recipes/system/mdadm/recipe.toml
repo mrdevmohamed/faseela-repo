@@ -2,7 +2,7 @@
 [package]
 name = "mdadm"
 version = "4.4"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "mdadm — manage MD (software RAID) devices"
 license = ["GPL-2.0-or-later"]
@@ -34,6 +34,11 @@ replaces = []
 # IMSM OROM signatures: `signature[4]` in platform-intel.h is initialised
 # with "$VER"/"$NVM"/"$VMD" (4 chars + NUL), so the patch marks the member
 # nonstring.
+# GCC 16 also errors (-Werror=format-overflow) on the "MISSING_%d" serials
+# in super-intel.c: " MISSING_" is 9 chars, leaving 7 bytes of the 16-byte
+# serial, but %d can write up to 11 — so the patch switches both sprintf
+# calls to snprintf bounded by the field size (the index is small in
+# practice, so behaviour is unchanged).
 [assets]
 include = ["patches/gcc16-dead-stores.patch"]
 

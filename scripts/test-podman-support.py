@@ -43,7 +43,7 @@ systemd = recipe("recipes/system/systemd/recipe.toml")
 assert systemd["package"]["name"] == "systemd"
 assert "libseccomp" in systemd["depends"]["build"]
 
-crun = recipe("recipes/system/crun/recipe.toml")
+crun = recipe("recipes/containers/crun/recipe.toml")
 crun_pkg = crun["package"]
 assert crun_pkg["name"] == "crun"
 assert crun_pkg["version"] == "1.30.1"
@@ -56,7 +56,7 @@ assert "json-c" in crun["depends"]["build"]
 assert "--disable-systemd" in crun["build"]["configure"]
 assert "systemd" not in crun["depends"].get("run", [])
 
-passt = recipe("recipes/system/passt/recipe.toml")
+passt = recipe("recipes/containers/passt/recipe.toml")
 passt_pkg = passt["package"]
 assert passt_pkg["version"] == "2026_07_16.090d739"
 assert rs.sha256(passt_pkg) == "503e1f91cb52a8c0d04e6671a66063475b8a2d5d0b7fd428aad48ad6ef0443ee"
@@ -67,7 +67,7 @@ assert "PAGE_SIZE=4096" in passt["build"]["install"]
 assert "%{pkgdir}/usr/bin/pasta" in passt["build"]["install"]
 assert "%{pkgdir}/usr/bin/passt" in passt["build"]["install"]
 
-fuse_overlayfs = recipe("recipes/system/fuse-overlayfs/recipe.toml")
+fuse_overlayfs = recipe("recipes/containers/fuse-overlayfs/recipe.toml")
 fuse_pkg = fuse_overlayfs["package"]
 assert fuse_pkg["version"] == "2.0.0"
 assert fuse_pkg["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
@@ -77,7 +77,7 @@ assert fuse_overlayfs["fetch"]["cargo"]["dir"] == "."
 assert "--locked --offline --bin fuse-overlayfs" in fuse_overlayfs["build"]["compile"]
 assert "/usr/bin/fuse-overlayfs" in fuse_overlayfs["build"]["install"]
 
-netavark = recipe("recipes/system/netavark/recipe.toml")
+netavark = recipe("recipes/containers/netavark/recipe.toml")
 netavark_pkg = netavark["package"]
 assert netavark_pkg["version"] == "2.1.0"
 assert netavark_pkg["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
@@ -90,7 +90,7 @@ assert "--locked --offline --bin netavark" in netavark["build"]["compile"]
 assert "/usr/libexec/podman/netavark" in netavark["build"]["install"]
 assert "systemd" not in str(netavark["depends"]).lower()
 
-aardvark = recipe("recipes/system/aardvark-dns/recipe.toml")
+aardvark = recipe("recipes/containers/aardvark-dns/recipe.toml")
 aardvark_pkg = aardvark["package"]
 assert aardvark_pkg["version"] == "2.1.0"
 assert aardvark_pkg["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
@@ -99,7 +99,7 @@ assert aardvark["fetch"]["cargo"]["dir"] == "."
 assert "--locked --offline --bin aardvark-dns" in aardvark["build"]["compile"]
 assert "/usr/libexec/podman/aardvark-dns" in aardvark["build"]["install"]
 
-podman = recipe("recipes/system/podman/recipe.toml")
+podman = recipe("recipes/containers/podman/recipe.toml")
 podman_pkg = podman["package"]
 assert podman_pkg["version"] == "6.1.4"
 assert rs.sha256(podman_pkg) == "200fd9b4b6d820cae24fc99d8e290ec945512365cf3cda8283b3905c0c284ea8"
@@ -114,7 +114,7 @@ assert "exclude_graphdriver_btrfs" in podman["build"]["compile"]
 assert "libsqlite3" in podman["build"]["compile"]
 assert "%{pkgdir}/usr/bin/podman" in podman["build"]["install"]
 
-conmon = recipe("recipes/system/conmon/recipe.toml")
+conmon = recipe("recipes/containers/conmon/recipe.toml")
 conmon_pkg = conmon["package"]
 assert conmon_pkg["version"] == "2.2.1"
 assert rs.sha256(conmon_pkg) == "814fb5979a3a4b8576b1f901e606b482bebb41cb7e57926e6d5765ee786b96d3"
@@ -125,7 +125,7 @@ assert "DESTDIR=%{pkgdir}" in conmon["build"]["install"]
 assert "LIBEXECDIR=/usr/libexec" in conmon["build"]["install"]
 assert "install.podman" in conmon["build"]["install"]
 
-catatonit = recipe("recipes/system/catatonit/recipe.toml")
+catatonit = recipe("recipes/containers/catatonit/recipe.toml")
 catatonit_pkg = catatonit["package"]
 assert catatonit_pkg["version"] == "0.2.1"
 assert rs.sha256(catatonit_pkg) == "771385049516fdd561fbb9164eddf376075c4c7de3900a8b18654660172748f1"
@@ -135,7 +135,7 @@ assert "./configure --prefix=/usr" in catatonit["build"]["configure"]
 assert "DESTDIR=%{pkgdir}" in catatonit["build"]["install"]
 assert "/usr/libexec/podman/catatonit" in catatonit["build"]["install"]
 
-protoc = recipe("recipes/dev/protobuf-compiler/recipe.toml")
+protoc = recipe("recipes/devtools/protobuf-compiler/recipe.toml")
 protoc_pkg = protoc["package"]
 assert protoc_pkg["name"] == "protobuf-compiler"
 assert protoc_pkg["version"] == "36.2"
@@ -146,7 +146,7 @@ assert "unzip" in protoc["depends"]["build"]
 assert "extracted/bin/protoc" in protoc["build"]["install"]
 assert "%{pkgdir}/usr/bin/protoc" in protoc["build"]["install"]
 
-common = recipe("recipes/system/containers-common/recipe.toml")
+common = recipe("recipes/containers/containers-common/recipe.toml")
 common_pkg = common["package"]
 assert common_pkg["name"] == "containers-common"
 assert common_pkg["source_date_epoch"] == 1767225600
@@ -158,7 +158,7 @@ install = common["build"]["install"]
 assert "%{assetsdir}" in install and "%{pkgdir}" in install
 assert "/usr/share/containers/policy.json" in install
 
-common_dir = ROOT / "recipes/system/containers-common"
+common_dir = ROOT / "recipes/containers/containers-common"
 containers_conf = tomllib.loads((common_dir / "containers.conf").read_text(encoding="utf-8"))
 storage_conf = tomllib.loads((common_dir / "storage.conf").read_text(encoding="utf-8"))
 registries_conf = tomllib.loads((common_dir / "registries.conf").read_text(encoding="utf-8"))

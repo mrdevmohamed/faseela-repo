@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """scripts/fill-sha256.py — pin / re-pin the sha256 of recipe sources.
 
-Recipes under recipes/gui/* may ship with the all-zero placeholder (they were
+Recipes under recipes/desktop/* may ship with the all-zero placeholder (they were
 written without network access). This downloads the source tarball, computes
 its sha256 and rewrites the recipe in place. Review the result (`git diff`):
 the pin is what guarantees integrity, so only run this on a network you trust

@@ -69,7 +69,7 @@ require(
 # Make it solver-visible rather than leaving it as prose only.
 for category, name, old_package, expected_workdir in (
     ("system", "iw", "wireless-tools", "iw-6.9"),
-    ("gui", "network-manager", "dhcpcd", "NetworkManager-1.58.1"),
+    ("desktop", "network-manager", "dhcpcd", "NetworkManager-1.58.1"),
 ):
     package_doc = recipe(category, name)
     package_meta = package_doc["package"]
@@ -127,8 +127,8 @@ for category, name in (("system", "libnl"), ("system", "iproute2")):
 # Rebuilt USB tooling must stop retaining eudev as a reverse dependency before
 # systemd can safely replace eudev. Keep the source generator in sync with the
 # checked-in recipes so regenerating extra3 cannot reintroduce the old provider.
-libusb = recipe("extra", "libusb")
-usbutils = recipe("extra", "usbutils")
+libusb = recipe("libs", "libusb")
+usbutils = recipe("tools", "usbutils")
 for pkg in (libusb, usbutils):
     deps = set(pkg.get("depends", {}).get("build", [])) | set(pkg.get("depends", {}).get("run", []))
     require("systemd" in deps and "eudev" not in deps,
@@ -346,7 +346,7 @@ require(
     "systemd-units must ship preset files, not apply service policy from a package hook",
 )
 
-dbus_system = recipe("gui", "dbus-system")
+dbus_system = recipe("desktop", "dbus-system")
 dbus_run = set(dbus_system["depends"]["run"])
 require({"dbus", "base-files"} <= dbus_run, "dbus-system runtime closure is incomplete")
 dbus_install = dbus_system["build"]["install"]
@@ -354,7 +354,7 @@ require("usr/lib/systemd/system" not in dbus_install,
         "dbus-system must not ship its own dbus units: dbus.socket/dbus.service come from dbus")
 require("ensure-system-account user messagebus" in dbus_system["hooks"]["post_install"],
         "dbus-system must create the messagebus account")
-dbus_pkg = recipe("browser", "dbus")
+dbus_pkg = recipe("system", "dbus")
 require("-D systemd=enabled" in dbus_pkg["build"]["configure"], "dbus must be built with systemd support")
 require("systemd" in dbus_pkg["depends"]["build"] and "systemd" in dbus_pkg["depends"]["run"],
         "dbus must depend on systemd (libsystemd)")

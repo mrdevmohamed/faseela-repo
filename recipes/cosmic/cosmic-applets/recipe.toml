@@ -37,7 +37,7 @@ replaces = []
 # below); the Papirus accessibility-symbolic icon is bundled under both
 # lookup names the panel uses.
 [assets]
-include = ["icons/scalable/apps/com.system76.CosmicAppletA11y.svg", "icons/scalable/apps/com.system76.CosmicAppletA11y-symbolic.svg"]
+include = ["assets/icons/scalable/apps/com.system76.CosmicAppletA11y.svg", "assets/icons/scalable/apps/com.system76.CosmicAppletA11y-symbolic.svg"]
 
 [fetch.cargo]
 dir = "."
@@ -102,7 +102,7 @@ done
 # (GPL-3.0-only, same license as this package) under both the plain and
 # -symbolic names the panel looks up.
 for icon in com.system76.CosmicAppletA11y.svg com.system76.CosmicAppletA11y-symbolic.svg; do
-    install -Dm644 "%{assetsdir}/icons/scalable/apps/$icon" \
+    install -Dm644 "%{assetsdir}/assets/icons/scalable/apps/$icon" \
         "%{pkgdir}/usr/share/icons/hicolor/scalable/apps/$icon"
 done
 test -f %{pkgdir}/usr/share/icons/hicolor/scalable/apps/com.system76.CosmicAppletA11y.svg

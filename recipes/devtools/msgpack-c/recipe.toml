@@ -1,8 +1,8 @@
 # extra recipe: msgpack-c — MessagePack C library
 [package]
 name = "msgpack-c"
-version = "6.1.0"
-rel = 2
+version = "7.0.2"
+rel = 3
 arch = ["x86_64"]
 summary = "msgpack-c — MessagePack C library"
 license = ["BSL-1.0"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "msgpack-c"
 url = "https://github.com/msgpack/msgpack-c/releases/download/c-%{version}/msgpack-c-%{version}.tar.gz"
-sha256 = "674119f1a85b5f2ecc4c7d5c2859edf50c0b05e0c10aa0df85eefa2c8c14b796"
+sha256 = "6ae50f69612871aa01de76bec904165cd2a2fc30ff9f653f2f60a663c5c1a86c"
 strip_components = 1
 
 [depends]

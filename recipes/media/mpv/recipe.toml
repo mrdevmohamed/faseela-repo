@@ -14,7 +14,7 @@
 #         console. The `lua` recipe is 5.4, which mpv does not support.
 [package]
 name = "mpv"
-version = "0.40.0"
+version = "0.42.0"
 rel = 7
 arch = ["x86_64"]
 summary = "mpv — media player (X11 / Wayland / DRM, PulseAudio/ALSA)"
@@ -24,7 +24,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "mpv"
 url = "https://github.com/mpv-player/mpv/archive/refs/tags/v%{version}.tar.gz"
-sha256 = "10a0f4654f62140a6dd4d380dcf0bbdbdcf6e697556863dc499c296182f081a3"
+sha256 = "bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd"
 strip_components = 1
 
 [depends]

@@ -3,8 +3,8 @@
 # comes from GitHub's release-asset metadata; see recipes/creative/README.md.
 [package]
 name = "filmcraft"
-version = "0.16.0"
-rel = 5
+version = "0.21.0"
+rel = 6
 arch = ["x86_64"]
 summary = "Native video editor with timeline, colour grading and effects"
 license = ["MIT", "Apache-2.0"]
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "filmcraft"
-url = "https://github.com/storytold/filmcraft/releases/download/v0.16.0/filmcraft-0.16.0-linux-x86_64.tar.gz"
-sha256 = "588390eee5d7e1634f05794c4f877ddf29494d9cf74405111d67c16cbe215ae9"
+url = "https://github.com/storytold/filmcraft/releases/download/v0.21.0/filmcraft-0.21.0-linux-x86_64.tar.gz"
+sha256 = "4023f8c864ee2bf9b66319cd5b6e719e66c5f49b892720ae78bf62253af8d39d"
 strip_components = 1
 
 [depends]

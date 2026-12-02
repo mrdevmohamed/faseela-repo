@@ -10,8 +10,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r intel-media-driver` pins it.
 [package]
 name = "intel-media-driver"
-version = "24.4.4"
-rel = 2
+version = "26.3.5"
+rel = 3
 arch = ["x86_64"]
 summary = "Intel media driver for VA-API (iHD, gen8+): hardware video decode/encode"
 license = ["MIT", "BSD-3-Clause"]
@@ -20,7 +20,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "intel-media-driver"
 url = "https://github.com/intel/media-driver/archive/refs/tags/intel-media-%{version}.tar.gz"
-sha256 = "3000723faf4dc56eb8276f402c4aa798459bbce860b408a0c480d863b28130ed"
+sha256 = "76f41c06cefc91d57e0b7d366b7a91b8420ec77939326491795f9fb26afca7e7"
 strip_components = 1
 
 [depends]

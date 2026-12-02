@@ -1,8 +1,8 @@
 # extra recipe: jq — lightweight and flexible command-line JSON processor
 [package]
 name = "jq"
-version = "1.7.1"
-rel = 4
+version = "1.8.2"
+rel = 5
 arch = ["x86_64"]
 summary = "jq — lightweight and flexible command-line JSON processor"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "jq"
 url = "https://github.com/jqlang/jq/releases/download/jq-%{version}/jq-%{version}.tar.gz"
-sha256 = "478c9ca129fd2e3443fe27314b455e211e0d8c60bc8ff7df703873deeee580c2"
+sha256 = "71b8d6e8f5fe81f6c6d0d110e3892251f6ce76ed095abd315e26e6e1193af3af"
 strip_components = 1
 
 [depends]

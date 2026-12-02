@@ -6,8 +6,8 @@
 # needed. libnotify, AT-SPI, and PolicyKit stay on (default auto).
 [package]
 name = "mate-settings-daemon"
-version = "1.28.0"
-rel = 2
+version = "1.29.2"
+rel = 3
 arch = ["x86_64"]
 summary = "MATE settings daemon: applies desktop preferences at login"
 license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
@@ -16,7 +16,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "mate-settings-daemon"
 url = "https://github.com/mate-desktop/mate-settings-daemon/releases/download/v%{version}/mate-settings-daemon-%{version}.tar.xz"
-sha256 = "4ed7cdadaaa4c99efffc0282b8411703bb76e072c41c4b57989f8c5b40611a3a"
+sha256 = "854d88b27b74e2f349843da38c0e129d4fb297b754d6475b3edf53e4fddff271"
 strip_components = 1
 
 [depends]

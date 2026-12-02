@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r libvpx` pins it.
 [package]
 name = "libvpx"
-version = "1.15.0"
-rel = 2
+version = "1.17.0"
+rel = 3
 arch = ["x86_64"]
 summary = "libvpx — VP8/VP9 video codec library"
 license = ["BSD-3-Clause"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libvpx"
 url = "https://github.com/webmproject/libvpx/archive/refs/tags/v%{version}.tar.gz"
-sha256 = "e935eded7d81631a538bfae703fd1e293aad1c7fd3407ba00440c95105d2011e"
+sha256 = "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a"
 strip_components = 1
 
 [depends]

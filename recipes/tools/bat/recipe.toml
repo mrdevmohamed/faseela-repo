@@ -4,8 +4,8 @@
 # the system; syntax highlighting is built in.
 [package]
 name = "bat"
-version = "0.26.1"
-rel = 2
+version = "0.27.0"
+rel = 3
 arch = ["x86_64"]
 summary = "bat — cat(1) clone with syntax highlighting and Git integration"
 license = ["MIT", "Apache-2.0"]
@@ -14,7 +14,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "bat"
 url = "https://github.com/sharkdp/bat/releases/download/v%{version}/bat-v%{version}-x86_64-unknown-linux-musl.tar.gz"
-sha256 = "0dcd8ac79732c0d5b136f11f4ee00e581440e16a44eab5b3105b611bbf2cf191"
+sha256 = "350b244087c555d316f82c3c2ee45e3273b4dac2530890be892452eb8aa3d22c"
 strip_components = 1
 
 [depends]

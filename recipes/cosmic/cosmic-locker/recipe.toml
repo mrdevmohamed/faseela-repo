@@ -6,8 +6,8 @@
 # can lock its screen without installing or enabling another login manager.
 [package]
 name = "cosmic-locker"
-version = "1.11.0"
-rel = 4
+version = "1.12.0"
+rel = 5
 arch = ["x86_64"]
 summary = "COSMIC Wayland session lock screen using systemd-logind"
 license = ["GPL-3.0-only"]
@@ -15,8 +15,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "cosmic-greeter"
-url = "https://codeload.github.com/pop-os/cosmic-greeter/tar.gz/refs/tags/epoch-1.11.0"
-sha256 = "f31c5bac8e50ed5df75cb7d07fb8167e7835dc22b3438a48c8c1f27e7de36e48"
+url = "https://codeload.github.com/pop-os/cosmic-greeter/tar.gz/refs/tags/epoch-1.12.0"
+sha256 = "516c69bac82cbd5747cf8676624313d83358e205d8099085216f7add7ab2d785"
 strip_components = 1
 
 [depends]

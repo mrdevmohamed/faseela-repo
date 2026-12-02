@@ -2,8 +2,8 @@
 # displays (modes, positions, scaling) against cosmic-comp.
 [package]
 name = "cosmic-randr"
-version = "1.11.0"
-rel = 3
+version = "1.12.0"
+rel = 4
 arch = ["x86_64"]
 summary = "Display configuration utility for the COSMIC desktop"
 license = ["MPL-2.0"]
@@ -11,8 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "cosmic-randr"
-url = "https://codeload.github.com/pop-os/cosmic-randr/tar.gz/refs/tags/epoch-1.11.0"
-sha256 = "cd04841b780ad13d407a0a3740f827b3fc214dfc198b114d6a83524c2a0ca96e"
+url = "https://codeload.github.com/pop-os/cosmic-randr/tar.gz/refs/tags/epoch-1.12.0"
+sha256 = "ad235437a6e8813a581d4163a8461655208b2c47ff808a01241aa957f051f016"
 strip_components = 1
 
 [depends]

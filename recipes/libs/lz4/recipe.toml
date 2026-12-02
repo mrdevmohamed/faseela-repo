@@ -1,8 +1,8 @@
 # extra recipe: LZ4 — extremely fast compression algorithm
 [package]
 name = "lz4"
-version = "1.10.0"
-rel = 2
+version = "1.11.1"
+rel = 3
 arch = ["x86_64"]
 summary = "LZ4 — extremely fast compression algorithm"
 license = ["BSD-2-Clause", "GPL-2.0-or-later"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "lz4"
 url = "https://github.com/lz4/lz4/archive/refs/tags/v%{version}.tar.gz"
-sha256 = "537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b"
+sha256 = "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7"
 strip_components = 1
 
 [depends]

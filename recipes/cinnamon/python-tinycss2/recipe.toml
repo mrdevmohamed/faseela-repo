@@ -1,0 +1,39 @@
+# TinyCSS 2 — CSS parser used by cinnamon-settings (themes tab).
+# cjs, cjs-gir and cinnamon itself are built from source, but this is a
+# pure-Python wheel: no build system involved, just unpack it into
+# site-packages. QEMU round 8: `cinnamon-settings themes` crashed with
+# ModuleNotFoundError: No module named 'tinycss2'.
+[package]
+name = "python-tinycss2"
+version = "1.5.1"
+rel = 2
+arch = ["x86_64"]
+license = ["BSD-3-Clause"]
+source_date_epoch = 1767225600
+summary = "TinyCSS 2 — CSS parser for cinnamon-settings"
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "tinycss2"
+url = "https://files.pythonhosted.org/packages/60/45/c7b5c3168458db837e8ceab06dc77824e18202679d0463f0e8f002143a97/tinycss2-1.5.1-py3-none-any.whl"
+sha256 = "3415ba0f5839c062696996998176c4a3751d18b7edaaeeb658c9ce21ec150661"
+unpack = false
+
+[depends]
+build = ["python"]
+run = ["python", "python-webencodings"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = """
+site=%{pkgdir}/usr/lib/python3.13/site-packages
+install -d "$site"
+python3 -m zipfile -e %{srcdir}/tinycss2-1.5.1-py3-none-any.whl "$site"
+"""

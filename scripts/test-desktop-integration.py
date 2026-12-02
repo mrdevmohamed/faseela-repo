@@ -48,6 +48,15 @@ assert session["package"]["rel"] >= 15, "Bump gui-session rel for XDG portal int
 require_deps("desktop", "gui-session", "run", {"audio-session"})
 assert "faseela-audio-session" in install_script
 assert "exec /usr/bin/faseela-audio-session" in install_script
+# start-sway must not start the daemons itself: the service owns audio at
+# login, and a second inline start wedges PipeWire's registry so no client
+# ever completes (QEMU retest round 9: 2 wireplumbers, pactl/wpctl/pw-cli
+# all time out until a manual service restart).
+assert "pipewire &" not in install_script, (
+    "start-sway must not start PipeWire inline — the audio service owns it"
+)
+assert "wireplumber &" not in install_script
+assert "pipewire-pulse &" not in install_script
 
 assert "sway-portals.conf" in install_script
 assert "org.freedesktop.impl.portal.Secret=gnome-keyring" in install_script, (
@@ -186,10 +195,16 @@ for guard in (
 assert "exec /usr/bin/faseela-audio-session" in install_script
 
 # Desktop files advertise MIME handlers; desktop-file-utils builds the
-# reverse application index that GIO/Thunar consumes.
+# reverse application index that GIO/Thunar consumes. The MIME/desktop
+# transaction trigger used to live here; it moved to shared-mime-info,
+# which is installed in every graphical image, while desktop-file-utils
+# is not in the Cinnamon/MATE closures — the trigger file never reached
+# those images (QEMU round 8).
 desktop_file_utils = recipe("desktop", "desktop-file-utils")
 assert desktop_file_utils["package"]["version"] == "0.29"
-assert desktop_file_utils["package"]["rel"] >= 3
+assert desktop_file_utils["package"]["rel"] >= 5, (
+    "Bump desktop-file-utils rel when moving the MIME trigger to shared-mime-info"
+)
 assert re.fullmatch(r"[0-9a-f]{64}", rs.sha256(desktop_file_utils["package"]))
 require_deps("desktop", "desktop-file-utils", "build", {"meson", "ninja", "pkgconf", "glib"})
 require_deps("xfce", "xfce-session", "run", {"desktop-file-utils"})
@@ -197,6 +212,15 @@ desktop_post_install = desktop_file_utils["hooks"]["post_install"]
 assert "[ -d /usr/share/applications ]" in desktop_post_install
 assert "update-desktop-database -q /usr/share/applications" in desktop_post_install
 desktop_install = desktop_file_utils["build"]["install"]
+assert "transaction-hooks.d/10-desktop-mime-cache.sh" not in desktop_install, (
+    "The MIME/desktop transaction trigger moved to shared-mime-info"
+)
+shared_mime_info = recipe("desktop", "shared-mime-info")
+assert shared_mime_info["package"]["version"] == "2.4"
+assert shared_mime_info["package"]["rel"] >= 3, (
+    "Bump shared-mime-info rel when taking over the MIME trigger"
+)
+shared_mime_install = shared_mime_info["build"]["install"]
 for required in (
     "usr/lib/nawa/transaction-hooks.d/10-desktop-mime-cache.sh",
     "[ -d /usr/share/mime ]",
@@ -204,12 +228,12 @@ for required in (
     "[ -d /usr/share/applications ]",
     "update-desktop-database -q /usr/share/applications",
 ):
-    assert required in desktop_install, (
-        f"desktop-file-utils must install the Nawa transaction trigger: {required}"
+    assert required in shared_mime_install, (
+        f"shared-mime-info must install the Nawa transaction trigger: {required}"
     )
 xfce_session_hooks = recipe("xfce", "xfce-session").get("hooks", {})
 assert "update-desktop-database" not in xfce_session_hooks.get("post_install", ""), (
-    "xfce-session must not repeat the MIME refresh owned by desktop-file-utils' Nawa transaction hook"
+    "xfce-session must not repeat the MIME refresh owned by shared-mime-info's Nawa transaction hook"
 )
 
 # XFCE must start the same audio supervisor and establish a private runtime dir
@@ -1209,6 +1233,25 @@ assert "papirus-icon-theme" in mate_session["depends"]["run"], (
     "MATE must ship Papirus-Dark, its default icon theme"
 )
 assert "adwaita-icon-theme" in mate_session["depends"]["run"], (
+    "Adwaita stays installed as a fallback icon theme"
+)
+
+# Sway: GTK apps read org.gnome.desktop.interface from dconf, and the
+# dconf default (Adwaita) beats /etc/xdg/gtk-3.0/settings.ini — without
+# this override every GTK app renders Adwaita-light (QEMU retest round 9).
+# No background key: Sway sets its wallpaper via swaybg, not gsettings.
+_check_gschema_override("desktop", "gui-session", 35,
+                        "90-faseela-sway.gschema.override", (
+                            "[org.gnome.desktop.interface]",
+                            "gtk-theme='Faseela-Dark'",
+                            "icon-theme='Papirus-Dark'",
+                            "cursor-theme='Adwaita'",
+                        ))
+gui_session = recipe("desktop", "gui-session")
+assert "papirus-icon-theme" in gui_session["depends"]["run"], (
+    "Sway must ship Papirus-Dark, its default icon theme"
+)
+assert "adwaita-icon-theme" in gui_session["depends"]["run"], (
     "Adwaita stays installed as a fallback icon theme"
 )
 

@@ -23,10 +23,15 @@
 #                         glamor/EGL acceleration is unaffected
 #   -D xselinux=false -D xace=false  no SELinux, no audit library
 # The Xwayland meson.build falls back gracefully when audit/selinux are off.
+# GCC 16: its stricter -Warray-bounds fires on a strncpy in the xtrans header
+# (Xtrans.c) that xwayland includes, and xwayland's own meson.build adds
+# -Werror=array-bounds, so the build dies. -Dc_args=-Wno-error=array-bounds
+# downgrades that one warning back to a warning (verified: meson places the
+# -Dc_args value after the project's own -Werror flags, so it wins).
 [package]
 name = "xwayland"
-version = "24.1.14"
-rel = 3
+version = "24.1.15"
+rel = 2
 arch = ["x86_64"]
 summary = "Xwayland — X11 server as a Wayland client, for X11 applications under sway"
 license = ["MIT"]
@@ -35,7 +40,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "xwayland"
 url = "https://xorg.freedesktop.org/archive/individual/xserver/xwayland-%{version}.tar.xz"
-sha256 = "4eb6b98d678299a4b96138d886345b294130695760345ef84596225a8224078a"
+sha256 = "7311b4bcda22cfc19cb99680eb1c35cfc1ea885981310639f0429fe2948c122e"
 strip_components = 1
 
 [depends]
@@ -51,6 +56,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D xdmcp=false -D xdm-auth-1=false -D secure-rpc=false -D xvfb=false -D systemd_notify=false -D docs=false -D devel-docs=false -D dri3=true -D glamor=true -D xwayland_ei=false -D sha1=libcrypto -D xselinux=false -D xace=false -D glx=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D xdmcp=false -D xdm-auth-1=false -D secure-rpc=false -D xvfb=false -D systemd_notify=false -D docs=false -D devel-docs=false -D dri3=true -D glamor=true -D xwayland_ei=false -D sha1=libcrypto -D xselinux=false -D xace=false -D glx=false -Dc_args=-Wno-error=array-bounds"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

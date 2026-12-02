@@ -2,7 +2,7 @@
 [package]
 name = "glib"
 version = "2.82.2"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Low-level core library of GNOME"
 license = ["LGPL-2.1-or-later"]
@@ -29,4 +29,26 @@ replaces = []
 [build]
 configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D tests=false -D introspection=disabled -D man-pages=disabled -D documentation=false -D selinux=disabled -D sysprof=disabled -D libmount=enabled -D glib_debug=disabled"
 compile = "ninja -C build"
-install = "DESTDIR=%{pkgdir} meson install -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+
+# Nawa runs these distribution triggers once after each package transaction,
+# so the compiled GSettings database is rebuilt from the schemas actually
+# installed — no matter which order packages land in. Without it the cache
+# goes stale whenever a package installs .gschema.xml files after the last
+# post_install hook that compiles schemas ran (QEMU round 8: eom/atril/
+# engrampa installed after cinnamon-desktop-session, so their schemas were
+# missing from gschemas.compiled and the apps crashed on launch).
+# glib owns both the schemas directory and glib-compile-schemas itself,
+# and it is installed in every image, so the trigger is always present.
+install -d -m755 %{pkgdir}/usr/lib/nawa/transaction-hooks.d
+cat > %{pkgdir}/usr/lib/nawa/transaction-hooks.d/20-gschema-cache.sh <<'TRIGGER'
+#!/bin/sh
+set -eu
+
+if [ -d /usr/share/glib-2.0/schemas ] && command -v glib-compile-schemas >/dev/null 2>&1; then
+    glib-compile-schemas /usr/share/glib-2.0/schemas
+fi
+TRIGGER
+chmod 755 %{pkgdir}/usr/lib/nawa/transaction-hooks.d/20-gschema-cache.sh
+'''

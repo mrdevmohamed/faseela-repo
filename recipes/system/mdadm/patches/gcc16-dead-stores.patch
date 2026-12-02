@@ -1,0 +1,60 @@
+--- a/Assemble.c
++++ b/Assemble.c
+@@ -1377,7 +1377,7 @@
+ 	int *best = NULL; /* indexed by raid_disk */
+ 	int bestcnt = 0;
+ 	int devcnt;
+-	unsigned int okcnt, sparecnt, rebuilding_cnt, replcnt, journalcnt;
++	unsigned int okcnt, sparecnt, rebuilding_cnt, journalcnt;
+ 	int journal_clean = 0;
+ 	int i;
+ 	int was_forced = 0;
+@@ -1620,7 +1620,6 @@
+ 	avail = xcalloc(content->array.raid_disks, 1);
+ 	okcnt = 0;
+-	replcnt = 0;
+ 	sparecnt=0;
+ 	journalcnt=0;
+ 	rebuilding_cnt=0;
+ 	for (i=0; i< bestcnt; i++) {
+@@ -1679,8 +1679,7 @@
+ 					if (!avail[i/2]) {
+ 						okcnt++;
+ 						avail[i/2]=1;
+-					} else
+-						replcnt++;
++					}
+ 				} else
+ 					rebuilding_cnt++;
+ 			} else if (devices[j].i.disk.raid_disk != MD_DISK_ROLE_JOURNAL)
+--- a/Detail.c
++++ b/Detail.c
+@@ -91,7 +91,6 @@
+ 	int max_devices = 0, n_devices = 0;
+ 	int spares = 0;
+ 	struct stat stb;
+-	int failed = 0;
+ 	struct supertype *st = NULL;
+ 	char *subarray = NULL;
+ 	int max_disks = MD_SB_DISKS; /* just a default */
+@@ -741,9 +741,6 @@
+ 		if (!c->brief && array.raid_disks) {
+ 			if (disk.state & (1 << MD_DISK_FAULTY)) {
+ 				printf(" faulty");
+-				if (disk.raid_disk < array.raid_disks &&
+-				    disk.raid_disk >= 0)
+-					failed++;
+ 			}
+ 			if (disk.state & (1 << MD_DISK_ACTIVE))
+ 				printf(" active");
+--- a/platform-intel.h
++++ b/platform-intel.h
+@@ -24,7 +24,7 @@
+ 
+ /* The IMSM Capability (IMSM AHCI and ISCU OROM/EFI variable) Version Table definition */
+ struct imsm_orom {
+-	__u8 signature[4];
++	__u8 signature[4] __attribute__((nonstring));
+ 	#define IMSM_OROM_SIGNATURE "$VER"
+ 	#define IMSM_NVME_OROM_COMPAT_SIGNATURE "$NVM"
+ 	#define IMSM_VMD_OROM_COMPAT_SIGNATURE "$VMD"

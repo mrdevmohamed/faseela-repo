@@ -5,15 +5,19 @@
 #          vo=wlshm / vo=null need no GPU
 #   hwdec  VA-API through DRM/Wayland when a driver is installed; software decoding otherwise
 #   drm    needs libdisplay-info (meson.build: required whenever -D drm=enabled)
-#   audio  ALSA directly (no pulse/pipewire)
+#   audio  PulseAudio (through the session's pipewire-pulse endpoint) plus
+#          ALSA directly; no native PipeWire backend (pulse covers it).
+#          QEMU retest round 8: mpv --ao=help listed only alsa/null/pcm
+#          and real audio exited 2 — the session has no ALSA device, it
+#          has pipewire-pulse, so mpv had no usable output.
 #   lua   Lua 5.2 (recipe `lua52`, linked statically): on-screen controller (osc.lua), stats,
 #         console. The `lua` recipe is 5.4, which mpv does not support.
 [package]
 name = "mpv"
 version = "0.40.0"
-rel = 6
+rel = 7
 arch = ["x86_64"]
-summary = "mpv — media player (X11 / Wayland / DRM, ALSA)"
+summary = "mpv — media player (X11 / Wayland / DRM, PulseAudio/ALSA)"
 license = ["GPL-2.0-or-later"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
@@ -24,8 +28,8 @@ sha256 = "10a0f4654f62140a6dd4d380dcf0bbdbdcf6e697556863dc499c296182f081a3"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "ffmpeg", "libass", "libplacebo", "wayland", "wayland-protocols", "libxkbcommon", "mesa", "libdrm", "alsa-lib", "libarchive", "libjpeg-turbo", "zlib", "lua52", "libva", "libdisplay-info", "xorgproto", "libX11", "libXext", "libXScrnSaver", "libXpresent", "libXrandr"]
-run = ["ffmpeg", "libass", "libplacebo", "wayland", "libxkbcommon", "mesa", "libdrm", "alsa-lib", "libarchive", "libjpeg-turbo", "zlib", "fontconfig", "libva", "libdisplay-info", "libX11", "libXext", "libXScrnSaver", "libXpresent", "libXrandr"]
+build = ["meson", "ninja", "pkgconf", "ffmpeg", "libass", "libplacebo", "wayland", "wayland-protocols", "libxkbcommon", "mesa", "libdrm", "alsa-lib", "libpulse", "libarchive", "libjpeg-turbo", "zlib", "lua52", "libva", "libdisplay-info", "xorgproto", "libX11", "libXext", "libXScrnSaver", "libXpresent", "libXrandr"]
+run = ["ffmpeg", "libass", "libplacebo", "wayland", "libxkbcommon", "mesa", "libdrm", "alsa-lib", "libpulse", "libarchive", "libjpeg-turbo", "zlib", "fontconfig", "libva", "libdisplay-info", "libX11", "libXext", "libXScrnSaver", "libXpresent", "libXrandr"]
 
 [capabilities]
 provides = []
@@ -36,6 +40,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D auto_features=disabled -D cplayer=true -D libmpv=false -D tests=false -D build-date=false -D manpage-build=disabled -D html-build=disabled -D pdf-build=disabled -D lua=lua52 -D javascript=disabled -D zlib=enabled -D iconv=enabled -D libarchive=enabled -D jpeg=enabled -D alsa=enabled -D wayland=enabled -D gl=enabled -D egl=enabled -D egl-wayland=enabled -D x11=enabled -D egl-x11=enabled -D drm=enabled -D gbm=enabled -D egl-drm=enabled -D vulkan=disabled -D vaapi=enabled -D vaapi-drm=enabled -D vaapi-wayland=enabled -D vdpau=disabled -D pulse=disabled -D pipewire=disabled"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D auto_features=disabled -D cplayer=true -D libmpv=false -D tests=false -D build-date=false -D manpage-build=disabled -D html-build=disabled -D pdf-build=disabled -D lua=lua52 -D javascript=disabled -D zlib=enabled -D iconv=enabled -D libarchive=enabled -D jpeg=enabled -D alsa=enabled -D wayland=enabled -D gl=enabled -D egl=enabled -D egl-wayland=enabled -D x11=enabled -D egl-x11=enabled -D drm=enabled -D gbm=enabled -D egl-drm=enabled -D vulkan=disabled -D vaapi=enabled -D vaapi-drm=enabled -D vaapi-wayland=enabled -D vdpau=disabled -D pulse=enabled -D pipewire=disabled"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

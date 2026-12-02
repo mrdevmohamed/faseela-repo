@@ -7,7 +7,7 @@
 [package]
 name = "mate-session"
 version = "0.1"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "MATE 1.28 X11 session integration and core desktop components"
@@ -95,7 +95,9 @@ grep -Fqx 'user-session=mate' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-ma
 # Faseela theme and the shipped lapis wallpaper; the filename is
 # per-package so no two packages own the same override file
 # (file-ownership rule). The post_install hook compiles the schemas.
-# The metacity-1 part of the Faseela theme styles marco's title bars.
+# The metacity-1 part of the Faseela theme styles marco's title bars, but
+# marco's own schema default is theme `Menta` too — without pointing it
+# at Faseela-Dark its title bars fail to load (QEMU retest round 8).
 install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
 cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override <<'GSCHEMA'
 [org.mate.interface]
@@ -105,11 +107,14 @@ icon-theme='Papirus-Dark'
 picture-filename='/usr/share/backgrounds/faseela/default.png'
 [org.mate.peripherals-mouse]
 cursor-theme='Adwaita'
+[org.mate.Marco.general]
+theme='Faseela-Dark'
 GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
 grep -Fqx "icon-theme='Papirus-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
 grep -Fqx "picture-filename='/usr/share/backgrounds/faseela/default.png'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
+grep -Fqx "theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate.gschema.override
 
 # --- Default applications: wire the flavor's apps as the system defaults --
 # Without mimeapps.list / defaults.list, file-open, link-open and

@@ -2,7 +2,7 @@
 [package]
 name = "gui-session"
 version = "0.1"
-rel = 34
+rel = 35
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Wayland desktop session: seatd service, start-sway, default fonts/terminal/wallpaper/file manager"
@@ -92,8 +92,11 @@ cat >> %{pkgdir}/etc/sway/config.d/30-session.conf <<'PORTALENV'
 # Make the active Wayland session visible to D-Bus-activated desktop portals.
 exec dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
 PORTALENV
-# Audio must start for every Sway entry path, not only start-sway. The helper
-# is idempotent so the explicit start-sway preflight and Sway autostart coexist.
+# Audio must start for every Sway entry path, not only start-sway (which
+# deliberately starts no daemons: the service owns audio at login and this
+# exec is the fallback for a session whose user manager is not running).
+# The helper is idempotent — it starts each daemon only when its socket or
+# process is missing — so this autostart can never double-start the stack.
 cat >> %{pkgdir}/etc/sway/config.d/30-session.conf <<'AUDIO'
 # Start the per-user PipeWire stack even when Sway is launched directly.
 exec /usr/bin/faseela-audio-session
@@ -133,44 +136,15 @@ fi
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=sway
 # Start per-user audio services; system services are supervised by systemd.
+# Audio is deliberately NOT started here: faseela-audio-session.service
+# starts PipeWire/WirePlumber/pipewire-pulse at user login, and sway's
+# 30-session.conf runs the idempotent /usr/bin/faseela-audio-session as a
+# fallback. Starting the daemons here too double-starts the stack and wedges
+# PipeWire's registry so no client ever completes (QEMU retest round 9:
+# 2 wireplumbers, pactl/wpctl/pw-cli all time out until a manual service
+# restart). Only run sway inside the session bus.
 if command -v dbus-run-session >/dev/null 2>&1; then
-    exec dbus-run-session -- sh -c '
-        pw= wp= pp=
-        cleanup() {
-            [ -z "$pp" ] || kill "$pp" 2>/dev/null
-            [ -z "$wp" ] || kill "$wp" 2>/dev/null
-            [ -z "$pw" ] || kill "$pw" 2>/dev/null
-        }
-        trap cleanup EXIT INT TERM
-
-        pipewire & pw=$!
-        # pipewire-pulse and WirePlumber are clients; wait for the core socket first.
-        i=0
-        while [ ! -S "$XDG_RUNTIME_DIR/pipewire-0" ] &&
-              [ "$i" -lt 50 ] && kill -0 "$pw" 2>/dev/null; do
-            sleep 0.1
-            i=$((i + 1))
-        done
-        if [ ! -S "$XDG_RUNTIME_DIR/pipewire-0" ]; then
-            echo "start-sway: PipeWire did not create its native socket" >&2
-            exit 1
-        fi
-
-        wireplumber & wp=$!
-        pipewire-pulse & pp=$!
-        # Do not start the desktop before the PulseAudio-compatible socket exists.
-        i=0
-        while [ ! -S "$XDG_RUNTIME_DIR/pulse/native" ] &&
-              [ "$i" -lt 50 ] && kill -0 "$pp" 2>/dev/null; do
-            sleep 0.1
-            i=$((i + 1))
-        done
-        if [ ! -S "$XDG_RUNTIME_DIR/pulse/native" ]; then
-            echo "start-sway: pipewire-pulse did not create its native socket" >&2
-            exit 1
-        fi
-        sway "$@"
-    ' sh "$@"
+    exec dbus-run-session -- sh -c 'exec sway "$@"' sh "$@"
 fi
 export LIBSEAT_BACKEND=seatd
 # mesa here ships software rendering only (llvmpipe, softpipe) plus virgl; wlroots
@@ -221,11 +195,15 @@ EOF
 chmod 644 %{pkgdir}/etc/profile.d/gui-session.sh
 
 # --- GTK defaults for GTK apps under Sway -------------------------------------
-# Sway has no settings daemon, so GTK applications (pcmanfm, pavucontrol,
-# the portal file chooser) read their theme from /etc/xdg/gtk-3.0/settings.ini.
-# Icons are Papirus-Dark in stage 2 (the SVG loader is enabled in the
-# librsvg recipe, so Papirus renders); the wallpaper is already the
-# Faseela image via the sway config drop-in above.
+# GTK applications (pcmanfm, pavucontrol, the portal file chooser) read the
+# theme from org.gnome.desktop.interface in dconf, and the dconf default
+# (Adwaita) beats /etc/xdg/gtk-3.0/settings.ini — the settings.ini alone
+# left every GTK app Adwaita-light (QEMU retest round 9). So the theme is
+# set in BOTH places: the settings.ini below for GTK's own fallback, and
+# the 90-faseela-sway gschema override after it, which is what dconf
+# actually reads. Icons are Papirus-Dark in stage 2 (the SVG loader is
+# enabled in the librsvg recipe, so Papirus renders); the wallpaper is
+# already the Faseela image via the sway config drop-in above.
 install -d -m755 %{pkgdir}/etc/xdg/gtk-3.0
 cat > %{pkgdir}/etc/xdg/gtk-3.0/settings.ini <<'GTKINI'
 [Settings]
@@ -236,6 +214,22 @@ GTKINI
 chmod 644 %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
 grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
 grep -Fqx 'gtk-icon-theme-name=Papirus-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+
+# --- GSettings default theme: Faseela-Dark / Papirus-Dark --------------------
+# Sway has no settings daemon, so nothing ever writes the theme into dconf
+# — the override is the only thing that makes the default apply out of the
+# box. Per-package filename, like the Cinnamon/MATE/Cosmic overrides
+# (file-ownership rule). The post_install hook compiles the schemas.
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-sway.gschema.override <<'GSCHEMA'
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Papirus-Dark'
+cursor-theme='Adwaita'
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-sway.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-sway.gschema.override
+grep -Fqx "icon-theme='Papirus-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-sway.gschema.override
 
 # --- Default applications: wire the flavor's apps as the system defaults --
 # Without mimeapps.list / defaults.list, file-open, link-open and
@@ -293,4 +287,8 @@ echo "gui-session: then log in on a tty and run:  start-sway"
 mkdir -p /tmp/.X11-unix
 chown root:root /tmp/.X11-unix
 chmod 1777 /tmp/.X11-unix
+
+# The Faseela gschema override above only takes effect once the schemas are
+# compiled (same hook the gtk3 recipe runs); never fail the install on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
 '''

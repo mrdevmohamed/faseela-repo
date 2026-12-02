@@ -58,7 +58,7 @@ include = ["base-devel", "nawa", "git", "curl", "ca-certificates"]
 #   perl, python, pkgconf, m4, flex (run dependencies of git, curl, bc ...)
 [flavor.iso-nogui]
 summary = "Base live system without a desktop environment"
-include = ["@toolchain", "@base", "@system", "@boot", "@extra", "dosfstools"]
+include = ["@toolchain", "@base", "@system", "@boot", "@tools", "@containers", "v2raya", "v2raya-core", "v2raya-geoip", "v2raya-geosite", "wireguard-tools", "ethtool", "iptables", "nftables", "tcpdump", "iperf3"]
 exclude = [
     "linux-firmware", "linux-firmware-extra",
     # build toolchain
@@ -73,7 +73,7 @@ exclude = [
 [flavor.iso-sway]
 summary = "Live system with Sway, PipeWire, Firefox, networking and Bluetooth"
 extends = ["iso-nogui"]
-include = ["@gui", "firefox", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak"]
+include = ["@desktop", "firefox", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak"]
 # zed stays optional (test-vulkan-stack.py, test-flavor.py): it is not a
 # default desktop app; mousepad is the Sway GUI editor instead.
 exclude = ["zed"]
@@ -105,7 +105,8 @@ include = [
     "atril",
     "eom",
     "engrampa",
-    "flatpak"
+    "flatpak",
+    "ibus"
 ]
 
 # Cinnamon desktop image.
@@ -148,7 +149,8 @@ include = [
     "mpv",
     "xfce4-screenshooter",
     "flatpak",
-    "firefox"
+    "firefox",
+    "ibus"
 ]
 
 # COSMIC desktop image. Select its own login manager and reserve VT 1 for it.
@@ -156,7 +158,7 @@ include = [
 [flavor.iso-cosmic]
 summary = "Live system with COSMIC, COSMIC Greeter, PipeWire, Firefox and networking"
 extends = ["iso-nogui"]
-include = ["@cosmic", "firefox", "mpv", "greetd", "cosmic-greeter"]
+include = ["@cosmic", "firefox", "mpv", "greetd", "cosmic-greeter", "ibus"]
 exclude = ["lightdm", "lightdm-gtk-greeter"]
 disable_services = ["getty@tty1", "lightdm"]
 enable_services = ["cosmic-greeter"]

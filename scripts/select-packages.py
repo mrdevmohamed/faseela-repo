@@ -15,7 +15,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import flavor as flavor_module  # noqa: E402
 
-CORE_CATEGORIES = ("base", "system", "boot", "extra")
+CORE_CATEGORIES = ("base", "system", "boot", "tools", "networking", "containers")
 
 
 class SelectionError(Exception):

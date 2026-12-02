@@ -4,8 +4,8 @@
 # sha256 placeholder: scripts/fill-sha256.py -r menu-cache
 [package]
 name = "menu-cache"
-version = "1.1.0"
-rel = 2
+version = "1.1.1"
+rel = 3
 arch = ["x86_64"]
 summary = "menu-cache — freedesktop menu cache library for libfm"
 license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
@@ -14,11 +14,13 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "menu-cache"
 url = "https://deb.debian.org/debian/pool/main/m/menu-cache/menu-cache_%{version}.orig.tar.xz"
-sha256 = "ed02eb459dcb398f69b9fa5bf4dd813020405afc84331115469cdf7be9273ec7"
+sha256 = "e8af90467df271c3c8700c840ca470ca2915699c6f213c502a87d74608748f08"
 strip_components = 1
 
 [depends]
-build = ["pkgconf", "glib", "libfm-extra"]
+# autoconf/automake/libtool: the 1.1.1 Debian .orig tarball is a VCS export
+# with no generated configure, so prepare runs autoreconf (see below).
+build = ["pkgconf", "glib", "libfm-extra", "autoconf", "automake", "libtool"]
 run = ["glib", "libfm-extra"]
 
 [capabilities]
@@ -30,6 +32,20 @@ conflicts = []
 replaces = []
 
 [build]
+prepare = '''
+# The 1.1.1 Debian .orig tarball is a VCS export: it ships configure.ac but
+# no generated configure/Makefile.in, so regenerate them (same situation as
+# libdbusmenu's Debian repack). The docs need gtk-doc, which this tree does
+# not package: drop the docs subtree from the build. AC_CONFIG_MACRO_DIR
+# requires the m4/ dir to exist.
+mkdir -p m4
+sed -i -E '/^[[:space:]]*docs/d' configure.ac
+sed -i -E '/^SUBDIRS_DOCS = docs/d' Makefile.am
+sed -i -E '/^EXTRA_DIST_DOCS = /,/^\t\$(NULL)/d' Makefile.am
+sed -i -E '/^if ENABLE_GTK_DOC/,/^endif/d' Makefile.am
+sed -i -E '/^DISTCHECK_CONFIGURE_FLAGS=--enable-gtk-doc/d' Makefile.am
+autoreconf -fi
+'''
 configure = "CFLAGS=\"${CFLAGS:--O2} -fcommon\" ./configure --prefix=/usr --disable-static --disable-gtk-doc"
 compile = "make -j%{jobs}"
 install = "make DESTDIR=%{pkgdir} install"

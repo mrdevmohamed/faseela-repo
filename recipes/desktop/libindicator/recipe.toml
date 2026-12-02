@@ -2,8 +2,8 @@
 # Source: Ubuntu archive orig tarball (16.10.0+18.04.20180321.1); Ubuntu's patches are vendored under patches/.
 [package]
 name = "libindicator"
-version = "16.10.0"
-rel = 4
+version = "16.10.0+18.04.20180321.1"
+rel = 5
 arch = ["x86_64"]
 summary = "Panel indicator library"
 license = ["GPL-3.0-only"]

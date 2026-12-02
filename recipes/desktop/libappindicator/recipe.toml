@@ -2,8 +2,8 @@
 # Source: Ubuntu archive orig tarball (12.10.1+20.10.20200706.1); Ubuntu's patches are vendored under patches/.
 [package]
 name = "libappindicator"
-version = "12.10.1"
-rel = 2
+version = "12.10.1+20.10.20200706.1"
+rel = 3
 arch = ["x86_64"]
 summary = "Application indicators library (GTK3)"
 license = ["LGPL-2.1-only", "LGPL-3.0-only"]

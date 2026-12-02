@@ -2,7 +2,7 @@
 [package]
 name = "mdadm"
 version = "4.4"
-rel = 1
+rel = 2
 arch = ["x86_64"]
 summary = "mdadm — manage MD (software RAID) devices"
 license = ["GPL-2.0-or-later"]

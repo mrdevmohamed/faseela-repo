@@ -1,8 +1,8 @@
 # flatpak recipe: libfyaml — YAML parser used by AppStream metadata.
 [package]
 name = "libfyaml"
-version = "0.9.4"
-rel = 2
+version = "0.9.6"
+rel = 3
 arch = ["x86_64"]
 summary = "YAML 1.2 parser and emitter library"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libfyaml"
 url = "https://github.com/pantoniou/libfyaml/releases/download/v%{version}/libfyaml-%{version}.tar.gz"
-sha256 = "dac2b0af7b757b32a4fa7c6493d85d0f7dea6effd20ae4352570b6a450b9e5fb"
+sha256 = "a59cc3331e2eb903ec36933ad52a45888041cac31e44f553a00511131242c483"
 strip_components = 1
 
 [depends]

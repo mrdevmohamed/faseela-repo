@@ -1,8 +1,8 @@
 # base recipe: GNU awk text-processing language
 [package]
 name = "gawk"
-version = "5.4.1"
-rel = 3
+version = "5.4.2"
+rel = 4
 arch = ["x86_64"]
 summary = "GNU awk text-processing language"
 license = ["GPL-3.0"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "gawk"
-url = "https://mirrors.kernel.org/gnu/gawk/gawk-5.4.1.tar.xz"
-sha256 = "07f6f7342b7febe4313fc2c2542ad93d64fe20ad8717200109f105a826f5fd37"
+url = "https://mirrors.kernel.org/gnu/gawk/gawk-5.4.2.tar.xz"
+sha256 = "b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a"
 strip_components = 1
 
 [depends]

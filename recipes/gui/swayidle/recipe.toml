@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r swayidle` pins it.
 [package]
 name = "swayidle"
-version = "1.8.0"
-rel = 2
+version = "1.9.1"
+rel = 3
 arch = ["x86_64"]
 summary = "Idle management daemon for Wayland (lock/suspend on timeout)"
 license = ["MIT"]
@@ -11,8 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "swayidle"
-url = "https://github.com/swaywm/swayidle/releases/download/%{version}/swayidle-%{version}.tar.gz"
-sha256 = "16b3e76a117f2f0ff2ee5fbebf38849595cdd705db1cd5f6aceaed00d71b3aa1"
+url = "https://github.com/swaywm/swayidle/releases/download/v%{version}/swayidle-%{version}.tar.gz"
+sha256 = "6e1655ecba30db14de3df1652ef9dd1db72784946fa65cb222404a87ac825d57"
 strip_components = 1
 
 [depends]

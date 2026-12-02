@@ -3,8 +3,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r swaylock` pins it.
 [package]
 name = "swaylock"
-version = "1.8.0"
-rel = 2
+version = "1.8.6"
+rel = 3
 arch = ["x86_64"]
 summary = "Screen locker for Wayland (sway)"
 license = ["MIT"]
@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "swaylock"
 url = "https://github.com/swaywm/swaylock/releases/download/v%{version}/swaylock-%{version}.tar.gz"
-sha256 = "6a1175442380b87b2d2868c4a5366ee3592163158d02e3a7fbf3a0bfe07d8b00"
+sha256 = "a15154348fef852fdb224112d137c393c826478b777f63479beb15e8d3812eaf"
 strip_components = 1
 
 [depends]

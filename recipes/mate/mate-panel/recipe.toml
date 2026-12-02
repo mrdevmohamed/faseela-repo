@@ -14,8 +14,8 @@
 # zero remaining _static calls).
 [package]
 name = "mate-panel"
-version = "1.29.2"
-rel = 7
+version = "1.28.7"
+rel = 6
 arch = ["x86_64"]
 summary = "MATE panel: taskbar, applets, and menus"
 license = ["GPL-2.0-or-later", "LGPL-2.0-or-later"]
@@ -24,7 +24,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "mate-panel"
 url = "https://github.com/mate-desktop/mate-panel/releases/download/v%{version}/mate-panel-%{version}.tar.xz"
-sha256 = "c6cf55e18c2c0929d07000b7004aedca482280399da1c554d783d1f216547c2f"
+sha256 = "b254791dc05219566cec9a1cec71a3dcc7674e87d94e9628b98157b764bc724c"
 strip_components = 1
 
 [depends]

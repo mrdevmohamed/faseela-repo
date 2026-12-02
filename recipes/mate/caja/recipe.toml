@@ -8,8 +8,8 @@
 # install time works.
 [package]
 name = "caja"
-version = "1.29.2"
-rel = 4
+version = "1.28.1"
+rel = 3
 arch = ["x86_64"]
 summary = "MATE file manager"
 license = ["GPL-2.0-or-later", "LGPL-2.0-or-later"]
@@ -18,7 +18,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "caja"
 url = "https://github.com/mate-desktop/caja/releases/download/v%{version}/caja-%{version}.tar.xz"
-sha256 = "47f755ac3c3c34d177a5793f72d14b85b909f5aa9eaacebdb1f279dcd9daa288"
+sha256 = "e82d6eb22a07bd87d9abe801276ca48ac926bc02ea5005bfd65eb022764f9b2e"
 strip_components = 1
 
 [depends]

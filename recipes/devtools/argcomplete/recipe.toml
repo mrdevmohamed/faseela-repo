@@ -1,8 +1,8 @@
 # Pure-Python runtime dependency for pipx, pinned to its upstream wheel.
 [package]
 name = "argcomplete"
-version = "3.7.2"
-rel = 2
+version = "3.8.0"
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "argcomplete Python runtime dependency"
@@ -11,8 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "argcomplete"
-url = "https://files.pythonhosted.org/packages/46/bd/551ee6af426af84ca33e02622be722925c196608e9127d731ef17c47f06e/argcomplete-3.7.2-py3-none-any.whl"
-sha256 = "6029205678bdd9c1c728a155f5f9ecf5812393f969eef58807641a2bc2aa5b19"
+url = "https://files.pythonhosted.org/packages/bb/4e/13adf25ba197e8b9abf9d99836e5346560b6467d9aa9cace98dddabd5450/argcomplete-3.8.0-py3-none-any.whl"
+sha256 = "1fcc7b143e22a22b04629773a40751fb78976bc9cc0912f1fef6c70b51b48ef9"
 unpack = false
 
 [depends]
@@ -31,5 +31,5 @@ replaces = []
 install = """
 site=%{pkgdir}/usr/lib/python3.13/site-packages
 install -d "$site"
-python3 -m zipfile -e %{srcdir}/argcomplete-3.7.2-py3-none-any.whl "$site"
+python3 -m zipfile -e %{srcdir}/argcomplete-3.8.0-py3-none-any.whl "$site"
 """

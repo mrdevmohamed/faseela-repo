@@ -1,9 +1,9 @@
 # base recipe: ido — Indicator display objects (GTK3 menu items)
-# Source: Ubuntu archive orig tarball (13.10.0+17.04.20161028); Ubuntu's patches are vendored under patches/.
+# Source: Ubuntu archive orig tarball (13.10.0+22.10.20221007); Ubuntu's patches are vendored under patches/.
 [package]
 name = "ido"
-version = "13.10.0"
-rel = 4
+version = "13.10.0+22.10.20221007"
+rel = 5
 arch = ["x86_64"]
 summary = "Indicator display objects (GTK3 menu items)"
 license = ["LGPL-2.1-only", "LGPL-3.0-only"]
@@ -11,8 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "ido"
-url = "https://archive.ubuntu.com/ubuntu/pool/universe/i/ido/ido_13.10.0+17.04.20161028.orig.tar.gz"
-sha256 = "52224d2a9f19f12ec4696ce29418ae24a70756158543e620d131f135a2bbd03c"
+url = "https://mirrors.edge.kernel.org/ubuntu/pool/universe/i/ido/ido_13.10.0+22.10.20221007.orig.tar.gz"
+sha256 = "660b4feae9a6c8c7ba76251c3636c53c539cc2c287f9272fe2ec81d97a96c241"
 strip_components = 1
 
 [depends]

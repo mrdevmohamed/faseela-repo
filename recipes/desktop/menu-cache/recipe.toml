@@ -41,7 +41,10 @@ prepare = '''
 mkdir -p m4
 sed -i -E '/^[[:space:]]*docs/d' configure.ac
 sed -i -E '/^SUBDIRS_DOCS = docs/d' Makefile.am
-sed -i -E '/^EXTRA_DIST_DOCS = /,/^\t\$(NULL)/d' Makefile.am
+# NOTE: the range end must escape the parens (\(NULL\)) — an unescaped (NULL)
+# group in a sed range address never matches in GNU sed, so the range runs to
+# EOF and deletes SUBDIRS, leaving a non-recursive Makefile (build does nothing).
+sed -i -E '/^EXTRA_DIST_DOCS = /,/^\t\$\(NULL\)/d' Makefile.am
 sed -i -E '/^if ENABLE_GTK_DOC/,/^endif/d' Makefile.am
 sed -i -E '/^DISTCHECK_CONFIGURE_FLAGS=--enable-gtk-doc/d' Makefile.am
 autoreconf -fi

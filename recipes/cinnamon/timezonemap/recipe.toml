@@ -3,8 +3,7 @@
 # timezonemap repo): the .orig tarball plus Debian's patch set. The tarball
 # ships no configure script (configure.ac says 0.4.4), so the build runs
 # autoreconf; the version is taken from the tarball name, 0.4.6.
-# The Debian patches are vendored under patches/ (see recipes/unity/glewmx
-# for the same pattern) and applied in series order.
+# The Debian patches are vendored under patches/ and applied in series order.
 # unity-build-shims is a build dep: configure.ac calls
 # GOBJECT_INTROSPECTION_CHECK, but src/Makefile.am's `if HAVE_INTROSPECTION`
 # only resolves when aclocal finds introspection.m4 — and the shims package

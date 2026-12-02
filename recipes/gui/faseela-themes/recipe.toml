@@ -10,8 +10,8 @@
 # shipped gtk-contained.css byte-for-byte. The brand kit's own CSS files
 # (~/workspace/your_files/faseela-brand/gtk/) are only 67-line partial
 # snippets, so they are the design reference, not the shipped theme.
-# Also ships the metacity-1 window-border theme (MATE marco, Unity
-# gtk-window-decorator) and the xfwm4 title-bar theme (Xfce), both drawn
+# Also ships the metacity-1 window-border theme (MATE marco) and the
+# xfwm4 title-bar theme (Xfce), both drawn
 # from the same palette; the xfwm4 button glyphs are generated at build
 # time by xfwm4/gen-buttons.py. No gtk-4.0 part: no gtk4/libadwaita recipe
 # exists in the tree, so no GTK4 app can run in the image (follow-up if
@@ -92,7 +92,7 @@ for variant in Dark Light; do
     # the whole assets dir (each file loads where its loader exists).
     cp -a gtk/theme/Adwaita/assets "$theme_dir/gtk-3.0/assets"
     install -Dm644 "%{assetsdir}/index.theme-$lower" "$theme_dir/index.theme"
-    # Window borders: metacity-1 (MATE marco, Unity gtk-window-decorator).
+    # Window borders: metacity-1 (MATE marco).
     install -d -m755 "$theme_dir/metacity-1"
     install -Dm644 "%{assetsdir}/metacity-1/metacity-theme-3-$lower.xml" \
         "$theme_dir/metacity-1/metacity-theme-3.xml"

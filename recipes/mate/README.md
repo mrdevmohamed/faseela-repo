@@ -66,7 +66,7 @@ used for every package here.
   AppIndicator library (`appindicator3-0.1` or
   `ayatana-appindicator3-0.1`); its meson option
   `-Dlibappindicator=appindicator` is used now that `libappindicator`
-  is packaged (recipes/unity/), together with
+  is packaged (recipes/base/), together with
   `-Daccountsservice=enabled`. It also needs `marco` (libmarco-private).
 - **Disabled for missing recipes:** eom XMP (no exempi), pluma spell
   checking (no enchant), mate-settings-daemon smartcard support (no NSS

@@ -734,7 +734,7 @@ require_deps("cinnamon", "cinnamon", "run", {"setproctitle", "psutil", "ibus", "
 # providers ship them only when introspection is on (same treatment PR #252
 # gave ibus), with a build-time assert that the gir/typelib land in the
 # package.
-accts = recipe("unity", "accountsservice")
+accts = recipe("base", "accountsservice")
 assert "-Dintrospection=true" in accts["build"]["configure"]
 assert "AccountsService-1.0.gir" in accts["build"]["install"]
 assert "AccountsService-1.0.typelib" in accts["build"]["install"]
@@ -843,11 +843,11 @@ assert "cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf" not in 
 )
 
 # The IBus typelib only exists when the ibus recipe builds with introspection.
-ibus = recipe("unity", "ibus")
+ibus = recipe("base", "ibus")
 assert "-Dintrospection=true" in ibus["build"]["configure"], (
     "ibus must build with introspection so it ships IBus-1.0.gir/.typelib"
 )
-require_deps("unity", "ibus", "build", {"gobject-introspection", "glib-gir", "setuptools"})
+require_deps("base", "ibus", "build", {"gobject-introspection", "glib-gir", "setuptools"})
 assert "IBus-1.0.typelib" in ibus["build"]["install"]
 
 # The UPowerGlib + NMA typelibs only exist when their recipes build with
@@ -1316,10 +1316,10 @@ assert "/usr/share/icons/Papirus-Dark" in papirus_hook
 
 # --- Closure: faseela-themes must reach every graphical flavor -------------
 # (and stay out of the text-only flavor, which ships no GTK session).
-# Papirus + the librsvg loader reach the four GTK flavors and Sway through
+# Papirus + the librsvg loader reach the three GTK flavors and Sway through
 # their sessions; COSMIC keeps cosmic-icons and pulls neither (its GTK apps
 # render SVG via librsvg only if something else in its closure needs it).
-for flavor in ("iso-unity", "iso-cinnamon", "iso-mate", "iso-xfce", "iso-sway"):
+for flavor in ("iso-cinnamon", "iso-mate", "iso-xfce", "iso-sway"):
     resolved = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "flavor.py"), "resolve", flavor],
         capture_output=True, text=True, check=True,

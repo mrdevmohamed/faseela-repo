@@ -40,9 +40,8 @@ verified by sha256; see each recipe.toml for its source URL.
 
 - `python-xapp` is NOT needed: nothing in the cinnamon 6.6 sources
   references it. Cinnamon uses the C `libxapp` library through GI.
-- `accountsservice` has no recipe on this branch yet (it is part of the
-  Unity work); it is listed as a runtime dependency where the session
-  needs it.
+- `accountsservice` is packaged (recipes/base/) and listed as a runtime
+  dependency where the session needs it.
 - `js128` (mozjs-128) has no recipe yet; `cjs` cannot build without it.
 - `pygobject` has no recipe yet; `libxapp` cannot configure with
   introspection=true without it, and cinnamon's Python helpers import

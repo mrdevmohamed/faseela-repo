@@ -6,7 +6,7 @@
 [package]
 name = "cinnamon-desktop-session"
 version = "0.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Cinnamon 6.6 X11 session integration and core desktop components"
@@ -113,6 +113,48 @@ chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.overr
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override
 grep -Fqx "icon-theme='Papirus-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override
 grep -Fqx "picture-uri='file:///usr/share/backgrounds/faseela/default.png'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cinnamon.gschema.override
+
+# --- Default applications: wire the flavor's apps as the system defaults --
+# Without mimeapps.list / defaults.list, file-open, link-open and
+# "default browser/editor" fall back to upstream guesses — and Cinnamon
+# ships two file managers (Nemo + Thunar) with no rule saying which one
+# is default. One data file per session (same file in both XDG spots).
+install -d -m755 %{pkgdir}/etc/xdg
+install -d -m755 %{pkgdir}/usr/share/applications
+cat > %{pkgdir}/etc/xdg/mimeapps.list <<'MIMEAPPS'
+[Default Applications]
+inode/directory=nemo.desktop
+text/plain=org.xfce.mousepad.desktop
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+image/png=org.xfce.ristretto.desktop
+image/jpeg=org.xfce.ristretto.desktop
+image/gif=org.xfce.ristretto.desktop
+image/svg+xml=org.xfce.ristretto.desktop
+image/webp=org.xfce.ristretto.desktop
+image/bmp=org.xfce.ristretto.desktop
+image/tiff=org.xfce.ristretto.desktop
+image/*=org.xfce.ristretto.desktop
+application/pdf=atril.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/*=mpv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/*=mpv.desktop
+MIMEAPPS
+chmod 644 %{pkgdir}/etc/xdg/mimeapps.list
+cp %{pkgdir}/etc/xdg/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+chmod 644 %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=nemo.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'text/plain=org.xfce.mousepad.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'inode/directory=nemo.desktop' %{pkgdir}/usr/share/applications/defaults.list
 '''
 
 [hooks]

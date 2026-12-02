@@ -13,7 +13,7 @@ id = "desktop"
 name = "Desktop Environment"
 description = "The Faseela Wayland desktop, session integration, and everyday desktop applications."
 mandatory = ["sway", "gui-session", "network-manager", "pipewire", "wireplumber"]
-default = ["foot", "waybar", "pcmanfm", "pavucontrol", "zed", "firefox", "bluez", "polkit"]
+default = ["foot", "waybar", "pcmanfm", "pavucontrol", "zed", "firefox", "bluez", "polkit", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak"]
 optional = ["grim", "slurp", "swayidle", "swaylock", "wl-clipboard", "mako"]
 
 [[group]]
@@ -22,7 +22,7 @@ id = "cosmic"
 name = "COSMIC Desktop"
 description = "System76 COSMIC Wayland desktop, its session applications, and optional login greeter."
 mandatory = ["cosmic-desktop"]
-default = ["cosmic-files", "cosmic-term", "cosmic-edit", "cosmic-screenshot", "cosmic-randr", "cosmic-store"]
+default = ["cosmic-files", "cosmic-term", "cosmic-edit", "cosmic-screenshot", "cosmic-randr", "cosmic-store", "mpv"]
 optional = ["cosmic-greeter"]
 
 [[group]]
@@ -31,7 +31,7 @@ id = "xfce"
 name = "Xfce Desktop (X11)"
 description = "The Xfce 4.20 X11 session. LightDM and desktop applications are selectable defaults."
 mandatory = ["xfce-session"]
-default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "mousepad", "ristretto", "xfce4-taskmanager", "xfce4-screenshooter", "xfce4-notifyd", "xfce4-power-manager", "xfce4-whiskermenu-plugin", "xfce4-pulseaudio-plugin", "xfce4-clipman-plugin", "network-manager-applet", "tumbler", "thunar-archive-plugin", "xarchiver", "pavucontrol", "thunar-volman"]
+default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "mousepad", "ristretto", "xfce4-taskmanager", "xfce4-screenshooter", "xfce4-notifyd", "xfce4-power-manager", "xfce4-whiskermenu-plugin", "xfce4-pulseaudio-plugin", "xfce4-clipman-plugin", "network-manager-applet", "tumbler", "thunar-archive-plugin", "xarchiver", "pavucontrol", "thunar-volman", "mpv", "atril", "eom", "engrampa", "flatpak"]
 optional = ["xfce4-cpugraph-plugin", "xfce4-netload-plugin", "xfce4-systemload-plugin", "xfce4-battery-plugin", "xfce4-genmon-plugin", "xfce4-diskperf-plugin", "xfce4-sensors-plugin"]
 
 [[group]]
@@ -40,7 +40,7 @@ id = "cinnamon"
 name = "Cinnamon Desktop (X11)"
 description = "The Cinnamon 6.6 X11 session. LightDM and desktop applications are selectable defaults; the shell, window manager, settings daemon and file manager come with cinnamon-desktop-session."
 mandatory = ["cinnamon-desktop-session"]
-default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "mousepad", "ristretto", "xfce4-taskmanager", "network-manager-applet", "thunar-archive-plugin", "xarchiver", "pavucontrol", "firefox"]
+default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "mousepad", "ristretto", "xfce4-taskmanager", "network-manager-applet", "thunar-archive-plugin", "xarchiver", "pavucontrol", "firefox", "mpv", "atril", "eom", "engrampa", "xfce4-screenshooter", "flatpak"]
 # No optional Cinnamon packages yet: every Cinnamon component in the repository is
 # already in cinnamon-desktop-session's run closure (shell, window manager,
 # settings daemon, file manager, control center). The build-only tools the
@@ -52,7 +52,7 @@ id = "mate"
 name = "MATE Desktop (X11)"
 description = "The MATE 1.28 X11 session. LightDM and desktop applications are selectable defaults; the window manager, panel, file manager and core applications come with mate-session."
 mandatory = ["mate-session"]
-default = ["lightdm", "lightdm-gtk-greeter", "network-manager-applet", "xarchiver", "pavucontrol", "firefox"]
+default = ["lightdm", "lightdm-gtk-greeter", "network-manager-applet", "xarchiver", "pavucontrol", "firefox", "mpv", "xfce4-screenshooter", "flatpak"]
 # No optional MATE packages yet: every MATE component in the repository is
 # already in mate-session's run closure (window manager, panel, file manager,
 # terminal, editor, image viewer, document viewer, archiver).

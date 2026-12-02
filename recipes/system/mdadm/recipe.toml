@@ -30,6 +30,10 @@ replaces = []
 # Makefile builds with -Wall -Werror): `replcnt` in Assemble.c is only ever
 # assigned/incremented, never read, and `failed` in Detail.c the same. 4.4
 # still carries both, so the patch removes them; behaviour is unchanged.
+# GCC 16 also errors (-Werror=unterminated-string-initialization) on the
+# IMSM OROM signatures: `signature[4]` in platform-intel.h is initialised
+# with "$VER"/"$NVM"/"$VMD" (4 chars + NUL), so the patch marks the member
+# nonstring.
 [assets]
 include = ["patches/gcc16-dead-stores.patch"]
 

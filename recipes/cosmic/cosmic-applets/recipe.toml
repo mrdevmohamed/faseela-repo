@@ -9,7 +9,7 @@
 [package]
 name = "cosmic-applets"
 version = "1.11.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "COSMIC panel applets (audio, network, bluetooth, battery, time, ...)"
 license = ["GPL-3.0-only"]
@@ -32,6 +32,12 @@ provides = []
 schema = 1
 conflicts = []
 replaces = []
+
+# The accessibility applet ships no icon upstream (see the install hook
+# below); the Papirus accessibility-symbolic icon is bundled under both
+# lookup names the panel uses.
+[assets]
+include = ["icons/scalable/apps/com.system76.CosmicAppletA11y.svg", "icons/scalable/apps/com.system76.CosmicAppletA11y-symbolic.svg"]
 
 [fetch.cargo]
 dir = "."
@@ -89,6 +95,18 @@ for d in data/*.metainfo.xml; do
     [ -f "$d" ] && install -Dm644 "$d" \
         "%{pkgdir}/usr/share/metainfo/$(basename "$d")"
 done
+
+# COSMIC accessibility applet icon: upstream cosmic-applet-a11y ships no
+# data/icons, so the panel falls back to a blank icon. Ship the
+# preferences-desktop-accessibility-symbolic icon from Papirus
+# (GPL-3.0-only, same license as this package) under both the plain and
+# -symbolic names the panel looks up.
+for icon in com.system76.CosmicAppletA11y.svg com.system76.CosmicAppletA11y-symbolic.svg; do
+    install -Dm644 "%{assetsdir}/icons/scalable/apps/$icon" \
+        "%{pkgdir}/usr/share/icons/hicolor/scalable/apps/$icon"
+done
+test -f %{pkgdir}/usr/share/icons/hicolor/scalable/apps/com.system76.CosmicAppletA11y.svg
+test -f %{pkgdir}/usr/share/icons/hicolor/scalable/apps/com.system76.CosmicAppletA11y-symbolic.svg
 
 # Status-area tray support: D-Bus activation for the StatusNotifierWatcher
 # (the @bindir@ placeholder upstream substitutes with the prefix). The

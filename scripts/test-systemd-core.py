@@ -180,7 +180,7 @@ for marker in (
     'required = ["pam", "kmod", "seccomp", "logind", "networkd", "resolve", "timesyncd"]',
     'Path(".faseela-meson-args")',
     '"hibernate": "off", "initrd": "off",',
-    '"shared-lib-tag": "lit:261",',
+    '"shared-lib-tag": "lit:262",',
     "install_rpath : '$ORIGIN'",
     'Path(".faseela-source-root")',
     'meson setup "$SOURCE_ROOT/build" "$SOURCE_ROOT"',
@@ -236,8 +236,8 @@ except SyntaxError as error:
 systemd_install = systemd["build"]["install"]
 for path in (
     "usr/lib/systemd/systemd",
-    "usr/lib/systemd/libsystemd-core-261.so",
-    "usr/lib/systemd/libsystemd-shared-261.so",
+    "usr/lib/systemd/libsystemd-core-262.so",
+    "usr/lib/systemd/libsystemd-shared-262.so",
     "usr/lib/systemd/systemd-udevd",
     "usr/lib/systemd/systemd-journald",
     "usr/lib/systemd/systemd-logind",

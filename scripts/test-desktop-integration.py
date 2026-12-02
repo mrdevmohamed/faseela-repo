@@ -309,15 +309,10 @@ require_deps("desktop", "polkit", "build", {"systemd"})
 require_deps("desktop", "polkit", "run", {"systemd"})
 assert "-Dsession_tracking=logind" in polkit["build"]["configure"]
 polkit_prepare = polkit["build"].get("prepare", "")
-assert "dependencies: [libpolkit_gobject_dep, logind_dep]" in polkit_prepare, (
-    "Polkit's polkitd executable must receive the logind include and link flags directly"
-)
-assert "src/polkitbackend/meson.build" in polkit_prepare
-polkit_prepare_syntax = subprocess.run(
-    ["bash", "-n"], input=polkit_prepare, text=True, capture_output=True, check=False
-)
-assert polkit_prepare_syntax.returncode == 0, (
-    f"polkit prepare patch has invalid shell syntax: {polkit_prepare_syntax.stderr}"
+# Polkit 128 wires logind_dep into polkitd's own dependencies upstream
+# (meson.build), so the 126-era prepare patch is gone and must stay gone.
+assert polkit_prepare == "", (
+    "Polkit's logind wiring is upstream in 128; the prepare patch must stay removed"
 )
 
 # systemd replaces elogind: it provides login1, libudev and pam_systemd.so.

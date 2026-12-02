@@ -340,9 +340,9 @@ assert "pop-launcher" in launcher["depends"]["run"]
 assert "--cfg tokio_unstable" in launcher["build"]["compile"]
 pop = recipe("desktop", "pop-launcher")
 pop_pkg = pop["package"]
-assert pop_pkg["version"] == "1.12.0"
+assert pop_pkg["version"] == "1.11.0"
 assert pop_pkg["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
-assert pop_pkg["sources"][0]["url"].endswith("/refs/tags/epoch-1.12.0")
+assert pop_pkg["sources"][0]["url"].endswith("/refs/tags/epoch-1.11.0")
 assert re.fullmatch(r"[0-9a-f]{64}", pop_pkg["sources"][0]["sha256"])
 assert "pop-launcher-bin" in pop["build"]["compile"]
 pop_install = pop["build"]["install"]

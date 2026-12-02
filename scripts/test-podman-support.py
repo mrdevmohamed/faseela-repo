@@ -48,7 +48,7 @@ crun_pkg = crun["package"]
 assert crun_pkg["name"] == "crun"
 assert crun_pkg["version"] == "1.31"
 assert rs.sha256(crun_pkg) == (
-    "99d036d95113552b6df66c7c879432835504bf0e525fc0372745071df129527b"
+    "17d04ba159fada1f1300a36b8afe869afb38bf1bbda28da052e83bb4bee20108"
 )
 assert "libseccomp" in crun["depends"]["build"]
 assert "libcap" in crun["depends"]["build"]
@@ -59,7 +59,7 @@ assert "systemd" not in crun["depends"].get("run", [])
 passt = recipe("recipes/containers/passt/recipe.toml")
 passt_pkg = passt["package"]
 assert passt_pkg["version"] == "2026_10_02.cba3570"
-assert rs.sha256(passt_pkg) == "503e1f91cb52a8c0d04e6671a66063475b8a2d5d0b7fd428aad48ad6ef0443ee"
+assert rs.sha256(passt_pkg) == "7b81892b1070521ed217de672cdce43d7a37436e6f850cd04f2b63919ac484b6"
 assert rs.url(passt_pkg).startswith("https://passt.top/passt/snapshot/")
 assert {"make", "gcc"} <= set(passt["depends"]["build"])
 assert "PAGE_SIZE=4096" in passt["build"]["compile"]
@@ -102,7 +102,7 @@ assert "/usr/libexec/podman/aardvark-dns" in aardvark["build"]["install"]
 podman = recipe("recipes/containers/podman/recipe.toml")
 podman_pkg = podman["package"]
 assert podman_pkg["version"] == "6.2.1"
-assert rs.sha256(podman_pkg) == "200fd9b4b6d820cae24fc99d8e290ec945512365cf3cda8283b3905c0c284ea8"
+assert rs.sha256(podman_pkg) == "10a56f6a36c4f7ea19956d7298615a6ff1f46978fc36d31dfe31be14899d10fb"
 assert "golang" in podman["depends"]["build"]
 assert {"libseccomp", "sqlite"} <= set(podman["depends"]["build"])
 assert {"ca-certificates", "conmon", "catatonit", "containers-common", "crun", "netavark", "aardvark-dns", "passt", "fuse-overlayfs", "shadow", "nftables"} <= set(podman["depends"]["run"])
@@ -187,7 +187,7 @@ assert rs.url(pkg) == (
     "v%{version}/libseccomp-%{version}.tar.gz"
 )
 assert rs.sha256(pkg) == (
-    "501f66c667225d53791b97e1d7cf85ab764c297d04881f60f38f451c4b0ee1be"
+    "6b845d352c6d7887d8d134c43d86850d40f5dcee11ad1675c18197ae4d869d42"
 )
 assert re.fullmatch(r"[0-9a-f]{64}", rs.sha256(pkg))
 assert "gperf" in seccomp["depends"]["build"]

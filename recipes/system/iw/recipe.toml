@@ -1,5 +1,4 @@
 # system recipe: iw — replaces the old wireless-tools.
-# sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r iw` pins it.
 [package]
 name = "iw"
 version = "6.17"
@@ -8,7 +7,7 @@ arch = ["x86_64"]
 summary = "iw: nl80211 wireless configuration tool (scan, link, regdom)"
 license = ["ISC"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
-workdir = "iw-6.9"
+workdir = "iw-6.17"
 
 [[package.sources]]
 name = "iw"

@@ -30,6 +30,9 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D xkb-base=/usr/share/X11/xkb -D compat-rules=false -D nls=false"
+# 2.48 removed the `xkb-base` meson option (configure failed: Unknown option)
+# and installs the data to <prefix>/share/xkeyboard-config-2 instead of
+# <prefix>/share/X11/xkb; the consumers in the sweep look there.
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D compat-rules=false -D nls=false"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

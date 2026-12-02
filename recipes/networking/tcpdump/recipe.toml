@@ -11,7 +11,9 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "tcpdump"
 url = "https://www.tcpdump.org/release/tcpdump-%{version}.tar.gz"
-sha256 = "39675dfa06fb0e99be8da5d4a1784acbaab58ae0870231d956ff7870cb99eec1"
+# NOTE: the sweep pinned the sha256 of the .tar.xz (39675dfa...); the URL
+# fetches the .tar.gz, whose real sha256 is 8be364e2... (verified live).
+sha256 = "8be364e28d3b745ef1459b385cd2f4bc0e1ebad7a5d2ebdf70071d6c9b5b9a54"
 strip_components = 1
 
 [depends]

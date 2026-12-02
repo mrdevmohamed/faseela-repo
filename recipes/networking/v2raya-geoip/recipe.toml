@@ -1,8 +1,8 @@
 # Pinned GeoIP database required by v2raya_core for routing rules.
 [package]
 name = "v2raya-geoip"
-version = "202611012203"
-rel = 2
+version = "202612012205"
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "GeoIP database for v2rayA (Loyalsoldier rules snapshot)"
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "v2raya-geoip"
 url = "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/%{version}/geoip.dat"
-sha256 = "fbf747a085be25eb61ecac8c27140b4ab0bf8181af6fdb104caa325bd93cf117"
+sha256 = "9dc8e7de8db8300ce27b606f4a30632265713d2f33bcc568c0d2c44c825c8687"
 unpack = false
 
 [depends]

@@ -3,8 +3,8 @@
 # comes from GitHub's release-asset metadata; see recipes/creative/README.md.
 [package]
 name = "pdfcraft"
-version = "0.17.0"
-rel = 5
+version = "0.23.1"
+rel = 6
 arch = ["x86_64"]
 summary = "Native PDF reader, editor, forms and signing workbench"
 license = ["MIT", "Apache-2.0"]
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "pdfcraft"
-url = "https://github.com/storytold/pdfcraft/releases/download/v0.17.0/pdfcraft-0.17.0-linux-x86_64.tar.gz"
-sha256 = "f9814a7a0af77b905adba1c3079caedee537586797043cf5af9503914f6abec5"
+url = "https://github.com/storytold/pdfcraft/releases/download/v0.23.1/pdfcraft-0.23.1-linux-x86_64.tar.gz"
+sha256 = "cba2b9f42538ed808bd07e3a4f526d7ebbd73a3f695b0b5d49232eefc8cd9435"
 strip_components = 1
 
 [depends]

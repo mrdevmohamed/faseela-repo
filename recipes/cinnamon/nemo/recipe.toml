@@ -3,10 +3,12 @@
 # nemo-mso-to-txt against libgsf-1 unconditionally.
 # rel 3: intltool build dep — data/meson.build requires intltool-merge
 # (PR #241 wave 3, run 46152203249).
+# rel 4: 6.8.5 drops i18n (po subdir gone) so intltool goes; video_preview
+# defaults on and needs gstreamer, disabled to keep the file manager lean.
 [package]
 name = "nemo"
-version = "6.6.4"
-rel = 3
+version = "6.8.5"
+rel = 4
 arch = ["x86_64"]
 summary = "Cinnamon file manager"
 license = ["GPL-2.0-or-later"]
@@ -15,12 +17,12 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "nemo"
 url = "https://github.com/linuxmint/nemo/archive/refs/tags/%{version}.tar.gz"
-sha256 = "258807feb2e7bac523707d6b3daf2d9439e7135123cbe795183d5aaa6fd691ed"
+sha256 = "8ecbf936f933f5b99546193861a08a9ace6fea5e48bf71de2040cc6d31e9d328"
 strip_components = 1
 
 [depends]
 # gail-3.0 is provided by gtk3 itself.
-build = ["meson", "ninja", "pkgconf", "gtk3", "glib", "json-glib", "cinnamon-desktop", "libxapp", "libexif", "libgsf", "gobject-introspection", "glib-gir", "libX11", "pango", "intltool"]
+build = ["meson", "ninja", "pkgconf", "gtk3", "glib", "json-glib", "cinnamon-desktop", "libxapp", "libexif", "libgsf", "gobject-introspection", "glib-gir", "libX11", "pango"]
 run = ["gtk3", "glib", "glib-gir", "json-glib", "cinnamon-desktop", "libxapp", "libexif", "libgsf", "pango", "libX11"]
 
 [capabilities]
@@ -32,6 +34,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D tracker=false -D xmp=false -D selinux=false -D exif=true"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D tracker=false -D xmp=false -D selinux=false -D exif=true -D video_preview=false"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

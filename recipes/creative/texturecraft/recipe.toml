@@ -3,8 +3,8 @@
 # comes from GitHub's release-asset metadata; see recipes/creative/README.md.
 [package]
 name = "texturecraft"
-version = "0.2.0"
-rel = 5
+version = "0.6.1"
+rel = 6
 arch = ["x86_64"]
 summary = "Native 3D texture-painting application for PBR materials"
 license = ["MIT", "Apache-2.0"]
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "texturecraft"
-url = "https://github.com/storytold/texturecraft/releases/download/v0.2.0/texturecraft-0.2.0-linux-x86_64.tar.gz"
-sha256 = "9919068b13d880d512d6a995433446c9fccb3e0b447fdce2c7716e1393d7cfb2"
+url = "https://github.com/storytold/texturecraft/releases/download/v0.6.1/texturecraft-0.6.1-linux-x86_64.tar.gz"
+sha256 = "e17d14a1ebb9f611da461708c29888750f982fdd7f0cd11e1690ec4a84068600"
 strip_components = 1
 
 [depends]

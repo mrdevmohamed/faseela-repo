@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r strace` pins it.
 [package]
 name = "strace"
-version = "6.12"
-rel = 2
+version = "7.3"
+rel = 3
 arch = ["x86_64"]
 summary = "strace — trace system calls and signals"
 license = ["LGPL-2.1-or-later"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "strace"
 url = "https://github.com/strace/strace/releases/download/v%{version}/strace-%{version}.tar.xz"
-sha256 = "c47da93be45b6055f4dc741d7f20efaf50ca10160a5b100c109b294fd9c0bdfe"
+sha256 = "529634c40910895a9a1f3c5c1e65da2ca9ed72fb158dfc4bcc89efdf05e39b72"
 strip_components = 1
 
 [depends]

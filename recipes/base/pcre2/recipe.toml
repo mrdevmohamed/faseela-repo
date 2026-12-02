@@ -1,8 +1,8 @@
 # base recipe: Perl-compatible regular expression library (edition 2)
 [package]
 name = "pcre2"
-version = "10.46"
-rel = 2
+version = "10.49"
+rel = 3
 arch = ["x86_64"]
 summary = "Perl-compatible regular expression library (edition 2)"
 license = ["BSD-3-Clause"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "pcre2"
-url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.46/pcre2-10.46.tar.bz2"
-sha256 = "15fbc5aba6beee0b17aecb04602ae39432393aba1ebd8e39b7cabf7db883299f"
+url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2"
+sha256 = "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384"
 strip_components = 1
 
 [depends]

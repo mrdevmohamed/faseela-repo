@@ -3,8 +3,8 @@
 # comes from GitHub's release-asset metadata; see recipes/creative/README.md.
 [package]
 name = "vectorcraft"
-version = "0.20.0"
-rel = 5
+version = "0.25.1"
+rel = 6
 arch = ["x86_64"]
 summary = "Native vector illustration and SVG editing application"
 license = ["MIT", "Apache-2.0"]
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "vectorcraft"
-url = "https://github.com/storytold/vectorcraft/releases/download/v0.20.0/vectorcraft-0.20.0-linux-x86_64.tar.gz"
-sha256 = "d38d83d9e59fdcf7a100414e22b3094094fe4fe2dd43a105f042978012610e86"
+url = "https://github.com/storytold/vectorcraft/releases/download/v0.25.1/vectorcraft-0.25.1-linux-x86_64.tar.gz"
+sha256 = "cb648713829a93ba2052110603d9e96f1f61041c39e21c555e3c18b60efe2df4"
 strip_components = 1
 
 [depends]

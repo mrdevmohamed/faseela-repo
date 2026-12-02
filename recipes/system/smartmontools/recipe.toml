@@ -1,9 +1,9 @@
-# system recipe: smartmontools — release tag in the URL is RELEASE_7_4 (underscores); change both when bumping.
+# system recipe: smartmontools — release tag in the URL is RELEASE_7_5 (underscores); change both when bumping.
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r smartmontools` pins it.
 [package]
 name = "smartmontools"
-version = "7.4"
-rel = 2
+version = "7.5"
+rel = 3
 arch = ["x86_64"]
 summary = "smartctl/smartd: S.M.A.R.T. disk health monitoring"
 license = ["GPL-2.0-or-later"]
@@ -11,8 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "smartmontools"
-url = "https://github.com/smartmontools/smartmontools/releases/download/RELEASE_7_4/smartmontools-%{version}.tar.gz"
-sha256 = "e9a61f641ff96ca95319edfb17948cd297d0cd3342736b2c49c99d4716fb993d"
+url = "https://github.com/smartmontools/smartmontools/releases/download/RELEASE_7_5/smartmontools-%{version}.tar.gz"
+sha256 = "690b83ca331378da9ea0d9d61008c4b22dde391387b9bbad7f29387f2595f76e"
 strip_components = 1
 
 [depends]

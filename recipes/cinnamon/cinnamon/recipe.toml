@@ -13,7 +13,7 @@
 [package]
 name = "cinnamon"
 version = "6.6.9"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Cinnamon desktop environment (shell and settings)"
 license = ["GPL-2.0-or-later"]
@@ -52,7 +52,11 @@ schema = 1
 conflicts = []
 replaces = []
 
+[assets]
+include = ["patches/faseela-icon-retarget.patch"]
+
 [build]
+prepare = "patch -p1 < %{assetsdir}/patches/faseela-icon-retarget.patch"
 configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D build_recorder=true -D nm_agent=internal"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

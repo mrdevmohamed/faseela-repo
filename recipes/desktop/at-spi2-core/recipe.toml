@@ -7,8 +7,8 @@
 # "Unknown option" or "not one of the choices", check meson_options.txt.
 [package]
 name = "at-spi2-core"
-version = "2.56.4"
-rel = 4
+version = "2.62.2"
+rel = 5
 arch = ["x86_64"]
 summary = "Accessibility toolkit: ATK, the AT-SPI bridge and libatspi"
 license = ["LGPL-2.1-or-later"]
@@ -16,8 +16,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "at-spi2-core"
-url = "https://download.gnome.org/sources/at-spi2-core/2.56/at-spi2-core-%{version}.tar.xz"
-sha256 = "dbe35b951499e1d6f1fb552c2e0a09cea7cba2adf6c2eba0b2c85b6c094a3a02"
+url = "https://download.gnome.org/sources/at-spi2-core/2.62/at-spi2-core-%{version}.tar.xz"
+sha256 = "7ce81820ddf873b8d930177e0790f730f60d22d8e0acee9ba8f75d8202598de3"
 strip_components = 1
 
 [depends]

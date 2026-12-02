@@ -1,8 +1,8 @@
 # gui recipe: libXrender — X Render extension client library
 [package]
 name = "libXrender"
-version = "0.9.11"
-rel = 2
+version = "0.9.13"
+rel = 3
 arch = ["x86_64"]
 summary = "X Render extension client library"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libxrender"
 url = "https://xorg.freedesktop.org/archive/individual/lib/libXrender-%{version}.tar.xz"
-sha256 = "bc53759a3a83d1ff702fb59641b3d2f7c56e05051fa0cfa93501166fa782dc24"
+sha256 = "3fe88c609df6782e1e7af2e4de36b2563d70cd70ff7dcb1cda561ad64912bb64"
 strip_components = 1
 
 [depends]

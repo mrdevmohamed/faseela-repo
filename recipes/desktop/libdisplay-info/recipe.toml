@@ -1,8 +1,8 @@
 # gui recipe: libdisplay-info — EDID and DisplayID library
 [package]
 name = "libdisplay-info"
-version = "0.2.0"
-rel = 2
+version = "0.4.0"
+rel = 3
 arch = ["x86_64"]
 summary = "EDID and DisplayID library"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libdisplay-info"
 url = "https://gitlab.freedesktop.org/emersion/libdisplay-info/-/archive/%{version}/libdisplay-info-%{version}.tar.gz"
-sha256 = "f7331fcaf5527251b84c8fb84238d06cd2f458422ce950c80e86c72927aa8c2b"
+sha256 = "787b58aec473830b0030251ba2b880560b4b3853dc5d6961a6e9701abae29b55"
 strip_components = 1
 
 [depends]

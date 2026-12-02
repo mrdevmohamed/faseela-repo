@@ -5,8 +5,8 @@
 # online-account, remote-share, mobile-device and systemd integrations.
 [package]
 name = "gvfs"
-version = "1.56.3"
-rel = 2
+version = "1.62.0"
+rel = 3
 arch = ["x86_64"]
 summary = "GIO virtual filesystem backends and UDisks2 removable-volume monitor"
 license = ["LGPL-2.1-or-later"]
@@ -14,8 +14,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "gvfs"
-url = "https://download.gnome.org/sources/gvfs/1.56/gvfs-%{version}.tar.xz"
-sha256 = "7b99f64a33437cb97987ac47a91cce73593994a9f1940f51661fa5eee0b42deb"
+url = "https://download.gnome.org/sources/gvfs/1.62/gvfs-%{version}.tar.xz"
+sha256 = "dd8e6c255fd3bed5eeb190b59027c88b38e63c1be0932ddce9cfeb48f3c43d0f"
 strip_components = 1
 
 [depends]
@@ -31,7 +31,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release -D systemduserunitdir=no -D tmpfilesdir=no -D admin=false -D afc=false -D afp=false -D archive=false -D burn=false -D cdda=false -D dnssd=false -D goa=false -D google=false -D gphoto2=false -D http=false -D mtp=false -D nfs=false -D onedrive=false -D sftp=false -D smb=false -D udisks2=true -D wsdd=false -D bluray=false -D fuse=true -D gcr=false -D gcrypt=false -D gudev=true -D keyring=false -D logind=false -D libusb=false -D deprecated_apis=false -D devel_utils=false -D installed_tests=false -D man=false -D unit_tests=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release -D systemduserunitdir=no -D tmpfilesdir=no -D admin=false -D afc=false -D afp=false -D archive=false -D cdda=false -D dnssd=false -D goa=false -D google=false -D gphoto2=false -D http=false -D mtp=false -D nfs=false -D onedrive=false -D sftp=false -D smb=false -D udisks2=true -D wsdd=false -D bluray=false -D fuse=true -D gcr=false -D gcrypt=false -D gudev=true -D keyring=false -D logind=false -D libusb=false -D devel_utils=false -D installed_tests=false -D man=false -D unit_tests=false"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"
 

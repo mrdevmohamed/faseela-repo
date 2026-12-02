@@ -1,8 +1,8 @@
 # gui recipe: WirePlumber PipeWire session manager (system Lua, no systemd).
 [package]
 name = "wireplumber"
-version = "0.5.14"
-rel = 2
+version = "0.5.19"
+rel = 3
 arch = ["x86_64"]
 summary = "PipeWire session and policy manager"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "wireplumber"
 url = "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/%{version}/wireplumber-%{version}.tar.bz2"
-sha256 = "2807a9d1e97075ba10f8b7b8156e31175817d620fa7fc84442b5474123eff5db"
+sha256 = "e743070200e3788b8a46b5cd35438170dea4458302cfa3bb04ab4a9495ad14a4"
 strip_components = 1
 
 [depends]

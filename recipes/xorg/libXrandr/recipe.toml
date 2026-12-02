@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py` pins it.
 [package]
 name = "libXrandr"
-version = "1.5.4"
-rel = 2
+version = "1.5.5"
+rel = 3
 arch = ["x86_64"]
 summary = "X Resize, Rotate and Reflect extension client library"
 license = ["MIT"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libxrandr"
 url = "https://xorg.freedesktop.org/archive/individual/lib/libXrandr-%{version}.tar.xz"
-sha256 = "1ad5b065375f4a85915aa60611cc6407c060492a214d7f9daf214be752c3b4d3"
+sha256 = "72b922c2e765434e9e9f0960148070bd4504b288263e2868a4ccce1b7cf2767a"
 strip_components = 1
 
 [depends]

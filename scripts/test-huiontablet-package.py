@@ -46,7 +46,7 @@ def run():
           "Qt/XCB control panel must declare Xwayland at run time")
     check("xorg-xprop" in recipe.get("depends", {}).get("run", []),
           "Huion launcher requires xprop from xorg-xprop at run time")
-    xprop_recipe_path = ROOT / "recipes/gui/xorg-xprop/recipe.toml"
+    xprop_recipe_path = ROOT / "recipes/xorg/xorg-xprop/recipe.toml"
     check(xprop_recipe_path.is_file(), "xorg-xprop package recipe must exist")
     if xprop_recipe_path.is_file():
         xprop_recipe = tomllib.loads(xprop_recipe_path.read_text(encoding="utf-8"))

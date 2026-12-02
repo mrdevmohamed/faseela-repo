@@ -266,7 +266,7 @@ check_shell("system/linux-pam post_install", linux_pam_hook)
 
 # LightDM is deliberately shipped as a manual-enable systemd unit until its
 # installed-system login path has been tested. Validate PAM and session wiring.
-lightdm = require_deps("xfce", "lightdm", "run", {
+lightdm = require_deps("greeter", "lightdm", "run", {
     "dbus-system", "systemd", "xorg-server", "linux-pam",
 })
 lightdm_install = lightdm["build"]["install"]
@@ -308,7 +308,7 @@ assert "cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf" not in 
 
 # The greeter-session fragment lives in the greeter package that it
 # configures, so only flavors installing lightdm-gtk-greeter get it.
-gtk_greeter = require_deps("xfce", "lightdm-gtk-greeter", "run", {
+gtk_greeter = require_deps("greeter", "lightdm-gtk-greeter", "run", {
     "lightdm", "gtk3",
 })
 gtk_greeter_install = gtk_greeter["build"]["install"]
@@ -342,8 +342,8 @@ assert "pam_elogind" not in lightdm_install, (
 
 # systemd owns the persistent system services. Validate each unit file and its
 # preset, with package-specific failures.
-dbus = require_deps("gui", "dbus-system", "run", {"dbus"})
-dbus_pkg = recipe("browser", "dbus")
+dbus = require_deps("desktop", "dbus-system", "run", {"dbus"})
+dbus_pkg = recipe("system", "dbus")
 assert "-D systemd=enabled" in dbus_pkg["build"]["configure"], (
     "browser/dbus: system bus must be built with systemd socket activation"
 )
@@ -351,7 +351,7 @@ assert "sockets.target.wants/dbus.socket" in dbus_pkg["build"]["install"], (
     "browser/dbus: dbus.socket must be wanted by sockets.target"
 )
 
-polkit = require_deps("gui", "polkit", "run", {"dbus-system", "systemd"})
+polkit = require_deps("desktop", "polkit", "run", {"dbus-system", "systemd"})
 polkit_install = polkit["build"]["install"]
 polkit_unit = extract_heredoc(polkit_install, "usr/lib/systemd/system/polkit.service", "EOF")
 assert "After=dbus.service" in polkit_unit, "gui/polkit: polkit.service must start after D-Bus"
@@ -359,7 +359,7 @@ assert "enable polkit.service" in polkit_install, (
     "gui/polkit: polkit.service must be enabled through a preset"
 )
 
-nm = require_deps("gui", "network-manager", "run", {"dbus-system", "polkit"})
+nm = require_deps("desktop", "network-manager", "run", {"dbus-system", "polkit"})
 nm_install = nm["build"]["install"]
 nm_unit = extract_heredoc(nm_install, "usr/lib/systemd/system/NetworkManager.service", "EOF")
 assert "Conflicts=systemd-networkd.service" in nm_unit, (
@@ -370,7 +370,7 @@ assert "enable NetworkManager.service" in nm_install, (
 )
 
 # D-Bus-activated system daemons must not get duplicate systemd units.
-udisks = require_deps("gui", "udisks2", "run", {"dbus-system", "polkit"})
+udisks = require_deps("desktop", "udisks2", "run", {"dbus-system", "polkit"})
 udisks_install = udisks["build"]["install"]
 for required in (
     "org.freedesktop.UDisks2.service",
@@ -379,7 +379,7 @@ for required in (
 ):
     assert required in udisks_install, f"gui/udisks2: missing D-Bus activation setup: {required}"
 
-upower = require_deps("gui", "upower", "run", {"dbus-system", "polkit"})
+upower = require_deps("desktop", "upower", "run", {"dbus-system", "polkit"})
 upower_install = upower["build"]["install"]
 for required in (
     "org.freedesktop.UPower.service",
@@ -388,7 +388,7 @@ for required in (
     assert required in upower_install, f"gui/upower: missing D-Bus activation setup: {required}"
 
 # Per-user audio belongs to the XFCE session, not a system service.
-audio = require_deps("gui", "audio-session", "run", {
+audio = require_deps("desktop", "audio-session", "run", {
     "pipewire", "wireplumber", "procps-ng", "coreutils"
 })
 audio_install = audio["build"]["install"]
@@ -400,7 +400,7 @@ assert "usr/lib/systemd/system" not in audio_install, (
 
 # Tray applet and notifications need to be installed into the XFCE graph and
 # expose their expected runtime D-Bus/autostart dependencies.
-applet = require_deps("gui", "network-manager-applet", "run", {
+applet = require_deps("desktop", "network-manager-applet", "run", {
     "network-manager", "libnma", "libsecret", "dbus", "polkit"
 })
 applet_install = applet["build"]["install"]
@@ -417,7 +417,7 @@ assert "xfce4-clipman-plugin" in xfce["depends"]["run"], (
 assert "xfce4-clipman-plugin" in clipman["package"]["name"]
 
 # GVfs talks to UDisks2 through system D-Bus; it is not a system daemon.
-gvfs = require_deps("xfce", "gvfs", "run", {
+gvfs = require_deps("desktop", "gvfs", "run", {
     "dbus", "udisks2", "libgudev", "fuse3", "gsettings-desktop-schemas"
 })
 assert "udisks2=true" in gvfs["build"]["configure"]

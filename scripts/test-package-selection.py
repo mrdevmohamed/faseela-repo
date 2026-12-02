@@ -31,8 +31,11 @@ class PackageSelectionTests(unittest.TestCase):
             "base-devel": ("base", {"run": ["bash"]}),
             "kernel": ("boot", {"build": ["gcc"]}),
             "systemd": ("system", {}),
-            "curl": ("extra", {"run": ["bash"]}),
-            "sway": ("gui", {"run": ["bash"]}),
+            "curl": ("libs", {"run": ["bash"]}),
+            "sway": ("desktop", {"run": ["bash"]}),
+            "wget": ("tools", {"run": ["bash"]}),
+            "iperf3": ("networking", {"run": ["bash"]}),
+            "podman": ("containers", {"run": ["bash"]}),
             "firefox": ("browser", {"run": ["sway"]}),
             "mpv": ("media", {"run": ["sway"]}),
             "creative-app": ("creative", {"run": ["sway"]}),
@@ -80,6 +83,7 @@ class PackageSelectionTests(unittest.TestCase):
         self.assertEqual(set(plan["packages"]), {
             "base-files", "bash", "nawa", "base-devel", "kernel", "systemd", "curl",
             "sway", "firefox", "mpv", "creative-app", "telegram-desktop", "docs-tool",
+            "wget", "iperf3", "podman",
         })
         self.assertNotIn("gcc", plan["packages"])
         self.assertNotIn("binutils", plan["packages"])
@@ -91,17 +95,18 @@ class PackageSelectionTests(unittest.TestCase):
         self.assertEqual(plan["packages"], ["telegram-desktop"])
         self.assertEqual(plan["category_counts"], {"messaging": 1})
 
-    def test_core_includes_the_systemd_base_system_boot_extra_scope(self):
+    def test_core_includes_the_systemd_base_system_boot_tools_networking_containers_scope(self):
         plan = self.resolve(core=True)
         self.assertEqual(set(plan["packages"]), {
-            "base-files", "bash", "nawa", "base-devel", "kernel", "systemd", "curl",
+            "base-files", "bash", "nawa", "base-devel", "kernel", "systemd",
+            "wget", "iperf3", "podman",
         })
         self.assertNotIn("sway", plan["packages"])
         self.assertNotIn("docs-tool", plan["packages"])
         self.assertEqual(plan["toolchain_packages"], [])
 
     def test_multiple_categories_and_exact_packages_are_combined(self):
-        plan = self.resolve(categories=["gui", "media"], package_names=["bash", "sway"])
+        plan = self.resolve(categories=["desktop", "media"], package_names=["bash", "sway"])
         self.assertEqual(set(plan["packages"]), {"sway", "mpv", "bash"})
         self.assertEqual(plan["package_count"], 3)
 
@@ -240,20 +245,20 @@ class RealRecipeTreeTests(unittest.TestCase):
         plan = select_packages.resolve_selection(recipes, flavors, all_packages=True)
         expected = {name for name, (category, _) in recipes.items() if category != "toolchain"}
         self.assertEqual(set(plan["packages"]), expected)
-        for category in ("gui", "browser", "media", "creative"):
+        for category in ("desktop", "browser", "media", "creative"):
             self.assertGreater(plan["category_counts"].get(category, 0), 0, category)
 
-    def test_core_is_exactly_base_system_boot_and_extra(self):
+    def test_core_is_exactly_base_system_boot_tools_networking_containers(self):
         root = Path(__file__).resolve().parent.parent
         recipes = flavor.load_recipes(root / "recipes")
         flavors = flavor.load_flavors(root / "flavors.toml")
         plan = select_packages.resolve_selection(recipes, flavors, core=True)
         expected = {
             name for name, (category, _) in recipes.items()
-            if category in ("base", "system", "boot", "extra")
+            if category in ("base", "system", "boot", "tools", "networking", "containers")
         }
         self.assertEqual(set(plan["packages"]), expected)
-        self.assertNotIn("gui", plan["category_counts"])
+        self.assertNotIn("desktop", plan["category_counts"])
         self.assertNotIn("browser", plan["category_counts"])
         self.assertNotIn("media", plan["category_counts"])
         self.assertNotIn("creative", plan["category_counts"])

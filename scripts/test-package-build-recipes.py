@@ -19,7 +19,7 @@ def recipe(path: str) -> dict:
     return tomllib.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
-gcr = recipe("recipes/gui/gcr/recipe.toml")
+gcr = recipe("recipes/desktop/gcr/recipe.toml")
 gcr_configure = gcr["build"]["configure"]
 assert "ssh_add_path = ''" in gcr_configure
 assert "ssh_agent_path = ''" in gcr_configure
@@ -50,7 +50,7 @@ for duplicate in ("hostname", "dnsdomainname", "domainname", "nisdomainname", "y
 for binary in ("ifconfig", "netstat", "route"):
     assert f'test -x "%{{pkgdir}}/usr/bin/$tool"' in net_tools_install
 
-xdg = recipe("recipes/gui/xdg-utils/recipe.toml")
+xdg = recipe("recipes/desktop/xdg-utils/recipe.toml")
 xdg_compile = xdg["build"]["compile"]
 assert "python" in xdg["depends"]["build"]
 assert "xml.etree.ElementTree" in xdg_compile
@@ -71,7 +71,7 @@ assert rs.sha256(volk["package"]) == (
 assert {"cmake", "ninja", "vulkan-headers"} <= set(volk["depends"]["build"])
 assert "volk" in set(vulkan_tools["depends"]["build"])
 
-cjk = recipe("recipes/gui/noto-cjk/recipe.toml")
+cjk = recipe("recipes/desktop/noto-cjk/recipe.toml")
 cjk_install = cjk["build"]["install"]
 assert rs.sha256(cjk["package"]) == (
     "f5dc28a754e17327d99f0a612134d92c8dd6187314ae967cb77f25df60860139"

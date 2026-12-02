@@ -16,7 +16,7 @@ def recipe(path: str) -> dict:
     return tomllib.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
-mesa = recipe("recipes/gui/mesa/recipe.toml")
+mesa = recipe("recipes/desktop/mesa/recipe.toml")
 mesa_build = set(mesa["depends"]["build"])
 configure = mesa["build"]["configure"]
 match = re.search(r"-D vulkan-drivers=([^ ]+)", configure)
@@ -29,7 +29,7 @@ assert "python-ply" in mesa_build, "Intel ANV requires the python-ply build depe
 assert "libclc" in mesa_build, "Intel ANV's intel_clc build requires the Mesa libclc runtime"
 assert "spirv-llvm-translator" in mesa_build, "libclc requires the LLVM-matched llvm-spirv tool"
 
-llvm = recipe("recipes/gui/llvm/recipe.toml")
+llvm = recipe("recipes/desktop/llvm/recipe.toml")
 assert llvm["package"]["version"] == "18.1.8"
 llvm_install = llvm["build"]["install"]
 assert not re.search(r"find\s+%\{pkgdir\}/usr/bin[\s\S]*?-delete", llvm_install), (
@@ -40,12 +40,12 @@ assert "rm -rf %{pkgdir}/usr/share/man" not in llvm_install
 assert "rm -rf %{pkgdir}/usr/share/doc" not in llvm_install
 assert llvm["package"]["rel"] >= 8, "Bump LLVM rel when changing its installed tool set"
 
-translator = recipe("recipes/gui/spirv-llvm-translator/recipe.toml")
+translator = recipe("recipes/media/spirv-llvm-translator/recipe.toml")
 assert translator["package"]["version"] == "18.1.3"
 assert {"llvm", "spirv-headers", "spirv-tools"} <= set(translator["depends"]["build"])
 assert "llvm-spirv" in translator["build"]["compile"]
 
-libclc = recipe("recipes/gui/libclc/recipe.toml")
+libclc = recipe("recipes/media/libclc/recipe.toml")
 assert libclc["package"]["version"] == llvm["package"]["version"], (
     "libclc must be built from the same LLVM release as the installed toolchain"
 )
@@ -75,7 +75,7 @@ assert "mesa" in set(nekoray["depends"]["run"]), (
     "Nekoray must pull in Mesa's libGL.so.1 provider"
 )
 
-double_conversion = recipe("recipes/extra/double-conversion/recipe.toml")
+double_conversion = recipe("recipes/libs/double-conversion/recipe.toml")
 assert double_conversion["package"]["version"] == "3.4.0"
 assert "-DBUILD_SHARED_LIBS=ON" in double_conversion["build"]["configure"], (
     "double-conversion must install the shared library required by Nekoray"
@@ -96,23 +96,23 @@ assert not missing_qt_runtime, (
     f"Nekoray Qt/XCB runtime dependencies missing: {sorted(missing_qt_runtime)}"
 )
 
-ice = recipe("recipes/gui/libICE/recipe.toml")
-sm = recipe("recipes/gui/libSM/recipe.toml")
+ice = recipe("recipes/xorg/libICE/recipe.toml")
+sm = recipe("recipes/xorg/libSM/recipe.toml")
 assert "libICE" in set(sm["depends"]["run"]), "libSM must pull in libICE.so.6"
 
 for package in ("xcb-util-image", "xcb-util-keysyms", "xcb-util-renderutil"):
-    xcb_recipe = recipe(f"recipes/gui/{package}/recipe.toml")
+    xcb_recipe = recipe(f"recipes/xorg/{package}/recipe.toml")
     assert "libxcb" in set(xcb_recipe["depends"]["run"]), (
         f"{package} must pull in the core XCB runtime"
     )
 
 for package in ("xcb-util-image", "xcb-util-keysyms", "xcb-util-renderutil"):
-    xcb_recipe = recipe(f"recipes/gui/{package}/recipe.toml")
+    xcb_recipe = recipe(f"recipes/xorg/{package}/recipe.toml")
     assert "xcb-util" in set(xcb_recipe["depends"]["run"]), (
         f"{package} must pull in the shared xcb-util runtime"
     )
 
-xkbcommon = recipe("recipes/gui/libxkbcommon/recipe.toml")
+xkbcommon = recipe("recipes/libs/libxkbcommon/recipe.toml")
 assert "-D enable-x11=true" in xkbcommon["build"]["configure"], (
     "libxkbcommon must build libxkbcommon-x11.so.0 for Qt's XCB platform"
 )
@@ -125,23 +125,23 @@ assert "export QT_QPA_PLATFORM=xcb" in nekoray["build"]["install"], (
     "Nekoray must select its bundled XCB QPA plugin under Wayland/XWayland sessions"
 )
 
-ply = recipe("recipes/media/python-ply/recipe.toml")
+ply = recipe("recipes/devtools/python-ply/recipe.toml")
 assert ply["package"]["version"] == "3.11"
 assert len(rs.sha256(ply["package"])) == 64
 assert "python" in ply["depends"]["run"]
 
-zed = recipe("recipes/gui/zed/recipe.toml")
+zed = recipe("recipes/desktop/zed/recipe.toml")
 assert {"mesa", "vulkan-loader"} <= set(zed["depends"]["run"]), (
     "Zed must pull in Mesa's ICDs and the Khronos Vulkan loader"
 )
 
-session = recipe("recipes/gui/gui-session/recipe.toml")
+session = recipe("recipes/desktop/gui-session/recipe.toml")
 post_install = session["hooks"]["post_install"]
 assert "seat,video,render,input,audio" in post_install, (
     "gui-session instructions must add desktop users to render"
 )
 assert session["package"]["rel"] >= 28, "Bump gui-session rel when changing shared seatd integration"
-seatd_runit = recipe("recipes/gui/seatd-systemd/recipe.toml")
+seatd_runit = recipe("recipes/desktop/seatd-systemd/recipe.toml")
 seatd_post_install = seatd_runit["hooks"]["post_install"]
 assert "for group in seat video render input; do" in seatd_post_install, (
     "seatd-systemd must create the shared DRM and input groups"

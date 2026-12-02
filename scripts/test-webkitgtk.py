@@ -83,7 +83,7 @@ assert "-Dmpegtsdemux=enabled" in bad_configure, (
     "gst-plugins-bad must provide WebKitGTK's MPEG-TS library"
 )
 
-nghttp2_recipe = recipe("browser", "nghttp2")
+nghttp2_recipe = recipe("libs", "nghttp2")
 nghttp2 = nghttp2_recipe["package"]
 assert nghttp2["version"] == "1.71.0"
 assert rs.url(nghttp2).endswith("nghttp2-%{version}.tar.xz")
@@ -91,21 +91,21 @@ assert re.fullmatch(r"[0-9a-f]{64}", rs.sha256(nghttp2))
 assert "--enable-lib-only" in nghttp2_recipe["build"]["configure"], (
     "Build only the nghttp2 library needed by libsoup3"
 )
-require_deps("browser", "libsoup3", "build", {"nghttp2"})
-require_deps("browser", "libsoup3", "run", {"nghttp2"})
-require_deps("browser", "gnutls", "build", {"pkgconf", "nettle", "libtasn1", "libidn2", "p11-kit"})
-gnutls_configure = recipe("browser", "gnutls")["build"]["configure"]
+require_deps("libs", "libsoup3", "build", {"nghttp2"})
+require_deps("libs", "libsoup3", "run", {"nghttp2"})
+require_deps("libs", "gnutls", "build", {"pkgconf", "nettle", "libtasn1", "libidn2", "p11-kit"})
+gnutls_configure = recipe("libs", "gnutls")["build"]["configure"]
 assert "/usr/lib64" not in gnutls_configure, (
     "GnuTLS must not depend on /usr/lib64: Faseela's loader only searches /usr/lib"
 )
-nettle_configure = recipe("browser", "nettle")["build"]["configure"]
+nettle_configure = recipe("libs", "nettle")["build"]["configure"]
 assert "--libdir=/usr/lib" in nettle_configure, (
     "Nettle must install libnettle/libhogweed into /usr/lib (its configure picks "
     "/usr/lib64 otherwise, which Faseela's dynamic loader does not search)"
 )
-networking = recipe("browser", "glib-networking")
+networking = recipe("desktop", "glib-networking")
 assert networking["package"]["rel"] >= 4, "Bump glib-networking rel when changing its runtime module-cache hook"
-require_deps("browser", "glib-networking", "build", {"gsettings-desktop-schemas"})
+require_deps("desktop", "glib-networking", "build", {"gsettings-desktop-schemas"})
 networking_configure = networking["build"]["configure"]
 assert "/usr/lib64" not in networking_configure, (
     "glib-networking must not depend on /usr/lib64: Faseela's loader only searches /usr/lib"
@@ -128,7 +128,7 @@ assert "|| true" not in networking_hook, (
     "Do not hide failures to execute the GIO module-cache hook"
 )
 
-libsoup = recipe("browser", "libsoup3")
+libsoup = recipe("libs", "libsoup3")
 assert libsoup["package"]["rel"] >= 4, "Bump libsoup3 rel when changing its TLS packaging check"
 libsoup_configure = libsoup["build"]["configure"]
 assert "GIO_MODULE_DIR=" not in libsoup_configure, (
@@ -137,7 +137,7 @@ assert "GIO_MODULE_DIR=" not in libsoup_configure, (
 assert "-D tls_check=false" in libsoup_configure, (
     "Disable only the upstream packaging-time TLS probe; glib-networking remains a runtime dependency"
 )
-require_deps("browser", "libsoup3", "run", {"glib-networking"})
+require_deps("libs", "libsoup3", "run", {"glib-networking"})
 require_deps("browser", "webkit2gtk-4.1", "run", {
     "gstreamer", "gst-plugins-base", "gst-plugins-good", "gst-plugins-bad", "gtk3", "glib", "cairo", "icu", "harfbuzz", "harfbuzz-icu", "fontconfig", "freetype",
     "mesa", "libdrm", "libgudev", "libsoup3", "glib-networking", "gnutls",
@@ -149,15 +149,15 @@ require_deps("browser", "webkit2gtk-4.1", "run", {
 })
 
 
-proxy = recipe("browser", "xdg-dbus-proxy")
-require_deps("browser", "xdg-dbus-proxy", "build", {"meson", "ninja", "pkgconf", "glib"})
-require_deps("browser", "xdg-dbus-proxy", "run", {"glib"})
+proxy = recipe("desktop", "xdg-dbus-proxy")
+require_deps("desktop", "xdg-dbus-proxy", "build", {"meson", "ninja", "pkgconf", "glib"})
+require_deps("desktop", "xdg-dbus-proxy", "run", {"glib"})
 assert "-D man=disabled" in proxy["build"]["configure"]
 assert "-D tests=false" in proxy["build"]["configure"]
 
 # WebKit requires HarfBuzz's separately packaged ICU integration. Keep it
 # opt-in so the regular GUI HarfBuzz package does not pull ICU into base flavors.
-harfbuzz = recipe("gui", "harfbuzz")
+harfbuzz = recipe("desktop", "harfbuzz")
 harfbuzz_icu_recipe = recipe("browser", "harfbuzz-icu")
 assert harfbuzz_icu_recipe["package"]["version"] == harfbuzz["package"]["version"]
 assert harfbuzz_icu_recipe["package"]["rel"] >= 2, "Bump HarfBuzz ICU rel when correcting source staging"
@@ -201,12 +201,12 @@ assert webkit.get("slim", {}).get("strip") is False, (
 )
 
 for category, package_name, min_version in (
-    ("dev", "ruby", (4, 0, 9)),
-    ("extra", "cmake", (4, 4, 5)),
-    ("gui", "cairo", (1, 18, 6)),
-    ("extra", "which", (2, 25)),
+    ("devtools", "ruby", (4, 0, 9)),
+    ("devtools", "cmake", (4, 4, 5)),
+    ("desktop", "cairo", (1, 18, 6)),
+    ("tools", "which", (2, 25)),
     ("system", "libseccomp", (2, 6, 1)),
-    ("browser", "xdg-dbus-proxy", (0, 1, 9)),
+    ("desktop", "xdg-dbus-proxy", (0, 1, 9)),
 ):
     package = recipe(category, package_name)["package"]
     version = tuple(int(part) for part in package["version"].split(".")[:3])

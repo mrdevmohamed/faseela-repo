@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 load = lambda p: tomllib.loads((ROOT / p).read_text(encoding="utf-8"))
 errors = []
 
-compiler = load("recipes/dev/protobuf-compiler/recipe.toml")["build"]["install"]
+compiler = load("recipes/devtools/protobuf-compiler/recipe.toml")["build"]["install"]
 writes = "\n".join(l for l in compiler.replace('"', "").splitlines() if not l.startswith("test "))
 for bad in ('%{pkgdir}/usr/bin', '%{pkgdir}/usr/include'):
     if bad in writes:
@@ -24,7 +24,7 @@ for bad in ('%{pkgdir}/usr/bin', '%{pkgdir}/usr/include'):
 if "/usr/lib/protoc-36/bin/protoc" not in compiler:
     errors.append("protobuf-compiler must install /usr/lib/protoc-36/bin/protoc")
 
-netavark = load("recipes/system/netavark/recipe.toml")["build"]["compile"]
+netavark = load("recipes/containers/netavark/recipe.toml")["build"]["compile"]
 if "PROTOC=/usr/lib/protoc-36/bin/protoc" not in netavark:
     errors.append("netavark must set PROTOC to the private protoc")
 if "PROTOC_INCLUDE" in netavark:

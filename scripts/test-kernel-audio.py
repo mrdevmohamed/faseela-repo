@@ -77,10 +77,10 @@ for name in ("linux-firmware-lite", "linux-firmware-extra"):
         check(pat in words, f"{name}: KEEP must contain {pat}")
 
 # UCM profiles and topologies next to alsa-lib
-alsa = recipe("recipes/extra/alsa-lib/recipe.toml")
+alsa = recipe("recipes/media/alsa-lib/recipe.toml")
 for dep in ("alsa-ucm-conf", "alsa-topology-conf"):
     check(dep in alsa["depends"]["run"], f"alsa-lib must depend on {dep} at run time")
-    r = recipe(f"recipes/extra/{dep}/recipe.toml")
+    r = recipe(f"recipes/media/{dep}/recipe.toml")
     check(r["package"]["name"] == dep, f"{dep}: wrong package name")
     check("/usr/share/alsa" in r["build"]["install"], f"{dep}: must install under /usr/share/alsa")
 

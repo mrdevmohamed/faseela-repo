@@ -1,5 +1,8 @@
-"""Recipe data for the extra/ set (v0.3.0) — 47 packages.
+"""Recipe data for the former extra/ set (v0.3.0) — 47 packages.
 All sha256 values computed from the exact URLs below (see scripts/fetch-extra.sh).
+The extra/ category was split by the 2026-12-02 reclassification into
+libs/devtools/tools/networking/media; this file stays the generator source of
+truth for these 47 packages (names/versions/URLs unchanged).
 sub: extra1 = dev+archive tools, extra2 = networking+editors, extra3 = misc+libs+hw.
 """
 

@@ -49,10 +49,10 @@ for path in sorted((ROOT / "recipes").glob("*/*/recipe.toml")):
         if "CMAKE_INSTALL_LIBDIR" not in configure:
             errors.append(f"{where}: cmake build without -DCMAKE_INSTALL_LIBDIR=lib (picks lib64 here)")
 
-nettle = tomllib.loads((ROOT / "recipes/browser/nettle/recipe.toml").read_text(encoding="utf-8"))
+nettle = tomllib.loads((ROOT / "recipes/libs/nettle/recipe.toml").read_text(encoding="utf-8"))
 if "--libdir=/usr/lib" not in nettle["build"]["configure"]:
     errors.append(
-        "browser/nettle: configure must pass --libdir=/usr/lib (its configure installs into "
+        "libs/nettle: configure must pass --libdir=/usr/lib (its configure installs into "
         "/usr/lib64 when that directory exists)"
     )
 

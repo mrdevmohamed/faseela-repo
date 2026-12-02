@@ -17,7 +17,7 @@ name: Build packages
 
 # PACKAGE SELECTION (Actions > Build packages > Run workflow)
 #   all   all recipe categories except toolchain
-#   base + system + boot + extra can be selected by ticking those four category boxes
+#   base + system + boot + tools + networking + containers can be selected by ticking those category boxes
 #   category boxes include Xorg, Xfce and peripherals
 #   optional applications can be selected by exact package name; desktop image profiles are iso-sway, iso-xfce and iso-cosmic
 #   toolchain      rebuild the full Toolchain using Faseela Bootstrap Stage 3
@@ -83,12 +83,20 @@ on:
         description: "Select every package in the boot category"
         type: boolean
         default: false
-      extra:
-        description: "Select every package in the extra category"
+      tools:
+        description: "Select every package in the tools category"
         type: boolean
         default: false
-      gui:
-        description: "Select every package in the GUI category"
+      networking:
+        description: "Select every package in the networking category"
+        type: boolean
+        default: false
+      containers:
+        description: "Select every package in the containers category"
+        type: boolean
+        default: false
+      desktop:
+        description: "Select every package in the desktop category"
         type: boolean
         default: false
       xorg:
@@ -216,8 +224,10 @@ jobs:
           INPUT_BASE: ${{ inputs.base }}
           INPUT_SYSTEM: ${{ inputs.system }}
           INPUT_BOOT: ${{ inputs.boot }}
-          INPUT_EXTRA: ${{ inputs.extra }}
-          INPUT_GUI: ${{ inputs.gui }}
+          INPUT_TOOLS: ${{ inputs.tools }}
+          INPUT_NETWORKING: ${{ inputs.networking }}
+          INPUT_CONTAINERS: ${{ inputs.containers }}
+          INPUT_DESKTOP: ${{ inputs.desktop }}
           INPUT_XORG: ${{ inputs.xorg }}
           INPUT_XFCE: ${{ inputs.xfce }}
           INPUT_BROWSER: ${{ inputs.browser }}
@@ -273,8 +283,10 @@ jobs:
             [[ "$INPUT_BASE" == true ]] && categories+=(base)
             [[ "$INPUT_SYSTEM" == true ]] && categories+=(system)
             [[ "$INPUT_BOOT" == true ]] && categories+=(boot)
-            [[ "$INPUT_EXTRA" == true ]] && categories+=(extra)
-            [[ "$INPUT_GUI" == true ]] && categories+=(gui)
+            [[ "$INPUT_TOOLS" == true ]] && categories+=(tools)
+            [[ "$INPUT_NETWORKING" == true ]] && categories+=(networking)
+            [[ "$INPUT_CONTAINERS" == true ]] && categories+=(containers)
+            [[ "$INPUT_DESKTOP" == true ]] && categories+=(desktop)
             [[ "$INPUT_XORG" == true ]] && categories+=(xorg)
             [[ "$INPUT_XFCE" == true ]] && categories+=(xfce)
             [[ "$INPUT_BROWSER" == true ]] && categories+=(browser)

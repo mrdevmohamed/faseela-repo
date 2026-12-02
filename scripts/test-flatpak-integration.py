@@ -89,10 +89,10 @@ assert "libsystemd" not in ostree["depends"]["run"]
 
 # The existing Faseela authorization stack remains the only privileged path:
 # system D-Bus activation -> Flatpak helper -> Polkit -> systemd-logind sessions.
-polkit = recipe("gui", "polkit")
+polkit = recipe("desktop", "polkit")
 assert "-Dsession_tracking=logind" in polkit["build"]["configure"]
 assert "/usr/lib/systemd/system/polkit.service" in polkit["build"]["install"]
-dbus_system = recipe("gui", "dbus-system")
+dbus_system = recipe("desktop", "dbus-system")
 assert "dbus.socket and dbus.service" in dbus_system["build"]["install"]
 
 # COSMIC Store compiles the upstream libflatpak backend for both scopes.
@@ -126,13 +126,13 @@ for category, name in (
     ("flatpak", "libxmlb"),
     ("flatpak", "libfyaml"),
     ("flatpak", "appstream"),
-    ("flatpak", "libassuan"),
-    ("flatpak", "libksba"),
-    ("flatpak", "npth"),
-    ("flatpak", "gnupg"),
-    ("flatpak", "gpgme"),
+    ("libs", "libassuan"),
+    ("libs", "libksba"),
+    ("libs", "npth"),
+    ("libs", "gnupg"),
+    ("libs", "gpgme"),
     ("flatpak", "ostree"),
-    ("flatpak", "python-pyparsing"),
+    ("devtools", "python-pyparsing"),
     ("flatpak", "flatpak"),
     ("flatpak", "mate-polkit"),
 ):

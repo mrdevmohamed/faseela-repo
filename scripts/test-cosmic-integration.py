@@ -297,18 +297,18 @@ greetd = recipe("greeter", "greetd")
 assert "linux-pam" in greetd["depends"]["run"]
 
 # Shared seatd integration is owned once, not by the Sway or COSMIC session.
-seatd = recipe("gui", "seatd-systemd")
+seatd = recipe("desktop", "seatd-systemd")
 seatd_install = seatd["build"]["install"]
 assert "/usr/lib/systemd/system/seatd.service" in seatd_install
 assert "/usr/lib/udev/rules.d/70-faseela-drm.rules" in seatd_install
 assert "ensure-system-account group" in seatd["hooks"]["post_install"]
-gui_session = recipe("gui", "gui-session")
+gui_session = recipe("desktop", "gui-session")
 assert "seatd-systemd" in gui_session["depends"]["run"]
 assert "/etc/sv/seatd/run" not in gui_session["build"]["install"]
 assert "/usr/lib/udev/rules.d/70-faseela-drm.rules" not in gui_session["build"]["install"]
 
 # The shared audio supervisor must remain alive for COSMIC until its session ends.
-audio = recipe("gui", "audio-session")
+audio = recipe("desktop", "audio-session")
 audio_install = audio["build"]["install"]
 assert audio["package"]["rel"] >= 3
 assert "*COSMIC*|*cosmic*) session_process=cosmic-session ;;" in audio_install
@@ -338,7 +338,7 @@ assert "cosmic-greeter" not in xfce_flavor.get("include", [])
 launcher = recipe("cosmic", "cosmic-launcher")
 assert "pop-launcher" in launcher["depends"]["run"]
 assert "--cfg tokio_unstable" in launcher["build"]["compile"]
-pop = recipe("gui", "pop-launcher")
+pop = recipe("desktop", "pop-launcher")
 pop_pkg = pop["package"]
 assert pop_pkg["version"] == "1.11.0"
 assert pop_pkg["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"

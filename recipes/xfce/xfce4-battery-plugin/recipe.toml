@@ -1,8 +1,10 @@
 # xfce recipe: xfce4-battery-plugin — Battery status panel plugin
+# 1.2.0 is built with meson: the tarball ships no configure script
+# (the autotools files remain, but meson is upstream's build system now).
 [package]
 name = "xfce4-battery-plugin"
 version = "1.2.0"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Battery status panel plugin"
 license = ["GPL-2.0-or-later"]
@@ -15,7 +17,8 @@ sha256 = "1dba8f470d2b12517e7b86d83cd2ebf13eb57ff1a01a4f2d2d156cf5194d97b6"
 strip_components = 1
 
 [depends]
-build = ["pkgconf", "xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib"]
+# gettext: meson i18n.merge_file needs msgfmt for the .desktop file.
+build = ["meson", "ninja", "pkgconf", "gettext", "xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib"]
 run = ["xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "hicolor-icon-theme"]
 
 [capabilities]
@@ -27,6 +30,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static --disable-debug"
-compile = "make -j%{jobs}"
-install = '''make DESTDIR=%{pkgdir} install'''
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release"
+compile = "ninja -C build"
+install = '''DESTDIR=%{pkgdir} meson install -C build'''

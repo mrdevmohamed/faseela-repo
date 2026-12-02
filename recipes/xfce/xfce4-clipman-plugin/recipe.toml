@@ -1,8 +1,10 @@
 # xfce recipe: xfce4-clipman-plugin — Clipboard manager panel plugin with history
+# 1.7.0 is built with meson: the tarball ships no configure script
+# (the autotools files remain, but meson is upstream's build system now).
 [package]
 name = "xfce4-clipman-plugin"
 version = "1.7.0"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Clipboard manager panel plugin with history"
 license = ["GPL-2.0-or-later"]
@@ -15,8 +17,12 @@ sha256 = "903302c3070a951d44ee17a84fa3cf21d36c6787678af8fbfc79e469fd00cb46"
 strip_components = 1
 
 [depends]
-build = ["pkgconf", "xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib"]
-run = ["xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "hicolor-icon-theme"]
+# gettext: meson i18n.merge_file needs msgfmt for the .desktop/.appdata files.
+# wayland + libX11/libXtst/xorgproto: the meson build enables both the X11
+# and Wayland backends (explicit -D flags below). qrencode stays disabled:
+# libqrencode is not in the tree (same as the old autotools build).
+build = ["meson", "ninja", "pkgconf", "gettext", "xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "wayland", "libX11", "libXtst", "xorgproto"]
+run = ["xfce4-panel", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "hicolor-icon-theme", "wayland"]
 
 [capabilities]
 provides = []
@@ -27,11 +33,11 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static --disable-debug"
-compile = "make -j%{jobs}"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D x11=enabled -D wayland=enabled -D qrencode=disabled -D xtst=enabled -D tests=false"
+compile = "ninja -C build"
 install = '''
 set -eu
-make DESTDIR=%{pkgdir} install
+DESTDIR=%{pkgdir} meson install -C build
 
 # Clipman's panel plugin loads this stock icon through GTK's hicolor theme.
 # Validate all upstream icon variants so a partial install cannot ship blank.

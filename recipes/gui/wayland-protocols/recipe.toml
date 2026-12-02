@@ -1,8 +1,9 @@
 # gui recipe: wayland-protocols — Wayland protocol extensions
+# 1.50 is required by swayidle >= 1.9.1 (meson: wayland-protocols >= 1.40).
 [package]
 name = "wayland-protocols"
-version = "1.38"
-rel = 2
+version = "1.50"
+rel = 3
 arch = ["x86_64"]
 summary = "Wayland protocol extensions"
 license = ["MIT"]
@@ -11,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "wayland-protocols"
 url = "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/archive/%{version}/wayland-protocols-%{version}.tar.gz"
-sha256 = "a6069948458a1d86cea2b33a9735e67d7524118c32c388d75efb881a9e9d2cd9"
+sha256 = "6f618077d14f6cd13be53133bc0cfb50107cfff2b98b25c06510300ce3a410da"
 strip_components = 1
 
 [depends]

@@ -1,8 +1,12 @@
 # gui recipe: libevdev — Wrapper library for evdev input devices
+# Source is the freedesktop GitLab tag archive, not the www.freedesktop.org
+# tarball: same git tree (meson project, builds identically), and GitLab
+# stays up when www.freedesktop.org returns 503 (Dec 2026 outage blocked
+# the #280 build on the www tarball). sha256 verified by direct download.
 [package]
 name = "libevdev"
 version = "1.14.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Wrapper library for evdev input devices"
 license = ["MIT"]
@@ -10,8 +14,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "libevdev"
-url = "https://www.freedesktop.org/software/libevdev/libevdev-%{version}.tar.xz"
-sha256 = "5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332"
+url = "https://gitlab.freedesktop.org/libevdev/libevdev/-/archive/libevdev-%{version}/libevdev-%{version}.tar.gz"
+sha256 = "abca0b618c163b3949d0a8666d615445d92930f6489c4497db63c0adabb8d871"
 strip_components = 1
 
 [depends]

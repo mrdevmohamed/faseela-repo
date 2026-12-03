@@ -1,9 +1,9 @@
-# SPIR-V/LLVM translator paired with the LLVM 18.1 toolchain used by Mesa.
+# SPIR-V/LLVM translator paired with the LLVM 19.1 toolchain used by Mesa.
 # It supplies llvm-spirv for building Mesa's Intel ANV OpenCL-C builtins.
 [package]
 name = "spirv-llvm-translator"
-version = "18.1.3"
-rel = 2
+version = "19.1.25"
+rel = 3
 arch = ["x86_64"]
 summary = "Khronos SPIR-V to LLVM IR translator tool and library"
 license = ["NCSA"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "spirv-llvm-translator"
 url = "https://codeload.github.com/KhronosGroup/SPIRV-LLVM-Translator/tar.gz/refs/tags/v%{version}"
-sha256 = "d896f35102c3ba9e16ead7b4db53b75e6131982cdb36a3324f17c68a43598759"
+sha256 = "979cceb74e6112d01809b6a2430735bc39c9748e929a1cbb922e3d051b5dc380"
 strip_components = 1
 
 [depends]

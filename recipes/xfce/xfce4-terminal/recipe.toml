@@ -2,7 +2,7 @@
 [package]
 name = "xfce4-terminal"
 version = "1.2.0"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Xfce terminal emulator (tabs, drop-down mode, based on vte)"
 license = ["GPL-2.0-or-later"]
@@ -15,8 +15,8 @@ sha256 = "6874c7b975cc3dc3bd636d57ffec723de7458202defe65377593d3a7e0734b94"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "gettext", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "vte", "pcre2", "libX11"]
-run = ["libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "vte", "pcre2", "libX11", "hicolor-icon-theme"]
+build = ["meson", "ninja", "pkgconf", "gettext", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "vte", "pcre2", "libX11", "gtk-layer-shell"]
+run = ["libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "vte", "pcre2", "libX11", "gtk-layer-shell", "hicolor-icon-theme"]
 
 [capabilities]
 provides = []

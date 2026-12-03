@@ -8,3 +8,13 @@
  #include <cstdlib>
  #include <cstring>
  #include <functional>
+--- a/llvm/lib/Target/X86/MCTargetDesc/X86MCTargetDesc.h
++++ b/llvm/lib/Target/X86/MCTargetDesc/X86MCTargetDesc.h
+@@ -25,6 +25,7 @@
+ #define LLVM_LIB_TARGET_X86_MCTARGETDESC_X86MCTARGETDESC_H
+ 
+ 
++#include <cstdint>
+ #include <memory>
+ 
+ #include <string>

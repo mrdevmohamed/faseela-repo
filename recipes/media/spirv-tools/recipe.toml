@@ -1,9 +1,16 @@
-# SPIRV-Tools pinned to the matching commit in Khronos SDK 1.3.296.0's glslang known_good.json.
+# SPIRV-Tools pinned to the commit whose DEPS pins SPIRV-Headers
+# 5c6004e758e0c80185ef2cee93ae5c10fa342a5b (the headers commit PR #287 requires
+# for spirv-llvm-translator 19.1.25). Tools and headers must move in lockstep:
+# the build generates operand tables from the installed headers' grammar, so
+# the old 1.3.296 tools failed against the new headers with undeclared
+# SPV_OPERAND_TYPE_* enums (MATRIX_MULTIPLY_ACCUMULATE_OPERANDS,
+# TENSOR_ADDRESSING_OPERANDS, ...). See main push build run 47164664259.
+# Version follows the repo's commit-pin convention (date + short commit).
 # It consumes the separately installed SPIRV-Headers package rather than an absent submodule.
 [package]
 name = "spirv-tools"
-version = "1.3.296"
-rel = 2
+version = "2026_11_14.05f9e1ac"
+rel = 3
 arch = ["x86_64"]
 summary = "Khronos SPIR-V tools and shared libraries"
 license = ["Apache-2.0"]
@@ -11,8 +18,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "spirv-tools"
-url = "https://github.com/KhronosGroup/SPIRV-Tools/archive/6dcc7e350a0b9871a825414d42329e44b0eb8109.tar.gz"
-sha256 = "e3665378ab0ae8efb327027ee103d10c3c9e05823dea8b28893c00886ffe1a23"
+url = "https://github.com/KhronosGroup/SPIRV-Tools/archive/05f9e1ac1d9e8d9cba3fc686cc278e5077b3dfff.tar.gz"
+sha256 = "05bba37bf6710f9304efcac466756bcc76343fd62b3430286c9e478533aef712"
 strip_components = 1
 
 [depends]

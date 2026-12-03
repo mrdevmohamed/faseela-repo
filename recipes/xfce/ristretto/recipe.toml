@@ -2,7 +2,7 @@
 [package]
 name = "ristretto"
 version = "0.14.0"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Xfce image viewer (fast browsing, rotate, slideshow)"
 license = ["GPL-2.0-or-later"]
@@ -15,8 +15,8 @@ sha256 = "502cf1577de14b38132dc89e56884c5e10f86f6a028d8dde379a8839110fda55"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "gettext", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "cairo", "libexif", "libX11"]
-run = ["libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "cairo", "libexif", "libX11", "shared-mime-info", "hicolor-icon-theme"]
+build = ["meson", "ninja", "pkgconf", "gettext", "libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "cairo", "libexif", "libX11", "exo"]
+run = ["libxfce4ui", "libxfce4util", "xfconf", "gtk3", "glib", "cairo", "libexif", "libX11", "exo", "shared-mime-info", "hicolor-icon-theme"]
 
 [capabilities]
 provides = []

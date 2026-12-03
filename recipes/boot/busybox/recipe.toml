@@ -11,6 +11,15 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "busybox"
 url = "https://busybox.net/downloads/busybox-1.38.0.tar.bz2"
+# busybox.net times out intermittently (4x in one night, 2026-12-02/03) and
+# takes the whole wave-1 shard down with it. Fall back to the Debian pool,
+# which carries the byte-identical .orig tarball (sha256 verified
+# 2026-12-03: both deb.debian.org and ftp.debian.org match the pin).
+# nawa tries mirrors in order after the primary; bytes must still match sha256.
+mirrors = [
+  "https://deb.debian.org/debian/pool/main/b/busybox/busybox_%{version}.orig.tar.bz2",
+  "https://ftp.debian.org/debian/pool/main/b/busybox/busybox_%{version}.orig.tar.bz2",
+]
 sha256 = "34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2"
 strip_components = 1
 

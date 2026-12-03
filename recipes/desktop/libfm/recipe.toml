@@ -7,7 +7,7 @@
 [package]
 name = "libfm"
 version = "1.4.1"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "libfm — file-management library (GTK3) used by PCManFM"
 license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
@@ -52,6 +52,11 @@ sed -i -E 's/^DIST_SUBDIRS = src po data/DIST_SUBDIRS = src data/' Makefile.am
 sed -i -E '/^SUBDIRS_DOCS = docs/d; /^\tpo\/libfm\.pot/d' Makefile.am
 sed -i -E '/^EXTRA_DIST_DOCS = /,/^\tdocs\/reference\/libfm\/version\.xml\.in$/d' Makefile.am
 sed -i -E '/^if ENABLE_GTK_DOC/,/^endif/d; /^DISTCHECK_CONFIGURE_FLAGS=--enable-gtk-doc/d' Makefile.am
+# data/Makefile.am carries a literal @INTLTOOL_DESKTOP_RULE@ line; with
+# IT_PROG_INTLTOOL stripped from configure.ac it is never substituted and
+# the generated data/Makefile dies with 'missing separator'. Drop the line
+# (the .desktop files are written from templates in the configure step).
+sed -i '/^@INTLTOOL_DESKTOP_RULE@$/d' data/Makefile.am
 autoreconf -fi
 '''
 configure = '''

@@ -2,24 +2,24 @@
 # clangd is built from clang-tools-extra in the same llvm-project release so its
 # compiler interfaces, headers and libraries match the shipped Clang.
 # Keep the LLVM tools required by libclc's SPIR-V builtin build alongside the Clang tools.
-# GCC 16 errors on SmallVector.h and X86MCTargetDesc.h: they use uint64_t/
-# uint32_t without including <cstdint> and newer libstdc++ no longer provides
-# it transitively, so the patch adds the missing include (the same fix
-# upstream carries in LLVM 19).
+# LLVM 19 carries the <cstdint> includes upstream (SmallVector.h,
+# X86MCTargetDesc.h, AMDGPUMCTargetDesc.h), so the GCC 16 patch from the
+# 18.1.8 recipe and the force-include workaround are both gone.
+# LLVM_ENABLE_TERMINFO was removed upstream in 19, so the flag is dropped.
 [package]
 name = "llvm"
-version = "18.1.8"
-rel = 11
+version = "19.1.7"
+rel = 12
 arch = ["x86_64"]
 summary = "LLVM, Clang compiler and clangd language server (X86 + AMDGPU)"
 license = ["Apache-2.0 WITH LLVM-exception"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
-workdir = "llvm-project-18.1.8.src"
+workdir = "llvm-project-19.1.7.src"
 
 [[package.sources]]
 name = "llvm"
 url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-%{version}/llvm-project-%{version}.src.tar.xz"
-sha256 = "0b58557a6d32ceee97c8d533a59b9212d87e0fc4d2833924eb6c611247db2f2a"
+sha256 = "82401fea7b79d0078043f7598b835284d6650a75b93e64b6f761ea7b63097501"
 
 [depends]
 build = ["cmake", "ninja", "python", "zlib", "zstd"]
@@ -33,11 +33,7 @@ schema = 1
 conflicts = []
 replaces = []
 
-[assets]
-include = ["patches/gcc16-cstdint.patch"]
-
 [build]
-prepare = "patch -p1 < %{assetsdir}/patches/gcc16-cstdint.patch"
 configure = """
 cmake -S llvm -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \
@@ -48,7 +44,7 @@ cmake -S llvm -B build -G Ninja \
     -DLLVM_BUILD_LLVM_DYLIB=ON -DLLVM_LINK_LLVM_DYLIB=ON \
     -DLLVM_ENABLE_RTTI=ON -DLLVM_ENABLE_ASSERTIONS=OFF \
     -DLLVM_ENABLE_ZLIB=ON -DLLVM_ENABLE_ZSTD=ON \
-    -DLLVM_ENABLE_LIBXML2=OFF -DLLVM_ENABLE_LIBEDIT=OFF -DLLVM_ENABLE_TERMINFO=OFF -DLLVM_ENABLE_FFI=OFF \
+    -DLLVM_ENABLE_LIBXML2=OFF -DLLVM_ENABLE_LIBEDIT=OFF -DLLVM_ENABLE_FFI=OFF \
     -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_DOCS=OFF \
     -DLLVM_OPTIMIZED_TABLEGEN=ON -DLLVM_PARALLEL_LINK_JOBS=1
 sed -i 's#/build/src#/usr/src#g' build/tools/llvm-config/BuildVariables.inc

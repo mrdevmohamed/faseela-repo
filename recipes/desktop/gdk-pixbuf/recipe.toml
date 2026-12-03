@@ -7,7 +7,7 @@
 [package]
 name = "gdk-pixbuf"
 version = "2.44.8"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Image loading library for GTK (PNG and JPEG built in)"
 license = ["LGPL-2.1-or-later"]
@@ -36,6 +36,8 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D png=enabled -D jpeg=enabled -D tiff=disabled -D others=disabled -D builtin_loaders=png,jpeg -D gio_sniffing=false -D introspection=enabled -D man=false -D gtk_doc=false -D installed_tests=false"
+# glycin: 2.44 requires glycin-2 at configure time unless disabled; no glycin
+# recipe exists in the tree yet, so disable it (same approach as OpenEmbedded).
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D png=enabled -D jpeg=enabled -D tiff=disabled -D others=disabled -D builtin_loaders=png,jpeg -D gio_sniffing=false -D introspection=enabled -D man=false -D gtk_doc=false -D installed_tests=false -D glycin=disabled"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

@@ -3,7 +3,7 @@
 [package]
 name = "xdg-desktop-portal"
 version = "1.22.1"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Desktop-agnostic portal frontend for D-Bus applications"
 license = ["LGPL-2.1-or-later"]
@@ -31,6 +31,7 @@ replaces = []
 # PipeWire 1.6 exposes pw_registry_add_listener() with a struct pw_registry*
 # parameter. Upstream 1.18.4 stores the result as struct pw_proxy* and passes
 # it without a cast; still true in 1.22.1, so the cast stays.
-configure = "sed -i 's/pw_registry_add_listener (remote->registry,/pw_registry_add_listener ((struct pw_registry*)remote->registry,/' src/pipewire.c && meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D systemd=disabled -D geoclue=disabled -D libportal=disabled -D docbook-docs=disabled -D pytest=disabled -D man-pages=disabled -D installed-tests=false -D sandboxed-image-validation=true"
+# Upstream removed the libportal meson option in 1.20; passing it fails configure.
+configure = "sed -i 's/pw_registry_add_listener (remote->registry,/pw_registry_add_listener ((struct pw_registry*)remote->registry,/' src/pipewire.c && meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D systemd=disabled -D geoclue=disabled -D docbook-docs=disabled -D pytest=disabled -D man-pages=disabled -D installed-tests=false -D sandboxed-image-validation=true"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

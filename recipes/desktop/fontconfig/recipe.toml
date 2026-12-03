@@ -12,6 +12,9 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 name = "fontconfig"
 url = "https://www.freedesktop.org/software/fontconfig/release/fontconfig-%{version}.tar.xz"
 sha256 = "63a0658d0e06e0fa886106452b58ef04f21f58202ea02a94c39de0d3335d7c0e"
+# freedesktop.org returns 503 intermittently (Dec 2026 outage blocked the
+# main build); the Debian pool copy is byte-identical to the pinned sha.
+mirrors = ["https://deb.debian.org/debian/pool/main/f/fontconfig/fontconfig_%{version}.orig.tar.xz"]
 strip_components = 1
 
 [depends]

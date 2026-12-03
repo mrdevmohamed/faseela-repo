@@ -2,14 +2,17 @@
 # clangd is built from clang-tools-extra in the same llvm-project release so its
 # compiler interfaces, headers and libraries match the shipped Clang.
 # Keep the LLVM tools required by libclc's SPIR-V builtin build alongside the Clang tools.
-# GCC 16 errors on SmallVector.h and X86MCTargetDesc.h: they use uint64_t/
-# uint32_t without including <cstdint> and newer libstdc++ no longer provides
-# it transitively, so the patch adds the missing include (the same fix
-# upstream carries in LLVM 19).
+# GCC 16 errors on headers that use uint64_t/uint32_t/uint8_t without
+# including <cstdint> (newer libstdc++ no longer provides it transitively):
+# SmallVector.h and X86MCTargetDesc.h are fixed by the patch (the same fix
+# upstream carries in LLVM 19), and a third file (AMDGPUMCTargetDesc.h)
+# failed the same way — the build stops at the first error, so one-file
+# patches keep losing. CMAKE_CXX_FLAGS force-includes <cstdint> in every
+# translation unit, which ends the whole class at once.
 [package]
 name = "llvm"
 version = "18.1.8"
-rel = 11
+rel = 12
 arch = ["x86_64"]
 summary = "LLVM, Clang compiler and clangd language server (X86 + AMDGPU)"
 license = ["Apache-2.0 WITH LLVM-exception"]
@@ -42,7 +45,7 @@ configure = """
 cmake -S llvm -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \
     -DCMAKE_C_FLAGS='-ffile-prefix-map=/build/src=/usr/src' \
-    -DCMAKE_CXX_FLAGS='-ffile-prefix-map=/build/src=/usr/src' \
+    -DCMAKE_CXX_FLAGS='-ffile-prefix-map=/build/src=/usr/src -include cstdint' \
     -DLLVM_ENABLE_PROJECTS='clang;clang-tools-extra' \
     -DLLVM_TARGETS_TO_BUILD='X86;AMDGPU' \
     -DLLVM_BUILD_LLVM_DYLIB=ON -DLLVM_LINK_LLVM_DYLIB=ON \

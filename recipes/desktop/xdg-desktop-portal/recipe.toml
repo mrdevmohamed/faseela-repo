@@ -1,12 +1,17 @@
 # gui recipe: xdg-desktop-portal — desktop-agnostic D-Bus portal frontend.
 # 1.18.4 is intentionally used with the current Faseela GLib 2.82 baseline.
-# rel 9: gst-plugins-base build+run dep — 1.22.1 requires gstreamer-pbutils-1.0
-# unconditionally (meson.build:135, sound validation); configure failed without it
-# (PR #280 run 47171022369, wave 6 shard w6s2).
+# rel 10: gst-plugins-base is a BUILD dep only — 1.22.1 requires
+# gstreamer-pbutils-1.0 unconditionally at configure (meson.build:135, sound
+# validation); configure failed without it (PR #280 run 47171022369, wave 6
+# shard w6s2). It stays OUT of run deps: the only runtime consumer is the
+# xdg-desktop-portal-validate-sound helper (custom notification sounds from
+# sandboxed apps; the portal rejects the sound if the helper cannot run), and
+# a run dep would pull the whole gstreamer stack into the ISO flavors, which
+# scripts/test-webkitgtk.py forbids (PR #280 run 47208110754).
 [package]
 name = "xdg-desktop-portal"
 version = "1.22.1"
-rel = 9
+rel = 10
 arch = ["x86_64"]
 summary = "Desktop-agnostic portal frontend for D-Bus applications"
 license = ["LGPL-2.1-or-later"]
@@ -20,7 +25,7 @@ strip_components = 1
 
 [depends]
 build = ["meson", "ninja", "pkgconf", "dbus", "pipewire", "fuse3", "json-glib", "gdk-pixbuf", "bubblewrap", "gst-plugins-base"]
-run = ["dbus", "pipewire", "fuse3", "json-glib", "gdk-pixbuf", "bubblewrap", "gst-plugins-base"]
+run = ["dbus", "pipewire", "fuse3", "json-glib", "gdk-pixbuf", "bubblewrap"]
 
 [capabilities]
 provides = []

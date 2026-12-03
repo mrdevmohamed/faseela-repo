@@ -2,18 +2,18 @@
 # Build only the two SPIR-V Mesa targets; the other libclc GPU runtimes are not shipped.
 [package]
 name = "libclc"
-version = "18.1.8"
-rel = 2
+version = "19.1.7"
+rel = 3
 arch = ["x86_64"]
 summary = "LLVM OpenCL C builtins for Mesa SPIR-V"
 license = ["Apache-2.0 WITH LLVM-exception"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
-workdir = "llvm-project-18.1.8.src"
+workdir = "llvm-project-19.1.7.src"
 
 [[package.sources]]
 name = "libclc"
 url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-%{version}/llvm-project-%{version}.src.tar.xz"
-sha256 = "0b58557a6d32ceee97c8d533a59b9212d87e0fc4d2833924eb6c611247db2f2a"
+sha256 = "82401fea7b79d0078043f7598b835284d6650a75b93e64b6f761ea7b63097501"
 
 [depends]
 build = ["cmake", "ninja", "llvm", "spirv-llvm-translator"]

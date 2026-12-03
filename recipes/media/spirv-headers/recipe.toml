@@ -1,7 +1,10 @@
-# SPIR-V headers pinned to the exact commit in Khronos SDK 1.3.296.0's glslang known_good.json.
+# SPIR-V headers pinned to the exact commit spirv-llvm-translator v19.1.25 requires
+# (its spirv-headers-tag.conf: 5c6004e758e0c80185ef2cee93ae5c10fa342a5b).
+# Older headers lack OpFmaKHR/OpTypeVectorIdEXT and the translator fails to
+# compile against them (PR #287 run 47059720812, wave 2).
 [package]
 name = "spirv-headers"
-version = "1.5.5"
+version = "1.202610.0"
 rel = 2
 arch = ["x86_64"]
 summary = "Khronos SPIR-V headers"
@@ -10,8 +13,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "spirv-headers"
-url = "https://github.com/KhronosGroup/SPIRV-Headers/archive/2a9b6f951c7d6b04b6c21fe1bf3f475b68b84801.tar.gz"
-sha256 = "1698e1373bd6e59a263acef821c4d955c561b991feb6db8199833ef19ffe8a37"
+url = "https://github.com/KhronosGroup/SPIRV-Headers/archive/5c6004e758e0c80185ef2cee93ae5c10fa342a5b.tar.gz"
+sha256 = "cc1bdb9d3ecee75c00eab4e60387909d27152ec5f13ac928ee984ae952b6f70c"
 strip_components = 1
 
 [depends]

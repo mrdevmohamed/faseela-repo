@@ -30,7 +30,7 @@ assert "libclc" in mesa_build, "Intel ANV's intel_clc build requires the Mesa li
 assert "spirv-llvm-translator" in mesa_build, "libclc requires the LLVM-matched llvm-spirv tool"
 
 llvm = recipe("recipes/desktop/llvm/recipe.toml")
-assert llvm["package"]["version"] == "18.1.8"
+assert llvm["package"]["version"] == "19.1.7"
 llvm_install = llvm["build"]["install"]
 assert not re.search(r"find\s+%\{pkgdir\}/usr/bin[\s\S]*?-delete", llvm_install), (
     "LLVM must not prune installed tools from /usr/bin; consumers such as libclc "
@@ -41,7 +41,7 @@ assert "rm -rf %{pkgdir}/usr/share/doc" not in llvm_install
 assert llvm["package"]["rel"] >= 8, "Bump LLVM rel when changing its installed tool set"
 
 translator = recipe("recipes/media/spirv-llvm-translator/recipe.toml")
-assert translator["package"]["version"] == "18.1.3"
+assert translator["package"]["version"] == "19.1.25"
 assert {"llvm", "spirv-headers", "spirv-tools"} <= set(translator["depends"]["build"])
 assert "llvm-spirv" in translator["build"]["compile"]
 

@@ -75,7 +75,7 @@ assert portal["package"]["version"] == "1.22.1"
 assert {"fuse3", "json-glib", "gdk-pixbuf", "pipewire", "bubblewrap"} <= set(portal["depends"]["run"])
 assert "bubblewrap" in portal["depends"]["build"], "sandboxed image validation needs bwrap at build time"
 assert "-D systemd=disabled" in portal["build"]["configure"]
-assert "-D sandboxed-image-validation=true" in portal["build"]["configure"]
+assert "-D sandboxed-image-validation=enabled" in portal["build"]["configure"]
 
 gtk_portal = recipe("desktop", "xdg-desktop-portal-gtk")
 assert gtk_portal["package"]["version"] == "1.15.3"

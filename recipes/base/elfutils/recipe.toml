@@ -3,7 +3,7 @@
 [package]
 name = "elfutils"
 version = "0.191"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "ELF object file access library (libelf, libdw) and tools"
 license = ["GPL-3.0-or-later", "LGPL-3.0-or-later", "GPL-2.0-or-later"]
@@ -27,7 +27,23 @@ schema = 1
 conflicts = []
 replaces = []
 
+# GCC 16 errors (-Werror=unterminated-string-initialization) on the
+# `baseregs[][2]` tables in backends/i386_regs.c and backends/x86_64_regs.c:
+# the 2-char register names ("ax", "cx", ...) are initialised as strings,
+# which need a NUL byte the 2-byte array cannot hold. The patch rewrites
+# them as character-pair initialisers ({'a', 'x'}, ...) — the same fix
+# upstream ships in 0.192 — so no NUL is ever implied. (A nonstring
+# attribute does not work here: GCC rejects it on `char[][2]` and on the
+# typedef. Note the recipe already passes --disable-werror, but 0.191 has
+# no such configure option — it is silently ignored — and upstream adds
+# -Werror unconditionally in config/eu.am, so the patch is required.)
+[assets]
+include = ["patches/gcc16-i386-regs-nonstring.patch"]
+
 [build]
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/patches/gcc16-i386-regs-nonstring.patch
+'''
 configure = """
 ./configure --prefix=/usr --libdir=/usr/lib \
     --disable-debuginfod --disable-libdebuginfod --disable-nls --disable-werror

@@ -3,8 +3,8 @@
 # (LFS 12.2 chapter 6 equivalent, out-of-tree build)
 [package]
 name = "glibc"
-version = "2.40"
-rel = 5
+version = "2.44"
+rel = 6
 arch = ["x86_64"]
 summary = "The GNU C Library (glibc)"
 license = ["LGPL-2.1"]
@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "glibc"
 url = "https://mirrors.kernel.org/gnu/glibc/glibc-%{version}.tar.xz"
-sha256 = "19a890175e9263d748f627993de6f4b1af9cd21e03f080e4bfb3a1fac10205a2"
+sha256 = "37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667"
 strip_components = 1
 
 [depends]

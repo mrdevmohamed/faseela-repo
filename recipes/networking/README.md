@@ -8,7 +8,7 @@ at <https://github.com/mrdevmohamed/wasla>.
 
 The recipe currently packages Wasla's own Linux AppImage release
 (`v2.0.0`) as a transitional binary bundle. The release asset filenames
-still carry the in-app version `4.0.1-2024-12-12`; the pinned checksum in
+carry the release date `2.0.0-2026-12-04`; the pinned checksum in
 the recipe is verified against that release asset. A source build is not
 feasible yet: the tree has no Qt6 recipes, and the remaining build inputs
 (yaml-cpp, zxing-cpp, the protobuf C++ runtime, unvendored Go modules)

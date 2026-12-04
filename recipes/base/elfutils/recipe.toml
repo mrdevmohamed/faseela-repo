@@ -3,7 +3,7 @@
 [package]
 name = "elfutils"
 version = "0.191"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "ELF object file access library (libelf, libdw) and tools"
 license = ["GPL-3.0-or-later", "LGPL-3.0-or-later", "GPL-2.0-or-later"]
@@ -37,12 +37,19 @@ replaces = []
 # typedef. Note the recipe already passes --disable-werror, but 0.191 has
 # no such configure option — it is silently ignored — and upstream adds
 # -Werror unconditionally in config/eu.am, so the patch is required.)
+# GCC 16 also errors (-Werror=null-dereference) in libdwfl/gzip.c:221:
+# in unzip(), the `mapped == NULL` + `*state.whole != NULL` branch sets
+# state.input_buffer but leaves `mapped` NULL, so the NOMAGIC memcmp
+# dereferences NULL. The patch adds the missing `mapped =
+# state.input_buffer;` — the same one-line fix upstream ships in 0.192
+# (the patched file is byte-identical to upstream 0.192's gzip.c).
 [assets]
-include = ["patches/gcc16-i386-regs-nonstring.patch"]
+include = ["patches/gcc16-i386-regs-nonstring.patch", "patches/gcc16-gzip-null-deref.patch"]
 
 [build]
 prepare = '''set -eu
 patch -p1 < %{assetsdir}/patches/gcc16-i386-regs-nonstring.patch
+patch -p1 < %{assetsdir}/patches/gcc16-gzip-null-deref.patch
 '''
 configure = """
 ./configure --prefix=/usr --libdir=/usr/lib \

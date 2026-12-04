@@ -1,0 +1,10 @@
+--- a/libdwfl/gzip.c
++++ b/libdwfl/gzip.c
+@@ -212,6 +212,7 @@
+       else
+ 	{
+ 	  state.input_buffer = *state.whole;
++	  mapped = state.input_buffer;
+ 	  state.input_pos = state.mapped_size = *whole_size;
+ 	}
+     }

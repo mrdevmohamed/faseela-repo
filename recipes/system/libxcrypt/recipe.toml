@@ -8,7 +8,7 @@
 [package]
 name = "libxcrypt"
 version = "4.4.38"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Extended crypt library for password hashing (libcrypt)"
 license = ["LGPL-2.1"]
@@ -32,7 +32,19 @@ schema = 1
 conflicts = []
 replaces = []
 
+# glibc >= 2.43 (ISO C23) makes strchr() const-preserving: strchr((const char *)...)
+# now returns const char *, which libxcrypt 4.4.38 assigns to char *hptr under
+# -Werror. Upstream fix (besser82/libxcrypt commit 174c24d6, "fix
+# -Werror=discarded-qualifiers"): cast the argument to (char *) instead — hptr
+# is advanced and written through later, so it must stay mutable. The
+# upstream patch's crypt-sm3-yescrypt.c hunk is omitted: 4.4.38 has no such file.
+[assets]
+include = ["patches/discarded-qualifiers.patch"]
+
 [build]
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/patches/discarded-qualifiers.patch
+'''
 configure = "./configure --prefix=/usr --enable-hashes=strong,glibc --enable-obsolete-api=glibc --disable-static --disable-failure-tokens"
 compile = "make -j%{jobs}"
 install = "make DESTDIR=%{pkgdir} install"

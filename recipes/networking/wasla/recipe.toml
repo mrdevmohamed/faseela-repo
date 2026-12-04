@@ -3,12 +3,12 @@
 # Nekoray client (fork of MatsuriDayo/nekoray, now at
 # <https://github.com/mrdevmohamed/wasla>), using upstream sing-box.
 # Keep the upstream bundle intact, including its bundled Qt runtime and notices.
-# Note: release v2.0.6 asset filenames carry the release date
-# "2.0.6-2026-12-04", so the AppImage filename cannot be built from %{version}.
+# Note: release v2.0.7 asset filenames carry the release date
+# "2.0.7-2026-12-04", so the AppImage filename cannot be built from %{version}.
 [package]
 name = "wasla"
-version = "2.0.6"
-rel = 3
+version = "2.0.7"
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Wasla desktop proxy client powered by sing-box"
@@ -17,8 +17,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "wasla"
-url = "https://github.com/mrdevmohamed/wasla/releases/download/v2.0.6/wasla-2.0.6-2026-12-04-linux-x64.AppImage"
-sha256 = "a09021435d6193cc2700abd231f5dda2b473f0257339142efd76e2db77fb86e4"
+url = "https://github.com/mrdevmohamed/wasla/releases/download/v2.0.7/wasla-2.0.7-2026-12-04-linux-x64.AppImage"
+sha256 = "929f06b7eb7164b898df625062a300813333036f185b8859f52e57af7274d03c"
 unpack = false
 
 [depends]
@@ -49,7 +49,7 @@ split = false
 [build]
 install = '''
 set -eu
-appimage="wasla-2.0.6-2026-12-04-linux-x64.AppImage"
+appimage="wasla-2.0.7-2026-12-04-linux-x64.AppImage"
 if [ ! -f "$appimage" ]; then
     echo "wasla: source AppImage not found: $appimage" >&2
     exit 1

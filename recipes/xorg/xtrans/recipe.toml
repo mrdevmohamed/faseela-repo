@@ -3,7 +3,7 @@
 [package]
 name = "xtrans"
 version = "1.5.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "X transport library (headers only, build-time)"
 license = ["MIT"]
@@ -27,7 +27,23 @@ schema = 1
 conflicts = []
 replaces = []
 
+# GCC 16 errors (-Werror=array-bounds) when xorg-server compiles os/xstrans.c,
+# which #includes this header: in TRANS(GetHostname), `strncpy (buf,
+# name.nodename, len)` looks like a read past the 65-byte `nodename`
+# subobject once GCC loses the `strlen` bound through inlining (len is
+# clamped to maxlen-1, up to 254). The patch swaps strncpy for memcpy —
+# the same one-line fix upstream ships in 1.5.1 (commit 656d27ed,
+# "TRANS(GetHostname): Fix 'strncpy' output truncated.. warning"); the
+# copy is already exactly `len` bytes and `buf[len] = '\0'` terminates it,
+# so memcpy is both correct and warning-free. xwayland shows the same
+# warning (without -Werror); patching xtrans fixes every consumer.
+[assets]
+include = ["patches/gcc16-gethostname-strncpy.patch"]
+
 [build]
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/patches/gcc16-gethostname-strncpy.patch
+'''
 configure = "./configure --prefix=/usr --disable-static"
 compile = "make -j%{jobs}"
 install = "make DESTDIR=%{pkgdir} install"

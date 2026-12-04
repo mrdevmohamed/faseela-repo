@@ -1,0 +1,30 @@
+--- a/src/screencast/screencast_common.c
++++ b/src/screencast/screencast_common.c
+@@ -23,6 +23,10 @@
+ }
+ 
+ struct gbm_device *xdpw_gbm_device_create(drmDevice *device) {
++	if (device == NULL) {
++		logprint(ERROR, "xdpw: No DRM device");
++		return NULL;
++	}
+ 	if (!(device->available_nodes & (1 << DRM_NODE_RENDER))) {
+ 		logprint(ERROR, "xdpw: DRM device has no render node");
+ 		return NULL;
+--- a/src/screencast/pipewire_screencast.c
++++ b/src/screencast/pipewire_screencast.c
+@@ -407,7 +407,13 @@
+ 	}
+ 
+ 	const struct spa_pod_prop *prop_modifier;
+-	if ((prop_modifier = spa_pod_find_prop(param, NULL, SPA_FORMAT_VIDEO_modifier)) != NULL) {
++	prop_modifier = spa_pod_find_prop(param, NULL, SPA_FORMAT_VIDEO_modifier);
++	if (prop_modifier != NULL && !cast->ctx->gbm) {
++		logprint(WARN, "pipewire: no GBM device, falling back to shm");
++		cast->avoid_dmabufs = true;
++		prop_modifier = NULL;
++	}
++	if (prop_modifier != NULL) {
+ 		cast->buffer_type = DMABUF;
+ 		data_type = 1<<SPA_DATA_DmaBuf;
+ 		uint32_t fourcc = xdpw_format_drm_fourcc_from_pw_format(cast->pwr_format.format);

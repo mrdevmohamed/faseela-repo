@@ -70,30 +70,30 @@ assert "spirv-tools" in set(mesa["depends"]["run"]), (
     "Mesa Vulkan ICDs require libSPIRV-Tools.so at runtime"
 )
 
-nekoray = recipe("recipes/networking/nekoray/recipe.toml")
-assert "mesa" in set(nekoray["depends"]["run"]), (
-    "Nekoray must pull in Mesa's libGL.so.1 provider"
+wasla = recipe("recipes/networking/wasla/recipe.toml")
+assert "mesa" in set(wasla["depends"]["run"]), (
+    "Wasla must pull in Mesa's libGL.so.1 provider"
 )
 
 double_conversion = recipe("recipes/libs/double-conversion/recipe.toml")
 assert double_conversion["package"]["version"] == "3.4.0"
 assert "-DBUILD_SHARED_LIBS=ON" in double_conversion["build"]["configure"], (
-    "double-conversion must install the shared library required by Nekoray"
+    "double-conversion must install the shared library required by Wasla"
 )
-assert "double-conversion" in set(nekoray["depends"]["run"]), (
-    "Nekoray must pull in the package providing libdouble-conversion.so.3"
+assert "double-conversion" in set(wasla["depends"]["run"]), (
+    "Wasla must pull in the package providing libdouble-conversion.so.3"
 )
-assert "libXxf86vm" in set(nekoray["depends"]["run"]), (
-    "Nekoray must pull in libXxf86vm.so.1 for its bundled Qt/X11 runtime"
+assert "libXxf86vm" in set(wasla["depends"]["run"]), (
+    "Wasla must pull in libXxf86vm.so.1 for its bundled Qt/X11 runtime"
 )
 
 qt_xcb_runtime = {
     "libSM", "xcb-util-image", "xcb-util-keysyms",
     "xcb-util-renderutil", "libxkbcommon",
 }
-missing_qt_runtime = qt_xcb_runtime - set(nekoray["depends"]["run"])
+missing_qt_runtime = qt_xcb_runtime - set(wasla["depends"]["run"])
 assert not missing_qt_runtime, (
-    f"Nekoray Qt/XCB runtime dependencies missing: {sorted(missing_qt_runtime)}"
+    f"Wasla Qt/XCB runtime dependencies missing: {sorted(missing_qt_runtime)}"
 )
 
 ice = recipe("recipes/xorg/libICE/recipe.toml")
@@ -118,11 +118,11 @@ assert "-D enable-x11=true" in xkbcommon["build"]["configure"], (
 )
 assert "libxcb" in set(xkbcommon["depends"]["build"])
 assert "libxcb" in set(xkbcommon["depends"]["run"])
-assert nekoray["package"]["rel"] >= 5, (
-    "Bump Nekoray rel when changing the extracted application runtime"
+assert wasla["package"]["rel"] >= 2, (
+    "Bump Wasla rel when changing the extracted application runtime"
 )
-assert "export QT_QPA_PLATFORM=xcb" in nekoray["build"]["install"], (
-    "Nekoray must select its bundled XCB QPA plugin under Wayland/XWayland sessions"
+assert "export QT_QPA_PLATFORM=xcb" in wasla["build"]["install"], (
+    "Wasla must select its bundled XCB QPA plugin under Wayland/XWayland sessions"
 )
 
 ply = recipe("recipes/devtools/python-ply/recipe.toml")

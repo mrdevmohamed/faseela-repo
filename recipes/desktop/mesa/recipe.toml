@@ -5,10 +5,13 @@
 # required by legacy Qt/AppImage clients, while keeping Wayland as a native platform.
 # Intel ANV compiles its internal kernels with intel_clc, which needs libclc's
 # Mesa SPIR-V builtins and the matching LLVM/SPIR-V translator.
+# rel 12 rebuilds against LLVM 19 (PR #287): the 24.3.0-11 libs link
+# libLLVM.so.18.1, which no longer exists in the root — the round-10 ISO
+# failed final-root on all five GUI flavors for exactly that.
 [package]
 name = "mesa"
 version = "24.3.0"
-rel = 11
+rel = 12
 arch = ["x86_64"]
 summary = "OpenGL/GLES/EGL/GBM + AMD/Intel Vulkan and lavapipe fallback"
 license = ["MIT"]

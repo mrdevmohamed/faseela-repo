@@ -13,7 +13,7 @@
 [package]
 name = "xdg-desktop-portal-wlr"
 version = "0.8.5"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "xdg-desktop-portal backend for screen sharing on sway (PipeWire screencast)"
 license = ["MIT"]
@@ -41,6 +41,14 @@ conflicts = []
 replaces = []
 
 [build]
+# rel 4: the rel-3 patch never reached the binary — [assets] only stages the
+# patch file; nothing applies it without a prepare step (same pattern as
+# mdadm). Retest10 proved it: published 0.8.5-3 still segfaults at address 8
+# with the identical ip offset b021, and the "No DRM device" string is absent
+# from the binary.
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/patches/gbm-null-device.patch
+'''
 configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D sd-bus-provider=basu -D systemd=disabled -D man-pages=disabled"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

@@ -3,10 +3,17 @@
 # this backend implements ScreenCast (and ScreenCapture on wlroots compositors
 # like sway) through PipeWire. sd-bus comes from basu — no systemd here; the
 # systemd user unit and man pages are not built (scdoc is not packaged).
+# rel 3: upstream bug (0.8.5, also 0.9.0 + master) — xdpw_gbm_device_create()
+# dereferences its drmDevice argument without a NULL check, and the init
+# fallback calls it with NULL when the compositor's DRM device has no render
+# node (QEMU -vga std: only /dev/dri/card0, no renderD128) — segfault at
+# address 8, twice at session start, backend dead. The patch guards the
+# callee and falls back to SHM buffers when there is no GBM device, so the
+# backend stays up; dmabuf screencast is simply unavailable there.
 [package]
 name = "xdg-desktop-portal-wlr"
 version = "0.8.5"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "xdg-desktop-portal backend for screen sharing on sway (PipeWire screencast)"
 license = ["MIT"]
@@ -21,6 +28,9 @@ strip_components = 1
 [depends]
 build = ["meson", "ninja", "pkgconf", "wayland", "wayland-protocols", "libdrm", "mesa", "pipewire", "inih", "basu"]
 run = ["xdg-desktop-portal", "wayland", "libdrm", "mesa", "pipewire", "inih", "basu"]
+
+[assets]
+include = ["patches/gbm-null-device.patch"]
 
 [capabilities]
 provides = []

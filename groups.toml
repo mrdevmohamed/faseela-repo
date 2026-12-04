@@ -73,7 +73,7 @@ name = "Network Utilities"
 description = "Network configuration, diagnostics, remote access, and VPN clients."
 mandatory = ["network-manager", "openssh"]
 default = ["curl", "wget", "bind-tools", "iperf3", "net-tools", "wireguard-tools", "tcpdump", "nftables"]
-optional = ["nekoray", "v2raya", "podman"]
+optional = ["wasla", "v2raya", "podman"]
 
 [[group]]
 schema = 1

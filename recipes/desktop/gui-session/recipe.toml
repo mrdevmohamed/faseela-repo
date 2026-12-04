@@ -29,7 +29,7 @@ install -d -m755 %{pkgdir}/etc/sway/config.d
 
 # --- Xwayland: start the X11 server immediately -----------------------------
 # Sway's default "enable" mode starts Xwayland lazily. The bundled Qt runtime
-# used by Nekoray ships the xcb plugin but no Wayland QPA plugin, so ensure
+# used by Wasla ships the xcb plugin but no Wayland QPA plugin, so ensure
 # Xwayland is ready before the user launches X11-only desktop applications.
 cat > %{pkgdir}/etc/sway/config.d/00-xwayland.conf <<'XWAYLAND'
 xwayland force

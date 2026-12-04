@@ -18,7 +18,7 @@ per-session D-Bus session bus.
 Mesa is built with both the `wayland` and `x11` platforms and DRI-based
 `glx=dri`. Wayland remains the native desktop path; enabling GLX also ships
 the standard `/usr/lib/libGL.so.1` ABI used by older Qt and AppImage clients
-(such as Nekoray), including when they run through Xwayland. The Mesa runtime
+(such as Wasla), including when they run through Xwayland. The Mesa runtime
 closure includes the X11/XCB, `libXxf86vm` and shared-memory fence libraries
 needed by that GLX implementation. This does not add a separate Xorg server.
 

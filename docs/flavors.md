@@ -22,7 +22,7 @@ The desktop images extend `iso-nogui`, so core packages, boot support,
 networking and command-line tools remain shared. Desktop-specific packages
 are selected by each desktop flavor.
 
-Optional applications such as Zed, Telegram Desktop, Nekoray, Huion Tablet,
+Optional applications such as Zed, Telegram Desktop, Wasla, Huion Tablet,
 MPV and FFmpeg are not flavors. Install them with Nawa when needed.
 
 ## Flavor fields

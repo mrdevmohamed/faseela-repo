@@ -19,7 +19,7 @@ recipes/
 ├── creative/    optional Storytold Craft desktop apps for Wayland (opt-in)
 ├── messaging/  optional messaging and Android phone integration apps: Telegram Desktop, NectarLink (opt-in)
 ├── flatpak/     opt-in Flatpak engine (flatpak, OSTree, AppStream, GnuPG stack, Polkit agent); COSMIC pulls it in
-├── networking/ optional proxy/VPN clients such as Nekoray (opt-in)
+├── networking/ optional proxy/VPN clients such as Wasla (opt-in)
 ├── security/   optional ProjectDiscovery reconnaissance and security tools (opt-in)
 ├── peripherals/ optional hardware integrations such as the Huion tablet control panel (opt-in)
 ├── extra/       general tools, editors, net utils, hw tools, misc libs

@@ -1,8 +1,8 @@
 # extra recipe: GNU time — run programs and summarize system resource usage
 [package]
 name = "time"
-version = "1.9"
-rel = 2
+version = "1.10"
+rel = 3
 arch = ["x86_64"]
 summary = "GNU time — run programs and summarize system resource usage"
 license = ["GPL-3.0-or-later"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "time"
 url = "https://mirrors.kernel.org/gnu/time/time-%{version}.tar.gz"
-sha256 = "fbacf0c81e62429df3e33bda4cee38756604f18e01d977338e23306a3e3b521e"
+sha256 = "e8c29fb4ab599d8478e41e8618f50db8aede9c90af27d0d2ef28ae50d5de09c3"
 strip_components = 1
 
 [depends]

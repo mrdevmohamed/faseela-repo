@@ -1,8 +1,8 @@
 # gui recipe: harfbuzz — OpenType text shaping engine
 [package]
 name = "harfbuzz"
-version = "10.0.1"
-rel = 3
+version = "15.2.0"
+rel = 4
 arch = ["x86_64"]
 summary = "OpenType text shaping engine"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "harfbuzz"
 url = "https://github.com/harfbuzz/harfbuzz/releases/download/%{version}/harfbuzz-%{version}.tar.xz"
-sha256 = "b2cb13bd351904cb9038f907dc0dee0ae07127061242fe3556b2795c4e9748fc"
+sha256 = "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb"
 strip_components = 1
 
 [depends]

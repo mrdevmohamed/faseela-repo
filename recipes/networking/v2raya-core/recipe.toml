@@ -2,8 +2,8 @@
 # it implements v2rayA-specific services and is not interchangeable with stock xray.
 [package]
 name = "v2raya-core"
-version = "2.5.13"
-rel = 2
+version = "2.5.16"
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "v2rayA merged Xray core (same release as the v2raya frontend)"
@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "v2raya-core"
 url = "https://github.com/v2rayA/v2rayA/releases/download/v%{version}/v2raya_core_linux_x64_%{version}"
-sha256 = "18c117fc285a4ddf1c34ca6ee6592bda3edc5b85544d4f1e6c94b6801f45bd2c"
+sha256 = "69edf21005c298254a22769237e83438b22b1ef001e5532e4a74396d0e4b9d9d"
 unpack = false
 
 [depends]

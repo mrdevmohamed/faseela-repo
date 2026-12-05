@@ -4,8 +4,8 @@
 # pulling NSS/volume_key into the base storage stack.
 [package]
 name = "libblockdev"
-version = "3.5.0"
-rel = 5
+version = "3.6.0"
+rel = 6
 arch = ["x86_64"]
 summary = "Library for low-level block-device, partition and filesystem operations"
 license = ["LGPL-2.1-or-later"]
@@ -14,7 +14,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libblockdev"
 url = "https://github.com/storaged-project/libblockdev/releases/download/%{version}/libblockdev-%{version}.tar.gz"
-sha256 = "bccd30e6b5d11504de60d9889ff6a2a25b07a4ec8f04070f2387e168301b3e3a"
+sha256 = "9c21338257746cd00c25fcf5975716d016b6d43bfde20ee21f254cbf7d0d2742"
 strip_components = 1
 
 [depends]

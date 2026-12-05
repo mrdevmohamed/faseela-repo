@@ -3,8 +3,8 @@
 # extra recipe: kbd — Linux console keymaps, fonts and utilities
 [package]
 name = "kbd"
-version = "2.7.1"
-rel = 2
+version = "2.10.0"
+rel = 3
 arch = ["x86_64"]
 summary = "kbd — Linux console keymaps, fonts and utilities"
 license = ["GPL-2.0-or-later"]
@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "kbd"
 url = "https://kernel.org/pub/linux/utils/kbd/kbd-%{version}.tar.xz"
-sha256 = "f167d899d92b56ccf12f6f49355173f93870a95f15d8aeebf5fdcd28a621aca8"
+sha256 = "6e5ca4f8d76ee9e3a8db700b667f13e12aac9933828a64e1aaad93d26be9b479"
 strip_components = 1
 
 [depends]

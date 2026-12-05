@@ -1,8 +1,8 @@
 # extra recipe: tmux — terminal multiplexer
 [package]
 name = "tmux"
-version = "3.5a"
-rel = 2
+version = "3.8"
+rel = 3
 arch = ["x86_64"]
 summary = "tmux — terminal multiplexer"
 license = ["ISC"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "tmux"
 url = "https://github.com/tmux/tmux/releases/download/%{version}/tmux-%{version}.tar.gz"
-sha256 = "16216bd0877170dfcc64157085ba9013610b12b082548c7c9542cc0103198951"
+sha256 = "e79c699c7e949dccd0a4a125e17b8d1261e311b16979dbc8eb34542f3966d82e"
 strip_components = 1
 
 [depends]

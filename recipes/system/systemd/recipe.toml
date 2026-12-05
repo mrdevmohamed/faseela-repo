@@ -18,7 +18,7 @@
 # unknown -D option aborts `meson setup`. Options absent from this release are
 # skipped and listed in the build log; options that are required are checked.
 #
-# The source archive SHA-256 is pinned to the GitHub v261.5 tag archive.
+# The source archive SHA-256 is pinned to the GitHub v262.2 tag archive.
 # It is content-identical to the old SourceForge mirror file (verified by
 # extracting both and diffing the trees: 7246 files, zero differences;
 # only the top-level directory name differs) — SourceForge timed out
@@ -26,8 +26,8 @@
 # source moved to codeload, which downloads in seconds.
 [package]
 name = "systemd"
-version = "261.5"
-rel = 7
+version = "262.2"
+rel = 8
 arch = ["x86_64"]
 summary = "systemd init system with udev, journald, logind, networkd, resolved and timesyncd"
 license = ["LGPL-2.1-or-later", "GPL-2.0-or-later"]
@@ -42,7 +42,7 @@ workdir = "."
 [[package.sources]]
 name = "systemd"
 url = "https://codeload.github.com/systemd/systemd/tar.gz/refs/tags/v%{version}"
-sha256 = "b07aeca3386108e39f3841ab7ebcb4f47fc2e11a127ad0c57db1dbd86d044643"
+sha256 = "116432ee9dce9bfef4c7da7963c6de41899ab44197f2876ee99545707a5c7c1f"
 
 [depends]
 build = ["meson", "ninja", "pkgconf", "gperf", "libcap", "util-linux", "kmod", "libseccomp", "acl", "linux-pam", "libxcrypt", "pcre2", "zstd", "xz", "lz4", "python-jinja2", "python-markupsafe"]
@@ -123,8 +123,8 @@ want = {
     # --- literal values -----------------------------------------------------
     "mode": "lit:release",
     # Downstream packages expect the private shared library ABI tag to match
-    # the upstream major version (261), not the full package version (261.5).
-    "shared-lib-tag": "lit:261",
+    # the upstream major version (262), not the full package version (262.2).
+    "shared-lib-tag": "lit:262",
     "split-bin": "lit:false",
     "rootprefix": "lit:/usr",
     "rootlibdir": "lit:/usr/lib",
@@ -212,8 +212,8 @@ install = '''set -eu
 SOURCE_ROOT="$(cat .faseela-source-root)"
 DESTDIR=%{pkgdir} meson install -C "$SOURCE_ROOT/build" --no-rebuild
 
-for f in usr/lib/systemd/systemd usr/lib/systemd/libsystemd-core-261.so \
-         usr/lib/systemd/libsystemd-shared-261.so \
+for f in usr/lib/systemd/systemd usr/lib/systemd/libsystemd-core-262.so \
+         usr/lib/systemd/libsystemd-shared-262.so \
          usr/lib/systemd/systemd-udevd usr/lib/systemd/systemd-journald \
          usr/lib/systemd/systemd-logind usr/lib/systemd/systemd-networkd \
          usr/lib/systemd/systemd-resolved usr/lib/systemd/systemd-timesyncd \

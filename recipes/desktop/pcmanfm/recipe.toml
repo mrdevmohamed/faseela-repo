@@ -4,8 +4,8 @@
 #   python3 scripts/fill-sha256.py -r pcmanfm
 [package]
 name = "pcmanfm"
-version = "1.3.2"
-rel = 2
+version = "1.4.0"
+rel = 4
 arch = ["x86_64"]
 summary = "pcmanfm — lightweight graphical file manager (GTK3)"
 license = ["GPL-2.0-or-later"]
@@ -13,12 +13,14 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "pcmanfm"
-url = "https://deb.debian.org/debian/pool/main/p/pcmanfm/pcmanfm_%{version}.orig.tar.xz"
-sha256 = "14cb7b247493c4cce65fbb5902611e3ad00a7a870fbc1e50adc50428c5140cf7"
+url = "https://deb.debian.org/debian/pool/main/p/pcmanfm/pcmanfm_%{version}.orig.tar.gz"
+sha256 = "cda4f5ad7e049dcdf3b051b9de4c779adcd55bd720e9c96c45275389aa84264e"
 strip_components = 1
 
 [depends]
-build = ["pkgconf", "gtk3", "libfm", "menu-cache"]
+# autoconf/automake/libtool: the 1.4.0 Debian .orig tarball is a VCS export
+# with no generated configure, so prepare runs autoreconf (see below).
+build = ["pkgconf", "gtk3", "libfm", "menu-cache", "autoconf", "automake", "libtool"]
 run = ["gtk3", "libfm", "menu-cache", "adwaita-icon-theme", "shared-mime-info"]
 
 [capabilities]
@@ -30,33 +32,41 @@ conflicts = []
 replaces = []
 
 [build]
+prepare = '''
+# The 1.4.0 Debian .orig tarball is a VCS export: it ships configure.ac but
+# no generated configure/Makefile.in, so regenerate them (same situation as
+# libdbusmenu's Debian repack). NLS stays off, so strip the intltool/gettext
+# macros instead of satisfying them (the tree has no glib-gettext.m4) and
+# drop po/ from the build.
+sed -i -E '/^[[:space:]]*IT_PROG_INTLTOOL\(/d; /^[[:space:]]*AM_GLIB_GNU_GETTEXT/d; /^[[:space:]]*po\/Makefile\.in/d' configure.ac
+sed -i -E 's/^SUBDIRS=src po data/SUBDIRS=src data/' Makefile.am
+autoreconf -fi
+'''
 configure = '''
 # GCC 14 treats incompatible pointer returns as errors by default. Apply the
 # upstream fix: these two functions return AtkObject*, not FmDesktopItemAccessible*.
+# Upstream fixed this in 1.4.0, so patch only if the unfixed pattern is still there.
 desktop_source=src/desktop.c
-matches=$(grep -Fc 'return g_object_ref(item);' "$desktop_source")
-[ "$matches" -eq 2 ] || {
-  echo "pcmanfm GCC 14 patch: expected 2 return sites in $desktop_source, found $matches" >&2
+# grep -c exits 1 when the pattern is absent — and upstream 1.4.0 already
+# fixed the GCC 14 return, so the count is 0. Without `|| true`, set -e
+# kills the script here with no output (run 47391969779 wave 8).
+matches=$(grep -Fc 'return g_object_ref(item);' "$desktop_source" || true)
+if [ "$matches" -eq 2 ]; then
+  sed -i 's/return g_object_ref(item);/return (AtkObject *)g_object_ref(item);/' "$desktop_source"
+elif [ "$matches" -ne 0 ]; then
+  echo "pcmanfm GCC 14 patch: expected 0 or 2 return sites in $desktop_source, found $matches" >&2
   exit 1
-}
-sed -i 's/return g_object_ref(item);/return (AtkObject *)g_object_ref(item);/' "$desktop_source"
-
-# intltool is not packaged (see pavucontrol): satisfy configure with stand-ins that
-# live only in the source tree. intltool-merge copies input to output and drops the
-# leading underscore of translatable keys (no translations: NLS is off).
-stub=$PWD/.intltool-stub
-mkdir -p $stub/XML
-printf '#!/bin/sh\necho "intltool-update (intltool) 0.51.0"\n' > $stub/intltool-update
-printf '#!/bin/sh\nexit 0\n' > $stub/intltool-extract
-cat > $stub/intltool-merge <<'IM'
-#!/bin/sh
-in= out=
-for a in "$@"; do in=$out; out=$a; done
-sed -e 's/^_\([A-Za-z]*\)=/\1=/' -e 's/_\(name\|label\|tooltip\)=/\1=/g' "$in" > "$out"
-IM
-chmod +x $stub/intltool-update $stub/intltool-extract $stub/intltool-merge
-printf 'package XML::Parser;\n$VERSION = "2.47";\n1;\n' > $stub/XML/Parser.pm
-PATH=$stub:$PATH PERL5LIB=$stub ./configure --prefix=/usr --sysconfdir=/etc --disable-nls --with-gtk=3
+fi
+./configure --prefix=/usr --sysconfdir=/etc --disable-nls --with-gtk=3
+# The intltool desktop-file rule is gone (see prepare): write the two
+# .desktop files from their .in templates now, stripping the leading
+# underscore of translatable keys (no translations: NLS is off), and make
+# them newer than the templates so make never tries to regenerate them
+# (same pattern as pavucontrol).
+for f in pcmanfm pcmanfm-desktop-pref; do
+  sed -e 's/^_\([A-Za-z]*\)=/\1=/' -e 's/_\(name\|label\|tooltip\)=/\1=/g' "data/$f.desktop.in" > "data/$f.desktop"
+  touch "data/$f.desktop"
+done
 '''
 compile = "make -j%{jobs}"
 install = "make DESTDIR=%{pkgdir} install"

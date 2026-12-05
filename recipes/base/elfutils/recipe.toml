@@ -2,8 +2,8 @@
 # sha256 is the all-zero placeholder: run `python3 scripts/fill-sha256.py elfutils`
 [package]
 name = "elfutils"
-version = "0.191"
-rel = 4
+version = "0.197"
+rel = 3
 arch = ["x86_64"]
 summary = "ELF object file access library (libelf, libdw) and tools"
 license = ["GPL-3.0-or-later", "LGPL-3.0-or-later", "GPL-2.0-or-later"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "elfutils"
 url = "https://sourceware.org/elfutils/ftp/%{version}/elfutils-%{version}.tar.bz2"
-sha256 = "df76db71366d1d708365fc7a6c60ca48398f14367eb2b8954efc8897147ad871"
+sha256 = "1fdf525f22dcf796d99a99ba3ea00a1f7b1ae5421bc62e8443a708920b99b904"
 strip_components = 1
 
 [depends]
@@ -27,30 +27,7 @@ schema = 1
 conflicts = []
 replaces = []
 
-# GCC 16 errors (-Werror=unterminated-string-initialization) on the
-# `baseregs[][2]` tables in backends/i386_regs.c and backends/x86_64_regs.c:
-# the 2-char register names ("ax", "cx", ...) are initialised as strings,
-# which need a NUL byte the 2-byte array cannot hold. The patch rewrites
-# them as character-pair initialisers ({'a', 'x'}, ...) — the same fix
-# upstream ships in 0.192 — so no NUL is ever implied. (A nonstring
-# attribute does not work here: GCC rejects it on `char[][2]` and on the
-# typedef. Note the recipe already passes --disable-werror, but 0.191 has
-# no such configure option — it is silently ignored — and upstream adds
-# -Werror unconditionally in config/eu.am, so the patch is required.)
-# GCC 16 also errors (-Werror=null-dereference) in libdwfl/gzip.c:221:
-# in unzip(), the `mapped == NULL` + `*state.whole != NULL` branch sets
-# state.input_buffer but leaves `mapped` NULL, so the NOMAGIC memcmp
-# dereferences NULL. The patch adds the missing `mapped =
-# state.input_buffer;` — the same one-line fix upstream ships in 0.192
-# (the patched file is byte-identical to upstream 0.192's gzip.c).
-[assets]
-include = ["patches/gcc16-i386-regs-nonstring.patch", "patches/gcc16-gzip-null-deref.patch"]
-
 [build]
-prepare = '''set -eu
-patch -p1 < %{assetsdir}/patches/gcc16-i386-regs-nonstring.patch
-patch -p1 < %{assetsdir}/patches/gcc16-gzip-null-deref.patch
-'''
 configure = """
 ./configure --prefix=/usr --libdir=/usr/lib \
     --disable-debuginfod --disable-libdebuginfod --disable-nls --disable-werror

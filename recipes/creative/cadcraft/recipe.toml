@@ -3,8 +3,8 @@
 # comes from GitHub's release-asset metadata; see recipes/creative/README.md.
 [package]
 name = "cadcraft"
-version = "0.16.0"
-rel = 5
+version = "0.21.0"
+rel = 6
 arch = ["x86_64"]
 summary = "Native 2D CAD drafting and technical drawing application"
 license = ["MIT", "Apache-2.0"]
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "cadcraft"
-url = "https://github.com/storytold/cadcraft/releases/download/v0.16.0/cadcraft-0.16.0-linux-x86_64.tar.gz"
-sha256 = "149820b3d0e1e729a2256e344523b9805871d39ee39c9e085f507707f73ccbd4"
+url = "https://github.com/storytold/cadcraft/releases/download/v0.21.0/cadcraft-0.21.0-linux-x86_64.tar.gz"
+sha256 = "b636a7e7e5a417f3f3425167013b848a9829b961f21372603654a5523524dff4"
 strip_components = 1
 
 [depends]

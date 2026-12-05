@@ -3,7 +3,7 @@
 # this backend implements ScreenCast (and ScreenCapture on wlroots compositors
 # like sway) through PipeWire. sd-bus comes from basu — no systemd here; the
 # systemd user unit and man pages are not built (scdoc is not packaged).
-# rel 3: upstream bug (0.8.5, also 0.9.0 + master) — xdpw_gbm_device_create()
+# rel 4: upstream bug (0.8.5, also 0.9.0 + master) — xdpw_gbm_device_create()
 # dereferences its drmDevice argument without a NULL check, and the init
 # fallback calls it with NULL when the compositor's DRM device has no render
 # node (QEMU -vga std: only /dev/dri/card0, no renderD128) — segfault at
@@ -12,7 +12,7 @@
 # backend stays up; dmabuf screencast is simply unavailable there.
 [package]
 name = "xdg-desktop-portal-wlr"
-version = "0.8.5"
+version = "0.9.0"
 rel = 4
 arch = ["x86_64"]
 summary = "xdg-desktop-portal backend for screen sharing on sway (PipeWire screencast)"
@@ -22,7 +22,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "xdg-desktop-portal-wlr"
 url = "https://github.com/emersion/xdg-desktop-portal-wlr/releases/download/v%{version}/xdg-desktop-portal-wlr-%{version}.tar.gz"
-sha256 = "5d36f3c031d9c750f83a17a9468770df12f1ddc9d9d60eea81ad4062f7d71614"
+sha256 = "45e5c2d1a80f622892a00c980aca4bc50b6966137886892529f935caf0724172"
 strip_components = 1
 
 [depends]

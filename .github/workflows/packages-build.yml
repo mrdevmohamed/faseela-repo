@@ -57,7 +57,7 @@ jobs:
   build:
     name: ${{ format('shard {0}', inputs.shard_id) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 355
+    timeout-minutes: 360 # GitHub max; w8s1 needs the headroom for webkit2gtk-4.1
     permissions:
       contents: read
       actions: read
@@ -541,7 +541,7 @@ jobs:
 
       - name: Build this shard (Bootstrap Toolchain targets in wave 0, packages otherwise)
         id: build
-        timeout-minutes: 320 # leaves ~35 min of the 355 for saving and logs
+        timeout-minutes: 345 # w8s1 hit 320 min at 8431/8919 webkit steps; leaves ~15 min of the 360 for saving and logs
         env:
           TC_CACHE_DIR: ${{ runner.temp }}/toolchain-cache
           TC_CACHE_KEY: ${{ steps.tc_key.outputs.key }}

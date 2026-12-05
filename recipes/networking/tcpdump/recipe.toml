@@ -1,8 +1,8 @@
 # extra recipe: tcpdump — dump traffic on a network
 [package]
 name = "tcpdump"
-version = "4.99.5"
-rel = 2
+version = "4.99.7"
+rel = 3
 arch = ["x86_64"]
 summary = "tcpdump — dump traffic on a network"
 license = ["BSD-3-Clause"]
@@ -11,7 +11,9 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "tcpdump"
 url = "https://www.tcpdump.org/release/tcpdump-%{version}.tar.gz"
-sha256 = "8c75856e00addeeadf70dad67c9ff3dd368536b2b8563abf6854d7c764cd3adb"
+# NOTE: the sweep pinned the sha256 of the .tar.xz (39675dfa...); the URL
+# fetches the .tar.gz, whose real sha256 is 8be364e2... (verified live).
+sha256 = "8be364e28d3b745ef1459b385cd2f4bc0e1ebad7a5d2ebdf70071d6c9b5b9a54"
 strip_components = 1
 
 [depends]

@@ -1,8 +1,8 @@
 # boot recipe: Single-binary toolbox for initramfs and rescue
 [package]
 name = "busybox"
-version = "1.37.0"
-rel = 5
+version = "1.38.0"
+rel = 6
 arch = ["x86_64"]
 summary = "Static single-binary toolbox for initramfs, rescue and recovery"
 license = ["GPL-2.0"]
@@ -10,8 +10,17 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "busybox"
-url = "https://busybox.net/downloads/busybox-1.37.0.tar.bz2"
-sha256 = "3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4"
+url = "https://busybox.net/downloads/busybox-1.38.0.tar.bz2"
+# busybox.net times out intermittently (4x in one night, 2026-12-02/03) and
+# takes the whole wave-1 shard down with it. Fall back to the Debian pool,
+# which carries the byte-identical .orig tarball (sha256 verified
+# 2026-12-03: both deb.debian.org and ftp.debian.org match the pin).
+# nawa tries mirrors in order after the primary; bytes must still match sha256.
+mirrors = [
+  "https://deb.debian.org/debian/pool/main/b/busybox/busybox_%{version}.orig.tar.bz2",
+  "https://ftp.debian.org/debian/pool/main/b/busybox/busybox_%{version}.orig.tar.bz2",
+]
+sha256 = "34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2"
 strip_components = 1
 
 [depends]

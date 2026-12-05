@@ -3,8 +3,8 @@
 # second service or install systemd units of its own.
 [package]
 name = "udisks2"
-version = "2.11.2"
-rel = 5
+version = "2.12.0"
+rel = 7
 arch = ["x86_64"]
 summary = "D-Bus storage management service for disks and removable media"
 license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
@@ -13,11 +13,12 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "udisks2"
 url = "https://github.com/storaged-project/udisks/releases/download/udisks-%{version}/udisks-%{version}.tar.bz2"
-sha256 = "18630a8aad806bea0bc626ce97e71e50ec82c742956ac1c834a4275f8f22207b"
+sha256 = "dd709167fddf07b14f8175dbb3ab0c372147f66b437cc2341a9f97d79303c71f"
 strip_components = 1
 
 [depends]
-build = ["pkgconf", "gettext", "glib", "libgudev", "polkit", "libblockdev", "systemd", "util-linux", "e2fsprogs"]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.12); the distutils-precedence.pth shim only activates if setuptools is installed in this package build root (same fix as cinnamon, PR #274).
+build = ["pkgconf", "gettext", "setuptools", "glib", "libgudev", "polkit", "libblockdev", "systemd", "util-linux", "e2fsprogs"]
 run = ["dbus-system", "polkit", "glib", "libgudev", "libblockdev", "systemd", "util-linux", "e2fsprogs"]
 
 [capabilities]

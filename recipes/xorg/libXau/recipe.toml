@@ -1,8 +1,8 @@
 # gui recipe: libXau — X11 authorization protocol library
 [package]
 name = "libXau"
-version = "1.0.11"
-rel = 2
+version = "1.0.12"
+rel = 3
 arch = ["x86_64"]
 summary = "X11 authorization protocol library"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libxau"
 url = "https://xorg.freedesktop.org/archive/individual/lib/libXau-%{version}.tar.xz"
-sha256 = "f3fa3282f5570c3f6bd620244438dbfbdd580fc80f02f549587a0f8ab329bbeb"
+sha256 = "74d0e4dfa3d39ad8939e99bda37f5967aba528211076828464d2777d477fc0fb"
 strip_components = 1
 
 [depends]

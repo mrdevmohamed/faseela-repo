@@ -17,7 +17,7 @@ def recipe(category: str, name: str) -> dict:
 flatpak = recipe("flatpak", "flatpak")
 pkg = flatpak["package"]
 assert pkg["name"] == "flatpak"
-assert pkg["version"] == "1.18.4"
+assert pkg["version"] == "1.18.6"
 assert re.fullmatch(r"[0-9a-f]{64}", pkg["sources"][0]["sha256"])
 assert pkg["sources"][0]["url"].startswith("https://github.com/flatpak/flatpak/releases/")
 assert "assets/flathub.flatpakrepo" in flatpak["assets"]["include"]

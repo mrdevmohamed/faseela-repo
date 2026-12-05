@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py` pins it.
 [package]
 name = "libXdamage"
-version = "1.1.6"
-rel = 2
+version = "1.1.7"
+rel = 3
 arch = ["x86_64"]
 summary = "X Damage extension client library"
 license = ["MIT"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libxdamage"
 url = "https://xorg.freedesktop.org/archive/individual/lib/libXdamage-%{version}.tar.xz"
-sha256 = "52733c1f5262fca35f64e7d5060c6fcd81a880ba8e1e65c9621cf0727afb5d11"
+sha256 = "127067f521d3ee467b97bcb145aeba1078e2454d448e8748eb984d5b397bde24"
 strip_components = 1
 
 [depends]

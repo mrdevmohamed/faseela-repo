@@ -4,11 +4,12 @@
 # the Wayland backend is kept at its upstream default (wayland,
 # wayland-protocols, libinput and pipewire recipes all exist).
 # rel 3: libgudev build+run dep — meson configure hard-errors without
+# rel 6: setuptools build dep — g-ir-scanner needs distutils (removed in Python 3.12).
 # gudev-1.0 (PR #241 wave 3, run 46152203249).
 [package]
 name = "muffin"
-version = "6.6.3"
-rel = 4
+version = "6.8.6"
+rel = 6
 arch = ["x86_64"]
 summary = "Cinnamon window manager and compositor (Mutter fork)"
 license = ["GPL-2.0-or-later"]
@@ -17,14 +18,14 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "muffin"
 url = "https://github.com/linuxmint/muffin/archive/refs/tags/%{version}.tar.gz"
-sha256 = "af1aa8e68699895a841415c007c7f3f48efc06f07c50d219d30f8131a981248e"
+sha256 = "ab3862cbb78925c978e1878a809c9a45dddde150a4adb3d378de359af8da6a26"
 strip_components = 1
 
 [depends]
 # libxcb covers xcb-randr, xcb-res and x11-xcb; libxkbcommon covers
 # xkbcommon-x11; mesa covers gl, egl and glesv2; systemd covers libudev;
 # at-spi2-core covers atk and atk-bridge-2.0.
-build = ["meson", "ninja", "pkgconf", "gettext", "graphene", "gtk3", "gdk-pixbuf", "pango", "cairo", "fribidi", "glib", "json-glib", "cinnamon-desktop", "gobject-introspection", "glib-gir", "libX11", "libXext", "libXcomposite", "libXcursor", "libXdamage", "libXfixes", "libXi", "libXtst", "libxkbfile", "xkeyboard-config", "libxkbcommon", "libXrender", "libXrandr", "libXinerama", "libXau", "libICE", "libSM", "at-spi2-core", "libcanberra", "dbus", "mesa", "systemd", "startup-notification", "libdrm", "wayland", "wayland-protocols", "libinput", "pipewire", "libxcb", "libgudev"]
+build = ["meson", "ninja", "pkgconf", "gettext", "graphene", "gtk3", "gdk-pixbuf", "pango", "cairo", "fribidi", "glib", "json-glib", "cinnamon-desktop", "gobject-introspection", "glib-gir", "libX11", "libXext", "libXcomposite", "libXcursor", "libXdamage", "libXfixes", "libXi", "libXtst", "libxkbfile", "xkeyboard-config", "libxkbcommon", "libXrender", "libXrandr", "libXinerama", "libXau", "libICE", "libSM", "at-spi2-core", "libcanberra", "dbus", "mesa", "systemd", "startup-notification", "libdrm", "wayland", "wayland-protocols", "libinput", "pipewire", "libxcb", "libgudev", "setuptools"]
 run = ["graphene", "gtk3", "gdk-pixbuf", "pango", "cairo", "fribidi", "glib", "glib-gir", "json-glib", "cinnamon-desktop", "libX11", "libXext", "libXcomposite", "libXcursor", "libXdamage", "libXfixes", "libXi", "libXtst", "libxkbfile", "xkeyboard-config", "libxkbcommon", "libXrender", "libXrandr", "libXinerama", "libXau", "libICE", "libSM", "at-spi2-core", "libcanberra", "dbus", "mesa", "systemd", "startup-notification", "libdrm", "wayland", "libinput", "pipewire", "libxcb", "libgudev"]
 
 [capabilities]

@@ -1,8 +1,8 @@
 # gui recipe: pixman — Low-level pixel manipulation library
 [package]
 name = "pixman"
-version = "0.43.4"
-rel = 2
+version = "0.46.4"
+rel = 3
 arch = ["x86_64"]
 summary = "Low-level pixel manipulation library"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "pixman"
 url = "https://cairographics.org/releases/pixman-%{version}.tar.gz"
-sha256 = "a0624db90180c7ddb79fc7a9151093dc37c646d8c38d3f232f767cf64b85a226"
+sha256 = "d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c"
 strip_components = 1
 
 [depends]

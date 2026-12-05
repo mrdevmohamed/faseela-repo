@@ -6,8 +6,8 @@
 # `linux-firmware-lite` on machines that do not need the rest.
 [package]
 name = "linux-firmware"
-version = "20260910"
-rel = 3
+version = "20261124"
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Meta package: all Linux kernel firmware (linux-firmware-lite + linux-firmware-extra)"

@@ -23,7 +23,7 @@ def require(condition: bool, message: str) -> None:
 systemd = recipe("system", "systemd")
 systemd_pkg = systemd["package"]
 require(systemd_pkg["name"] == "systemd", "system/systemd package name changed")
-require(systemd_pkg["version"] == "261.5", "Review the pinned systemd version and update this test")
+require(systemd_pkg["version"] == "262.2", "Review the pinned systemd version and update this test")
 require(systemd_pkg["rel"] >= 6, "Bump systemd rel when changing its authenticated package metadata")
 require(systemd_pkg["arch"] == ["x86_64"], "systemd must be restricted to the supported architecture")
 require(
@@ -68,7 +68,7 @@ require(
 # These existing recipe comments already describe real supersession behavior.
 # Make it solver-visible rather than leaving it as prose only.
 for category, name, old_package, expected_workdir in (
-    ("system", "iw", "wireless-tools", "iw-6.9"),
+    ("system", "iw", "wireless-tools", "iw-6.17"),
     ("desktop", "network-manager", "dhcpcd", "NetworkManager-1.58.1"),
 ):
     package_doc = recipe(category, name)
@@ -180,7 +180,7 @@ for marker in (
     'required = ["pam", "kmod", "seccomp", "logind", "networkd", "resolve", "timesyncd"]',
     'Path(".faseela-meson-args")',
     '"hibernate": "off", "initrd": "off",',
-    '"shared-lib-tag": "lit:261",',
+    '"shared-lib-tag": "lit:262",',
     "install_rpath : '$ORIGIN'",
     'Path(".faseela-source-root")',
     'meson setup "$SOURCE_ROOT/build" "$SOURCE_ROOT"',
@@ -236,8 +236,8 @@ except SyntaxError as error:
 systemd_install = systemd["build"]["install"]
 for path in (
     "usr/lib/systemd/systemd",
-    "usr/lib/systemd/libsystemd-core-261.so",
-    "usr/lib/systemd/libsystemd-shared-261.so",
+    "usr/lib/systemd/libsystemd-core-262.so",
+    "usr/lib/systemd/libsystemd-shared-262.so",
     "usr/lib/systemd/systemd-udevd",
     "usr/lib/systemd/systemd-journald",
     "usr/lib/systemd/systemd-logind",

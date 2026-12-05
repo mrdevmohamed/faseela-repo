@@ -1,8 +1,8 @@
 # cosmic recipe: cosmic-edit — COSMIC text editor (libcosmic + cosmic-text).
 [package]
 name = "cosmic-edit"
-version = "1.11.0"
-rel = 3
+version = "1.12.0"
+rel = 4
 arch = ["x86_64"]
 summary = "COSMIC text editor"
 license = ["GPL-3.0-only"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "cosmic-edit"
-url = "https://codeload.github.com/pop-os/cosmic-edit/tar.gz/refs/tags/epoch-1.11.0"
-sha256 = "aff1a305a4e7182ae1c360ceac43eff60ba32dc388f872f3ec04624677a6a290"
+url = "https://codeload.github.com/pop-os/cosmic-edit/tar.gz/refs/tags/epoch-1.12.0"
+sha256 = "73a2dc3b63440a1ff326632b970236dadab59eefa79522a5d332d659e1d4900d"
 strip_components = 1
 
 [depends]

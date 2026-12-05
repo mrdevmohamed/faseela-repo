@@ -1,8 +1,8 @@
 # base recipe: Portable foreign-function-interface library
 [package]
 name = "libffi"
-version = "3.5.2"
-rel = 3
+version = "3.8.2"
+rel = 4
 arch = ["x86_64"]
 summary = "Portable foreign-function-interface library"
 license = ["MIT"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "libffi"
-url = "https://github.com/libffi/libffi/releases/download/v3.5.2/libffi-3.5.2.tar.gz"
-sha256 = "f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc"
+url = "https://github.com/libffi/libffi/releases/download/v3.8.2/libffi-3.8.2.tar.gz"
+sha256 = "a699fda2b090c4b46cb79cf60c4dacfce480eb05742c0de66acf3af174a47f92"
 strip_components = 1
 
 [depends]

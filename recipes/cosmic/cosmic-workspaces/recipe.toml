@@ -2,8 +2,8 @@
 # (layer-shell overview of workspaces and windows).
 [package]
 name = "cosmic-workspaces"
-version = "1.11.0"
-rel = 3
+version = "1.12.0"
+rel = 4
 arch = ["x86_64"]
 summary = "COSMIC workspace overview"
 license = ["GPL-3.0-only"]
@@ -11,8 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "cosmic-workspaces"
-url = "https://codeload.github.com/pop-os/cosmic-workspaces-epoch/tar.gz/refs/tags/epoch-1.11.0"
-sha256 = "4dad3cd1fffe5b377c84948598c666493e5a053e6e1105a958f20a73bea92eab"
+url = "https://codeload.github.com/pop-os/cosmic-workspaces-epoch/tar.gz/refs/tags/epoch-1.12.0"
+sha256 = "853db058e4285ea85ca39d82a72a31d90fcc72de663ac1154db851b9cb2ccb19"
 strip_components = 1
 
 [depends]

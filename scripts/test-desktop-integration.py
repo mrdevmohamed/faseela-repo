@@ -71,11 +71,11 @@ assert "dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP X
 # The frontend must own org.freedesktop.portal.Desktop, and the GTK backend
 # must provide the general interfaces without depending on systemd.
 portal = recipe("desktop", "xdg-desktop-portal")
-assert portal["package"]["version"] == "1.18.4"
+assert portal["package"]["version"] == "1.22.1"
 assert {"fuse3", "json-glib", "gdk-pixbuf", "pipewire", "bubblewrap"} <= set(portal["depends"]["run"])
 assert "bubblewrap" in portal["depends"]["build"], "sandboxed image validation needs bwrap at build time"
 assert "-D systemd=disabled" in portal["build"]["configure"]
-assert "-D sandboxed-image-validation=true" in portal["build"]["configure"]
+assert "-D sandboxed-image-validation=enabled" in portal["build"]["configure"]
 
 gtk_portal = recipe("desktop", "xdg-desktop-portal-gtk")
 assert gtk_portal["package"]["version"] == "1.15.3"
@@ -309,20 +309,15 @@ require_deps("desktop", "polkit", "build", {"systemd"})
 require_deps("desktop", "polkit", "run", {"systemd"})
 assert "-Dsession_tracking=logind" in polkit["build"]["configure"]
 polkit_prepare = polkit["build"].get("prepare", "")
-assert "dependencies: [libpolkit_gobject_dep, logind_dep]" in polkit_prepare, (
-    "Polkit's polkitd executable must receive the logind include and link flags directly"
-)
-assert "src/polkitbackend/meson.build" in polkit_prepare
-polkit_prepare_syntax = subprocess.run(
-    ["bash", "-n"], input=polkit_prepare, text=True, capture_output=True, check=False
-)
-assert polkit_prepare_syntax.returncode == 0, (
-    f"polkit prepare patch has invalid shell syntax: {polkit_prepare_syntax.stderr}"
+# Polkit 128 wires logind_dep into polkitd's own dependencies upstream
+# (meson.build), so the 126-era prepare patch is gone and must stay gone.
+assert polkit_prepare == "", (
+    "Polkit's logind wiring is upstream in 128; the prepare patch must stay removed"
 )
 
 # systemd replaces elogind: it provides login1, libudev and pam_systemd.so.
 systemd = recipe("system", "systemd")
-assert systemd["package"]["version"] == "261.5"
+assert systemd["package"]["version"] == "262.2"
 require_deps("system", "systemd", "build", {"meson", "ninja", "pkgconf", "gperf", "libcap", "kmod", "linux-pam", "util-linux"})
 assert "pamlibdir" in systemd["build"]["configure"], "pam_systemd.so must land in /usr/lib/security"
 assert "usr/lib/systemd/systemd-logind" in systemd["build"]["install"]
@@ -332,7 +327,7 @@ assert jinja["package"]["version"] == "3.1.6"
 assert rs.sha256(jinja["package"]) == "2074b22a72caa65474902234b320d73463d6d4c223ee49f4b433495758356337"
 require_deps("devtools", "python-jinja2", "run", {"python", "python-markupsafe"})
 markupsafe = recipe("devtools", "python-markupsafe")
-assert markupsafe["package"]["version"] == "3.0.2"
+assert markupsafe["package"]["version"] == "3.0.4"
 require_deps("devtools", "python-markupsafe", "run", {"python"})
 xfce_polkit = recipe("xfce", "xfce-polkit")
 assert xfce_polkit["package"]["version"] == "0.3"
@@ -371,7 +366,7 @@ for required in (
 
 # Removable storage is integrated through system D-Bus -> UDisks2 -> GVfs.
 libblockdev = recipe("desktop", "libblockdev")
-assert libblockdev["package"]["version"] == "3.5.0"
+assert libblockdev["package"]["version"] == "3.6.0"
 assert re.fullmatch(r"[0-9a-f]{64}", rs.sha256(libblockdev["package"]))
 require_deps("desktop", "libblockdev", "build", {
     "glib", "systemd", "kmod", "util-linux", "e2fsprogs",
@@ -427,7 +422,7 @@ assert keyutils["package"]["version"] == "1.6.3"
 assert re.fullmatch(r"[0-9a-f]{64}", rs.sha256(keyutils["package"]))
 
 udisks2 = recipe("desktop", "udisks2")
-assert udisks2["package"]["version"] == "2.11.2"
+assert udisks2["package"]["version"] == "2.12.0"
 assert re.fullmatch(r"[0-9a-f]{64}", rs.sha256(udisks2["package"]))
 require_deps("desktop", "udisks2", "run", {"dbus-system", "polkit", "libblockdev", "libgudev"})
 udisks_configure = udisks2["build"]["configure"]
@@ -458,7 +453,7 @@ assert "runit" not in udisks2["depends"]["run"], (
 )
 
 gvfs = recipe("desktop", "gvfs")
-assert gvfs["package"]["version"] == "1.56.3"
+assert gvfs["package"]["version"] == "1.62.0"
 assert re.fullmatch(r"[0-9a-f]{64}", rs.sha256(gvfs["package"]))
 require_deps("desktop", "gvfs", "run", {"dbus", "udisks2", "libgudev", "fuse3", "gsettings-desktop-schemas"})
 gvfs_configure = gvfs["build"]["configure"]
@@ -552,7 +547,7 @@ libnma = recipe("desktop", "libnma")
 assert libnma["package"]["version"] == "1.10.6"
 require_deps("desktop", "libnma", "run", {"gtk3", "gcr", "iso-codes", "network-manager"})
 libsecret = recipe("desktop", "libsecret")
-assert libsecret["package"]["version"] == "0.20.5"
+assert libsecret["package"]["version"] == "0.21.8.2"
 require_deps("desktop", "libsecret", "run", {"glib", "libgcrypt"})
 
 notifyd = recipe("xfce", "xfce4-notifyd")
@@ -1083,7 +1078,7 @@ assert "ssh_agent_path = ''" in gcr_configure
 assert "find_program('ssh-add'" in gcr_configure
 
 p11 = recipe("system", "p11-kit")
-assert p11["package"]["version"] == "0.26.5"
+assert p11["package"]["version"] == "0.26.6"
 assert "-Dsystemd=disabled" in p11["build"]["configure"]
 assert "-Dtrust_module=disabled" in p11["build"]["configure"]
 assert "libffi" in p11["depends"]["run"]

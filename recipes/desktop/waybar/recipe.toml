@@ -20,8 +20,8 @@
 # GTK status notifier), rfkill, experimental (needed by the tray on GTK 3).
 [package]
 name = "waybar"
-version = "0.15.0"
-rel = 6
+version = "0.16.0"
+rel = 7
 arch = ["x86_64"]
 summary = "waybar — highly customizable status bar for Wayland compositors"
 license = ["MIT"]
@@ -30,7 +30,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "waybar"
 url = "https://github.com/Alexays/Waybar/archive/refs/tags/%{version}.tar.gz"
-sha256 = "21c2bbef88c40473c355003582f9331d2f9b8a01efdcce0935edfc5f6b023a3e"
+sha256 = "ce74962053002c35e80f569298baebd6887088c80454d0ce9a2c9ca5e21e97c7"
 strip_components = 1
 
 [depends]

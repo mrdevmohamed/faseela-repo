@@ -2,8 +2,8 @@
 # This is a client library; it does not provide a screen-locker or X server.
 [package]
 name = "libXScrnSaver"
-version = "1.2.4"
-rel = 2
+version = "1.2.5"
+rel = 3
 arch = ["x86_64"]
 summary = "X11 Screen Saver extension client library"
 license = ["MIT"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libxscrnsaver"
 url = "https://www.x.org/archive/individual/lib/libXScrnSaver-%{version}.tar.xz"
-sha256 = "75cd2859f38e207a090cac980d76bc71e9da99d48d09703584e00585abc920fe"
+sha256 = "5057365f847253e0e275871441e10ff7846c8322a5d88e1e187d326de1cd8d00"
 strip_components = 1
 
 [depends]

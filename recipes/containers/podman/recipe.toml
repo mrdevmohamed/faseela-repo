@@ -3,8 +3,8 @@
 # a downstream vendor copy or fetch modules during the offline build.
 [package]
 name = "podman"
-version = "6.1.4"
-rel = 2
+version = "6.2.1"
+rel = 3
 arch = ["x86_64"]
 summary = "Daemonless OCI container engine"
 license = ["Apache-2.0"]
@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "podman"
 url = "https://github.com/containers/podman/archive/refs/tags/v%{version}.tar.gz"
-sha256 = "200fd9b4b6d820cae24fc99d8e290ec945512365cf3cda8283b3905c0c284ea8"
+sha256 = "10a56f6a36c4f7ea19956d7298615a6ff1f46978fc36d31dfe31be14899d10fb"
 strip_components = 1
 
 [depends]

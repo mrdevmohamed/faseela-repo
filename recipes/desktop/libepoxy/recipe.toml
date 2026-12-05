@@ -8,8 +8,8 @@
 # epoxy_has_glx() then just reports false. Wayland sessions use EGL (libEGL.so.1 from mesa).
 [package]
 name = "libepoxy"
-version = "1.5.9"
-rel = 3
+version = "1.5.10"
+rel = 4
 arch = ["x86_64"]
 summary = "OpenGL function pointer management library (EGL + GLX dispatch)"
 license = ["MIT"]
@@ -17,8 +17,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "libepoxy"
-url = "https://github.com/anholt/libepoxy/releases/download/%{version}/libepoxy-%{version}.tar.xz"
-sha256 = "d168a19a6edfdd9977fef1308ccf516079856a4275cf876de688fb7927e365e4"
+url = "https://github.com/anholt/libepoxy/archive/refs/tags/1.5.10.tar.gz"
+sha256 = "a7ced37f4102b745ac86d6a70a9da399cc139ff168ba6b8002b4d8d43c900c15"
 strip_components = 1
 
 [depends]

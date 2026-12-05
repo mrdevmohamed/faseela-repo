@@ -13,7 +13,8 @@
 [package]
 name = "ffmpeg"
 version = "7.1.1"
-rel = 4
+# rel 5: rebuild against x265 4.2 (libx265.so.216) — the published 7.1.1-4 archive links libx265.so.215 (x265 4.1), breaking mpv.
+rel = 5
 arch = ["x86_64"]
 summary = "ffmpeg — record, convert and stream audio and video (ffmpeg, ffprobe, libav*)"
 license = ["GPL-3.0-or-later"]

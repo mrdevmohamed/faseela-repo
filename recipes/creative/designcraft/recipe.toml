@@ -3,8 +3,8 @@
 # comes from GitHub's release-asset metadata; see recipes/creative/README.md.
 [package]
 name = "designcraft"
-version = "0.17.0"
-rel = 5
+version = "0.22.0"
+rel = 6
 arch = ["x86_64"]
 summary = "Native page-layout and desktop-publishing application"
 license = ["MIT", "Apache-2.0"]
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "designcraft"
-url = "https://github.com/storytold/designcraft/releases/download/v0.17.0/designcraft-0.17.0-linux-x86_64.tar.gz"
-sha256 = "bb6f9cec404655350266e98ee10d9b5a154507ed998ad7af47b25335afad1872"
+url = "https://github.com/storytold/designcraft/releases/download/v0.22.0/designcraft-0.22.0-linux-x86_64.tar.gz"
+sha256 = "cef3956cbbd4df1087bc845200e59e5c478666a40b1829d4b96592e007fd9ba6"
 strip_components = 1
 
 [depends]

@@ -6,8 +6,8 @@
 # cron updater or package-manager integration is installed.
 [package]
 name = "google-chrome"
-version = "157.0.8103.38"
-rel = 5
+version = "158.0.8127.107"
+rel = 6
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Google Chrome Stable (official Google binary for Linux x86_64)"
@@ -90,9 +90,9 @@ cat > "%{pkgdir}/usr/libexec/google-chrome-install" <<'CHROME_INSTALLER'
 #!/bin/sh
 set -eu
 
-version="157.0.8103.38"
-sha256="a62b277dc03da2cff50cc04589deb66f6875be339c066d46adb49b49eedb629d"
-url="https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_157.0.8103.38-1_amd64.deb"
+version="158.0.8127.107"
+sha256="fad824640cf22c30d0107952e4fa725da307e249e3401ffce67106e9229d6c78"
+url="https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_158.0.8127.107-1_amd64.deb"
 
 # A same-version reinstall must not download the 140+ MiB payload again.
 if [ -x /opt/google/chrome/chrome ] &&

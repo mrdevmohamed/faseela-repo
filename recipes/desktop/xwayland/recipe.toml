@@ -31,7 +31,7 @@
 [package]
 name = "xwayland"
 version = "24.1.15"
-rel = 2
+rel = 4
 arch = ["x86_64"]
 summary = "Xwayland — X11 server as a Wayland client, for X11 applications under sway"
 license = ["MIT"]

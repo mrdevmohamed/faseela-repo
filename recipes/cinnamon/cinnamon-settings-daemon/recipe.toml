@@ -4,8 +4,8 @@
 # from systemd (libsystemd), not elogind.
 [package]
 name = "cinnamon-settings-daemon"
-version = "6.6.4"
-rel = 2
+version = "6.8.2"
+rel = 3
 arch = ["x86_64"]
 summary = "Cinnamon settings daemon"
 license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
@@ -14,7 +14,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "cinnamon-settings-daemon"
 url = "https://github.com/linuxmint/cinnamon-settings-daemon/archive/refs/tags/%{version}.tar.gz"
-sha256 = "215006afe3e59e4998fd3bb9f8ecf1b7c926a08b5398b42e482c5008483c970a"
+sha256 = "530b783c06316a45a96dfe67a689c5c56330cfb6b13397b6f327180e31761055"
 strip_components = 1
 
 [depends]

@@ -4,8 +4,8 @@
 # without network access.
 [package]
 name = "yt-dlp"
-version = "2026.10.26"
-rel = 3
+version = "2026.11.23"
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "yt-dlp — fork of youtube-dl with additional features and fixes"
@@ -15,7 +15,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "yt-dlp"
 url = "https://github.com/yt-dlp/yt-dlp/releases/download/%{version}/yt-dlp"
-sha256 = "e51e69e89489f199530f13d32a4342da3ddb2cf34842f364603a066db05afbf3"
+sha256 = "e8665ed64d6b9172773e812f891fb707a0cb1ee8d9ef4fc1acb00cabee4c5256"
 unpack = false
 
 [depends]

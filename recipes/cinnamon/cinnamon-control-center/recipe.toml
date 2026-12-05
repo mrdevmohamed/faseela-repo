@@ -6,8 +6,8 @@
 # build dependency. colord, ModemManager and libwacom are dropped by flags.
 [package]
 name = "cinnamon-control-center"
-version = "6.6.0"
-rel = 2
+version = "6.8.1"
+rel = 3
 arch = ["x86_64"]
 summary = "Cinnamon control center"
 license = ["GPL-2.0-or-later"]
@@ -16,7 +16,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "cinnamon-control-center"
 url = "https://github.com/linuxmint/cinnamon-control-center/archive/refs/tags/%{version}.tar.gz"
-sha256 = "2de5fbc5a9fcc2e1dad9c595dfb1d9047ff885d391f45d6ffe8b6711bb4e24e4"
+sha256 = "c58c03a4de6102946ba97a54140f9cf20b909f9e3ca70d515d0d41de931bb705"
 strip_components = 1
 
 [depends]

@@ -2,8 +2,8 @@
 # extra recipe: ca-certificates — Mozilla root certificate authorities bundle
 [package]
 name = "ca-certificates"
-version = "2025-02-25"
-rel = 2
+version = "2026-11-05"
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "ca-certificates — Mozilla root certificate authorities bundle"
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "ca-certificates"
-url = "https://curl.se/ca/cacert-2025-02-25.pem"
-sha256 = "50a6277ec69113f00c5fd45f09e8b97a4b3e32daa35d3a95ab30137a55386cef"
+url = "https://curl.se/ca/cacert-2026-11-05.pem"
+sha256 = "427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285"
 unpack = false
 
 [depends]
@@ -31,7 +31,7 @@ replaces = []
 [build]
 install = """
 
-install -Dm644 cacert-2025-02-25.pem %{pkgdir}/etc/ssl/certs/ca-certificates.crt
+install -Dm644 cacert-2026-11-05.pem %{pkgdir}/etc/ssl/certs/ca-certificates.crt
 ln -sf certs/ca-certificates.crt %{pkgdir}/etc/ssl/cert.pem
 
 """

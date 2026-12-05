@@ -39,8 +39,8 @@ for name in sorted(EXPECTED):
     assert pkg["arch"] == ["x86_64"], f"{name}: unexpected architecture list"
     assert pkg.get("license"), f"{name}: license metadata is required"
     if name != "cosmic-desktop":
-        assert pkg["version"] == "1.11.0", (
-            f"{name}: package version must match COSMIC Epoch 1.11.0"
+        assert pkg["version"] == "1.12.0", (
+            f"{name}: package version must match COSMIC Epoch 1.12.0"
         )
     if name == "cosmic-desktop":
         assert not pkg.get("sources"), "cosmic-desktop is a source-less integration package"
@@ -54,8 +54,8 @@ for name in sorted(EXPECTED):
         f"{name}: source SHA-256 must be pinned"
     )
     assert sources[0]["url"].startswith("https://"), f"{name}: source URL must be HTTPS"
-    assert sources[0]["url"].endswith("/refs/tags/epoch-1.11.0"), (
-        f"{name}: source must use the coordinated Epoch 1.11.0 tag"
+    assert sources[0]["url"].endswith("/refs/tags/epoch-1.12.0"), (
+        f"{name}: source must use the coordinated Epoch 1.12.0 tag"
     )
     assert "[fetch.cargo]" in (COSMIC / name / "recipe.toml").read_text(
         encoding="utf-8"
@@ -70,8 +70,8 @@ for name in ("cosmic-greeter", "greetd"):
     assert pkg["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
     assert re.fullmatch(r"[0-9a-f]{64}", pkg["sources"][0]["sha256"])
     if name == "cosmic-greeter":
-        assert pkg["version"] == "1.11.0"
-        assert pkg["sources"][0]["url"].endswith("/refs/tags/epoch-1.11.0")
+        assert pkg["version"] == "1.12.0"
+        assert pkg["sources"][0]["url"].endswith("/refs/tags/epoch-1.12.0")
     assert "[fetch.cargo]" in (ROOT / "recipes" / "greeter" / name / "recipe.toml").read_text()
 
 desktop = recipe("cosmic", "cosmic-desktop")
@@ -134,7 +134,7 @@ for category, name in (
     assert "dav1d" in item["depends"]["build"]
     assert "dav1d" in item["depends"]["run"]
 
-# Keep the source install manifests aligned with the actual Epoch 1.11.0 trees.
+# Keep the source install manifests aligned with the actual Epoch 1.12.0 trees.
 notifications = recipe("cosmic", "cosmic-notifications")
 assert "target/release/cosmic-notifications" in notifications["build"]["install"]
 assert "CosmicNotifications.desktop" not in notifications["build"]["install"]

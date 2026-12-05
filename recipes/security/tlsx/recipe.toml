@@ -1,8 +1,8 @@
 # ProjectDiscovery tlsx command-line tool; pinned upstream Linux amd64 release.
 [package]
 name = "tlsx"
-version = "1.4.0"
-rel = 2
+version = "1.5.0"
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "TLS certificate and service probing toolkit"
@@ -11,8 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "tlsx"
-url = "https://github.com/projectdiscovery/tlsx/releases/download/v1.4.0/tlsx_1.4.0_linux_amd64.zip"
-sha256 = "05628cec246e292e2f9afc6e7bc5de95aaa0fbe78fd556d5ad220b9f4702d364"
+url = "https://github.com/projectdiscovery/tlsx/releases/download/v1.5.0/tlsx_1.5.0_linux_amd64.zip"
+sha256 = "9458e2066d311f9d96973a6a103922fe2529ee98f1061eff464917f6f22809d4"
 unpack = false
 
 [depends]
@@ -29,6 +29,6 @@ replaces = []
 
 [build]
 install = """
-unzip -oq "tlsx_1.4.0_linux_amd64.zip" -d .
+unzip -oq "tlsx_1.5.0_linux_amd64.zip" -d .
 install -Dm755 tlsx %{pkgdir}/usr/bin/tlsx
 """

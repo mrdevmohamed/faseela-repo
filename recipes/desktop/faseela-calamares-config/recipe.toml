@@ -30,21 +30,23 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 source_date_epoch = 1767225600
 
 [assets]
-"calamares/settings.conf" = "calamares/settings.conf"
-"calamares/branding/faseela/branding.desc" = "calamares/branding/faseela/branding.desc"
-"calamares/branding/faseela/logo.png" = "calamares/branding/faseela/logo.png"
-"calamares/modules/welcome.conf" = "calamares/modules/welcome.conf"
-"calamares/modules/locale.conf" = "calamares/modules/locale.conf"
-"calamares/modules/keyboard.conf" = "calamares/modules/keyboard.conf"
-"calamares/modules/partition.conf" = "calamares/modules/partition.conf"
-"calamares/modules/unpackfs.conf" = "calamares/modules/unpackfs.conf"
-"calamares/modules/machineid.conf" = "calamares/modules/machineid.conf"
-"calamares/modules/fstab.conf" = "calamares/modules/fstab.conf"
-"calamares/modules/users.conf" = "calamares/modules/users.conf"
-"calamares/modules/faseela-finalize.conf" = "calamares/modules/faseela-finalize.conf"
-"calamares/modules/faseela-pkgcache.conf" = "calamares/modules/faseela-pkgcache.conf"
-"calamares/finalize.sh" = "calamares/finalize.sh"
-"desktop/faseela-install.desktop" = "desktop/faseela-install.desktop"
+include = [
+    "calamares/settings.conf",
+    "calamares/branding/faseela/branding.desc",
+    "calamares/branding/faseela/logo.png",
+    "calamares/modules/welcome.conf",
+    "calamares/modules/locale.conf",
+    "calamares/modules/keyboard.conf",
+    "calamares/modules/partition.conf",
+    "calamares/modules/unpackfs.conf",
+    "calamares/modules/machineid.conf",
+    "calamares/modules/fstab.conf",
+    "calamares/modules/users.conf",
+    "calamares/modules/faseela-finalize.conf",
+    "calamares/modules/faseela-pkgcache.conf",
+    "calamares/finalize.sh",
+    "desktop/faseela-install.desktop",
+]
 
 [depends]
 run = ["calamares", "kbd", "saq", "grub"]

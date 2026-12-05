@@ -11,7 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "kcoreaddons"
-url = "https://download.kde.org/stable/frameworks/%{version}/kcoreaddons-%{version}.tar.xz"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kcoreaddons-%{version}.tar.xz"
 sha256 = "f7373a77afae97099de4359fba13987b46618ccb952f94ddc11c9d31277fe651"
 strip_components = 1
 

@@ -5,7 +5,7 @@
 [package]
 name = "pcmanfm"
 version = "1.4.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "pcmanfm — lightweight graphical file manager (GTK3)"
 license = ["GPL-2.0-or-later"]
@@ -47,7 +47,10 @@ configure = '''
 # upstream fix: these two functions return AtkObject*, not FmDesktopItemAccessible*.
 # Upstream fixed this in 1.4.0, so patch only if the unfixed pattern is still there.
 desktop_source=src/desktop.c
-matches=$(grep -Fc 'return g_object_ref(item);' "$desktop_source")
+# grep -c exits 1 when the pattern is absent — and upstream 1.4.0 already
+# fixed the GCC 14 return, so the count is 0. Without `|| true`, set -e
+# kills the script here with no output (run 47391969779 wave 8).
+matches=$(grep -Fc 'return g_object_ref(item);' "$desktop_source" || true)
 if [ "$matches" -eq 2 ]; then
   sed -i 's/return g_object_ref(item);/return (AtkObject *)g_object_ref(item);/' "$desktop_source"
 elif [ "$matches" -ne 0 ]; then

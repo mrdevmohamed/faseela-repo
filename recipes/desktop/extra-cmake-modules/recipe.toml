@@ -11,7 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "extra-cmake-modules"
-url = "https://download.kde.org/stable/frameworks/%{version}/extra-cmake-modules-%{version}.tar.xz"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/extra-cmake-modules-%{version}.tar.xz"
 sha256 = "305f4e2b82eb073be6ac3e50ace85578b3c0c409be262ccc51d445449e3d9312"
 strip_components = 1
 

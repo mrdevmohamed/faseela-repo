@@ -35,7 +35,7 @@ strip_components = 1
 # Build tools: cmake (4.5.1), ninja, pkgconf; perl (syncqt) and python
 # (configure helpers, SBOM). The toolchain (gcc/glibc) is implicit in the
 # build root, as in the other recipes.
-# System libraries are requested explicitly (-<lib> system) so a missing one
+# System libraries are requested explicitly (-system-<lib>) so a missing one
 # fails loudly instead of silently falling back to Qt's bundled copy.
 # X11/XCB stack: the xcb QPA plugin links libxcb, xcb-util-* and
 # libxkbcommon (+ xkbcommon-x11). No Wayland deps here: the Wayland QPA
@@ -68,13 +68,17 @@ replaces = []
 [build]
 # Configure via Qt's configure wrapper (it drives CMake and evaluates the
 # feature set). Out-of-source build dir, install prefix /usr, release.
-# -<lib> system pins the system copies of the bundled-able libraries; the other
+# -system-<lib> pins the system copies of the bundled-able libraries; the other
 # SQL drivers stay off (no mysql/psql/odbc client libs in the tree, and the
 # configure defaults leave them disabled). -nomake tests/examples skips
 # Qt's own test programs and examples only, NOT the QtTest library.
-# Qt 6.12 removed the bundled PCRE2 and the -system-pcre2 option (unknown
-# option error in CI); -pcre system is the Qt 6 form. The other -<lib> system
-# forms are the canonical Qt 6 spellings (verified against 6.12.1 config_help.txt).
-configure = "mkdir -p build && cd build && ../configure -prefix /usr -sysconfdir /etc/xdg -release -shared -opensource -confirm-license -cmake-generator Ninja -nomake tests -nomake examples -zlib system -pcre system -freetype system -harfbuzz system -libpng system -libjpeg system -sqlite system -doubleconversion system -openssl-linked -dbus-linked -glib -icu -fontconfig -cups -sql-sqlite -DCMAKE_INSTALL_LIBDIR=lib"
+# Qt 6.12 configure enum options take NO space-separated value:
+# qt_commandline_enum defaults a missing value to 'yes', so '-zlib system'
+# failed in CI with "Invalid value 'yes' ... 'zlib'". Use -system-<lib>
+# (the parser splits it into option <lib> + value system; verified against
+# 6.12.1 qt_cmdline.cmake for zlib/pcre/doubleconversion/freetype/harfbuzz/
+# libpng/libjpeg/sqlite). PCRE2's option is named 'pcre', not 'pcre2', so
+# -system-pcre2 is unknown; -system-pcre is the form.
+configure = "mkdir -p build && cd build && ../configure -prefix /usr -sysconfdir /etc/xdg -release -shared -opensource -confirm-license -cmake-generator Ninja -nomake tests -nomake examples -system-zlib -system-pcre -system-freetype -system-harfbuzz -system-libpng -system-libjpeg -system-sqlite -system-doubleconversion -openssl-linked -dbus-linked -glib -icu -fontconfig -cups -sql-sqlite -DCMAKE_INSTALL_LIBDIR=lib"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

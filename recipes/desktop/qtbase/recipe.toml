@@ -72,6 +72,6 @@ replaces = []
 # SQL drivers stay off (no mysql/psql/odbc client libs in the tree, and the
 # configure defaults leave them disabled). -nomake tests/examples skips
 # Qt's own test programs and examples only, NOT the QtTest library.
-configure = "mkdir -p build && cd build && ../configure -prefix /usr -sysconfdir /etc/xdg -release -shared -opensource -confirm-license -cmake-generator Ninja -nomake tests -nomake examples -system-zlib -system-pcre2 -system-freetype -system-harfbuzz -system-libpng -system-libjpeg -system-sqlite -system-doubleconversion -openssl-linked -dbus-linked -glib -icu -fontconfig -cups -sql-sqlite"
+configure = "mkdir -p build && cd build && ../configure -prefix /usr -sysconfdir /etc/xdg -release -shared -opensource -confirm-license -cmake-generator Ninja -nomake tests -nomake examples -system-zlib -system-pcre2 -system-freetype -system-harfbuzz -system-libpng -system-libjpeg -system-sqlite -system-doubleconversion -openssl-linked -dbus-linked -glib -icu -fontconfig -cups -sql-sqlite -DCMAKE_INSTALL_LIBDIR=lib"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

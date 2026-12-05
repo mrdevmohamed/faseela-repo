@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: no
+# SPDX-License-Identifier: CC0-1.0
+#
+# Faseela branding for Calamares. Colors from the approved brand kit:
+# lapis #0F196C, gold #EBC156, cream #F4EBD3. The logo is the Faseela palm
+# mark (faseela-branding package); no slideshow in v1 (QML is off).
+---
+componentName:  faseela
+
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:   true
+
+windowExpanding:    normal
+windowSize: 800px,520px
+windowPlacement: center
+
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "Faseela"
+    shortProductName:    "Faseela"
+    version:             ""
+    shortVersion:        ""
+    versionedName:       "Faseela"
+    shortVersionedName:  "Faseela"
+    bootloaderEntryName: "Faseela"
+    productUrl:          "https://github.com/mrdevmohamed/faseela"
+    supportUrl:          ""
+    knownIssuesUrl:      ""
+    releaseNotesUrl:     ""
+    donateUrl:           ""
+
+images:
+    productIcon:         "logo.png"
+    productLogo:         "logo.png"
+    productWelcome:      "logo.png"
+
+style:
+   SidebarBackground:        "#0F196C"
+   SidebarText:              "#F4EBD3"
+   SidebarTextCurrent:       "#0F196C"
+   SidebarBackgroundCurrent: "#EBC156"

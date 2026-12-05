@@ -1,0 +1,41 @@
+# draft recipe: kcoreaddons (KF6) — core addons library for KPMCore and
+# Calamares. Target category in faseela-repo: desktop/
+[package]
+name = "kcoreaddons"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 Core Addons library"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kcoreaddons"
+url = "https://download.kde.org/stable/frameworks/%{version}/kcoreaddons-%{version}.tar.xz"
+sha256 = "f7373a77afae97099de4359fba13987b46618ccb952f94ddc11c9d31277fe651"
+strip_components = 1
+
+[depends]
+# qtbase: pending from the parallel Qt6 agent; KF6 6.32 needs Qt >= 6.10.0.
+# util-linux: LibMount is REQUIRED on Linux. gettext: msgfmt for the .po
+# translations (ECMPoQmTools). pkgconf: ECM FindLibMount uses pkg-config.
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "util-linux", "gettext", "pkgconf"]
+run = ["qtbase", "util-linux"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# KCOREADDONS_USE_QML=OFF: Calamares builds with QML OFF, nothing in this
+# stack needs the KCoreAddons QML plugin (avoids Qt6 Qml/Network).
+# BUILD_PYTHON_BINDINGS=OFF: no PySide6/Shiboken6 in the tree, and Calamares
+# builds with Python OFF. USE_DBUS stays ON (default on Linux): KPMCore
+# needs Qt6DBus anyway.
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKCOREADDONS_USE_QML=OFF -DBUILD_PYTHON_BINDINGS=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

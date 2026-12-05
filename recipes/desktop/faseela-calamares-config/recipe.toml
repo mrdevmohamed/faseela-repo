@@ -1,0 +1,85 @@
+# desktop recipe: Faseela's Calamares configuration and branding.
+# Pure-assets package, modeled on faseela-branding: it ships the module
+# sequence (settings.conf), the Faseela branding (lapis #0F196C, gold
+# #EBC156, palm logo), the module configs, the finalize script that runs
+# in the target chroot (saq initramfs + GRUB + live-user cleanup) and the
+# "Install Faseela" desktop entry.
+# The installer approach is: copy the live system onto disk (unpackfs,
+# rsync from /), then personalize — regular user + root password (users
+# module), live user removed (removeuser module), GRUB installed by the
+# finalize script. No preset username/password anywhere.
+# The desktop entry runs `pkexec calamares` (no autostart: a pop-up on
+# every live boot would annoy; the icon sits on the desktop and in the
+# app menu on XFCE/MATE/Cinnamon, and in the app launcher on Sway).
+# Run deps, all justified: calamares (the installer itself), kbd (the
+# keyboard module converts XKB keymaps with kbd's /usr/share/kbd/keymaps),
+# saq + grub (the finalize script regenerates the initramfs and installs
+# GRUB; both are also in the live image already — saq via linux's run deps,
+# grub via the @boot category — this just records the requirement).
+# The live session's initramfs tools also need dosfstools/e2fsprogs for
+# formatting the target; those come with the partition module's closure
+# (parted + kpmcore) and are not repeated here.
+[package]
+name = "faseela-calamares-config"
+version = "0.1"
+rel = 2
+arch = ["any"]
+summary = "Faseela Calamares configuration, branding and finalize script"
+license = ["CC0-1.0"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+source_date_epoch = 1767225600
+
+[assets]
+"calamares/settings.conf" = "calamares/settings.conf"
+"calamares/branding/faseela/branding.desc" = "calamares/branding/faseela/branding.desc"
+"calamares/branding/faseela/logo.png" = "calamares/branding/faseela/logo.png"
+"calamares/modules/welcome.conf" = "calamares/modules/welcome.conf"
+"calamares/modules/locale.conf" = "calamares/modules/locale.conf"
+"calamares/modules/keyboard.conf" = "calamares/modules/keyboard.conf"
+"calamares/modules/partition.conf" = "calamares/modules/partition.conf"
+"calamares/modules/unpackfs.conf" = "calamares/modules/unpackfs.conf"
+"calamares/modules/machineid.conf" = "calamares/modules/machineid.conf"
+"calamares/modules/fstab.conf" = "calamares/modules/fstab.conf"
+"calamares/modules/users.conf" = "calamares/modules/users.conf"
+"calamares/modules/faseela-finalize.conf" = "calamares/modules/faseela-finalize.conf"
+"calamares/modules/faseela-pkgcache.conf" = "calamares/modules/faseela-pkgcache.conf"
+"calamares/finalize.sh" = "calamares/finalize.sh"
+"desktop/faseela-install.desktop" = "desktop/faseela-install.desktop"
+
+[depends]
+run = ["calamares", "kbd", "saq", "grub"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# Calamares reads settings.conf from /etc/calamares (default) and the
+# branding + module configs from /usr/share/calamares. The finalize script
+# goes to /usr/libexec/faseela (its path is set in faseela-finalize.conf).
+# The desktop entry lands in /usr/share/applications (all desktops) and in
+# /etc/skel/Desktop (XFCE/MATE/Cinnamon show it on the live desktop; Sway
+# reaches it through the app launcher) with the executable bit so the
+# desktop treats it as a trusted launcher.
+install = """
+install -Dm0644 %{assetsdir}/calamares/settings.conf %{pkgdir}/etc/calamares/settings.conf
+install -Dm0644 %{assetsdir}/calamares/branding/faseela/branding.desc %{pkgdir}/usr/share/calamares/branding/faseela/branding.desc
+install -Dm0644 %{assetsdir}/calamares/branding/faseela/logo.png %{pkgdir}/usr/share/calamares/branding/faseela/logo.png
+install -Dm0644 %{assetsdir}/calamares/modules/welcome.conf %{pkgdir}/etc/calamares/modules/welcome.conf
+install -Dm0644 %{assetsdir}/calamares/modules/locale.conf %{pkgdir}/etc/calamares/modules/locale.conf
+install -Dm0644 %{assetsdir}/calamares/modules/keyboard.conf %{pkgdir}/etc/calamares/modules/keyboard.conf
+install -Dm0644 %{assetsdir}/calamares/modules/partition.conf %{pkgdir}/etc/calamares/modules/partition.conf
+install -Dm0644 %{assetsdir}/calamares/modules/unpackfs.conf %{pkgdir}/etc/calamares/modules/unpackfs.conf
+install -Dm0644 %{assetsdir}/calamares/modules/machineid.conf %{pkgdir}/etc/calamares/modules/machineid.conf
+install -Dm0644 %{assetsdir}/calamares/modules/fstab.conf %{pkgdir}/etc/calamares/modules/fstab.conf
+install -Dm0644 %{assetsdir}/calamares/modules/users.conf %{pkgdir}/etc/calamares/modules/users.conf
+install -Dm0644 %{assetsdir}/calamares/modules/faseela-finalize.conf %{pkgdir}/etc/calamares/modules/faseela-finalize.conf
+install -Dm0644 %{assetsdir}/calamares/modules/faseela-pkgcache.conf %{pkgdir}/etc/calamares/modules/faseela-pkgcache.conf
+install -Dm0755 %{assetsdir}/calamares/finalize.sh %{pkgdir}/usr/libexec/faseela/calamares-finalize
+install -Dm0755 %{assetsdir}/desktop/faseela-install.desktop %{pkgdir}/usr/share/applications/faseela-install.desktop
+install -Dm0755 %{assetsdir}/desktop/faseela-install.desktop %{pkgdir}/etc/skel/Desktop/faseela-install.desktop
+"""

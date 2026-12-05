@@ -1,0 +1,39 @@
+# qt recipe: Qt SVG module (QtSvg, QtSvgWidgets).
+# Needed by Calamares 3.3.14 (Qt6 Svg module). Built against the qtbase
+# recipe in this same directory (version must match qtbase exactly).
+# No configure script in this tarball: plain CMake against the installed
+# Qt 6 (found via /usr/lib/cmake). zlib is the only third-party dep
+# (WrapZLIB); the rest comes from qtbase (Core/Gui/Widgets).
+[package]
+name = "qtsvg"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 SVG module: QtSvg and QtSvgWidgets libraries"
+license = ["LGPL-3.0-only", "GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtsvg"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtsvg-everywhere-src-%{version}.tar.xz"
+sha256 = "6a7157a9a0556a129ae6582c7fbe57a0d6c0b83083cfcbd38d5d4a93b30c46e1"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "zlib"]
+run = ["qtbase", "zlib", "gcc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

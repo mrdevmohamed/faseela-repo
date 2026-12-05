@@ -6,7 +6,7 @@
 [package]
 name = "cosmic-store"
 version = "1.12.0"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 summary = "COSMIC application store frontend"
 license = ["GPL-3.0-only"]

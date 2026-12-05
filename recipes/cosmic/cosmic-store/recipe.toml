@@ -42,7 +42,7 @@ grep -Fq 'FuturesUnordered::<tokio::sync::oneshot::Receiver<Option<(BackendName,
 # cosmic-launch/dbus: src/main.rs calls cosmic_launch::gpu::enumerate under
 # #[cfg(all(feature = "dbus", feature = "desktop"))], but the optional
 # cosmic-launch dep defaults to tokio only — its dbus feature is what gates
-# gpu::enumerate (upstream gets it via desktop-systemd, which Faseela does
+# gpu::enumerate (upstream gets it via its systemd desktop feature, which
 # not enable). Without it the build fails with E0425.
 cargo build --release --offline --locked --no-default-features --features dbus-config,desktop,flatpak,logind,notify,single-instance,wgpu,wayland,xdg-portal,cosmic-launch/dbus --bin cosmic-store
 """

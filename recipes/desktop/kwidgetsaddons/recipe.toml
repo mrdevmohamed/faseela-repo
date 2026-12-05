@@ -11,8 +11,9 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "kwidgetsaddons"
-url = "https://download.kde.org/stable/frameworks/%{version}/kwidgetsaddons-%{version}.tar.xz"
-sha256 = "42ecb681213a88f95c162b8d3e01a676821b1645dbc25d0ae23014b948a86563"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kwidgetsaddons-%{version}.tar.xz"
+sha256 = "53b2f5a65df51be4c15ed14c936aad480ab3e3425a4ea6ed95897ee48e173de9"
 strip_components = 1
 
 [depends]

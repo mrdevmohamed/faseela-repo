@@ -12,7 +12,7 @@
 # 'sassc')) — without it configure fails (run 46175150497 wave 4).
 [package]
 name = "cinnamon"
-version = "6.8.4"
+version = "6.6.9"
 rel = 8
 arch = ["x86_64"]
 summary = "Cinnamon desktop environment (shell and settings)"
@@ -22,7 +22,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "cinnamon"
 url = "https://github.com/linuxmint/cinnamon/archive/refs/tags/%{version}.tar.gz"
-sha256 = "d9cf68046c5d115f38d18b734dbd2dfad53c67a861942282e17cdd4688b5cf8d"
+sha256 = "62fe4a47f727fda66b4f38a83d21b23a7ccb9f2af169a5f8e7c0b4258131d6bf"
 strip_components = 1
 
 [depends]

@@ -6,8 +6,8 @@
 # `python3 scripts/fill-sha256.py -r ripgrep`.
 [package]
 name = "ripgrep"
-version = "15.2.0"
-rel = 2
+version = "16.0.0"
+rel = 3
 arch = ["x86_64"]
 summary = "ripgrep (rg) — fast recursive regex search tool, like grep with sane defaults"
 license = ["MIT", "Unlicense"]
@@ -16,7 +16,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "ripgrep"
 url = "https://github.com/BurntSushi/ripgrep/releases/download/%{version}/ripgrep-%{version}-x86_64-unknown-linux-musl.tar.gz"
-sha256 = "33e15bcf1624b25cdd2a55813a47a2f95dbe126268203e76aa6a585d1e7b149c"
+sha256 = "54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0"
 strip_components = 1
 
 [depends]

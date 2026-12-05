@@ -1,7 +1,7 @@
 # gui recipe: foot — Fast, lightweight Wayland terminal emulator
 [package]
 name = "foot"
-version = "1.19.0"
+version = "1.28.0"
 rel = 4
 arch = ["x86_64"]
 summary = "Fast, lightweight Wayland terminal emulator"
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "foot"
 url = "https://codeberg.org/dnkl/foot/archive/%{version}.tar.gz"
-sha256 = "aa537908dff8a573adb68137974f8b317eed3b779d3e6954da84e0baff7b13a0"
+sha256 = "4296be402b5684d049534598e69db92b918f92beac9dab76b585207045f0b037"
 strip_components = 1
 
 [depends]
@@ -26,17 +26,7 @@ schema = 1
 conflicts = []
 replaces = []
 
-# wayland-protocols 1.50 added CONSTRAINED_* toplevel states (xdg-shell v7)
-# and foot 1.19.0's switch over them has no default, so GCC 16 fails the
-# build with -Werror=switch. The patch lists the four new states as no-ops
-# (foot ignores them), guarded so older protocol versions still build.
-[assets]
-include = ["patches/wayland-protocols-1.50-constrained-states.patch"]
-
 [build]
-prepare = '''set -eu
-patch -p1 < %{assetsdir}/patches/wayland-protocols-1.50-constrained-states.patch
-'''
 configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D docs=disabled -D grapheme-clustering=disabled -D utmp-backend=none -D terminfo=enabled -D b_lto=false"
 compile = "ninja -C build"
 # ncurses already ships the `foot` and `foot-direct` terminfo entries

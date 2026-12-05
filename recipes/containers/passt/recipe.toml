@@ -1,8 +1,8 @@
 # system recipe: passt provides the pasta rootless networking helper.
 [package]
 name = "passt"
-version = "2026_07_16.090d739"
-rel = 2
+version = "2026_10_02.cba3570"
+rel = 3
 arch = ["x86_64"]
 summary = "User-mode networking for namespaces and virtual machines"
 license = ["BSD-3-Clause", "GPL-2.0-or-later"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "passt"
 url = "https://passt.top/passt/snapshot/passt-%{version}.tar.gz"
-sha256 = "503e1f91cb52a8c0d04e6671a66063475b8a2d5d0b7fd428aad48ad6ef0443ee"
+sha256 = "7b81892b1070521ed217de672cdce43d7a37436e6f850cd04f2b63919ac484b6"
 strip_components = 1
 
 [depends]

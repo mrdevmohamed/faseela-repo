@@ -7,8 +7,8 @@
 # GPL-2.0-or-later: ffmpeg built with it is GPL (it already is, through x264).
 [package]
 name = "x265"
-version = "4.1"
-rel = 3
+version = "4.2"
+rel = 4
 arch = ["x86_64"]
 summary = "x265 — H.265/HEVC video encoder library (libx265, 8/10/12-bit)"
 license = ["GPL-2.0-or-later"]
@@ -17,7 +17,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "x265"
 url = "https://bitbucket.org/multicoreware/x265_git/downloads/x265_%{version}.tar.gz"
-sha256 = "a31699c6a89806b74b0151e5e6a7df65de4b49050482fe5ebf8a4379d7af8f29"
+sha256 = "40b1ea0453e0309f0eba934e0ddf533f8f6295966679e8894e8f1c1c8d5e1210"
 strip_components = 1
 
 [depends]
@@ -34,8 +34,8 @@ replaces = []
 
 [build]
 configure = '''
-grep -q 'cmake_policy(SET CMP0025 OLD)' source/CMakeLists.txt
-grep -q 'cmake_policy(SET CMP0054 OLD)' source/CMakeLists.txt
+# 4.2 dropped the CMP0025/CMP0054 OLD policy lines upstream (4.1 had them);
+# the sed below is a no-op on 4.2 - kept in case a later version reintroduces them;
 sed -i \
   -e 's/cmake_policy(SET CMP0025 OLD)/cmake_policy(SET CMP0025 NEW)/' \
   -e 's/cmake_policy(SET CMP0054 OLD)/cmake_policy(SET CMP0054 NEW)/' \

@@ -3,8 +3,8 @@
 # comes from GitHub's release-asset metadata; see recipes/creative/README.md.
 [package]
 name = "gridcraft"
-version = "0.15.0"
-rel = 5
+version = "0.20.0"
+rel = 6
 arch = ["x86_64"]
 summary = "Native spreadsheet application with XLSX and CSV support"
 license = ["MIT", "Apache-2.0"]
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "gridcraft"
-url = "https://github.com/storytold/gridcraft/releases/download/v0.15.0/gridcraft-0.15.0-linux-x86_64.tar.gz"
-sha256 = "6810f8ce7394b5a7cdfaf39838257b6384dceb9f8325024d475db895ee59daaa"
+url = "https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-0.20.0-linux-x86_64.tar.gz"
+sha256 = "c990bb81168d50382ac5194b09cb93db4cd37a21ccd517c190f5557f57233165"
 strip_components = 1
 
 [depends]

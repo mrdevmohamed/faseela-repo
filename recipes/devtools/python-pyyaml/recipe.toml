@@ -1,8 +1,8 @@
 # gui recipe: python-pyyaml — YAML parser for python (pure python, no libyaml)
 [package]
 name = "python-pyyaml"
-version = "6.0.2"
-rel = 2
+version = "6.0.4"
+rel = 3
 arch = ["x86_64"]
 summary = "YAML parser for python (pure python, no libyaml)"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "python-pyyaml"
 url = "https://github.com/yaml/pyyaml/archive/refs/tags/%{version}.tar.gz"
-sha256 = "9377c381ac3fccad8df73d96b5139ef8b1a2c57a0d913e95ab0a2275d66b5caa"
+sha256 = "7e0ed50e671963a9ab3e6134c9b1e808fe50a1ce995e8436c37014e3c970ac92"
 strip_components = 1
 
 [depends]

@@ -1,8 +1,8 @@
 # gui recipe: python-packaging — Core utilities for python packages (pure python)
 [package]
 name = "python-packaging"
-version = "24.2"
-rel = 2
+version = "26.4"
+rel = 3
 arch = ["x86_64"]
 summary = "Core utilities for python packages (pure python)"
 license = ["Apache-2.0", "BSD-2-Clause"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "python-packaging"
 url = "https://github.com/pypa/packaging/archive/refs/tags/%{version}.tar.gz"
-sha256 = "c448ea78de5134f5002a2aa2bb62a0fb4714bb4ab2d2b00bce8ed6ca22502d5a"
+sha256 = "3b2c03aa67b871127125250e0bebdfb25488cffca0bc1f3477646ff9ecf868af"
 strip_components = 1
 
 [depends]

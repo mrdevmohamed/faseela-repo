@@ -1,8 +1,8 @@
 # extra recipe: GNU screen — full-screen window manager multiplexing a terminal
 [package]
 name = "screen"
-version = "5.0.0"
-rel = 2
+version = "5.0.3"
+rel = 3
 arch = ["x86_64"]
 summary = "GNU screen — full-screen window manager multiplexing a terminal"
 license = ["GPL-3.0-or-later"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "screen"
 url = "https://mirrors.kernel.org/gnu/screen/screen-%{version}.tar.gz"
-sha256 = "f04a39d00a0e5c7c86a55338808903082ad5df4d73df1a2fd3425976aed94971"
+sha256 = "941c98ffecdca4bff4bbd1cd6f08fbd18967353affc46521040a999dafbd39a2"
 strip_components = 1
 
 [depends]

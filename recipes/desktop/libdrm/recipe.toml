@@ -1,8 +1,8 @@
 # gui recipe: libdrm — Userspace interface to the kernel DRM subsystem
 [package]
 name = "libdrm"
-version = "2.4.124"
-rel = 3
+version = "2.4.134"
+rel = 4
 arch = ["x86_64"]
 summary = "Userspace interface to the kernel DRM subsystem"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libdrm"
 url = "https://dri.freedesktop.org/libdrm/libdrm-%{version}.tar.xz"
-sha256 = "ac36293f61ca4aafaf4b16a2a7afff312aa4f5c37c9fbd797de9e3c0863ca379"
+sha256 = "ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95"
 strip_components = 1
 
 [depends]

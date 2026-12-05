@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r dav1d` pins it.
 [package]
 name = "dav1d"
-version = "1.5.0"
-rel = 2
+version = "1.5.5"
+rel = 3
 arch = ["x86_64"]
 summary = "dav1d — fast AV1 video decoder (libdav1d)"
 license = ["BSD-2-Clause"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "dav1d"
 url = "https://downloads.videolan.org/pub/videolan/dav1d/%{version}/dav1d-%{version}.tar.xz"
-sha256 = "14bd6f5157808ed9aedcafbe50df689d304fd4810ac20be6eec1ab037436afd6"
+sha256 = "ca96b1d0ba3f01f55de7231d775892b64994ba061aaeeaaa4f662a390b3abf9e"
 strip_components = 1
 
 [depends]

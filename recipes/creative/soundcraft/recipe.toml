@@ -3,8 +3,8 @@
 # comes from GitHub's release-asset metadata; see recipes/creative/README.md.
 [package]
 name = "soundcraft"
-version = "0.16.0"
-rel = 5
+version = "0.21.0"
+rel = 6
 arch = ["x86_64"]
 summary = "Native digital audio workstation for recording, editing and mixing"
 license = ["MIT", "Apache-2.0"]
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "soundcraft"
-url = "https://github.com/storytold/soundcraft/releases/download/v0.16.0/soundcraft-0.16.0-linux-x86_64.tar.gz"
-sha256 = "25c6b0cb8924198f22e3a6f2771d7dcc9e041a3244a4be445cbde9d00e7dc19e"
+url = "https://github.com/storytold/soundcraft/releases/download/v0.21.0/soundcraft-0.21.0-linux-x86_64.tar.gz"
+sha256 = "865c004305f8704fc5568b94a28db6f6ce5c2809a0a3ce34a02f62c07fdacf98"
 strip_components = 1
 
 [depends]

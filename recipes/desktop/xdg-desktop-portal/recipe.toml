@@ -1,9 +1,17 @@
 # gui recipe: xdg-desktop-portal — desktop-agnostic D-Bus portal frontend.
 # 1.18.4 is intentionally used with the current Faseela GLib 2.82 baseline.
+# rel 10: gst-plugins-base is a BUILD dep only — 1.22.1 requires
+# gstreamer-pbutils-1.0 unconditionally at configure (meson.build:135, sound
+# validation); configure failed without it (PR #280 run 47171022369, wave 6
+# shard w6s2). It stays OUT of run deps: the only runtime consumer is the
+# xdg-desktop-portal-validate-sound helper (custom notification sounds from
+# sandboxed apps; the portal rejects the sound if the helper cannot run), and
+# a run dep would pull the whole gstreamer stack into the ISO flavors, which
+# scripts/test-webkitgtk.py forbids (PR #280 run 47208110754).
 [package]
 name = "xdg-desktop-portal"
-version = "1.18.4"
-rel = 3
+version = "1.22.1"
+rel = 10
 arch = ["x86_64"]
 summary = "Desktop-agnostic portal frontend for D-Bus applications"
 license = ["LGPL-2.1-or-later"]
@@ -12,11 +20,11 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "xdg-desktop-portal"
 url = "https://github.com/flatpak/xdg-desktop-portal/releases/download/%{version}/xdg-desktop-portal-%{version}.tar.xz"
-sha256 = "b858aa1e74e80c862790dbb912906e6eab8b1e4db9339cd759473af62b461e65"
+sha256 = "d4879ddb3d65ff1a8f19187497e6f13dc5d267bcac404a5d501218be355753d3"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "dbus", "pipewire", "fuse3", "json-glib", "gdk-pixbuf", "bubblewrap"]
+build = ["meson", "ninja", "pkgconf", "dbus", "pipewire", "fuse3", "json-glib", "gdk-pixbuf", "bubblewrap", "gst-plugins-base"]
 run = ["dbus", "pipewire", "fuse3", "json-glib", "gdk-pixbuf", "bubblewrap"]
 
 [capabilities]
@@ -30,7 +38,9 @@ replaces = []
 [build]
 # PipeWire 1.6 exposes pw_registry_add_listener() with a struct pw_registry*
 # parameter. Upstream 1.18.4 stores the result as struct pw_proxy* and passes
-# it without a cast; upstream 1.20.4 contains this exact compatibility cast.
-configure = "sed -i 's/pw_registry_add_listener (remote->registry,/pw_registry_add_listener ((struct pw_registry*)remote->registry,/' src/pipewire.c && meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D systemd=disabled -D geoclue=disabled -D libportal=disabled -D docbook-docs=disabled -D pytest=disabled -D man-pages=disabled -D installed-tests=false -D sandboxed-image-validation=true"
+# it without a cast; still true in 1.22.1, so the cast stays.
+# Upstream removed the libportal meson option in 1.20; passing it fails configure.
+# 1.22.1 made sandboxed-image-validation a feature option (enabled/disabled/auto); "true" fails configure.
+configure = "sed -i 's/pw_registry_add_listener (remote->registry,/pw_registry_add_listener ((struct pw_registry*)remote->registry,/' src/pipewire.c && meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D systemd=disabled -D geoclue=disabled -D tests=disabled -D man-pages=disabled -D installed-tests=false -D sandboxed-image-validation=enabled"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

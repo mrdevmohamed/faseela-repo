@@ -3,8 +3,8 @@
 # comes from GitHub's release-asset metadata; see recipes/creative/README.md.
 [package]
 name = "wordcraft"
-version = "0.14.0"
-rel = 5
+version = "0.19.1"
+rel = 6
 arch = ["x86_64"]
 summary = "Native word processor with DOCX and ODT support"
 license = ["MIT", "Apache-2.0"]
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "wordcraft"
-url = "https://github.com/storytold/wordcraft/releases/download/v0.14.0/wordcraft-0.14.0-linux-x86_64.tar.gz"
-sha256 = "3010da3d352d95256ec9a17a03966280a1d41ba09d0ebe569af23092d8b64987"
+url = "https://github.com/storytold/wordcraft/releases/download/v0.19.1/wordcraft-0.19.1-linux-x86_64.tar.gz"
+sha256 = "ec8d8cc2b9204ac03d1380cec910defdf2e8850d93e9b87d6184eafef61968b4"
 strip_components = 1
 
 [depends]

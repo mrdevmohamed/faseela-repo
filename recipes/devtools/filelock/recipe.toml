@@ -1,8 +1,8 @@
 # Pure-Python runtime dependency for pipx, pinned to its upstream wheel.
 [package]
 name = "filelock"
-version = "4.2.7"
-rel = 2
+version = "4.3.2"
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "filelock Python runtime dependency"
@@ -11,8 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "filelock"
-url = "https://files.pythonhosted.org/packages/1d/1a/1fcf0d3886bad15b92459a0e529dd86a1ec4d9ef30e789df48044fd3698c/filelock-4.2.7-py3-none-any.whl"
-sha256 = "d08972bbca2b8767ee552aff877b091dd111ffb1d22de7de885766ea7d719d5e"
+url = "https://files.pythonhosted.org/packages/d7/4f/6429bb372197194e65bb33885cd112c7008c2b9cf7496285874aa274e506/filelock-4.3.2-py3-none-any.whl"
+sha256 = "02a8801bc6b2a80921bf3d7895c63084d53bae2a3c86783adce5ae2b89a1825b"
 unpack = false
 
 [depends]
@@ -31,5 +31,5 @@ replaces = []
 install = """
 site=%{pkgdir}/usr/lib/python3.13/site-packages
 install -d "$site"
-python3 -m zipfile -e %{srcdir}/filelock-4.2.7-py3-none-any.whl "$site"
+python3 -m zipfile -e %{srcdir}/filelock-4.3.2-py3-none-any.whl "$site"
 """

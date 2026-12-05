@@ -1,8 +1,8 @@
 # extra recipe: GNU nano — small, friendly text editor
 [package]
 name = "nano"
-version = "8.3"
-rel = 2
+version = "9.3"
+rel = 3
 arch = ["x86_64"]
 summary = "GNU nano — small, friendly text editor"
 license = ["GPL-3.0-or-later"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "nano"
 url = "https://mirrors.kernel.org/gnu/nano/nano-%{version}.tar.gz"
-sha256 = "0f63a784d61d230570f6fb9c86d6c7a98aa8e63ddac82d04bebdf7fc70d010d0"
+sha256 = "3208f3c459c64e4a4e0ef242d2653572a56ca9a6cfbdc4de5af4714594ae8836"
 strip_components = 1
 
 [depends]

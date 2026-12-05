@@ -1,8 +1,8 @@
 # base recipe: Utility to determine file types via magic numbers
 [package]
 name = "file"
-version = "5.46"
-rel = 2
+version = "5.47"
+rel = 3
 arch = ["x86_64"]
 summary = "Utility to determine file types via magic numbers"
 license = ["BSD-2-Clause"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "file"
-url = "https://deb.debian.org/debian/pool/main/f/file/file_5.46.orig.tar.gz"
-sha256 = "c9cc77c7c560c543135edc555af609d5619dbef011997e988ce40a3d75d86088"
+url = "https://deb.debian.org/debian/pool/main/f/file/file_5.47.orig.tar.gz"
+sha256 = "45672fec165cb4cc1358a2d76b5d57d22876dcb97ab169427ac385cbe1d5597a"
 strip_components = 1
 
 [depends]

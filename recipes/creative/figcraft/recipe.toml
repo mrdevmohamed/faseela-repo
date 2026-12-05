@@ -3,8 +3,8 @@
 # comes from GitHub's release-asset metadata; see recipes/creative/README.md.
 [package]
 name = "figcraft"
-version = "0.14.0"
-rel = 5
+version = "0.19.0"
+rel = 6
 arch = ["x86_64"]
 summary = "Native interface-design and interactive-prototyping application"
 license = ["MIT", "Apache-2.0"]
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "figcraft"
-url = "https://github.com/storytold/figcraft/releases/download/v0.14.0/figcraft-0.14.0-linux-x86_64.tar.gz"
-sha256 = "0ea489ce299238af96106940cddb42091c3eba109c05fdf843b4e7f8eb970829"
+url = "https://github.com/storytold/figcraft/releases/download/v0.19.0/figcraft-0.19.0-linux-x86_64.tar.gz"
+sha256 = "fd640e7b3af81a5a8661c808f353ce4f0902d2e05af111f61af9e8d603433b60"
 strip_components = 1
 
 [depends]

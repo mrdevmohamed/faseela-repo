@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py` pins it.
 [package]
 name = "libXfixes"
-version = "6.0.1"
-rel = 2
+version = "6.0.2"
+rel = 3
 arch = ["x86_64"]
 summary = "X Fixes extension client library"
 license = ["MIT"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libxfixes"
 url = "https://xorg.freedesktop.org/archive/individual/lib/libXfixes-%{version}.tar.xz"
-sha256 = "b695f93cd2499421ab02d22744458e650ccc88c1d4c8130d60200213abc02d58"
+sha256 = "39f115d72d9c5f8111e4684164d3d68cc1fd21f9b27ff2401b08fddfc0f409ba"
 strip_components = 1
 
 [depends]

@@ -2,8 +2,8 @@
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r libjpeg-turbo` pins it.
 [package]
 name = "libjpeg-turbo"
-version = "3.0.4"
-rel = 2
+version = "3.2.1"
+rel = 3
 arch = ["x86_64"]
 summary = "libjpeg-turbo — fast JPEG codec (libjpeg API)"
 license = ["IJG", "BSD-3-Clause", "Zlib"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libjpeg-turbo"
 url = "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/%{version}/libjpeg-turbo-%{version}.tar.gz"
-sha256 = "99130559e7d62e8d695f2c0eaeef912c5828d5b84a0537dcb24c9678c9d5b76b"
+sha256 = "c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f"
 strip_components = 1
 
 [depends]

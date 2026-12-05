@@ -1,8 +1,8 @@
 # gui recipe: libinput — Input device handling library
 [package]
 name = "libinput"
-version = "1.26.2"
-rel = 2
+version = "1.32.0"
+rel = 3
 arch = ["x86_64"]
 summary = "Input device handling library"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libinput"
 url = "https://gitlab.freedesktop.org/libinput/libinput/-/archive/%{version}/libinput-%{version}.tar.gz"
-sha256 = "5c1c4150f217fea1db2d1fd88e2607b2f1928cfde65c34da65a9f24dcfd69464"
+sha256 = "7dd6c1ca964c86eb6810ccd6639cda634e68bdca43bf3afec39e94e942fac8d4"
 strip_components = 1
 
 [depends]

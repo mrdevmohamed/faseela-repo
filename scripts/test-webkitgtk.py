@@ -29,7 +29,7 @@ assert telegram["package"]["rel"] >= 2, "Bump telegram-desktop rel when adding W
 require_deps("messaging", "telegram-desktop", "run", {"webkit2gtk-4.1"})
 
 webkit = recipe("browser", "webkit2gtk-4.1")
-assert webkit["package"]["version"] == "2.54.2"
+assert webkit["package"]["version"] == "2.54.4"
 assert webkit["package"]["rel"] >= 7, "Bump WebKitGTK rel when changing the WebKit build feature set"
 assert rs.url(webkit["package"]).endswith("webkitgtk-%{version}.tar.xz")
 assert re.fullmatch(r"[0-9a-f]{64}", rs.sha256(webkit["package"]))
@@ -177,7 +177,7 @@ assert "libharfbuzz-icu.so" in harfbuzz_icu_recipe["build"]["install"]
 assert "harfbuzz-icu.pc" in harfbuzz_icu_recipe["build"]["install"]
 
 configure = webkit["build"]["configure"]
-assert "USE_OPENSSL" not in configure, "WebKitGTK 2.54.2 uses its required libgcrypt backend"
+assert "USE_OPENSSL" not in configure, "WebKitGTK 2.54.4 uses its required libgcrypt backend"
 for required in (
     "-DPORT=GTK",
     "-DUSE_GTK4=OFF",

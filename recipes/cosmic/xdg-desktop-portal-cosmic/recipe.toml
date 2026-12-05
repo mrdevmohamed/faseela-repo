@@ -3,8 +3,8 @@
 # settings, ...). Activated on the session bus by xdg-desktop-portal.
 [package]
 name = "xdg-desktop-portal-cosmic"
-version = "1.11.0"
-rel = 4
+version = "1.12.0"
+rel = 5
 arch = ["x86_64"]
 summary = "XDG Desktop Portal backend for the COSMIC desktop"
 license = ["GPL-3.0-or-later"]
@@ -12,8 +12,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "xdg-desktop-portal-cosmic"
-url = "https://codeload.github.com/pop-os/xdg-desktop-portal-cosmic/tar.gz/refs/tags/epoch-1.11.0"
-sha256 = "5befa4beda6ee231ebaa553b3db53d794500b5646de385fd1f576a7406242f16"
+url = "https://codeload.github.com/pop-os/xdg-desktop-portal-cosmic/tar.gz/refs/tags/epoch-1.12.0"
+sha256 = "0d858c7e4402217b22c766df0d0df347015d5dbf0d6e1f5ad36e619db64cc5dd"
 strip_components = 1
 
 [depends]

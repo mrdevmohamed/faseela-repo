@@ -2,8 +2,8 @@
 # (org.freedesktop.Notifications for the session bus).
 [package]
 name = "cosmic-notifications"
-version = "1.11.0"
-rel = 4
+version = "1.12.0"
+rel = 5
 arch = ["x86_64"]
 summary = "COSMIC notification daemon"
 license = ["GPL-3.0-only"]
@@ -11,8 +11,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "cosmic-notifications"
-url = "https://codeload.github.com/pop-os/cosmic-notifications/tar.gz/refs/tags/epoch-1.11.0"
-sha256 = "1874d0b5d67a0c6f1c1415f36a094faaac9c82f3ddf4eeb5061c516d778598c8"
+url = "https://codeload.github.com/pop-os/cosmic-notifications/tar.gz/refs/tags/epoch-1.12.0"
+sha256 = "67d8d569a147bdc6e5e62056fdb075e63f27a1c091e16157bf05a63691ce84be"
 strip_components = 1
 
 [depends]

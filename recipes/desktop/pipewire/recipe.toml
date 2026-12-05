@@ -15,8 +15,8 @@
 # the daemon gets STARTED is still an open session-integration question.
 [package]
 name = "pipewire"
-version = "1.6.6"
-rel = 3
+version = "1.6.12"
+rel = 4
 arch = ["x86_64"]
 summary = "Low-latency audio/video server with ALSA and Bluetooth audio support"
 license = ["MIT", "LGPL-2.1-or-later", "GPL-2.0"]
@@ -25,7 +25,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "pipewire"
 url = "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/%{version}/pipewire-%{version}.tar.bz2"
-sha256 = "2fdf073869bd171d29a92dc6857979864b53e3dc1a79ac76c15db78e5b12d9f8"
+sha256 = "21f8e48f8cd0eaf9ade514c5088c267317d2e99c947277841a8480e721147e23"
 strip_components = 1
 
 [depends]

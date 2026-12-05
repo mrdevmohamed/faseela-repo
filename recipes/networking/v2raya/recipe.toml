@@ -2,8 +2,8 @@
 # separate packages and are installed through this recipe's runtime closure.
 [package]
 name = "v2raya"
-version = "2.5.13"
-rel = 3
+version = "2.5.16"
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "v2rayA web-managed proxy client (local UI on 127.0.0.1:2017)"
@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "v2raya"
 url = "https://github.com/v2rayA/v2rayA/releases/download/v%{version}/v2raya_linux_x64_%{version}"
-sha256 = "8370f87eaf5ca177647eca16c8c44a94d5946324ca2d3ba636e1e0dd095b6355"
+sha256 = "626a87ba3fbccb2688529dfbe7c8781671e2643e4ded2d07e2e0c800df863c2c"
 unpack = false
 
 [depends]

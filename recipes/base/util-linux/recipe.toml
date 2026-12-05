@@ -1,8 +1,8 @@
 # base recipe: Miscellaneous system utilities for Linux
 [package]
 name = "util-linux"
-version = "2.41.6"
-rel = 2
+version = "2.42.4"
+rel = 3
 arch = ["x86_64"]
 summary = "Miscellaneous system utilities for Linux"
 license = ["GPL-2.0", "LGPL-2.1", "BSD-3-Clause"]
@@ -10,8 +10,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "util-linux"
-url = "https://cdn.kernel.org/pub/linux/utils/util-linux/v2.41/util-linux-2.41.6.tar.xz"
-sha256 = "e596083744e746be7d2823b62b43f4418dd7bf56303b4dc09e6fe8112fe3d7ed"
+url = "https://cdn.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz"
+sha256 = "fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec"
 strip_components = 1
 
 [depends]

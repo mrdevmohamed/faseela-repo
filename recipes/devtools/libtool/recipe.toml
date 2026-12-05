@@ -1,8 +1,8 @@
 # extra recipe: GNU libtool — generic library support script
 [package]
 name = "libtool"
-version = "2.5.4"
-rel = 2
+version = "2.6.2"
+rel = 3
 arch = ["x86_64"]
 summary = "GNU libtool — generic library support script"
 license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libtool"
 url = "https://mirrors.kernel.org/gnu/libtool/libtool-%{version}.tar.xz"
-sha256 = "f81f5860666b0bc7d84baddefa60d1cb9fa6fceb2398cc3baca6afaa60266675"
+sha256 = "2ef1067c16c97db930fd740cc9bc3d3ba9a583804ae5ac42cc3e8719e49e191e"
 strip_components = 1
 
 [depends]

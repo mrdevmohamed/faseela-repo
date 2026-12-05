@@ -2,8 +2,8 @@
 # extra recipe: libarchive — multi-format archive and compression library
 [package]
 name = "libarchive"
-version = "3.7.7"
-rel = 2
+version = "3.8.11"
+rel = 3
 arch = ["x86_64"]
 summary = "libarchive — multi-format archive and compression library"
 license = ["BSD-2-Clause"]
@@ -12,7 +12,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libarchive"
 url = "https://github.com/libarchive/libarchive/releases/download/v%{version}/libarchive-%{version}.tar.gz"
-sha256 = "4cc540a3e9a1eebdefa1045d2e4184831100667e6d7d5b315bb1cbc951f8ddff"
+sha256 = "900fe9fc7237c2b04f090f3c3648de8fe597525771f5035016537ce2d667d12b"
 strip_components = 1
 
 [depends]

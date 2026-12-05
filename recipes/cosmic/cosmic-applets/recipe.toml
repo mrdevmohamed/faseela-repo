@@ -8,8 +8,8 @@
 # /usr/share/cosmic/<app-id>/v1/<key> layout that cosmic-config reads.
 [package]
 name = "cosmic-applets"
-version = "1.11.0"
-rel = 4
+version = "1.12.0"
+rel = 5
 arch = ["x86_64"]
 summary = "COSMIC panel applets (audio, network, bluetooth, battery, time, ...)"
 license = ["GPL-3.0-only"]
@@ -17,8 +17,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "cosmic-applets"
-url = "https://codeload.github.com/pop-os/cosmic-applets/tar.gz/refs/tags/epoch-1.11.0"
-sha256 = "d2ad09b72a2dcba2a17f12e557f0e21dc60171eefa54390e4b67bb058f9180e2"
+url = "https://codeload.github.com/pop-os/cosmic-applets/tar.gz/refs/tags/epoch-1.12.0"
+sha256 = "4aeceb0da95c1a08fc4e84d5433e4d7899d07082e95faa7f2e8b32f46b025012"
 strip_components = 1
 
 [depends]

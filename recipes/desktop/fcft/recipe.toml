@@ -1,8 +1,8 @@
 # gui recipe: fcft — Simple font loading and glyph rasterization library
 [package]
 name = "fcft"
-version = "3.1.9"
-rel = 2
+version = "3.3.3"
+rel = 3
 arch = ["x86_64"]
 summary = "Simple font loading and glyph rasterization library"
 license = ["MIT"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "fcft"
 url = "https://codeberg.org/dnkl/fcft/archive/%{version}.tar.gz"
-sha256 = "ae6872d42c96e6ca4fa35e4e6ef86e2458e4119fc7393dadd06a36c86bb3def2"
+sha256 = "b0c0f4a599f43723736c8565b8b84337c4195077f07f1bb8bb3252bb13a2306a"
 strip_components = 1
 
 [depends]

@@ -3,8 +3,8 @@
 # Provides dig, host and nslookup. No DNS server/service is installed.
 [package]
 name = "bind-tools"
-version = "9.20.30"
-rel = 3
+version = "9.20.31"
+rel = 4
 arch = ["x86_64"]
 summary = "DNS client utilities: dig, host and nslookup (no DNS server)"
 license = ["MPL-2.0", "BSD-3-Clause"]
@@ -13,7 +13,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "bind-tools"
 url = "https://ftp.isc.org/isc/bind9/%{version}/bind-%{version}.tar.xz"
-sha256 = "9e1443a40a72a30272cbc3196d020a6b2e26937111c83e59e101e82e1e3b4fef"
+sha256 = "9bfecd503ec79209d321053689c794da9f8dba993a24e9cd6bd7aa87cdf4122f"
 strip_components = 1
 
 [depends]

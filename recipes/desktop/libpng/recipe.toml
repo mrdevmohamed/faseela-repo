@@ -1,8 +1,8 @@
 # gui recipe: libpng — PNG reference library
 [package]
 name = "libpng"
-version = "1.6.44"
-rel = 3
+version = "1.6.59"
+rel = 4
 arch = ["x86_64"]
 summary = "PNG reference library"
 license = ["libpng-2.0"]
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "libpng"
 url = "https://download.sourceforge.net/libpng/libpng-%{version}.tar.xz"
-sha256 = "60c4da1d5b7f0aa8d158da48e8f8afa9773c1c8baa5d21974df61f1886b8ce8e"
+sha256 = "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389"
 strip_components = 1
 
 [depends]

@@ -11,8 +11,9 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "ki18n"
-url = "https://download.kde.org/stable/frameworks/%{version}/ki18n-%{version}.tar.xz"
-sha256 = "58ed977d1d4b867e8c921e5f2e4c7718de2e35d9c9ba85fa641274b514c390ec"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/ki18n-%{version}.tar.xz"
+sha256 = "b574b381e7510cf3b14d6a16f6ed5670220f10df7f2494c21a579d20ca1d017f"
 strip_components = 1
 
 [depends]

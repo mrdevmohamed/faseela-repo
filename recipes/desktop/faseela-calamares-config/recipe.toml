@@ -31,21 +31,21 @@ source_date_epoch = 1767225600
 
 [assets]
 include = [
-    "calamares/settings.conf",
-    "calamares/branding/faseela/branding.desc",
-    "calamares/branding/faseela/logo.png",
-    "calamares/modules/welcome.conf",
-    "calamares/modules/locale.conf",
-    "calamares/modules/keyboard.conf",
-    "calamares/modules/partition.conf",
-    "calamares/modules/unpackfs.conf",
-    "calamares/modules/machineid.conf",
-    "calamares/modules/fstab.conf",
-    "calamares/modules/users.conf",
-    "calamares/modules/faseela-finalize.conf",
-    "calamares/modules/faseela-pkgcache.conf",
-    "calamares/finalize.sh",
-    "desktop/faseela-install.desktop",
+    "assets/calamares/settings.conf",
+    "assets/calamares/branding/faseela/branding.desc",
+    "assets/calamares/branding/faseela/logo.png",
+    "assets/calamares/modules/welcome.conf",
+    "assets/calamares/modules/locale.conf",
+    "assets/calamares/modules/keyboard.conf",
+    "assets/calamares/modules/partition.conf",
+    "assets/calamares/modules/unpackfs.conf",
+    "assets/calamares/modules/machineid.conf",
+    "assets/calamares/modules/fstab.conf",
+    "assets/calamares/modules/users.conf",
+    "assets/calamares/modules/faseela-finalize.conf",
+    "assets/calamares/modules/faseela-pkgcache.conf",
+    "assets/calamares/finalize.sh",
+    "assets/desktop/faseela-install.desktop",
 ]
 
 [depends]
@@ -68,20 +68,20 @@ replaces = []
 # reaches it through the app launcher) with the executable bit so the
 # desktop treats it as a trusted launcher.
 install = """
-install -Dm0644 %{assetsdir}/calamares/settings.conf %{pkgdir}/etc/calamares/settings.conf
-install -Dm0644 %{assetsdir}/calamares/branding/faseela/branding.desc %{pkgdir}/usr/share/calamares/branding/faseela/branding.desc
-install -Dm0644 %{assetsdir}/calamares/branding/faseela/logo.png %{pkgdir}/usr/share/calamares/branding/faseela/logo.png
-install -Dm0644 %{assetsdir}/calamares/modules/welcome.conf %{pkgdir}/etc/calamares/modules/welcome.conf
-install -Dm0644 %{assetsdir}/calamares/modules/locale.conf %{pkgdir}/etc/calamares/modules/locale.conf
-install -Dm0644 %{assetsdir}/calamares/modules/keyboard.conf %{pkgdir}/etc/calamares/modules/keyboard.conf
-install -Dm0644 %{assetsdir}/calamares/modules/partition.conf %{pkgdir}/etc/calamares/modules/partition.conf
-install -Dm0644 %{assetsdir}/calamares/modules/unpackfs.conf %{pkgdir}/etc/calamares/modules/unpackfs.conf
-install -Dm0644 %{assetsdir}/calamares/modules/machineid.conf %{pkgdir}/etc/calamares/modules/machineid.conf
-install -Dm0644 %{assetsdir}/calamares/modules/fstab.conf %{pkgdir}/etc/calamares/modules/fstab.conf
-install -Dm0644 %{assetsdir}/calamares/modules/users.conf %{pkgdir}/etc/calamares/modules/users.conf
-install -Dm0644 %{assetsdir}/calamares/modules/faseela-finalize.conf %{pkgdir}/etc/calamares/modules/faseela-finalize.conf
-install -Dm0644 %{assetsdir}/calamares/modules/faseela-pkgcache.conf %{pkgdir}/etc/calamares/modules/faseela-pkgcache.conf
-install -Dm0755 %{assetsdir}/calamares/finalize.sh %{pkgdir}/usr/libexec/faseela/calamares-finalize
-install -Dm0755 %{assetsdir}/desktop/faseela-install.desktop %{pkgdir}/usr/share/applications/faseela-install.desktop
-install -Dm0755 %{assetsdir}/desktop/faseela-install.desktop %{pkgdir}/etc/skel/Desktop/faseela-install.desktop
+install -Dm0644 %{assetsdir}/assets/calamares/settings.conf %{pkgdir}/etc/calamares/settings.conf
+install -Dm0644 %{assetsdir}/assets/calamares/branding/faseela/branding.desc %{pkgdir}/usr/share/calamares/branding/faseela/branding.desc
+install -Dm0644 %{assetsdir}/assets/calamares/branding/faseela/logo.png %{pkgdir}/usr/share/calamares/branding/faseela/logo.png
+install -Dm0644 %{assetsdir}/assets/calamares/modules/welcome.conf %{pkgdir}/etc/calamares/modules/welcome.conf
+install -Dm0644 %{assetsdir}/assets/calamares/modules/locale.conf %{pkgdir}/etc/calamares/modules/locale.conf
+install -Dm0644 %{assetsdir}/assets/calamares/modules/keyboard.conf %{pkgdir}/etc/calamares/modules/keyboard.conf
+install -Dm0644 %{assetsdir}/assets/calamares/modules/partition.conf %{pkgdir}/etc/calamares/modules/partition.conf
+install -Dm0644 %{assetsdir}/assets/calamares/modules/unpackfs.conf %{pkgdir}/etc/calamares/modules/unpackfs.conf
+install -Dm0644 %{assetsdir}/assets/calamares/modules/machineid.conf %{pkgdir}/etc/calamares/modules/machineid.conf
+install -Dm0644 %{assetsdir}/assets/calamares/modules/fstab.conf %{pkgdir}/etc/calamares/modules/fstab.conf
+install -Dm0644 %{assetsdir}/assets/calamares/modules/users.conf %{pkgdir}/etc/calamares/modules/users.conf
+install -Dm0644 %{assetsdir}/assets/calamares/modules/faseela-finalize.conf %{pkgdir}/etc/calamares/modules/faseela-finalize.conf
+install -Dm0644 %{assetsdir}/assets/calamares/modules/faseela-pkgcache.conf %{pkgdir}/etc/calamares/modules/faseela-pkgcache.conf
+install -Dm0755 %{assetsdir}/assets/calamares/finalize.sh %{pkgdir}/usr/libexec/faseela/calamares-finalize
+install -Dm0755 %{assetsdir}/assets/desktop/faseela-install.desktop %{pkgdir}/usr/share/applications/faseela-install.desktop
+install -Dm0755 %{assetsdir}/assets/desktop/faseela-install.desktop %{pkgdir}/etc/skel/Desktop/faseela-install.desktop
 """

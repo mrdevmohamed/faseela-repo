@@ -13,7 +13,7 @@
 [package]
 name = "qtbase"
 version = "6.12.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Qt 6 base libraries: Core, Gui, Widgets, Network, DBus, Concurrent, Test"
 license = ["LGPL-3.0-only", "GPL-3.0-only"]
@@ -84,4 +84,10 @@ replaces = []
 # (/build/src), which nawa lint rejects, so the archive is never created.
 configure = "mkdir -p build && cd build && ../configure -prefix /usr -sysconfdir /etc/xdg -release -shared -opensource -confirm-license -cmake-generator Ninja -nomake tests -nomake examples -system-zlib -system-pcre -system-freetype -system-harfbuzz -system-libpng -system-libjpeg -system-sqlite -system-doubleconversion -openssl-linked -dbus-linked -glib -icu -fontconfig -cups -sql-sqlite -DCMAKE_INSTALL_LIBDIR=lib -no-sbom"
 compile = "cmake --build build --parallel %{jobs}"
-install = "DESTDIR=%{pkgdir} cmake --install build"
+# Scrub the sandbox source path out of QtBuildInternalsExtra.cmake: Qt
+# records QT_SOURCE_TREE (= /build/src, the sandbox source dir) in that
+# file, and nawa lint rejects installed files containing the sandbox path
+# (1 lint error, archive never created). Rewriting it to /usr is harmless:
+# the only consumer is the EXISTS-guarded CMAKE_MODULE_PATH prepend in
+# QtBuildInternalsConfig.cmake, and /usr/cmake does not exist.
+install = "DESTDIR=%{pkgdir} cmake --install build && sed -i 's|/build/src|/usr|g' %{pkgdir}/usr/lib/cmake/Qt6BuildInternals/QtBuildInternalsExtra.cmake"

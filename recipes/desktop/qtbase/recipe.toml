@@ -1,0 +1,80 @@
+# qt recipe: Qt 6 base module (Core, Gui, Widgets, Network, DBus, Concurrent, Test).
+# Provides the Qt6 modules Calamares 3.3.14 needs (Concurrent, Core, DBus, Gui,
+# Network, Widgets) plus the Wayland and XCB platform plugins, the EGLFS/KMS
+# backend, and the sqlite SQL driver. QML is out of scope: no qtdeclarative.
+# Version 6.12.1 is the first patch release of the 6.12 LTS series (released
+# 2026-11-23); it fixes CVE-2026-116337 (Qt Network) and 500+ other bugs over
+# 6.12.0. Known issue QTBUG-152918: binaries built against 6.12.1 are not
+# forward binary-compatible with a 6.12.0 runtime (QMenu::resizeEvent added);
+# harmless here because everything in the tree builds against the same Qt.
+# GCC 16 note: Qt's tested Linux reference compilers for 6.12 top out at
+# GCC 15 (openSUSE 16.0); GCC 16.2.0 is untested upstream and no Qt patch for
+# it is known. The first CI build of this recipe is the real test.
+[package]
+name = "qtbase"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 base libraries: Core, Gui, Widgets, Network, DBus, Concurrent, Test"
+license = ["LGPL-3.0-only", "GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtbase"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtbase-everywhere-src-%{version}.tar.xz"
+sha256 = "cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53"
+strip_components = 1
+
+# KF6 constraint: KF6 6.32.0 requires Qt >= 6.10.0, and KPMCore does
+# find_package(Qt6Test REQUIRED). Both are satisfied: 6.12.1 > 6.10.0, and
+# the Qt Test module (src/testlib, libQt6Test) is part of the default qtbase
+# library build. Do NOT add -no-feature-testlib and do NOT restrict the
+# build with -make libs only in a way that drops it; -nomake tests below
+# only skips Qt's own test executables, not the QtTest library itself.
+[depends]
+# Build tools: cmake (4.5.1), ninja, pkgconf; perl (syncqt) and python
+# (configure helpers, SBOM). The toolchain (gcc/glibc) is implicit in the
+# build root, as in the other recipes.
+# System libraries are requested explicitly (-<lib> system) so a missing one
+# fails loudly instead of silently falling back to Qt's bundled copy.
+# X11/XCB stack: the xcb QPA plugin links libxcb, xcb-util-* and
+# libxkbcommon (+ xkbcommon-x11). No Wayland deps here: the Wayland QPA
+# plugin lives in the separate qtwayland module, NOT in qtbase (the
+# qtbase tarball only carries 3rdparty protocol XMLs + FindWayland
+# cmake helpers for it). Qt apps on the Wayland flavors run via
+# XWayland (Sway and Cosmic both ship xwayland), so no qtwayland
+# recipe is needed for the installer.
+# libudev (device discovery for evdev/EGLFS) comes from systemd.
+# Not listed (no recipe in the tree, but all optional with a bundled
+# fallback inside the tarball, so nothing to do): md4c (QtGui Markdown),
+# libb2 (blake2), tslib (touchscreen, auto-disabled). No TODO needed.
+build = ["cmake", "ninja", "pkgconf", "perl", "python", "glib", "dbus", "openssl", "pcre2", "zlib", "sqlite", "double-conversion", "icu", "freetype", "harfbuzz", "fontconfig", "libpng", "libjpeg-turbo", "mesa", "libdrm", "vulkan-headers", "libxkbcommon", "libinput", "libevdev", "mtdev", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-image", "xcb-util-keysyms", "xcb-util-renderutil", "xcb-util-wm", "libX11", "libXext", "libXi", "libXrender", "libXrandr", "libXcursor", "libXfixes", "libXdamage", "libXcomposite", "libXinerama", "libSM", "libICE", "libcups", "at-spi2-core", "zstd", "brotli", "systemd"]
+# Runtime: every shared library the Qt libs and their bundled plugins link
+# (xcb/wayland platform plugins, EGLFS, CUPS print support, AT-SPI
+# accessibility bridge, sqlite driver, OpenSSL/DBus linked directly).
+# vulkan-loader is intentionally absent: QtGui only dlopens libvulkan, and
+# Calamares does not use Vulkan. gcc is listed for the libstdc++ runtime,
+# following the fmt recipe precedent.
+run = ["glib", "dbus", "openssl", "pcre2", "zlib", "sqlite", "double-conversion", "icu", "freetype", "harfbuzz", "fontconfig", "libpng", "libjpeg-turbo", "mesa", "libdrm", "libxkbcommon", "libinput", "libevdev", "mtdev", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-image", "xcb-util-keysyms", "xcb-util-renderutil", "xcb-util-wm", "libX11", "libXext", "libXi", "libXrender", "libXrandr", "libXcursor", "libXfixes", "libXdamage", "libXcomposite", "libXinerama", "libSM", "libICE", "libcups", "at-spi2-core", "zstd", "brotli", "systemd", "gcc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# Configure via Qt's configure wrapper (it drives CMake and evaluates the
+# feature set). Out-of-source build dir, install prefix /usr, release.
+# -<lib> system pins the system copies of the bundled-able libraries; the other
+# SQL drivers stay off (no mysql/psql/odbc client libs in the tree, and the
+# configure defaults leave them disabled). -nomake tests/examples skips
+# Qt's own test programs and examples only, NOT the QtTest library.
+# Qt 6.12 removed the bundled PCRE2 and the -system-pcre2 option (unknown
+# option error in CI); -pcre system is the Qt 6 form. The other -<lib> system
+# forms are the canonical Qt 6 spellings (verified against 6.12.1 config_help.txt).
+configure = "mkdir -p build && cd build && ../configure -prefix /usr -sysconfdir /etc/xdg -release -shared -opensource -confirm-license -cmake-generator Ninja -nomake tests -nomake examples -zlib system -pcre system -freetype system -harfbuzz system -libpng system -libjpeg system -sqlite system -doubleconversion system -openssl-linked -dbus-linked -glib -icu -fontconfig -cups -sql-sqlite -DCMAKE_INSTALL_LIBDIR=lib"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

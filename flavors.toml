@@ -106,6 +106,7 @@ include = [
     "eom",
     "engrampa",
     "flatpak",
+    "firefox",
     "ibus",
     "calamares",
     "faseela-calamares-config"

@@ -2,7 +2,7 @@
 [package]
 name = "xfce4-screensaver"
 version = "4.20.2"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Xfce screen saver and secure session locker"
 license = ["GPL-2.0-or-later"]
@@ -41,4 +41,40 @@ auth required pam_unix.so
 account required pam_unix.so
 PAM
 chmod 0644 "%{pkgdir}/etc/pam.d/xfce4-screensaver"
+
+# --- Screensaver off by default: no idle blank, no idle lock ----------------
+# Round-12 QEMU retest (ISO run 47629395738): after ~5 min idle the
+# screensaver dialog blanked to a pure black fullscreen window with no
+# unlock UI, and nothing short of `xfwm4 --replace` restored the desktop.
+# Upstream 4.20.2 defaults to saver on + lock on with a 5-minute idle
+# delay (gs-prefs.h: DEFAULT_KEY_SAVER_ENABLED TRUE, DEFAULT_KEY_IDLE_DELAY
+# 5, DEFAULT_KEY_LOCK_ENABLED TRUE), and it ships no xfconf channel
+# defaults file, so the daemon falls back to those compiled-in defaults.
+# Ship the system defaults here: the package that owns the channel owns
+# its defaults file, same as xfce4-session's xfce4-session.xml (the
+# xfce-session meta package must not ship channel files). Xfconf reads
+# /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/*.xml as defaults, so these
+# apply only where the user has no value of their own — a user who
+# enables the screensaver later is respected. Manual locking still
+# works: /saver/enabled only gates the idle listener (gs-listener-dbus.c)
+# and /lock/enabled only gates the automatic lock timer (gs-manager.c);
+# neither gates an explicit `xflock4` / `xfce4-screensaver-command --lock`.
+install -d -m0755 "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
+cat > "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml" <<'XFCONF'
+<?xml version="1.0" encoding="UTF-8"?>
+
+<channel name="xfce4-screensaver" version="1.0">
+  <property name="saver" type="empty">
+    <property name="enabled" type="bool" value="false"/>
+  </property>
+  <property name="lock" type="empty">
+    <property name="enabled" type="bool" value="false"/>
+  </property>
+</channel>
+XFCONF
+chmod 0644 "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml"
+grep -Fq '<channel name="xfce4-screensaver" version="1.0">' "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml"
+grep -Fq '<property name="saver" type="empty">' "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml"
+grep -Fq '<property name="lock" type="empty">' "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml"
+test "$(grep -c 'type="bool" value="false"/>' "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml")" = 2
 '''

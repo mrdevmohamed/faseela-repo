@@ -512,6 +512,29 @@ jobs:
             fi
           fi
 
+      # A shard compiles ONLY its own packages. If one archive of the Bootstrap
+      # Toolchain that its closure needs is missing (wave 0 failed or was lost),
+      # build-packages-inner.sh cannot install it, falls back to `nawa install
+      # --build` and compiles the WHOLE run closure from source, ignoring every
+      # archive already present: in run 47548700941 that rebuilt llvm (~100 min),
+      # mesa and webkit2gtk (~108 min) in each wave-8 shard for ~5 h and still
+      # could not be published. Stop here instead, in a few minutes.
+      - name: Require the Toolchain archives this shard's closure needs
+        if: ${{ env.TC_BUILD != 'true' && inputs.toolchain_pkgs != '' && inputs.shard_pkgs != '' }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in $TOOLCHAIN_PKGS; do
+            case " $SHARD_NEEDS " in *" $name "*) ;; *) continue ;; esac
+            archive="$(python3 -I scripts/plan-build-shards.py assets --recipes recipes --names "$name" | head -n1)"
+            [[ -s "$T/build/out/$archive" ]] || missing+=("$archive")
+          done
+          if (( ${#missing[@]} )); then
+            echo "::error::shard $SHARD_ID needs Bootstrap Toolchain archives that are neither published nor built by wave 0: ${missing[*]}. Wave 0 (Bootstrap Toolchain) failed or was lost; re-run the failed jobs. Not compiling the dependency closure from source."
+            exit 1
+          fi
+          echo "All Toolchain archives of this shard's closure are present."
+
       # The Stage 1/2/3 bootstrap is a pure function of the tooling revision and
       # the bootstrap/toolchain recipe trees, so its final archives are cached
       # under a key derived from exactly those inputs (see

@@ -42,7 +42,11 @@ name: Build packages
 #               run in parallel as a matrix, each with its own 6 h limit
 #   build-w0    Bootstrap Toolchain targets (only when they are not published yet)
 #   build-w1..8 package shards; archives pass between waves as workflow artifacts
-#               (built-<shard>); a failing package never stops the others
+#               (built-<shard>); a failing package never stops the others. The ONE
+#               exception is build-w0: every shard installs the Bootstrap Toolchain it
+#               built, so when wave 0 fails the later waves do not start (and a shard
+#               whose Toolchain archives are missing stops at once, see
+#               packages-build.yml). Re-run failed jobs repeats wave 0 and what follows.
 #   publish     main only, and only when nothing failed: gathers the artifacts and the
 #               already published archives, signs and checks the COMPLETE set and
 #               publishes it. A failed run publishes nothing: stable-v5 never goes partial.
@@ -529,7 +533,7 @@ jobs:
   build-w1:
     name: wave 1
     needs: [select, plan, build-w0]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.wave1_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build-w0.result != 'failure' && needs.plan.outputs.wave1_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
       actions: read
@@ -555,7 +559,7 @@ jobs:
   build-w2:
     name: wave 2
     needs: [select, plan, build-w0, build-w1]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.wave2_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build-w0.result != 'failure' && needs.plan.outputs.wave2_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
       actions: read
@@ -581,7 +585,7 @@ jobs:
   build-w3:
     name: wave 3
     needs: [select, plan, build-w0, build-w1, build-w2]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.wave3_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build-w0.result != 'failure' && needs.plan.outputs.wave3_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
       actions: read
@@ -607,7 +611,7 @@ jobs:
   build-w4:
     name: wave 4
     needs: [select, plan, build-w0, build-w1, build-w2, build-w3]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.wave4_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build-w0.result != 'failure' && needs.plan.outputs.wave4_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
       actions: read
@@ -633,7 +637,7 @@ jobs:
   build-w5:
     name: wave 5
     needs: [select, plan, build-w0, build-w1, build-w2, build-w3, build-w4]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.wave5_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build-w0.result != 'failure' && needs.plan.outputs.wave5_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
       actions: read
@@ -659,7 +663,7 @@ jobs:
   build-w6:
     name: wave 6
     needs: [select, plan, build-w0, build-w1, build-w2, build-w3, build-w4, build-w5]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.wave6_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build-w0.result != 'failure' && needs.plan.outputs.wave6_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
       actions: read
@@ -685,7 +689,7 @@ jobs:
   build-w7:
     name: wave 7
     needs: [select, plan, build-w0, build-w1, build-w2, build-w3, build-w4, build-w5, build-w6]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.wave7_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build-w0.result != 'failure' && needs.plan.outputs.wave7_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
       actions: read
@@ -711,7 +715,7 @@ jobs:
   build-w8:
     name: wave 8
     needs: [select, plan, build-w0, build-w1, build-w2, build-w3, build-w4, build-w5, build-w6, build-w7]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.wave8_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.build-w0.result != 'failure' && needs.plan.outputs.wave8_count != '0' && (github.event_name != 'workflow_dispatch' || inputs.keep_going || !contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
       actions: read

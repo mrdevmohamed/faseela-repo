@@ -1,0 +1,60 @@
+# devtools recipe: pybind11 — seamless operability between C++11 and Python
+#
+# Header-only C++ library + the Python helper package (pybind11.get_include()).
+# Needed as a BUILD dependency by python-pillow: Pillow 12/13 build their C
+# extensions through a custom setuptools backend that imports pybind11 and
+# compiles against its headers. Pillow itself needs no pybind11 at runtime
+# (header-only templates, compiled into the extension), so this is build-only
+# for pillow and is not in pillow's run deps.
+#
+# Version choice: 2.13.6 is the last 2.x release and the last one whose build
+# backend is plain setuptools (pyproject requires setuptools + cmake + ninja).
+# pybind11 3.x moved to scikit-build-core, which is not in the tree — adding
+# it would mean a chain of new build-system recipes for a header-only
+# library. If Pillow ever needs a pybind11 3.x-only API, revisit then.
+[package]
+name = "pybind11"
+version = "2.13.6"
+rel = 2
+arch = ["x86_64"]
+summary = "Seamless operability between C++11 and Python (headers + helpers)"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "pybind11"
+url = "https://files.pythonhosted.org/packages/d2/c1/72b9622fcb32ff98b054f724e213c7f70d6898baa714f4516288456ceaba/pybind11-%{version}.tar.gz"
+sha256 = "ba6af10348c12b24e92fa086b39cfba0eff619b61ac77c406167d813b096d39a"
+strip_components = 1
+
+[depends]
+# cmake + ninja: pyproject declares them in build-system.requires, so they
+# stay as build deps — but the wheel build pip performs never invokes CMake
+# (0.5 s, no cmake output in the log), so no CMake package config files are
+# produced; that only matters to CMake consumers, and Pillow only needs the
+# headers + get_include(). setuptools: the sdist build backend.
+build = ["python", "pip", "setuptools", "cmake", "ninja"]
+run = ["python"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+python3 -m pip install --no-build-isolation --no-deps --no-index --no-cache-dir --disable-pip-version-check --prefix=/usr --root=%{pkgdir} .
+find %{pkgdir} -name __pycache__ -prune -exec rm -rf {} +
+find %{pkgdir} -name direct_url.json -delete
+# Guards: the headers ship inside the Python package (the wheel is
+# py3-none-any — pip never runs CMake for the wheel build, so nothing lands
+# in /usr/include; get_include() points at the package dir), and the
+# helper must import and point at them (Pillow's build backend uses
+# pybind11.get_include()).
+site=%{pkgdir}/usr/lib/python3.13/site-packages
+test -f "$site/pybind11/include/pybind11/pybind11.h"
+PYTHONPATH="$site" python3 -c "import pybind11; print(pybind11.__version__); print(pybind11.get_include())"
+'''

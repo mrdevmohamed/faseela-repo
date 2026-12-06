@@ -15,8 +15,10 @@
 # build dep (header-only — not needed at runtime). The image libs below are
 # the ones Pillow links: jpeg + zlib + png are the must-haves (spice
 # thumbnails are JPEG/PNG); lcms2/webp/openjpeg enable the matching formats.
-# freetype + libtiff are NOT in the tree, so those features stay disabled —
-# cinnamon's thumbnail use does not need them.
+# freetype IS in the tree but is deliberately not a pillow dep: Pillow is
+# built without font support because nothing importing PIL here renders text
+# (the harvester only opens/resizes/saves thumbnails). libtiff is not in
+# the tree, so TIFF support stays disabled too.
 # pip writes direct_url.json into the dist-info recording the build source
 # path (/build/src); nawa lint errors on sandbox paths in the archive, so
 # it is deleted after install (same fix as setproctitle, PR #237 wave 2).

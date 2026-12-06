@@ -1,0 +1,46 @@
+# cinnamon recipe: python-certifi — Mozilla CA Bundle for Python
+#
+# Runtime dependency of python-requests (requests 2.34.2 requires
+# certifi>=2023.5.7); requests is needed by cinnamon-settings (the themes
+# tab imports Spice_Harvester, whose harvester.py does `import requests`
+# — QEMU Cinnamon retest after PR #306, ISO run 47686379418).
+#
+# Pure-Python wheel, same pattern as python-tinycss2 / python-webencodings:
+# no build system involved, just unpack it into site-packages.
+[package]
+name = "python-certifi"
+version = "2026.11.20"
+rel = 2
+arch = ["x86_64"]
+license = ["MPL-2.0"]
+source_date_epoch = 1767225600
+summary = "Mozilla CA Bundle for Python (python-requests dep)"
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "certifi"
+url = "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl"
+sha256 = "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+unpack = false
+
+[depends]
+build = ["python"]
+run = ["python"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = """
+site=%{pkgdir}/usr/lib/python3.13/site-packages
+install -d "$site"
+python3 -m zipfile -e %{srcdir}/certifi-2026.11.20-py3-none-any.whl "$site"
+# Guard: certifi must import and point at a real CA bundle, from the staged tree.
+PYTHONPATH="$site" python3 -c "import certifi; print(certifi.__version__)"
+PYTHONPATH="$site" python3 -c "import certifi, os; p = certifi.where(); assert p.endswith('cacert.pem') and os.path.exists(p), 'no CA bundle'"
+"""

@@ -1,0 +1,49 @@
+# cinnamon recipe: python-charset-normalizer — universal charset detector
+#
+# Runtime dependency of python-requests (requests 2.34.2 requires
+# charset_normalizer<4,>=2); requests is needed by cinnamon-settings (the
+# themes tab imports Spice_Harvester, whose harvester.py does
+# `import requests` — QEMU Cinnamon retest after PR #306, ISO run
+# 47686379418).
+#
+# Pure-Python wheel, same pattern as python-tinycss2 / python-webencodings:
+# no build system involved, just unpack it into site-packages. The wheel
+# ships the pure-Python implementation (the Cython extensions are opt-in
+# at build time and are not needed for requests' encoding detection).
+[package]
+name = "python-charset-normalizer"
+version = "3.5.3"
+rel = 2
+arch = ["x86_64"]
+license = ["MIT"]
+source_date_epoch = 1767225600
+summary = "Universal charset detector (python-requests dep)"
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "charset-normalizer"
+url = "https://files.pythonhosted.org/packages/d2/0d/07ab8eb9b7015274353eac2add4067bde1ab1b51912bbae505392905eedd/charset_normalizer-3.5.3-py3-none-any.whl"
+sha256 = "96e268b0cbda016ac519513294fcd17032264085b600abaac58b93049477e132"
+unpack = false
+
+[depends]
+build = ["python"]
+run = ["python"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = """
+site=%{pkgdir}/usr/lib/python3.13/site-packages
+install -d "$site"
+python3 -m zipfile -e %{srcdir}/charset_normalizer-3.5.3-py3-none-any.whl "$site"
+# Guard: the detector must import and actually detect, from the staged tree.
+PYTHONPATH="$site" python3 -c "import charset_normalizer; print(charset_normalizer.__version__)"
+PYTHONPATH="$site" python3 -c "from charset_normalizer import from_bytes; assert from_bytes(b'hello world').best().encoding, 'no detection'"
+"""

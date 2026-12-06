@@ -18,7 +18,9 @@ def recipe(path: str) -> dict:
 
 
 shadow = recipe("recipes/system/shadow/recipe.toml")
-assert shadow["package"]["rel"] == 7
+# rel 8 ships /etc/pam.d/other (deny-all PAM fallback); keep the pin in step
+# with the recipe (PR #312).
+assert shadow["package"]["rel"] == 8
 assert "--enable-subids" in shadow["build"]["configure"]
 shadow_install = shadow["build"]["install"]
 for helper in ("newuidmap", "newgidmap"):

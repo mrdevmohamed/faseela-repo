@@ -5,7 +5,7 @@
 [package]
 name = "shadow"
 version = "4.20.4"
-rel = 7
+rel = 8
 arch = ["x86_64"]
 summary = "Shadow password suite (useradd, passwd, ...)"
 license = ["BSD-3-Clause"]
@@ -20,6 +20,10 @@ strip_components = 1
 [depends]
 build = ["libxcrypt", "linux-pam"]
 run = ["libxcrypt", "linux-pam", "systemd"]
+
+[assets]
+# rel 8: /etc/pam.d/other ships from assets (deny-all fallback service).
+include = ["assets/pam.d/other"]
 
 [capabilities]
 provides = []
@@ -92,7 +96,13 @@ password  required   pam_unix.so sha512 shadow use_authtok
 PAM
 done
 chmod 644 %{pkgdir}/etc/pam.d/*
-for svc in login su su-l passwd chfn chsh chpasswd newusers; do
+# Default fallback service ("other"): Linux-PAM aborts any transaction for a
+# service with no /etc/pam.d file when /etc/pam.d/other is missing
+# ("_pam_init_handlers: no default config other", seen from cosmic-greeter
+# in the round-12 Cosmic retest). Ship the deny-all fallback so a missing
+# service config fails closed instead of aborting the transaction.
+install -Dm644 %{assetsdir}/assets/pam.d/other %{pkgdir}/etc/pam.d/other
+for svc in login su su-l passwd chfn chsh chpasswd newusers other; do
     test -s %{pkgdir}/etc/pam.d/$svc || { echo "shadow: missing PAM service $svc" >&2; exit 1; }
 done
 """

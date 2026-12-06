@@ -1,0 +1,40 @@
+# draft recipe: polkit-qt-1 — Qt bindings for Polkit, provides the
+# PolkitQt6-1 CMake package Calamares needs with INSTALL_POLKIT=ON.
+# Target category in faseela-repo: desktop/
+[package]
+name = "polkit-qt-1"
+version = "0.201.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt bindings for Polkit (provides PolkitQt6-1)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "polkit-qt-1"
+url = "https://download.kde.org/stable/polkit-qt-1/polkit-qt-1-%{version}.tar.xz"
+sha256 = "95d8e2cae530c546d9437459deb8a1bea38d572f0f9772cc2860dc143637f256"
+strip_components = 1
+
+[depends]
+# qtbase: pending from the parallel Qt6 agent (needs Core, DBus, Widgets).
+# polkit: provides polkit-gobject-1 and polkit-agent-1 .pc files.
+# glib: glib-2.0 and gobject-2.0. pkgconf: all four .pc files are found
+# via pkg-config.
+build = ["cmake", "ninja", "qtbase", "polkit", "glib", "pkgconf"]
+run = ["qtbase", "polkit", "glib"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# QT_MAJOR_VERSION defaults to 5 upstream; Calamares needs the Qt6 build,
+# so it must be forced to 6. Examples and tests stay OFF (their defaults).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_MAJOR_VERSION=6"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

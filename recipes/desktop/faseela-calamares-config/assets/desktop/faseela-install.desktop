@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install Faseela
+GenericName=System Installer
+Comment=Install Faseela to disk
+Keywords=calamares;system;installer;install;
+TryExec=calamares
+Exec=sh -c "pkexec calamares"
+Icon=faseela
+Terminal=false
+StartupNotify=true
+Categories=Qt;System;
+X-AppStream-Ignore=true

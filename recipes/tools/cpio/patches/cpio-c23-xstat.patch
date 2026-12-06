@@ -1,0 +1,30 @@
+# Upstream cpio commit 3643eb52fb84c99f8d9fa7ac2a0c36aa38b1cd08
+# ("maint: Allow compilation with C23 compilers", Collin Funk, 2024-08-05).
+# cpio declares xstat K&R-style as `int (*xstat) ()`, which under C23
+# (GCC 16 default) means zero parameters, so copypass.c and copyout.c fail
+# with "too many arguments to function 'xstat'". The patch gives the
+# function pointer a full prototype.
+diff --git a/src/extern.h b/src/extern.h
+index 9431729..fb83b1e 100644
+--- a/src/extern.h
++++ b/src/extern.h
+@@ -97,6 +97,6 @@ extern char input_is_special;
+ extern char output_is_special;
+ extern char input_is_seekable;
+ extern char output_is_seekable;
+-extern int (*xstat) ();
++extern int (*xstat) (const char *pathname, struct stat *buf);
+ extern void (*copy_function) ();
+ extern char *change_directory_option;
+diff --git a/src/global.c b/src/global.c
+index 085d41a..3a4a41a 100644
+--- a/src/global.c
++++ b/src/global.c
+@@ -185,6 +185,6 @@ bool to_stdout_option = false;
+ /* A pointer to either lstat or stat, depending on whether
+    dereferencing of symlinks is done for input files.  */
+-int (*xstat) ();
++int (*xstat) (const char *pathname, struct stat *buf);
+ 
+ /* Which copy operation to perform. (-i, -o, -p) */
+ void (*copy_function) () = 0;

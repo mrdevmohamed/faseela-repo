@@ -1,0 +1,46 @@
+# qt recipe: Qt Tools module (Linguist tools, Designer, Assistant, qdbus).
+# Needed by Calamares 3.3.14 (Qt6 LinguistTools module: lupdate, lrelease,
+# lconvert). Built against the qtbase recipe in this same directory
+# (version must match qtbase exactly). No configure script in this tarball:
+# plain CMake against the installed Qt 6 (found via /usr/lib/cmake).
+# qdoc is auto-disabled: it needs Qt::QmlPrivate and QML is out of scope
+# (no qtdeclarative), so no LLVM/libclang build dep is needed. The
+# distancefieldgenerator tool is likewise skipped (needs Qt Quick).
+# pixeltool and Designer build (Widgets is in qtbase); Linguist has no
+# extra conditions and always builds.
+[package]
+name = "qttools"
+version = "6.12.1"
+rel = 3
+arch = ["x86_64"]
+summary = "Qt 6 tools: Linguist (lupdate/lrelease/lconvert), Designer, Assistant, qdbus"
+license = ["GPL-3.0-only", "LGPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qttools"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qttools-everywhere-src-%{version}.tar.xz"
+sha256 = "0d3d1a7eba32d1477f36211fb527c2c75f60cb10f3ddc41fdb804fd94147b640"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase"]
+run = ["qtbase", "gcc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# -DQT_GENERATE_SBOM=OFF: Qt 6.12 generates an SPDX SBOM by default and
+# installs it to usr/sbom/qttools-6.12.1.spdx; the file embeds the absolute
+# build path (/build/src), which nawa lint rejects (same as qtbase).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_GENERATE_SBOM=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

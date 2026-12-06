@@ -1,0 +1,42 @@
+# draft recipe: kpmcore — KDE Partition Manager core library, required by
+# the Calamares partition module. Target category in faseela-repo: desktop/
+[package]
+name = "kpmcore"
+version = "26.08.3"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Partition Manager core library (Calamares partition module)"
+license = ["GPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kpmcore"
+url = "https://download.kde.org/stable/release-service/%{version}/src/kpmcore-%{version}.tar.xz"
+sha256 = "de84307a2233e761a9d37ac1ab411363613312a5abc2ce348b366ae081da644b"
+strip_components = 1
+
+[depends]
+# qtbase: pending from the parallel Qt6 agent; KPMCore needs Qt >= 6.5.0
+# (Core, DBus, Gui, Widgets, Test for its built-in tests).
+# util-linux: blkid >= 2.33.2 is REQUIRED, and the sfdisk backend shells out
+# to the sfdisk binary at runtime. gettext: msgfmt for ki18n_install(po).
+# pkgconf: blkid is found via pkg-config.
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kcoreaddons", "ki18n", "kwidgetsaddons", "polkit-qt-1", "util-linux", "gettext", "pkgconf"]
+run = ["qtbase", "kcoreaddons", "ki18n", "kwidgetsaddons", "polkit-qt-1", "util-linux", "smartmontools"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# No optional components to disable: KPMCore needs Qt6 Core/DBus/Gui/Widgets,
+# KF6 CoreAddons/I18n/WidgetsAddons, PolkitQt6-1 and blkid, all required.
+# Its tests build unconditionally and need Qt6Test (part of qtbase).
+# smartmontools is a runtime-only dep (smartctl for SMART data).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

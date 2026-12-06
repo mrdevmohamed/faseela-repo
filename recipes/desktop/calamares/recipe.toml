@@ -1,0 +1,70 @@
+# desktop recipe: Calamares — distribution-independent system installer.
+# Faseela's installer (Jana, 2026-12-05): Calamares was chosen over a custom
+# installer and over Anaconda/Ubiquity/Archinstall/YaST. It copies the live
+# system onto disk (unpackfs, rsync from /) and personalizes it; the
+# Faseela-specific steps (saq initramfs, GRUB + static grub.cfg, live-user
+# cleanup) live in faseela-calamares-config, not here.
+# Build options: Qt6 widgets UI only (WITH_QML=OFF, so no qtdeclarative),
+# Python modules ON via the bundled pybind11 (no Boost needed), Polkit
+# policy installed (INSTALL_POLKIT=ON, needs polkit-qt-1). The bootloader
+# and grubcfg modules are skipped on purpose: Faseela installs GRUB with a
+# static grub.cfg (see faseela-calamares-config), and the stock modules
+# cannot express --removable/--no-nvram or the alias-based menu entries.
+# Known risk: Calamares 3.3.14 (Feb 2025) predates Qt 6.12 and GCC 16;
+# the first CI build of this recipe is the real compatibility test.
+[package]
+name = "calamares"
+version = "3.3.14"
+rel = 2
+arch = ["x86_64"]
+summary = "Calamares system installer (Qt6 widgets UI, Python modules)"
+license = ["GPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "calamares"
+url = "https://github.com/calamares/calamares/releases/download/v%{version}/calamares-%{version}.tar.gz"
+sha256 = "5547f80db067dea923ae693ba6bb88eb2b2eeac1da3ebec42fce453e31c290c0"
+strip_components = 1
+
+[depends]
+# qttools: LinguistTools (lrelease) for the translations. python: the
+# Python job modules (unpackfs, mount, fstab, bootloader, ...) need the
+# interpreter AND the development files (libpython + headers) for the
+# bundled-pybind11 binding. icu: users module transliteration (optional
+# upstream, enabled here). libxcrypt: users module needs crypt.h/libcrypt
+# (Crypt is REQUIRED upstream). parted: LIBPARTED for the welcome module's
+# disk-space check. kpmcore: the partition module. polkit-qt-1: the
+# PolkitQt6-1 package for INSTALL_POLKIT.
+build = ["cmake", "ninja", "pkgconf", "qtbase", "qtsvg", "qttools", "yaml-cpp", "extra-cmake-modules", "kcoreaddons", "polkit-qt-1", "python", "icu", "libxcrypt", "parted", "kpmcore"]
+# rsync: unpackfs copies the live root with rsync at install time.
+# polkit: pkexec launches the installer as root (see the .desktop file
+# shipped by faseela-calamares-config). parted/kpmcore: the partition
+# module needs libparted + KPMCore at run time, not just at build time.
+run = ["qtbase", "qtsvg", "kcoreaddons", "yaml-cpp", "polkit-qt-1", "python", "icu", "libxcrypt", "parted", "kpmcore", "rsync", "polkit"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# SKIP_MODULES: everything Faseela does not use in v1. Kept modules are
+# welcome, locale, keyboard, partition, users, summary, finished (show)
+# and partition, mount, unpackfs, machineid, locale, keyboard, fstab,
+# users, networkcfg, hwclock, shellprocess, removeuser, umount (exec).
+# Skipped on purpose: bootloader + grubcfg (Faseela writes GRUB itself,
+# see faseela-calamares-config), displaymanager + services-systemd (the
+# display-manager story is unresolved until the greeter diagnosis lands),
+# packagechooser (no package selection UI in v1), dracut/initcpio/mkinitfs
+# (other distros' initramfs tools; Faseela uses saq), zfs/luks helpers,
+# QML variants (WITH_QML=OFF), dummies/tests, tracking (no telemetry),
+# license (no license page in v1), interactiveterminal (needs KF6
+# Service/Parts, not in the tree), contextualprocess + preservefiles +
+# hostinfo + localecfg (not needed for this module set).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_INSTALL_LIBDIR=lib -DWITH_QT6=ON -DWITH_QML=OFF -DWITH_PYTHON=ON -DWITH_PYBIND11=ON -DINSTALL_POLKIT=ON -DBUILD_TESTING=OFF -DCALAMARES_RELEASE_MODE=ON -DSKIP_MODULES=\"bootloader grubcfg displaymanager services-systemd packagechooser fsresizer dracut dracutlukscfg initcpio initcpiocfg initramfs initramfscfg mkinitfs netinstall openrcdmcryptcfg plasmalnf plymouthcfg zfs zfshostid luksbootkeyfile luksopenswaphookcfg dummycpp dummypython dummyprocess tracking license interactiveterminal rawfs oemid contextualprocess preservefiles hostinfo localecfg keyboardq localeq usersq welcomeq finishedq summaryq packagechooserq notesqml\""
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,8 +1,13 @@
 # extra recipe: GNU cpio — copy file archives in and out
+# rel 4: upstream C23 fix (commit 3643eb52, Collin Funk, 2024-08-05) — cpio
+# declares xstat K&R-style as `int (*xstat) ()`, which under C23 (GCC 16
+# default) means zero parameters, so copypass.c:104 and copyout.c:646 fail
+# with "too many arguments to function 'xstat'". The patch gives the
+# function pointer a full prototype.
 [package]
 name = "cpio"
 version = "2.15"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "GNU cpio — copy file archives in and out"
 license = ["GPL-3.0-or-later"]
@@ -18,6 +23,9 @@ strip_components = 1
 build = []
 run = ["tar"]
 
+[assets]
+include = ["patches/cpio-c23-xstat.patch"]
+
 [capabilities]
 provides = []
 
@@ -31,6 +39,10 @@ replaces = []
 # (nawa refuses cpio otherwise: "file conflicts ... /usr/libexec/rmt (owned by
 # tar)"). tar owns it; --with-rmt makes cpio use that one instead of building
 # its own (hence run = ["tar"]), and the install step checks it did.
+# rel 4: [assets] only stages the patch; the prepare step applies it.
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/patches/cpio-c23-xstat.patch
+'''
 configure = "FORCE_UNSAFE_CONFIGURE=1 ./configure --prefix=/usr --with-rmt=/usr/libexec/rmt"
 compile = "make -j%{jobs}"
 install = "make DESTDIR=%{pkgdir} install && test ! -e %{pkgdir}/usr/libexec/rmt"

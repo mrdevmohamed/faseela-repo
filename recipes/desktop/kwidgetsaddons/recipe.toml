@@ -1,0 +1,38 @@
+# draft recipe: kwidgetsaddons (KF6) — widgets addons library for KPMCore.
+# Target category in faseela-repo: desktop/
+[package]
+name = "kwidgetsaddons"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 Widgets Addons library"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kwidgetsaddons"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kwidgetsaddons-%{version}.tar.xz"
+sha256 = "53b2f5a65df51be4c15ed14c936aad480ab3e3425a4ea6ed95897ee48e173de9"
+strip_components = 1
+
+[depends]
+# qtbase: pending from the parallel Qt6 agent; KF6 6.32 needs Qt >= 6.10.0.
+# gettext: msgfmt for the .po translations (ECMPoQmTools).
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "gettext"]
+run = ["qtbase"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# BUILD_PYTHON_BINDINGS=OFF: no PySide6/Shiboken6 in the tree, and Calamares
+# builds with Python OFF.
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_PYTHON_BINDINGS=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

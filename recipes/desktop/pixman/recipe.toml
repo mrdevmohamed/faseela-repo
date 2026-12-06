@@ -1,8 +1,17 @@
 # gui recipe: pixman — Low-level pixel manipulation library
+# DOWNGRADE 0.46.4 -> 0.43.4 (rel 3 -> 4): pixman 0.46.4 breaks Sway's
+# text rendering — foot/waybar/titlebar/pcmanfm glyphs render as solid
+# blocks or invisible under wlroots' pixman renderer (round 12, 3/3
+# attempts), while the same stack renders text fine under X (MATE/XFCE
+# terminals on the same ISO) and Firefox's Skia text is fine. The fault
+# is in the wlroots pixman-compositing path, not mesa (the pixman
+# renderer uses no GL) and not freetype/harfbuzz (exonerated by the
+# MATE/XFCE control). 0.43.4 is the version that passed retest11 4/4
+# on the same TCG host. Re-bump only with a fresh Sway retest.
 [package]
 name = "pixman"
-version = "0.46.4"
-rel = 3
+version = "0.43.4"
+rel = 4
 arch = ["x86_64"]
 summary = "Low-level pixel manipulation library"
 license = ["MIT"]
@@ -11,7 +20,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "pixman"
 url = "https://cairographics.org/releases/pixman-%{version}.tar.gz"
-sha256 = "d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c"
+sha256 = "a0624db90180c7ddb79fc7a9151093dc37c646d8c38d3f232f767cf64b85a226"
 strip_components = 1
 
 [depends]

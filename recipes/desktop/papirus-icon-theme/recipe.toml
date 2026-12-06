@@ -22,10 +22,25 @@
 # without adding the tool. The sed must NOT touch non-folder blue icons
 # (e.g. system-file-manager.svg), so it is scoped to folder*.svg and
 # guarded both ways below.
+#
+# XSI (XApp Symbolic Icons, rel 3): Nemo and Cinnamon request
+# xsi-*-symbolic icon names (XApp project, created after Adwaita
+# dropped the symbolic icons non-GNOME apps used); Papirus ships no
+# xsi-* files at all, so every Nemo sidebar/toolbar icon and every
+# Cinnamon applet icon rendered as image-missing (Ø) — round-12 FAIL 2,
+# unchanged since round 9, even though the plain (non-xsi) icons are all
+# present in the theme. The prepare step below creates xsi- aliases for
+# every symbolic icon in the theme (same mechanism Mint's own themes
+# use), plus explicit fallbacks for the few xsi names with no symbolic
+# counterpart in Papirus. Dark/Light share the symbolic dirs via
+# symlinks into ../Papirus, so aliases created in Papirus cover all
+# three variants. The generic alias loop also fixes Cinnamon's own xsi
+# lookups (panel applets: audio, network, battery, avatar) wherever
+# Papirus has the base symbolic icon.
 [package]
 name = "papirus-icon-theme"
 version = "20260801"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Papirus icon theme (base + Dark + Light) with gold folders"
 license = ["GPL-3.0-only"]
@@ -74,6 +89,66 @@ fi
 grep -Fq '#EBC156' Papirus/48x48/places/folder.svg
 grep -Fq '#D9A21B' Papirus/48x48/places/folder.svg
 grep -Fq '#5294e2' Papirus/48x48/apps/system-file-manager.svg
+# XSI (XApp Symbolic Icons): Nemo and Cinnamon request xsi-*-symbolic
+# names; Papirus ships none, so their chrome renders image-missing.
+# Alias every symbolic icon in the theme (one symlink per file, created
+# next to its target so the theme's index.theme Directories already
+# cover it). The ! -name guard keeps the loop from re-aliasing its own
+# output. Dark/Light symbolic dirs are symlinks into ../Papirus, so
+# aliases created here cover all three variants.
+find Papirus -path '*/symbolic/*-symbolic.svg' ! -name 'xsi-*.svg' -exec sh -c '
+    for f; do
+        d=$(dirname "$f"); b=$(basename "$f")
+        ln -sf "$b" "$d/xsi-$b"
+    done
+' sh {} +
+# Explicit fallbacks for xsi names with no symbolic counterpart in
+# Papirus (target = the non-symbolic icon of the same name, or the
+# nearest equivalent). Format: xsi-name|context|target, target relative
+# to the symbolic dir of the same size; created at every size where the
+# target exists (a 16px lookup falls back across sizes anyway).
+for spec in \
+    'xsi-folder-recent-symbolic|places|../../places/folder-recent.svg' \
+    'xsi-pin-symbolic|actions|../../actions/pin.svg' \
+    'xsi-toolbox-symbolic|apps|../../apps/toolbox.svg' \
+    'xsi-folder-warning-symbolic|places|folder-symbolic.svg' \
+    'xsi-keyboard-shortcuts-symbolic|devices|input-keyboard-symbolic.svg' \
+    'xsi-preview-symbolic|actions|../../actions/document-preview.svg' \
+    'xsi-unfavorite-symbolic|actions|favorite-symbolic.svg' \
+    'xsi-unpin-symbolic|actions|../../actions/pin.svg' \
+    'xsi-user-favorites-symbolic|actions|favorite-symbolic.svg' \
+; do
+    name=${spec%%|*}; rest=${spec#*|}; ctx=${rest%%|*}; target=${rest#*|}
+    for size in 16x16 22x22 24x24 32x32; do
+        dir="Papirus/$size/symbolic/$ctx"
+        if [ -e "$dir/$target" ]; then
+            ln -sf "$target" "$dir/$name.svg"
+        fi
+    done
+done
+# Guards: the Nemo chrome names must resolve, and no xsi alias may
+# dangle (a dangling alias would ship a broken icon instead of fixing
+# one). At least one size of each fallback must have been created.
+for f in \
+    Papirus/16x16/symbolic/places/xsi-user-home-symbolic.svg \
+    Papirus/16x16/symbolic/places/xsi-user-desktop-symbolic.svg \
+    Papirus/16x16/symbolic/places/xsi-folder-symbolic.svg \
+    Papirus/16x16/symbolic/places/xsi-user-trash-symbolic.svg \
+    Papirus/16x16/symbolic/actions/xsi-go-previous-symbolic.svg \
+    Papirus/16x16/symbolic/actions/xsi-go-next-symbolic.svg \
+    Papirus/16x16/symbolic/actions/xsi-view-refresh-symbolic.svg \
+    Papirus/16x16/symbolic/actions/xsi-edit-find-symbolic.svg \
+    Papirus/16x16/symbolic/places/xsi-folder-recent-symbolic.svg \
+    Papirus/16x16/symbolic/actions/xsi-pin-symbolic.svg \
+    Papirus/16x16/symbolic/devices/xsi-keyboard-shortcuts-symbolic.svg \
+; do
+    test -L "$f" || { echo "papirus-icon-theme: missing xsi alias $f" >&2; exit 1; }
+done
+if [ -n "$(find Papirus Papirus-Dark Papirus-Light -xtype l -name 'xsi-*.svg' -print -quit)" ]; then
+    echo "papirus-icon-theme: dangling xsi alias:" >&2
+    find Papirus Papirus-Dark Papirus-Light -xtype l -name 'xsi-*.svg' >&2
+    exit 1
+fi
 '''
 compile = "true"
 install = '''# Plain Makefile install (DESTDIR skips the upstream
@@ -90,6 +165,18 @@ test -f %{pkgdir}/usr/share/icons/Papirus-Light/index.theme
 grep -Fq '#EBC156' %{pkgdir}/usr/share/icons/Papirus/48x48/places/folder.svg
 test -L %{pkgdir}/usr/share/icons/Papirus-Dark/48x48
 test -L %{pkgdir}/usr/share/icons/Papirus-Light/48x48
+# XSI guards: the Nemo chrome aliases must have survived the install
+# as symlinks, in the base theme and (through its symlinked symbolic
+# dirs) in the Dark variant; none may dangle.
+test -L %{pkgdir}/usr/share/icons/Papirus/16x16/symbolic/places/xsi-user-home-symbolic.svg || { echo "papirus-icon-theme: xsi alias lost in install (Papirus)" >&2; exit 1; }
+test -L %{pkgdir}/usr/share/icons/Papirus/16x16/symbolic/actions/xsi-go-previous-symbolic.svg || { echo "papirus-icon-theme: xsi alias lost in install (Papirus)" >&2; exit 1; }
+test -L %{pkgdir}/usr/share/icons/Papirus-Dark/16x16/symbolic/places/xsi-user-home-symbolic.svg || { echo "papirus-icon-theme: xsi alias lost in install (Papirus-Dark)" >&2; exit 1; }
+test -L %{pkgdir}/usr/share/icons/Papirus-Dark/16x16/symbolic/actions/xsi-go-previous-symbolic.svg || { echo "papirus-icon-theme: xsi alias lost in install (Papirus-Dark)" >&2; exit 1; }
+if [ -n "$(find %{pkgdir}/usr/share/icons/Papirus %{pkgdir}/usr/share/icons/Papirus-Dark %{pkgdir}/usr/share/icons/Papirus-Light -xtype l -name 'xsi-*.svg' -print -quit)" ]; then
+    echo "papirus-icon-theme: dangling xsi alias in install:" >&2
+    find %{pkgdir}/usr/share/icons/Papirus %{pkgdir}/usr/share/icons/Papirus-Dark %{pkgdir}/usr/share/icons/Papirus-Light -xtype l -name 'xsi-*.svg' >&2
+    exit 1
+fi
 '''
 
 [hooks]

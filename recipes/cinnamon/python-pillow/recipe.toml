@@ -1,0 +1,64 @@
+# cinnamon recipe: python-pillow — Python Imaging Library (PIL fork)
+#
+# cinnamon-settings needs it: cinnamon-settings/modules/cs_themes.py imports
+# Spice_Harvester, and /usr/lib/python3.13/site-packages/cinnamon/harvester.py
+# does `from PIL import Image` — without it the themes tab dies with
+# ModuleNotFoundError: No module named 'PIL' (QEMU Cinnamon retest after
+# PR #305, ISO run 47648856172). The old GLib.unix_signal_add crash is gone
+# (cinnamon 6.8.4 uses GLibUnix.signal_add); this was the next blocker.
+#
+# Build approach: pip with --no-build-isolation (setuptools from the repo's
+# setuptools recipe, pip from the repo's pip recipe) — the same pattern as
+# setproctitle / python-libxml2, verified against the repo's toolchain.
+# Pillow 12/13 build their C extensions through a custom setuptools backend
+# that imports pybind11 and compiles against its headers, so pybind11 is a
+# build dep (header-only — not needed at runtime). The image libs below are
+# the ones Pillow links: jpeg + zlib + png are the must-haves (spice
+# thumbnails are JPEG/PNG); lcms2/webp/openjpeg enable the matching formats.
+# freetype + libtiff are NOT in the tree, so those features stay disabled —
+# cinnamon's thumbnail use does not need them.
+# pip writes direct_url.json into the dist-info recording the build source
+# path (/build/src); nawa lint errors on sandbox paths in the archive, so
+# it is deleted after install (same fix as setproctitle, PR #237 wave 2).
+[package]
+name = "python-pillow"
+version = "13.0.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Python Imaging Library (PIL fork) for cinnamon-settings"
+license = ["MIT-CMU"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "pillow"
+url = "https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-%{version}.tar.gz"
+sha256 = "cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510"
+strip_components = 1
+
+[depends]
+build = ["python", "pip", "setuptools", "pybind11", "libjpeg-turbo", "zlib", "libpng", "lcms2", "libwebp", "openjpeg"]
+# The built _imaging extension links these shared libs — they must be RUN
+# deps, not only build deps, or the import fails on a clean install.
+run = ["python", "libjpeg-turbo", "zlib", "libpng", "lcms2", "libwebp", "openjpeg"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+python3 -m pip install --no-build-isolation --no-deps --no-index --no-cache-dir --disable-pip-version-check --prefix=/usr --root=%{pkgdir} .
+find %{pkgdir} -name __pycache__ -prune -exec rm -rf {} +
+find %{pkgdir} -name direct_url.json -delete
+# Guards: PIL must import from the staged tree, and the decoders cinnamon
+# needs (JPEG/PNG) must be present — a Pillow built without them would
+# silently reintroduce the crash class this fix closes.
+site=%{pkgdir}/usr/lib/python3.13/site-packages
+PYTHONPATH="$site" python3 -c "import PIL; print(PIL.__version__)"
+PYTHONPATH="$site" python3 -c "from PIL.features import check; assert check('jpg'), 'no JPEG support'; assert check('zlib'), 'no PNG/zlib support'"
+PYTHONPATH="$site" python3 -c "from PIL.features import check_features; print(check_features())"
+'''

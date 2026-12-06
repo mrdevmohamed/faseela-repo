@@ -32,7 +32,7 @@
 [package]
 name = "cinnamon"
 version = "6.8.4"
-rel = 11
+rel = 12
 arch = ["x86_64"]
 summary = "Cinnamon desktop environment (shell and settings)"
 license = ["GPL-2.0-or-later"]
@@ -67,7 +67,11 @@ build = ["meson", "ninja", "pkgconf", "gettext", "cjs", "muffin", "cinnamon-desk
 # python-tinycss2: cinnamon-settings themes tab parses CSS with it — without
 # it the tab crashes with ModuleNotFoundError: No module named 'tinycss2'
 # (QEMU retest round 8, ISO run 46796388205).
-run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core", "setproctitle", "psutil", "ibus", "upower", "libnma", "python-tinycss2", "libxdo"]
+# python-pillow: the themes tab imports Spice_Harvester, whose harvester.py
+# does `from PIL import Image` — without it the tab crashes with
+# ModuleNotFoundError: No module named 'PIL' (QEMU Cinnamon retest after
+# PR #305, ISO run 47648856172).
+run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core", "setproctitle", "psutil", "ibus", "upower", "libnma", "python-tinycss2", "libxdo", "python-pillow"]
 
 [capabilities]
 provides = []

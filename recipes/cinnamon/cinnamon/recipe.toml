@@ -1,7 +1,7 @@
 # cinnamon recipe: cinnamon — Cinnamon desktop environment (shell + settings)
 # The shell itself is JavaScript on top of cjs/muffin; the C library it links
 # (libxapp) is used through GObject Introspection, not through python-xapp:
-# python-xapp is not referenced anywhere in the cinnamon 6.6 sources, so the
+# python-xapp is not referenced anywhere in the cinnamon 6.8 sources, so the
 # cinnamon package itself does not run-depend on it — but cinnamon-screensaver
 # does (its util/utils.py imports xapp.os), so the python-xapp recipe exists
 # for the screensaver. The keybinder-3.0 and accountsservice
@@ -10,10 +10,16 @@
 # run deps, not build deps. sassc is a build dep: meson needs it to compile
 # the theme (data/theme/cinnamon-sass calls find_program('pysassc',
 # 'sassc')) — without it configure fails (run 46175150497 wave 4).
+# 6.8.4 (rel 9): bump to match muffin 6.8.6 — cinnamon 6.6.9's
+# libcinnamon.so references clutter_allocation_flags_get_type, which
+# muffin 6.8.6's bundled clutter no longer exports, so the shell could
+# not load at all (symbol lookup error, black screen after login;
+# round-12 QEMU retest, ISO run 47629395738). The PR #280 sweep bumped
+# muffin 6.6 -> 6.8.6 but never bumped cinnamon itself.
 [package]
 name = "cinnamon"
-version = "6.6.9"
-rel = 8
+version = "6.8.4"
+rel = 9
 arch = ["x86_64"]
 summary = "Cinnamon desktop environment (shell and settings)"
 license = ["GPL-2.0-or-later"]
@@ -22,7 +28,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "cinnamon"
 url = "https://github.com/linuxmint/cinnamon/archive/refs/tags/%{version}.tar.gz"
-sha256 = "62fe4a47f727fda66b4f38a83d21b23a7ccb9f2af169a5f8e7c0b4258131d6bf"
+sha256 = "d9cf68046c5d115f38d18b734dbd2dfad53c67a861942282e17cdd4688b5cf8d"
 strip_components = 1
 
 [depends]

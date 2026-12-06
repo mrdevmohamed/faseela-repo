@@ -1132,6 +1132,8 @@ for asset in (
     "index.theme-light",
     "metacity-1/metacity-theme-3-dark.xml",
     "metacity-1/metacity-theme-3-light.xml",
+    "metacity-1/metacity-theme-1-dark.xml",
+    "metacity-1/metacity-theme-1-light.xml",
     "xfwm4/themerc-dark",
     "xfwm4/themerc-light",
     "xfwm4/gen-buttons.py",
@@ -1154,6 +1156,7 @@ for required in (
     '"$theme_dir/gtk-3.0/gtk.css"',
     '"$theme_dir/gtk-3.0/gtk-dark.css"',
     '"$theme_dir/metacity-1/metacity-theme-3.xml"',
+    '"$theme_dir/metacity-1/metacity-theme-1.xml"',
     '"$theme_dir/xfwm4/themerc"',
     "xfwm4/gen-buttons.py",
     "close-active.xpm",
@@ -1169,6 +1172,13 @@ for variant in ("dark", "light"):
     _xml = ROOT / "recipes" / "desktop" / "faseela-themes" / "metacity-1" / f"metacity-theme-3-{variant}.xml"
     _root = _et.parse(_xml).getroot()
     assert _root.tag == "metacity_theme", f"{_xml.name}: wrong root element"
+    # The v1 twin is what marco 1.28.2 actually loads (it rejects the
+    # v3 file's bare version "3.0"): same root, but NO version attribute
+    # anywhere — the v1 parser forbids it.
+    _xml1 = ROOT / "recipes" / "desktop" / "faseela-themes" / "metacity-1" / f"metacity-theme-1-{variant}.xml"
+    _root1 = _et.parse(_xml1).getroot()
+    assert _root1.tag == "metacity_theme", f"{_xml1.name}: wrong root element"
+    assert "version" not in _root1.attrib, f"{_xml1.name}: v1 file must not carry a version attribute"
 
 # The theme's own index.theme names the matching icon theme (Dark pairs
 # with Papirus-Dark, Light with Papirus-Light — stage 2 wiring).

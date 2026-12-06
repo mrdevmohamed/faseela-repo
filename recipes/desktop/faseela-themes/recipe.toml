@@ -21,7 +21,7 @@
 [package]
 name = "faseela-themes"
 version = "1.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Faseela GTK themes (Dark + Light) — lapis and gold"
 license = ["LGPL-2.0-or-later", "MIT"]
@@ -52,6 +52,8 @@ include = [
   "index.theme-light",
   "metacity-1/metacity-theme-3-dark.xml",
   "metacity-1/metacity-theme-3-light.xml",
+  "metacity-1/metacity-theme-1-dark.xml",
+  "metacity-1/metacity-theme-1-light.xml",
   "xfwm4/themerc-dark",
   "xfwm4/themerc-light",
   "xfwm4/gen-buttons.py",
@@ -96,6 +98,11 @@ for variant in Dark Light; do
     install -d -m755 "$theme_dir/metacity-1"
     install -Dm644 "%{assetsdir}/metacity-1/metacity-theme-3-$lower.xml" \
         "$theme_dir/metacity-1/metacity-theme-3.xml"
+    # The v1 twin: marco 1.28.2's parser rejects the v3 file's bare
+    # version "3.0" ("Bad version specification '3.0'") and only accepts
+    # the v1 format, so it loads this file after the v3 parse fails.
+    install -Dm644 "%{assetsdir}/metacity-1/metacity-theme-1-$lower.xml" \
+        "$theme_dir/metacity-1/metacity-theme-1.xml"
     # Window borders: xfwm4 (Xfce title bars) — themerc + generated buttons.
     install -d -m755 "$theme_dir/xfwm4"
     install -Dm644 "%{assetsdir}/xfwm4/themerc-$lower" "$theme_dir/xfwm4/themerc"
@@ -115,6 +122,7 @@ for variant in Dark Light; do
     test -f "$theme_dir/gtk-3.0/gtk-dark.css"
     test -f "$theme_dir/index.theme"
     test -f "$theme_dir/metacity-1/metacity-theme-3.xml"
+    test -f "$theme_dir/metacity-1/metacity-theme-1.xml"
     test -f "$theme_dir/xfwm4/themerc"
     test -f "$theme_dir/xfwm4/close-active.xpm"
     test -f "$theme_dir/xfwm4/maximize-toggled-active.xpm"
@@ -124,6 +132,13 @@ for variant in Dark Light; do
     # broken theme, so a parse error here would ship invisible breakage).
     python3 -c "import xml.etree.ElementTree as ET, sys; ET.parse(sys.argv[1])" \
         "$theme_dir/metacity-1/metacity-theme-3.xml"
+    # The v1 twin must parse too, and must carry NO version attribute:
+    # marco's parser rejects any version attribute in a v1 file, and a
+    # bare version "3.0" is what broke the v3 file in the first place.
+    # It must also keep the gold close button (palette guard).
+    python3 -c "import xml.etree.ElementTree as ET, sys; r = ET.parse(sys.argv[1]).getroot(); assert r.tag == 'metacity_theme' and 'version' not in r.attrib, sys.argv[1]" \
+        "$theme_dir/metacity-1/metacity-theme-1.xml"
+    grep -Fq '#EBC156' "$theme_dir/metacity-1/metacity-theme-1.xml"
 done
 # The Dark stylesheet must be lapis-based and the Light one cream-based.
 grep -Fq 'theme_bg_color #0F196C' %{pkgdir}/usr/share/themes/Faseela-Dark/gtk-3.0/gtk.css

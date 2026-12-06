@@ -24,10 +24,15 @@
 # only, no wallpaper painted). Configure also passes -D wayland=false:
 # Cinnamon runs X11-only here, matching muffin (wayland=false), and it
 # drops the gtk4-layer-shell requirement and the Wayland session files.
+# 6.8.4 also newly links libxdo (cinnamon-global.c sends an Escape
+# keysequence via xdo_send_keysequence_window; meson hard-errors
+# "library 'xdo' not found" without it) — 6.6.9 had no xdo reference.
+# libxdo is already in the tree and published (3.20160805.1 rel 2),
+# same dep the screensaver recipe carries since PR #241.
 [package]
 name = "cinnamon"
 version = "6.8.4"
-rel = 10
+rel = 11
 arch = ["x86_64"]
 summary = "Cinnamon desktop environment (shell and settings)"
 license = ["GPL-2.0-or-later"]
@@ -43,7 +48,7 @@ strip_components = 1
 # setuptools: g-ir-scanner imports distutils (removed from the Python 3.12
 # stdlib) when generating St-1.0.gir — without it the build fails with
 # ModuleNotFoundError: No module named 'distutils'.
-build = ["meson", "ninja", "pkgconf", "gettext", "cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "gtk3", "gcr", "polkit", "at-spi2-core", "gobject-introspection", "glib-gir", "network-manager", "libsecret", "gstreamer", "gst-plugins-base", "libxml2", "dbus", "libX11", "mesa", "sassc", "setuptools"]
+build = ["meson", "ninja", "pkgconf", "gettext", "cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "gtk3", "gcr", "polkit", "at-spi2-core", "gobject-introspection", "glib-gir", "network-manager", "libsecret", "gstreamer", "gst-plugins-base", "libxml2", "dbus", "libX11", "mesa", "sassc", "setuptools", "libxdo"]
 # accountsservice: the shell reads user data from it over D-Bus at runtime.
 # pygobject: the Python helpers shipped here (cinnamon-settings,
 # cinnamon-killer-daemon) import gi.
@@ -62,7 +67,7 @@ build = ["meson", "ninja", "pkgconf", "gettext", "cjs", "muffin", "cinnamon-desk
 # python-tinycss2: cinnamon-settings themes tab parses CSS with it — without
 # it the tab crashes with ModuleNotFoundError: No module named 'tinycss2'
 # (QEMU retest round 8, ISO run 46796388205).
-run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core", "setproctitle", "psutil", "ibus", "upower", "libnma", "python-tinycss2"]
+run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core", "setproctitle", "psutil", "ibus", "upower", "libnma", "python-tinycss2", "libxdo"]
 
 [capabilities]
 provides = []

@@ -1,0 +1,58 @@
+# cinnamon recipe: python-requests — HTTP library for Python
+#
+# cinnamon-settings needs it: cinnamon-settings/modules/cs_themes.py imports
+# Spice_Harvester, and /usr/lib/python3.13/site-packages/cinnamon/harvester.py
+# does `import requests` (line 16) — without it the themes tab dies with
+# ModuleNotFoundError: No module named 'requests' (QEMU Cinnamon retest
+# after PR #306, ISO run 47686379418). The PIL error is already gone
+# (PR #308 put python-pillow in cinnamon's rundeps); this was the next
+# blocker, one import further down the same chain.
+#
+# Pure-Python wheel, same pattern as python-tinycss2 / python-webencodings:
+# no build system involved, just unpack it into site-packages. The
+# requests runtime deps (urllib3, charset-normalizer, idna, certifi) are
+# separate recipes in this PR and are also build deps, so the install
+# guard below can import requests with its whole chain present (same
+# reason python-pillow lists its linked libs in both build and run deps).
+# PySocks (socks extra) and chardet (use-chardet-on-py3 extra) are not
+# needed — the harvester does plain HTTPS, and requests 2.34 requires
+# charset-normalizer, not chardet.
+[package]
+name = "python-requests"
+version = "2.34.2"
+rel = 2
+arch = ["x86_64"]
+license = ["Apache-2.0"]
+source_date_epoch = 1767225600
+summary = "HTTP library for Python (cinnamon-settings)"
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "requests"
+url = "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl"
+sha256 = "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+unpack = false
+
+[depends]
+build = ["python", "python-urllib3", "python-charset-normalizer", "python-idna", "python-certifi"]
+run = ["python", "python-urllib3", "python-charset-normalizer", "python-idna", "python-certifi"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = """
+site=%{pkgdir}/usr/lib/python3.13/site-packages
+install -d "$site"
+python3 -m zipfile -e %{srcdir}/requests-2.34.2-py3-none-any.whl "$site"
+# Guards: requests must import from the staged tree, with its whole
+# runtime chain present — a missing dep would silently reintroduce the
+# crash class this fix closes.
+PYTHONPATH="$site" python3 -c "import requests; print(requests.__version__)"
+PYTHONPATH="$site" python3 -c "import urllib3, charset_normalizer, idna, certifi; print('requests deps ok')"
+"""

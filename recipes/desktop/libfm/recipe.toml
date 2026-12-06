@@ -1,13 +1,15 @@
 # gui recipe: libfm — file-management library behind PCManFM (GTK3 build)
 # libfm-extra is a separate package (needed by menu-cache first); the copy this build
 # installs is removed so the two packages do not own the same files.
-# No Vala, libexif or gvfs here: tarball ships generated C, thumbnails/EXIF and
-# trash/mount integration are simply absent. sha256 placeholder:
+# No Vala or gvfs here: tarball ships generated C, trash/mount integration is
+# absent. libexif is a real dependency: configure auto-detects it and libfm.so
+# then links libexif.so.12, so every consumer (pcmanfm) needs it at link time.
+# sha256 placeholder:
 #   python3 scripts/fill-sha256.py -r libfm
 [package]
 name = "libfm"
 version = "1.4.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "libfm — file-management library (GTK3) used by PCManFM"
 license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
@@ -26,8 +28,8 @@ strip_components = 1
 # git-snapshot tarball ships no pre-generated vala.stamp, so the
 # --disable-old-actions escape hatch does not apply); autoreconf also
 # needs vala.m4 for AM_PROG_VALAC.
-build = ["pkgconf", "glib", "gtk3", "pango", "cairo", "menu-cache", "libfm-extra", "shared-mime-info", "autoconf", "automake", "libtool", "vala"]
-run = ["glib", "gtk3", "pango", "cairo", "menu-cache", "libfm-extra", "shared-mime-info", "adwaita-icon-theme"]
+build = ["pkgconf", "glib", "gtk3", "pango", "cairo", "menu-cache", "libfm-extra", "shared-mime-info", "libexif", "autoconf", "automake", "libtool", "vala"]
+run = ["glib", "gtk3", "pango", "cairo", "menu-cache", "libfm-extra", "shared-mime-info", "libexif", "adwaita-icon-theme"]
 
 [capabilities]
 provides = []

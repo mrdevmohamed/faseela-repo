@@ -1,0 +1,192 @@
+<?xml version="1.0"?>
+<!-- Faseela-Light window borders (MATE marco) — metacity v1 twin.
+     Marco 1.28.2's parser (src/ui/theme-parser.c) only accepts the v1
+     format, so this file is the v1 twin of metacity-theme-3-light.xml
+     (same colors and geometry). Changes vs the v3 file, each forced by
+     the parser:
+     - no version attribute anywhere: a bare version 3.0 fails the
+       parser's check_version regex ("Bad version specification '3.0'"),
+       and any version attribute at all is rejected in a v1 file.
+     - aspect_ratio dropped: it conflicts with button_width/button_height
+       (one sizing mode only); 20x20 buttons already give square buttons.
+     - title ellipsize_width dropped: needs format >= 3.1.
+     - shade/stick/above buttons + draw_ops dropped: those button
+       functions need format >= 2.0; marco never shows them in v1.
+     - attached window type dropped: needs format >= 3.2; attached
+       windows fall back to the border/normal style at runtime.
+     Marco tries metacity-theme-3.xml first, fails to parse it, then
+     loads this file — so both ship side by side. -->
+<metacity_theme>
+  <info>
+    <name>Faseela-Light</name>
+    <author>Faseela</author>
+    <copyright>MIT</copyright>
+    <date>2026-12-01</date>
+    <description>Faseela light window borders — cream and gold</description>
+  </info>
+
+  <frame_geometry name="normal" has_title="true" title_scale="medium"
+                  rounded_top_left="false" rounded_top_right="false"
+                  rounded_bottom_left="false" rounded_bottom_right="false">
+    <distance name="left_width" value="1"/>
+    <distance name="right_width" value="1"/>
+    <distance name="bottom_height" value="1"/>
+    <distance name="left_titlebar_edge" value="6"/>
+    <distance name="right_titlebar_edge" value="6"/>
+    <distance name="title_vertical_pad" value="6"/>
+    <distance name="button_width" value="20"/>
+    <distance name="button_height" value="20"/>
+  </frame_geometry>
+
+  <!-- titlebar + frame fills -->
+  <draw_ops name="titlebar_focused">
+    <rectangle color="#EADFC8" x="0" y="0" width="width" height="height" filled="true"/>
+  </draw_ops>
+  <draw_ops name="titlebar_unfocused">
+    <rectangle color="#E5DCC0" x="0" y="0" width="width" height="height" filled="true"/>
+  </draw_ops>
+  <draw_ops name="edge_focused">
+    <rectangle color="#D8CBA8" x="0" y="0" width="width" height="height" filled="true"/>
+  </draw_ops>
+  <draw_ops name="edge_unfocused">
+    <rectangle color="#E5DCC0" x="0" y="0" width="width" height="height" filled="true"/>
+  </draw_ops>
+
+  <!-- window titles -->
+  <draw_ops name="title_focused">
+    <title color="#0F196C" x="0" y="0"/>
+  </draw_ops>
+  <draw_ops name="title_unfocused">
+    <title color="#5A5F7A" x="0" y="0"/>
+  </draw_ops>
+
+  <!-- close: gold button, lapis-deep X (2 px strokes) -->
+  <draw_ops name="close_normal">
+    <rectangle color="#EBC156" x="1" y="1" width="width - 2" height="height - 2" filled="true"/>
+    <line color="#0A1248" x1="5" y1="5" x2="15" y2="15"/>
+    <line color="#0A1248" x1="6" y1="5" x2="16" y2="15"/>
+    <line color="#0A1248" x1="15" y1="5" x2="5" y2="15"/>
+    <line color="#0A1248" x1="16" y1="5" x2="6" y2="15"/>
+  </draw_ops>
+  <draw_ops name="close_prelight">
+    <rectangle color="#FFF8E6" x="1" y="1" width="width - 2" height="height - 2" filled="true"/>
+    <line color="#0A1248" x1="5" y1="5" x2="15" y2="15"/>
+    <line color="#0A1248" x1="6" y1="5" x2="16" y2="15"/>
+    <line color="#0A1248" x1="15" y1="5" x2="5" y2="15"/>
+    <line color="#0A1248" x1="16" y1="5" x2="6" y2="15"/>
+  </draw_ops>
+  <draw_ops name="close_pressed">
+    <rectangle color="#D9A21B" x="1" y="1" width="width - 2" height="height - 2" filled="true"/>
+    <line color="#0A1248" x1="5" y1="5" x2="15" y2="15"/>
+    <line color="#0A1248" x1="6" y1="5" x2="16" y2="15"/>
+    <line color="#0A1248" x1="15" y1="5" x2="5" y2="15"/>
+    <line color="#0A1248" x1="16" y1="5" x2="6" y2="15"/>
+  </draw_ops>
+
+  <!-- minimize: 2 px horizontal bar near the bottom -->
+  <draw_ops name="minimize_normal">
+    <line color="#0F196C" x1="5" y1="14" x2="15" y2="14"/>
+    <line color="#0F196C" x1="5" y1="15" x2="15" y2="15"/>
+  </draw_ops>
+  <draw_ops name="minimize_prelight">
+    <line color="#EBC156" x1="5" y1="14" x2="15" y2="14"/>
+    <line color="#EBC156" x1="5" y1="15" x2="15" y2="15"/>
+  </draw_ops>
+  <draw_ops name="minimize_pressed">
+    <line color="#D9A21B" x1="5" y1="14" x2="15" y2="14"/>
+    <line color="#D9A21B" x1="5" y1="15" x2="15" y2="15"/>
+  </draw_ops>
+
+  <!-- maximize: square outline -->
+  <draw_ops name="maximize_normal">
+    <rectangle color="#0F196C" x="5" y="5" width="10" height="10" filled="false"/>
+    <rectangle color="#0F196C" x="6" y="6" width="8" height="8" filled="false"/>
+  </draw_ops>
+  <draw_ops name="maximize_prelight">
+    <rectangle color="#EBC156" x="5" y="5" width="10" height="10" filled="false"/>
+    <rectangle color="#EBC156" x="6" y="6" width="8" height="8" filled="false"/>
+  </draw_ops>
+  <draw_ops name="maximize_pressed">
+    <rectangle color="#D9A21B" x="5" y="5" width="10" height="10" filled="false"/>
+    <rectangle color="#D9A21B" x="6" y="6" width="8" height="8" filled="false"/>
+  </draw_ops>
+
+  <!-- menu: three horizontal bars -->
+  <draw_ops name="menu_normal">
+    <line color="#0F196C" x1="5" y1="6" x2="15" y2="6"/>
+    <line color="#0F196C" x1="5" y1="10" x2="15" y2="10"/>
+    <line color="#0F196C" x1="5" y1="14" x2="15" y2="14"/>
+  </draw_ops>
+  <draw_ops name="menu_prelight">
+    <line color="#EBC156" x1="5" y1="6" x2="15" y2="6"/>
+    <line color="#EBC156" x1="5" y1="10" x2="15" y2="10"/>
+    <line color="#EBC156" x1="5" y1="14" x2="15" y2="14"/>
+  </draw_ops>
+  <draw_ops name="menu_pressed">
+    <line color="#D9A21B" x1="5" y1="6" x2="15" y2="6"/>
+    <line color="#D9A21B" x1="5" y1="10" x2="15" y2="10"/>
+    <line color="#D9A21B" x1="5" y1="14" x2="15" y2="14"/>
+  </draw_ops>
+
+  <!-- shade / stick / above reuse the menu bars; only their meaning differs -->
+
+  <frame_style name="normal-focused" geometry="normal">
+    <piece position="entire_background" draw_ops="titlebar_focused"/>
+    <piece position="titlebar" draw_ops="titlebar_focused"/>
+    <piece position="title" draw_ops="title_focused"/>
+    <piece position="left_edge" draw_ops="edge_focused"/>
+    <piece position="right_edge" draw_ops="edge_focused"/>
+    <piece position="bottom_edge" draw_ops="edge_focused"/>
+    <button function="close" state="normal" draw_ops="close_normal"/>
+    <button function="close" state="prelight" draw_ops="close_prelight"/>
+    <button function="close" state="pressed" draw_ops="close_pressed"/>
+    <button function="minimize" state="normal" draw_ops="minimize_normal"/>
+    <button function="minimize" state="prelight" draw_ops="minimize_prelight"/>
+    <button function="minimize" state="pressed" draw_ops="minimize_pressed"/>
+    <button function="maximize" state="normal" draw_ops="maximize_normal"/>
+    <button function="maximize" state="prelight" draw_ops="maximize_prelight"/>
+    <button function="maximize" state="pressed" draw_ops="maximize_pressed"/>
+    <button function="menu" state="normal" draw_ops="menu_normal"/>
+    <button function="menu" state="prelight" draw_ops="menu_prelight"/>
+    <button function="menu" state="pressed" draw_ops="menu_pressed"/>
+  </frame_style>
+
+  <frame_style name="normal-unfocused" geometry="normal">
+    <piece position="entire_background" draw_ops="titlebar_unfocused"/>
+    <piece position="titlebar" draw_ops="titlebar_unfocused"/>
+    <piece position="title" draw_ops="title_unfocused"/>
+    <piece position="left_edge" draw_ops="edge_unfocused"/>
+    <piece position="right_edge" draw_ops="edge_unfocused"/>
+    <piece position="bottom_edge" draw_ops="edge_unfocused"/>
+    <button function="close" state="normal" draw_ops="close_normal"/>
+    <button function="close" state="prelight" draw_ops="close_prelight"/>
+    <button function="close" state="pressed" draw_ops="close_pressed"/>
+    <button function="minimize" state="normal" draw_ops="minimize_normal"/>
+    <button function="minimize" state="prelight" draw_ops="minimize_prelight"/>
+    <button function="minimize" state="pressed" draw_ops="minimize_pressed"/>
+    <button function="maximize" state="normal" draw_ops="maximize_normal"/>
+    <button function="maximize" state="prelight" draw_ops="maximize_prelight"/>
+    <button function="maximize" state="pressed" draw_ops="maximize_pressed"/>
+    <button function="menu" state="normal" draw_ops="menu_normal"/>
+    <button function="menu" state="prelight" draw_ops="menu_prelight"/>
+    <button function="menu" state="pressed" draw_ops="menu_pressed"/>
+  </frame_style>
+
+  <frame_style_set name="normal">
+    <frame focus="yes" state="normal" style="normal-focused"/>
+    <frame focus="no" state="normal" style="normal-unfocused"/>
+    <frame focus="yes" state="maximized" style="normal-focused"/>
+    <frame focus="no" state="maximized" style="normal-unfocused"/>
+    <frame focus="yes" state="shaded" style="normal-focused"/>
+    <frame focus="no" state="shaded" style="normal-unfocused"/>
+    <frame focus="yes" state="maximized_and_shaded" style="normal-focused"/>
+    <frame focus="no" state="maximized_and_shaded" style="normal-unfocused"/>
+  </frame_style_set>
+
+  <window type="normal" style_set="normal"/>
+  <window type="dialog" style_set="normal"/>
+  <window type="modal_dialog" style_set="normal"/>
+  <window type="utility" style_set="normal"/>
+  <window type="menu" style_set="normal"/>
+  <window type="border" style_set="normal"/>
+</metacity_theme>

@@ -8,7 +8,7 @@ diff --git a/src/extern.h b/src/extern.h
 index 9431729..fb83b1e 100644
 --- a/src/extern.h
 +++ b/src/extern.h
-@@ -97,7 +97,7 @@ extern char input_is_special;
+@@ -97,6 +97,6 @@ extern char input_is_special;
  extern char output_is_special;
  extern char input_is_seekable;
  extern char output_is_seekable;
@@ -20,7 +20,7 @@ diff --git a/src/global.c b/src/global.c
 index 085d41a..3a4a41a 100644
 --- a/src/global.c
 +++ b/src/global.c
-@@ -185,7 +185,7 @@ bool to_stdout_option = false;
+@@ -185,6 +185,6 @@ bool to_stdout_option = false;
  /* A pointer to either lstat or stat, depending on whether
     dereferencing of symlinks is done for input files.  */
 -int (*xstat) ();

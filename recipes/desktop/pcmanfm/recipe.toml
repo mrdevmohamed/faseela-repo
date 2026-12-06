@@ -5,7 +5,7 @@
 [package]
 name = "pcmanfm"
 version = "1.4.0"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "pcmanfm — lightweight graphical file manager (GTK3)"
 license = ["GPL-2.0-or-later"]
@@ -40,6 +40,13 @@ prepare = '''
 # drop po/ from the build.
 sed -i -E '/^[[:space:]]*IT_PROG_INTLTOOL\(/d; /^[[:space:]]*AM_GLIB_GNU_GETTEXT/d; /^[[:space:]]*po\/Makefile\.in/d' configure.ac
 sed -i -E 's/^SUBDIRS=src po data/SUBDIRS=src data/' Makefile.am
+# data/Makefile.am still carries @INTLTOOL_DESKTOP_RULE@: with IT_PROG_INTLTOOL
+# stripped, configure never substitutes it, so the literal line survives into
+# data/Makefile and make dies with "missing separator" (run 47626443830, wave 1).
+# The .desktop files are written directly in the configure step below, so the
+# rule is dead — drop the line. (Masked until now: the build used to die at the
+# pcmanfm link step, before make ever entered data/; PR #302 fixed the link.)
+sed -i '/@INTLTOOL_DESKTOP_RULE@/d' data/Makefile.am
 autoreconf -fi
 '''
 configure = '''

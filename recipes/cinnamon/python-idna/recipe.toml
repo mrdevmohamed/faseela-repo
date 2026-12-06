@@ -1,0 +1,46 @@
+# cinnamon recipe: python-idna — Internationalized Domain Names in Applications
+#
+# Runtime dependency of python-requests (requests 2.34.2 requires
+# idna<4,>=2.5); requests is needed by cinnamon-settings (the themes tab
+# imports Spice_Harvester, whose harvester.py does `import requests` —
+# QEMU Cinnamon retest after PR #306, ISO run 47686379418).
+#
+# Pure-Python wheel, same pattern as python-tinycss2 / python-webencodings:
+# no build system involved, just unpack it into site-packages.
+[package]
+name = "python-idna"
+version = "3.21"
+rel = 2
+arch = ["x86_64"]
+license = ["BSD-3-Clause"]
+source_date_epoch = 1767225600
+summary = "Internationalized Domain Names in Applications (python-requests dep)"
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "idna"
+url = "https://files.pythonhosted.org/packages/1a/b2/3b613e8a32f9de30d202ae40031f4946248eb716797a3ecb4fc9d9610ef5/idna-3.21-py3-none-any.whl"
+sha256 = "387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7"
+unpack = false
+
+[depends]
+build = ["python"]
+run = ["python"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = """
+site=%{pkgdir}/usr/lib/python3.13/site-packages
+install -d "$site"
+python3 -m zipfile -e %{srcdir}/idna-3.21-py3-none-any.whl "$site"
+# Guard: idna must import and encode, from the staged tree.
+PYTHONPATH="$site" python3 -c "import idna; print(idna.__version__)"
+PYTHONPATH="$site" python3 -c "import idna; assert idna.encode('münchen.de') == b'xn--mnchen-3ya.de', 'bad idna encode'"
+"""

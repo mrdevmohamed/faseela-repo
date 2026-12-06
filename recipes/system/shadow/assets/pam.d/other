@@ -1,0 +1,13 @@
+#%PAM-1.0
+# Default PAM service ("other"): fallback for any PAM-aware program that
+# asks for a service with no /etc/pam.d file of its own. Linux-PAM logs
+# "_pam_init_handlers: no default config other" and aborts the transaction
+# when this file is missing (seen from cosmic-greeter in the round-12 Cosmic
+# retest) -- so ship it, and make it deny everything: a missing service
+# config must fail closed, never authenticate. The passwordless live user
+# authenticates through the per-service files that carry nullok (login,
+# cosmic-greeter, ...), never through this fallback.
+auth      required pam_deny.so
+account   required pam_deny.so
+password  required pam_deny.so
+session   required pam_deny.so

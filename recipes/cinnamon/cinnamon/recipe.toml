@@ -1,7 +1,7 @@
 # cinnamon recipe: cinnamon — Cinnamon desktop environment (shell + settings)
 # The shell itself is JavaScript on top of cjs/muffin; the C library it links
 # (libxapp) is used through GObject Introspection, not through python-xapp:
-# python-xapp is not referenced anywhere in the cinnamon 6.6 sources, so the
+# python-xapp is not referenced anywhere in the cinnamon 6.8 sources, so the
 # cinnamon package itself does not run-depend on it — but cinnamon-screensaver
 # does (its util/utils.py imports xapp.os), so the python-xapp recipe exists
 # for the screensaver. The keybinder-3.0 and accountsservice
@@ -10,10 +10,29 @@
 # run deps, not build deps. sassc is a build dep: meson needs it to compile
 # the theme (data/theme/cinnamon-sass calls find_program('pysassc',
 # 'sassc')) — without it configure fails (run 46175150497 wave 4).
+# 6.8.4 (rel 10): bump to match muffin 6.8.6 — cinnamon 6.6.9's
+# libcinnamon.so references clutter_allocation_flags_get_type, which
+# muffin 6.8.6's bundled clutter no longer exports, so the shell could
+# not load at all (symbol lookup error, black screen after login;
+# round-12 QEMU retest, ISO run 47629395738). The PR #280 sweep bumped
+# muffin 6.6 -> 6.8.6 but never bumped cinnamon itself.
+# 6.8.4 needs gtk4 >= 4.18 for its new background daemon, and gtk4 is
+# NOT in the tree (no GTK4 stack yet) — so the daemon is patched out
+# (patches/no-gtk4-skip-background-daemon.patch): gtk4 becomes optional
+# and the daemon subdir is skipped when it is absent. The shell
+# degrades gracefully (backgroundManager.js: 4 s ready-fallback, warning
+# only, no wallpaper painted). Configure also passes -D wayland=false:
+# Cinnamon runs X11-only here, matching muffin (wayland=false), and it
+# drops the gtk4-layer-shell requirement and the Wayland session files.
+# 6.8.4 also newly links libxdo (cinnamon-global.c sends an Escape
+# keysequence via xdo_send_keysequence_window; meson hard-errors
+# "library 'xdo' not found" without it) — 6.6.9 had no xdo reference.
+# libxdo is already in the tree and published (3.20160805.1 rel 2),
+# same dep the screensaver recipe carries since PR #241.
 [package]
 name = "cinnamon"
-version = "6.6.9"
-rel = 8
+version = "6.8.4"
+rel = 11
 arch = ["x86_64"]
 summary = "Cinnamon desktop environment (shell and settings)"
 license = ["GPL-2.0-or-later"]
@@ -22,14 +41,14 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 [[package.sources]]
 name = "cinnamon"
 url = "https://github.com/linuxmint/cinnamon/archive/refs/tags/%{version}.tar.gz"
-sha256 = "62fe4a47f727fda66b4f38a83d21b23a7ccb9f2af169a5f8e7c0b4258131d6bf"
+sha256 = "d9cf68046c5d115f38d18b734dbd2dfad53c67a861942282e17cdd4688b5cf8d"
 strip_components = 1
 
 [depends]
 # setuptools: g-ir-scanner imports distutils (removed from the Python 3.12
 # stdlib) when generating St-1.0.gir — without it the build fails with
 # ModuleNotFoundError: No module named 'distutils'.
-build = ["meson", "ninja", "pkgconf", "gettext", "cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "gtk3", "gcr", "polkit", "at-spi2-core", "gobject-introspection", "glib-gir", "network-manager", "libsecret", "gstreamer", "gst-plugins-base", "libxml2", "dbus", "libX11", "mesa", "sassc", "setuptools"]
+build = ["meson", "ninja", "pkgconf", "gettext", "cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "gtk3", "gcr", "polkit", "at-spi2-core", "gobject-introspection", "glib-gir", "network-manager", "libsecret", "gstreamer", "gst-plugins-base", "libxml2", "dbus", "libX11", "mesa", "sassc", "setuptools", "libxdo"]
 # accountsservice: the shell reads user data from it over D-Bus at runtime.
 # pygobject: the Python helpers shipped here (cinnamon-settings,
 # cinnamon-killer-daemon) import gi.
@@ -48,7 +67,7 @@ build = ["meson", "ninja", "pkgconf", "gettext", "cjs", "muffin", "cinnamon-desk
 # python-tinycss2: cinnamon-settings themes tab parses CSS with it — without
 # it the tab crashes with ModuleNotFoundError: No module named 'tinycss2'
 # (QEMU retest round 8, ISO run 46796388205).
-run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core", "setproctitle", "psutil", "ibus", "upower", "libnma", "python-tinycss2"]
+run = ["cjs", "muffin", "cinnamon-desktop", "cinnamon-menus", "libxapp", "glib", "glib-gir", "gtk3", "gcr", "polkit", "network-manager", "libsecret", "accountsservice", "keybinder-3.0", "gstreamer", "gst-plugins-base", "python", "pygobject", "dbus", "libxml2", "mesa", "at-spi2-core", "setproctitle", "psutil", "ibus", "upower", "libnma", "python-tinycss2", "libxdo"]
 
 [capabilities]
 provides = []
@@ -59,10 +78,13 @@ conflicts = []
 replaces = []
 
 [assets]
-include = ["patches/faseela-icon-retarget.patch"]
+include = ["patches/faseela-icon-retarget.patch", "patches/no-gtk4-skip-background-daemon.patch"]
 
 [build]
-prepare = "patch -p1 < %{assetsdir}/patches/faseela-icon-retarget.patch"
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D build_recorder=true -D nm_agent=internal"
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/patches/faseela-icon-retarget.patch
+patch -p1 < %{assetsdir}/patches/no-gtk4-skip-background-daemon.patch
+'''
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D build_recorder=true -D nm_agent=internal -D wayland=false"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

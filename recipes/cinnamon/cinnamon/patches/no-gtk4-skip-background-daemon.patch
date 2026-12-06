@@ -1,0 +1,26 @@
+--- a/meson.build
++++ b/meson.build
+@@ -91,7 +91,11 @@
+ message('Building recorder: @0@'.format(get_option('build_recorder')))
+ 
+ # Background daemon
+-gtk4 = dependency('gtk4', version: '>= 4.18')   # gtk_disable_portals()
++# Faseela: gtk4 is not in the tree (no GTK4 stack yet) - the background
++# daemon is optional; skip it when gtk4 is absent (see
++# src/background/meson.build). The shell degrades gracefully: the startup
++# reveal falls back after 4 s and the wallpaper simply does not paint.
++gtk4 = dependency('gtk4', version: '>= 4.18', required: false)   # gtk_disable_portals()
+ # Layer shell is how the daemon paints on Wayland and is no use without it, so
+ # it follows the option rather than being required by an X11-only build.
+ gtk4_layer_shell = dependency('gtk4-layer-shell-0', version: '>= 1.0.0',
+--- a/src/background/meson.build
++++ b/src/background/meson.build
+@@ -1,2 +1,7 @@
+ subdir('lib')
+-subdir('daemon')
++# Faseela: the background daemon needs gtk4 (>= 4.18), which is not in the
++# tree - skip it when gtk4 is absent. The shell's backgroundManager.js
++# degrades gracefully (4 s ready-fallback, warning only, no wallpaper).
++if gtk4.found()
++    subdir('daemon')
++endif

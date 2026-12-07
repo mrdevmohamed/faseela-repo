@@ -232,6 +232,27 @@ def norm_catalog_path(path: str) -> str:
     return "/".join(parts)
 
 
+def _load_package_catalog():
+    """package_catalog.py, loaded by file path, not sys.path.
+
+    CI runs this script with `python3 -I`, which keeps the script's own
+    directory OUT of sys.path, so a plain `import package_catalog` fails
+    there (it works in a plain local run, which is how the bug slipped
+    through). Loading by path works in both modes.
+    """
+    import importlib.util
+
+    mod = sys.modules.get("package_catalog")
+    if mod is not None:
+        return mod
+    path = Path(__file__).resolve().with_name("package_catalog.py")
+    spec = importlib.util.spec_from_file_location("package_catalog", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["package_catalog"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def catalog_files(catalog: dict) -> dict[str, set[str]]:
     """-> {package name: set of normalised non-directory files it ships}.
 
@@ -245,7 +266,7 @@ def catalog_files(catalog: dict) -> dict[str, set[str]]:
     split_conflicting treats it as conflicting with nothing.
     """
     out: dict[str, set[str]] = {}
-    import package_catalog
+    package_catalog = _load_package_catalog()
 
     for record in catalog.values():
         name = record["name"]
@@ -411,9 +432,7 @@ def cmd_plan(args) -> int:
     files_by_pkg = None
     if args.catalog:
         try:
-            sys.path.insert(0, str(Path(__file__).resolve().parent))
-            import package_catalog
-
+            package_catalog = _load_package_catalog()
             files_by_pkg = catalog_files(package_catalog.load_catalog(args.catalog))
             print(f"plan: catalog {args.catalog}: file lists for {len(files_by_pkg)} package(s)")
         except Exception as exc:  # corrupt/missing catalog must not sink the run

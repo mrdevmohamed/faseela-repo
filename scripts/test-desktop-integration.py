@@ -1119,7 +1119,7 @@ for option in ("CONFIG_NAMESPACES", "CONFIG_USER_NS", "CONFIG_FUSE_FS"):
 # gtk-contained.css byte-for-byte.
 themes = recipe("desktop", "faseela-themes")
 assert themes["package"]["version"] == "1.0"
-assert themes["package"]["rel"] >= 3, "Bump faseela-themes rel when changing its shipped files"
+assert themes["package"]["rel"] >= 7, "Bump faseela-themes rel when changing its shipped files"
 assert themes["package"]["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
 themes_source = themes["package"]["sources"][0]
 assert themes_source["url"] == "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"
@@ -1186,6 +1186,28 @@ for variant in ("dark", "light"):
     _root1 = _et.parse(_xml1).getroot()
     assert _root1.tag == "metacity_theme", f"{_xml1.name}: wrong root element"
     assert "version" not in _root1.attrib, f"{_xml1.name}: v1 file must not carry a version attribute"
+    # Every frame_geometry MUST declare title_border and button_border:
+    # marco 1.28.2's meta_frame_layout_validate (src/ui/theme.c) defaults
+    # every border side to -1 and rejects the geometry if any side is
+    # still -1 — the first missing one ("top" for title_border) is a
+    # FATAL parse error, so the theme never loads. Round-14 MATE proved
+    # it: 13/14 checks passed, only the Marco theme check failed on
+    # `frame geometry does not specify dimension "top" for border
+    # "title_border"`. Zeroes are valid (no padding beyond the distances).
+    for _fxml in (_xml, _xml1):
+        _froot = _et.parse(_fxml).getroot()
+        for _geom in _froot.iter("frame_geometry"):
+            _gname = _geom.attrib.get("name")
+            for _bname in ("title_border", "button_border"):
+                _b = _geom.find(f"border[@name='{_bname}']")
+                assert _b is not None, (
+                    f"{_fxml.name}: frame_geometry {_gname!r} is missing <border name='{_bname}'>"
+                )
+                for _side in ("left", "right", "top", "bottom"):
+                    assert _side in _b.attrib and _b.attrib[_side].isdigit(), (
+                        f"{_fxml.name}: border {_bname!r} must specify dimension {_side!r} "
+                        f"as a non-negative integer, got {_b.attrib.get(_side)!r}"
+                    )
 
 # The theme's own index.theme names the matching icon theme (Dark pairs
 # with Papirus-Dark, Light with Papirus-Light — stage 2 wiring).

@@ -1,0 +1,48 @@
+--- a/src/modules/unpackfs/main.py
++++ b/src/modules/unpackfs/main.py
+@@ -87,16 +87,42 @@
+         def cb_count(s):
+             counter.count += 1
+ 
++        # Faseela: the count is only a progress estimate, so a failing
++        # count must never abort the install. On a live system the bare
++        # `find / -type f` exits 1: debugfs has a loop under
++        # /sys/kernel/debug/pinctrl, the gvfs FUSE mount is untraversable
++        # even as root, and /proc entries vanish mid-walk. Prune the
++        # virtual filesystems — the same list the rsync copy excludes —
++        # and tolerate whatever error remains, keeping the partial count.
++        def run_count(args):
++            try:
++                libcalamares.utils.host_env_process_output(args, cb_count)
++            except subprocess.CalledProcessError as e:
++                libcalamares.utils.warning(
++                    "Counting files failed (exit {}); using partial count "
++                    "{} for progress estimation.".format(e.returncode, counter.count))
++
+         if self.sourcefs == "squashfs":
+-            libcalamares.utils.host_env_process_output(["unsquashfs", "-l", self.source], cb_count)
++            run_count(["unsquashfs", "-l", self.source])
+ 
+         elif self.sourcefs == "ext4":
+-            libcalamares.utils.host_env_process_output(["find", self.mountPoint, "-type", "f"], cb_count)
++            run_count(["find", self.mountPoint, "-type", "f"])
+ 
+         elif self.is_file():
+             # Hasn't been mounted, copy directly; find handles both
+             # files and directories.
+-            libcalamares.utils.host_env_process_output(["find", self.source, "-type", "f"], cb_count)
++            args = ["find", self.source]
++            # Prune the top-level directories the copy excludes, so find
++            # never descends into the virtual filesystems or the live
++            # media. self.exclude holds the rsync-style patterns from
++            # unpackfs.conf (e.g. "/dev/*"); strip the trailing glob to
++            # get the directory to prune.
++            for pattern in (self.exclude or []):
++                top = pattern.rstrip("*").rstrip("/")
++                if top.startswith("/"):
++                    args += ["-path", top, "-prune", "-o"]
++            args += ["-type", "f", "-print"]
++            run_count(args)
+ 
+         self.total = counter.count
+         return self.total

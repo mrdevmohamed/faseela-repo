@@ -6,7 +6,7 @@
 [package]
 name = "cinnamon-desktop-session"
 version = "0.1"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Cinnamon 6.6 X11 session integration and core desktop components"
@@ -38,8 +38,17 @@ install = '''
 # --- Xorg keyboard layout: US + Arabic, Alt+Shift toggles --------------------
 # Xorg reads /etc/X11/xorg.conf.d/*.conf at server start; this mirrors the
 # gui-session sway drop-in so both desktops behave the same.
+# The file is 01-, not 00-: Xorg applies matching InputClass sections in
+# lexical order and the LAST value wins per option, and the Calamares
+# installer writes /etc/X11/xorg.conf.d/00-keyboard.conf (single layout,
+# us only) into the installed system. 00-faseela-keyboard.conf sorted
+# BEFORE it, so the installer's file won and the Arabic layout was lost
+# (first full Calamares install test, 2026-12-07, finding F8). At 01- the
+# Faseela dual layout wins; options this file does not set (e.g. the
+# installer's model) still apply. Live systems have no 00-keyboard.conf,
+# so the rename changes nothing there.
 install -d -m755 %{pkgdir}/etc/X11/xorg.conf.d
-cat > %{pkgdir}/etc/X11/xorg.conf.d/00-faseela-keyboard.conf <<'KBD'
+cat > %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf <<'KBD'
 Section "InputClass"
     Identifier "faseela-keyboard"
     MatchIsKeyboard "on"
@@ -47,7 +56,7 @@ Section "InputClass"
     Option "XkbOptions" "grp:alt_shift_toggle"
 EndSection
 KBD
-chmod 644 %{pkgdir}/etc/X11/xorg.conf.d/00-faseela-keyboard.conf
+chmod 644 %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
 
 # Cinnamon's XDG autostart launches the shared per-user audio supervisor.
 install -d -m755 %{pkgdir}/etc/xdg/autostart

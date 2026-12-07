@@ -21,6 +21,19 @@ Rules that keep the result correct, not merely fast:
     needs another shard of its own wave;
   * packages of one wave that depend on each other (directly or through a
     chain inside the wave) always share a shard (connected components);
+  * packages that own the same file never share a shard: a shard installs
+    every one of its packages' closures into ONE build root, one after the
+    other, and nawa refuses the second install of a file another installed
+    package owns ("file conflicts installing X"). Two packages of one
+    flavor never own the same file (scripts/check-file-conflicts.py enforces
+    that), but a shard is not a flavor: the session meta-packages
+    (mate/cinnamon/xfce/gui) all ship /etc/xdg/mimeapps.list and friends
+    with per-desktop content, and one shard holding two of them failed the
+    whole build (faseela-repo run 47824588841, PR #326) even though every
+    flavor installs only one session. With a published catalog (--catalog)
+    the planner splits such packages into separate shards (greedy
+    first-fit on the shared-file graph); without one it plans as before
+    and the build may still hit the conflict;
   * packages whose archive already exists (published, or in the pull request
     cache with a matching build key) are not planned at all;
   * each shard lists the archives it needs from outside (`needs`: every
@@ -202,6 +215,127 @@ def pack(groups: list[list[str]], cost: dict[str, float], shard_minutes: float, 
     return shards
 
 
+MERGED_USR = {"bin": "usr/bin", "sbin": "usr/bin", "lib": "usr/lib", "lib64": "usr/lib64"}
+
+
+def norm_catalog_path(path: str) -> str:
+    """Normalise one catalog payload path the way check-file-conflicts.py does.
+
+    Catalog records hold RAW payload paths (no leading slash, no `payload/`
+    prefix). Paths below /bin, /sbin, /lib, /lib64 compare after the
+    merged-/usr mapping base-files lays down, so a package shipping /bin/x
+    collides with one shipping /usr/bin/x.
+    """
+    parts = [x for x in path.split("/") if x and x != "."]
+    if len(parts) > 1 and parts[0] in MERGED_USR:
+        parts[:1] = MERGED_USR[parts[0]].split("/")
+    return "/".join(parts)
+
+
+def _load_package_catalog():
+    """package_catalog.py, loaded by file path, not sys.path.
+
+    CI runs this script with `python3 -I`, which keeps the script's own
+    directory OUT of sys.path, so a plain `import package_catalog` fails
+    there (it works in a plain local run, which is how the bug slipped
+    through). Loading by path works in both modes.
+    """
+    import importlib.util
+
+    mod = sys.modules.get("package_catalog")
+    if mod is not None:
+        return mod
+    path = Path(__file__).resolve().with_name("package_catalog.py")
+    spec = importlib.util.spec_from_file_location("package_catalog", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["package_catalog"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def catalog_files(catalog: dict) -> dict[str, set[str]]:
+    """-> {package name: set of normalised non-directory files it ships}.
+
+    `catalog` is {archive file name: record} as returned by
+    package_catalog.load_catalog. Records are keyed by the PUBLISHED stem,
+    which a PR branch may already have moved past (a rel bump changes the
+    stem but not the file list), so records are grouped by package NAME and
+    the files of every record of that name are unioned (main + -doc + -lang
+    splits). Directories are shared by design and never split a shard.
+    A package with no record is unknown: it gets no entry, and
+    split_conflicting treats it as conflicting with nothing.
+    """
+    out: dict[str, set[str]] = {}
+    package_catalog = _load_package_catalog()
+
+    for record in catalog.values():
+        name = record["name"]
+        files = out.setdefault(name, set())
+        for path, kind in package_catalog.files_of(record).items():
+            if kind != "dir":
+                files.add(norm_catalog_path(path))
+    return out
+
+
+def split_conflicting(groups: list[list[str]], files_by_pkg: dict[str, set[str]] | None) -> list[list[list[str]]]:
+    """Partition `groups` (each an indivisible unit of packages, e.g. one
+    dependency-connected component) into the fewest super-groups (greedy
+    first-fit, deterministic order) such that no two units of one
+    super-group own the same file.
+
+    A shard installs its packages' closures into one build root, so two
+    packages of one shard that ship the same path fail the second install
+    even when no flavor ever installs them together (the session
+    meta-packages all ship /etc/xdg/mimeapps.list with per-desktop
+    content; one shard holding two of them failed run 47824588841).
+    Units are never split: packages tied by dependencies must share a
+    shard, so a file shared inside one unit is a recipe bug (the
+    per-flavor check in scripts/check-file-conflicts.py catches it) that
+    sharding cannot fix. Without a catalog (`files_by_pkg` is None) there
+    is nothing to split on and the input comes back unchanged.
+    """
+    if not files_by_pkg:
+        return [groups] if groups else []
+    owned_by_unit = [
+        set().union(*(files_by_pkg.get(name) or set() for name in group))
+        for group in groups
+    ]
+    order = sorted(range(len(groups)), key=lambda i: groups[i])
+    parts: list[tuple[list[list[str]], set[str]]] = []
+    for i in order:
+        owned = owned_by_unit[i]
+        for members, files in parts:
+            if owned.isdisjoint(files):
+                members.append(groups[i])
+                files |= owned
+                break
+        else:
+            parts.append(([groups[i]], set(owned)))
+    return [members for members, _ in parts]
+
+
+def flatten(groups: list[list[str]]) -> list[str]:
+    """Package names of a super-group, sorted for a deterministic shard."""
+    return sorted(n for group in groups for n in group)
+
+
+def make_shard(number: int, index: int, names: list[str], recipes: dict[str, dict],
+               todo_deps_cache: dict[str, set[str]], cost: dict[str, float]) -> dict:
+    """One shard dict in the plan.json shape, for `names` of wave `number`."""
+    members = set(names)
+    needs = sorted(closure(recipes, members))
+    waits = sorted(set().union(*(todo_deps_cache[n] for n in names)) - members)
+    return {
+        "id": f"w{number}s{index}",
+        "wave": number,
+        "pkgs": " ".join(names),
+        "count": len(names),
+        "est_min": round(sum(cost[n] for n in names) + SETUP_MINUTES),
+        "needs": " ".join(needs),
+        "waits": " ".join(waits),
+    }
+
+
 def plan(
     recipes: dict[str, dict],
     selected: list[str],
@@ -212,6 +346,7 @@ def plan(
     max_waves: int = MAX_WAVES,
     shard_minutes: float = 60.0,
     max_shards: int = 8,
+    files_by_pkg: dict[str, set[str]] | None = None,
 ) -> dict:
     unknown = sorted(n for n in [*selected, *toolchain] if n not in recipes)
     if unknown:
@@ -229,20 +364,19 @@ def plan(
 
     cost = {n: float(minutes.get(n, DEFAULT_MINUTES)) for n in todo}
     todo_deps_cache = {n: closure(recipes, {n}) & todo for n in todo}
-    # Small todo: one wave, one shard. Everything still builds in dependency
-    # order inside the shard, and `waits` stays empty because no earlier wave
-    # builds a selected dependency of this one.
+    # Small todo: one wave, one shard — unless two of its packages own the
+    # same file, in which case each conflicting super-group gets its own
+    # shard (see split_conflicting). Dependency-connected components are
+    # never split: a shard must never need another shard of its own wave.
+    # Everything still builds in dependency order inside a shard, and
+    # `waits` stays empty because no earlier wave builds a selected
+    # dependency of this one.
     if todo and sum(cost.values()) + SETUP_MINUTES < SMALL_BUILD_MINUTES:
-        names = sorted(todo)
-        out_waves = [[{
-            "id": "w1s1",
-            "wave": 1,
-            "pkgs": " ".join(names),
-            "count": len(names),
-            "est_min": round(sum(cost.values()) + SETUP_MINUTES),
-            "needs": " ".join(sorted(closure(recipes, set(names)))),
-            "waits": "",
-        }]]
+        out_waves = [[
+            make_shard(1, index, flatten(part), recipes, todo_deps_cache, cost)
+            for index, part in enumerate(
+                split_conflicting(components(sorted(todo), recipes), files_by_pkg), start=1)
+        ]]
     else:
         by_level: dict[int, list[str]] = defaultdict(list)
         for name, level in levels(todo, todo_deps_cache).items():
@@ -251,19 +385,15 @@ def plan(
         out_waves = []
         for number, wave in enumerate(waves, start=1):
             shards = []
-            for index, names in enumerate(pack(components(wave, recipes), cost, shard_minutes, max_shards), start=1):
-                members = set(names)
-                needs = sorted(closure(recipes, members))
-                waits = sorted(set().union(*(todo_deps_cache[n] for n in names)) - members)
-                shards.append({
-                    "id": f"w{number}s{index}",
-                    "wave": number,
-                    "pkgs": " ".join(names),
-                    "count": len(names),
-                    "est_min": round(sum(cost[n] for n in names) + SETUP_MINUTES),
-                    "needs": " ".join(needs),
-                    "waits": " ".join(waits),
-                })
+            index = 0
+            # Split the wave's components by shared files BEFORE packing:
+            # pack() bins whole components, so dependency-linked packages
+            # stay together and conflicting components land in different
+            # shards of this wave.
+            for part in split_conflicting(components(wave, recipes), files_by_pkg):
+                for names in pack(part, cost, shard_minutes, max_shards):
+                    index += 1
+                    shards.append(make_shard(number, index, names, recipes, todo_deps_cache, cost))
             out_waves.append(shards)
 
     # Bootstrap takes about an hour: when the repository already publishes the
@@ -299,10 +429,20 @@ def cmd_plan(args) -> int:
     if args.times and args.times.is_file():
         minutes = {k: float(v) for k, v in json.loads(args.times.read_text(encoding="utf-8")).items()
                    if not k.startswith("_")}
+    files_by_pkg = None
+    if args.catalog:
+        try:
+            package_catalog = _load_package_catalog()
+            files_by_pkg = catalog_files(package_catalog.load_catalog(args.catalog))
+            print(f"plan: catalog {args.catalog}: file lists for {len(files_by_pkg)} package(s)")
+        except Exception as exc:  # corrupt/missing catalog must not sink the run
+            print(f"::warning::cannot use catalog {args.catalog} for conflict-aware "
+                  f"sharding ({exc}); planning without it", file=sys.stderr)
     result = plan(
         recipes, args.pkgs.split(), args.toolchain_pkgs.split(),
         read_names(args.cache_valid), read_names(args.published),
         minutes, args.max_waves, args.shard_minutes, args.max_shards,
+        files_by_pkg,
     )
     args.output.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     shards = [s for wave in result["waves"] for s in wave]
@@ -411,6 +551,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--published", type=Path, help="published archive list (one `tag<TAB>asset` or asset per line)")
     p.add_argument("--cache-valid", type=Path, help="extra stems to treat as up to date (optional)")
     p.add_argument("--times", type=Path, help="JSON {package: minutes} for the slow packages")
+    p.add_argument("--catalog", type=Path,
+                   help="published catalog (catalog-<sha256>.json.zst) for conflict-aware "
+                        "sharding; without it, packages that own the same file may share a shard")
     p.add_argument("--max-waves", type=int, default=MAX_WAVES)
     p.add_argument("--shard-minutes", type=float, default=25.0)
     p.add_argument("--max-shards", type=int, default=8)

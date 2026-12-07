@@ -417,6 +417,36 @@ jobs:
       TOOLCHAIN_PKGS: ${{ needs.select.outputs.toolchain_pkgs }}
     steps:
       - uses: actions/checkout@v4
+      # The published catalog lets the planner keep packages that own the
+      # same file out of one shard (a shard installs its packages' closures
+      # into one build root, and nawa refuses the second install of a shared
+      # file — run 47824588841: one shard held mate/cinnamon/xfce sessions,
+      # which all ship /etc/xdg/mimeapps.list). Best effort: without the
+      # catalog the planner still works, it just cannot split on conflicts.
+      - name: Fetch the published catalog for conflict-aware sharding
+        id: catalog
+        run: |
+          set -euo pipefail
+          catalog=""
+          if gh release view stable-v5 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            if gh release download stable-v5 --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP" --clobber \
+                --pattern catalog.toml >/dev/null 2>&1; then
+              file="$(python3 -I -c 'import sys,tomllib; print(tomllib.load(open(sys.argv[1],"rb"))["catalog_file"])' \
+                "$RUNNER_TEMP/catalog.toml" 2>/dev/null || true)"
+              if [[ "$file" =~ ^catalog-[0-9a-f]{64}\.json\.zst$ ]]; then
+                if gh release download stable-v5 --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP" --clobber \
+                    --pattern "$file" >/dev/null 2>&1; then
+                  catalog="$RUNNER_TEMP/$file"
+                fi
+              fi
+            fi
+          fi
+          if [[ -n "$catalog" ]]; then
+            echo "catalog=$catalog" >> "$GITHUB_OUTPUT"
+            echo "using published catalog $catalog for conflict-aware sharding"
+          else
+            echo "::warning::no published catalog available; planning without conflict-aware shard splitting"
+          fi
       - name: Plan the waves and shards
         id: p
         run: |
@@ -425,10 +455,12 @@ jobs:
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
           python3 -I scripts/distributed-releases.py list \
             --releases-json "$RUNNER_TEMP/releases.json" --stable-tag stable-v5 --index-version 5 > "$RUNNER_TEMP/published.tsv"
+          catalog_args=()
+          [[ -n "${{ steps.catalog.outputs.catalog }}" ]] && catalog_args=(--catalog "${{ steps.catalog.outputs.catalog }}")
           python3 -I scripts/plan-build-shards.py plan --recipes recipes \
             --pkgs "$PKGS" --toolchain-pkgs "$TOOLCHAIN_PKGS" \
             --published "$RUNNER_TEMP/published.tsv" \
-            --times scripts/build-times.json --output "$RUNNER_TEMP/plan.json"
+            --times scripts/build-times.json --output "$RUNNER_TEMP/plan.json" "${catalog_args[@]}"
           python3 -I scripts/plan-build-shards.py emit --plan "$RUNNER_TEMP/plan.json" --github-output "$GITHUB_OUTPUT"
           python3 -I scripts/plan-build-shards.py summary --plan "$RUNNER_TEMP/plan.json" >> "$GITHUB_STEP_SUMMARY"
 

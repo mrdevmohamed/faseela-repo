@@ -298,5 +298,98 @@ class RealRecipesTests(unittest.TestCase):
             self.assertLessEqual(len(json.dumps(s)), 200_000)
 
 
+class ConflictSplitTests(unittest.TestCase):
+    # Run 47824588841 (PR #326): one shard held mate/cinnamon/xfce sessions
+    # and nawa refused the second install of the four files they all ship
+    # (01-faseela-keyboard.conf, faseela-audio-session.desktop,
+    # /etc/xdg/mimeapps.list, /usr/share/applications/defaults.list),
+    # although no flavor installs two sessions together.
+    SESSIONS = ("mate-session", "cinnamon-desktop-session", "xfce-session")
+    SHARED = {"etc/X11/xorg.conf.d/01-faseela-keyboard.conf",
+              "etc/xdg/autostart/faseela-audio-session.desktop",
+              "etc/xdg/mimeapps.list",
+              "usr/share/applications/defaults.list"}
+
+    def test_sessions_sharing_files_split_into_separate_shards(self):
+        recipes = make(*[recipe(n) for n in self.SESSIONS])
+        files = {n: set(self.SHARED) for n in self.SESSIONS}
+        result = planner.plan(recipes, list(self.SESSIONS), [], set(), set(), {}, files_by_pkg=files)
+        (wave,) = result["waves"]
+        self.assertEqual(len(wave), 3)
+        self.assertEqual(sorted(s["pkgs"] for s in wave), sorted(self.SESSIONS))
+        self.assertEqual([s["id"] for s in wave], ["w1s1", "w1s2", "w1s3"])
+        planned = [n for s in wave for n in s["pkgs"].split()]
+        self.assertEqual(sorted(planned), sorted(self.SESSIONS))
+
+    def test_no_catalog_means_no_split(self):
+        recipes = make(*[recipe(n) for n in self.SESSIONS])
+        result = planner.plan(recipes, list(self.SESSIONS), [], set(), set(), {})
+        (shard,) = shards(result)
+        self.assertEqual(shard["id"], "w1s1")
+        self.assertEqual(shard["pkgs"], " ".join(sorted(self.SESSIONS)))
+
+    def test_packages_without_shared_files_stay_together(self):
+        recipes = make(recipe("a"), recipe("b"), recipe("c"))
+        files = {"a": {"usr/bin/a"}, "b": {"usr/bin/b"}, "c": {"usr/bin/c"}}
+        result = planner.plan(recipes, ["a", "b", "c"], [], set(), set(), {}, files_by_pkg=files)
+        (shard,) = shards(result)
+        self.assertEqual(shard["pkgs"], "a b c")
+
+    def test_dependency_linked_packages_are_never_split(self):
+        # A file shared inside one dependency-connected component is a
+        # recipe bug (check-file-conflicts.py catches it per flavor); the
+        # planner must not separate the component across same-wave shards.
+        recipes = make(recipe("b"), recipe("a", build=["b"]))
+        files = {"a": {"etc/xdg/mimeapps.list"}, "b": {"etc/xdg/mimeapps.list"}}
+        result = planner.plan(recipes, ["a", "b"], [], set(), set(), {}, files_by_pkg=files)
+        owner = {n: s["id"] for s in shards(result) for n in s["pkgs"].split()}
+        self.assertEqual(owner["a"], owner["b"])
+
+    def test_partial_overlap_colors_greedily(self):
+        # A shares with B, B shares with C, A and C are disjoint:
+        # two shards, A+C together and B alone.
+        groups = [["a"], ["b"], ["c"]]
+        files = {"a": {"f1"}, "b": {"f1", "f2"}, "c": {"f2"}}
+        parts = planner.split_conflicting(groups, files)
+        self.assertEqual([sorted(planner.flatten(p)) for p in parts], [["a", "c"], ["b"]])
+
+    def test_split_applies_in_the_normal_branch_too(self):
+        names = [f"p{i}" for i in range(8)]
+        recipes = make(*[recipe(n) for n in names])
+        files = {"p0": {"etc/xdg/mimeapps.list"}, "p1": {"etc/xdg/mimeapps.list"}}
+        result = planner.plan(recipes, names, [], set(), set(),
+                              {n: 30 for n in names}, files_by_pkg=files,
+                              shard_minutes=300, max_shards=8)
+        owner = {n: s["id"] for s in shards(result) for n in s["pkgs"].split()}
+        self.assertNotEqual(owner["p0"], owner["p1"])
+        self.assertEqual(owner["p0"], owner["p2"])
+        planned = [n for s in shards(result) for n in s["pkgs"].split()]
+        self.assertEqual(sorted(planned), sorted(names))
+
+    def test_merged_usr_paths_count_as_shared(self):
+        self.assertEqual(planner.norm_catalog_path("bin/foo"), "usr/bin/foo")
+        self.assertEqual(planner.norm_catalog_path("usr/bin/foo"), "usr/bin/foo")
+        self.assertEqual(planner.norm_catalog_path("etc/xdg/mimeapps.list"),
+                         "etc/xdg/mimeapps.list")
+        catalog = {
+            "a-1.0-1.nawa.tar.zst": {"name": "a", "files": [
+                {"path": "bin/x", "kind": "other"},
+                {"path": "usr/share/doc/a", "kind": "dir"}]},
+            "b-1.0-1.nawa.tar.zst": {"name": "b", "files": [
+                {"path": "usr/bin/x", "kind": "other"}]},
+        }
+        files = planner.catalog_files(catalog)
+        self.assertEqual(files["a"], {"usr/bin/x"})
+        self.assertEqual(files["b"], {"usr/bin/x"})
+        self.assertEqual(planner.split_conflicting([["a"], ["b"]], files), [[["a"]], [["b"]]])
+
+    def test_unknown_package_does_not_force_a_split(self):
+        recipes = make(recipe("a"), recipe("new"))
+        files = {"a": {"usr/bin/a"}}
+        result = planner.plan(recipes, ["a", "new"], [], set(), set(), {}, files_by_pkg=files)
+        (shard,) = shards(result)
+        self.assertEqual(shard["pkgs"], "a new")
+
+
 if __name__ == "__main__":
     unittest.main()

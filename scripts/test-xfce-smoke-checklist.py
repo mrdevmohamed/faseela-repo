@@ -160,15 +160,15 @@ for required in (
 # Faseela theme defaults come from xfce4-settings' shipped xsettings.xml
 # (the source of the defaults xfsettingsd applies when no user settings
 # exist yet): ThemeName Adwaita -> Faseela-Dark, empty CursorThemeName ->
-# Adwaita, IconThemeName Adwaita -> Papirus-Dark (stage 2).
+# Adwaita, IconThemeName Adwaita -> Faseela (stage 3, macOS-style icons).
 xfce4_settings = recipe("xfce", "xfce4-settings")
-assert xfce4_settings["package"]["rel"] >= 5, (
+assert xfce4_settings["package"]["rel"] >= 6, (
     "Bump xfce4-settings rel when changing the Faseela icon defaults"
 )
 xfce4_settings_prepare = xfce4_settings["build"]["prepare"]
 assert 'value="Faseela-Dark"' in xfce4_settings_prepare
 assert 'name="CursorThemeName" type="string" value="Adwaita"' in xfce4_settings_prepare
-assert 'name="IconThemeName" type="string" value="Papirus-Dark"' in xfce4_settings_prepare
+assert 'name="IconThemeName" type="string" value="Faseela"' in xfce4_settings_prepare
 assert "xfsettingsd/xsettings.xml" in xfce4_settings_prepare
 
 # The Xsession file must point at the Faseela wrapper, which creates a
@@ -319,7 +319,7 @@ for required in (
     # The greeter paints in the Faseela theme too (background already
     # pointed at default.png); the theme must be a run dep of the greeter.
     "theme-name=Faseela-Dark",
-    "icon-theme-name=Papirus-Dark",
+    "icon-theme-name=Faseela",
     "cursor-theme-name=Adwaita",
 ):
     assert required in gtk_greeter_install, (
@@ -329,9 +329,13 @@ assert "faseela-themes" in gtk_greeter["depends"]["run"], (
     "xfce/lightdm-gtk-greeter: the greeter names Faseela-Dark, so it must "
     "run-depend on faseela-themes"
 )
+assert "faseela-icons" in gtk_greeter["depends"]["run"], (
+    "xfce/lightdm-gtk-greeter: the greeter names Faseela, so it must "
+    "run-depend on faseela-icons"
+)
 assert "papirus-icon-theme" in gtk_greeter["depends"]["run"], (
-    "xfce/lightdm-gtk-greeter: the greeter names Papirus-Dark, so it must "
-    "run-depend on papirus-icon-theme"
+    "xfce/lightdm-gtk-greeter: Faseela inherits Papirus-Dark, so it must "
+    "keep run-depending on papirus-icon-theme"
 )
 assert "systemctl enable lightdm" not in lightdm_install and "WantedBy=" not in lightdm_unit, (
     "xfce/lightdm: must remain manual-enable until the runtime login test is passed"

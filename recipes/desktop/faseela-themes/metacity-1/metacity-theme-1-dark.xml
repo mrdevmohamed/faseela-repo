@@ -14,8 +14,16 @@
        functions need format >= 2.0; marco never shows them in v1.
      - attached window type dropped: needs format >= 3.2; attached
        windows fall back to the border/normal style at runtime.
-     Marco tries metacity-theme-3.xml first, fails to parse it, then
-     loads this file — so both ship side by side. -->
+     - resize="both" on the state="normal" frames: the parser requires
+       resize for normal frames at EVERY format (same FATAL error as
+       v3 — MATE-only retest after PR #322, 13/14: Line 265 `No
+       "resize" attribute on element <frame>`); maximized/shaded
+       frames must NOT carry resize in v1.
+     Marco tries metacity-theme-3.xml first; a FATAL parse error there
+     aborts the load outright (keep_trying only continues on file
+     errors), so this twin loads only when the v3 file is MISSING —
+     not when it fails to parse. Both files must therefore be valid
+     on their own — so both ship side by side. -->
 <metacity_theme>
   <info>
     <name>Faseela-Dark</name>
@@ -183,8 +191,8 @@
   </frame_style>
 
   <frame_style_set name="normal">
-    <frame focus="yes" state="normal" style="normal-focused"/>
-    <frame focus="no" state="normal" style="normal-unfocused"/>
+    <frame focus="yes" state="normal" resize="both" style="normal-focused"/>
+    <frame focus="no" state="normal" resize="both" style="normal-unfocused"/>
     <frame focus="yes" state="maximized" style="normal-focused"/>
     <frame focus="no" state="maximized" style="normal-unfocused"/>
     <frame focus="yes" state="shaded" style="normal-focused"/>

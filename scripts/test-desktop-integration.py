@@ -1707,7 +1707,7 @@ assert "papirus-icon-theme" not in nogui_resolved, "iso-nogui must not pull in P
 # install test (F2). The slideshow is empty in v1 (QML is off), but the
 # key must be present.
 calamares_config = recipe("desktop", "faseela-calamares-config")
-assert calamares_config["package"]["rel"] >= 3, "Bump faseela-calamares-config rel when changing its shipped files"
+assert calamares_config["package"]["rel"] >= 4, "Bump faseela-calamares-config rel when changing its shipped files"
 assert "assets/calamares/branding/faseela/branding.desc" in calamares_config["assets"]["include"]
 assert "branding/faseela/branding.desc" in calamares_config["build"]["install"]
 _branding_desc = (ROOT / "recipes" / "desktop" / "faseela-calamares-config" / "assets" / "calamares" / "branding" / "faseela" / "branding.desc").read_text(encoding="utf-8")

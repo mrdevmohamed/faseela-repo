@@ -21,7 +21,7 @@
 [package]
 name = "faseela-themes"
 version = "1.0"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Faseela GTK themes (Dark + Light) — lapis and gold"
 license = ["LGPL-2.0-or-later", "MIT"]
@@ -98,9 +98,14 @@ for variant in Dark Light; do
     install -d -m755 "$theme_dir/metacity-1"
     install -Dm644 "%{assetsdir}/metacity-1/metacity-theme-3-$lower.xml" \
         "$theme_dir/metacity-1/metacity-theme-3.xml"
-    # The v1 twin: marco 1.28.2's parser rejects the v3 file's bare
-    # version "3.0" ("Bad version specification '3.0'") and only accepts
-    # the v1 format, so it loads this file after the v3 parse fails.
+    # The v1 twin stays as a fallback for older parsers. It is NOT what
+    # loads the theme on MATE: marco 1.28.2's check_version regex requires
+    # a comparison operator, and a bare version "3.0" in the v3 file was a
+    # FATAL parse error ("Bad version specification '3.0'") that aborted
+    # the load before the v1 file was ever tried — so the v3 root now
+    # carries version=">= 3.0", which marco 1.28.2 (theme version 3.5)
+    # accepts (marco src/ui/theme-parser.c: check_version,
+    # theme_error_is_fatal, keep_trying).
     install -Dm644 "%{assetsdir}/metacity-1/metacity-theme-1-$lower.xml" \
         "$theme_dir/metacity-1/metacity-theme-1.xml"
     # Window borders: xfwm4 (Xfce title bars) — themerc + generated buttons.
@@ -132,9 +137,13 @@ for variant in Dark Light; do
     # broken theme, so a parse error here would ship invisible breakage).
     python3 -c "import xml.etree.ElementTree as ET, sys; ET.parse(sys.argv[1])" \
         "$theme_dir/metacity-1/metacity-theme-3.xml"
+    # The v3 root MUST carry version=">= 3.0": marco 1.28.2's check_version
+    # regex requires a comparison operator, and a bare "3.0" is a FATAL
+    # parse error that aborts the load before the v1 twin is ever tried.
+    python3 -c "import xml.etree.ElementTree as ET, sys; r = ET.parse(sys.argv[1]).getroot(); assert r.tag == 'metacity_theme' and r.attrib.get('version') == '>= 3.0', sys.argv[1]" \
+        "$theme_dir/metacity-1/metacity-theme-3.xml"
     # The v1 twin must parse too, and must carry NO version attribute:
-    # marco's parser rejects any version attribute in a v1 file, and a
-    # bare version "3.0" is what broke the v3 file in the first place.
+    # marco's parser rejects any version attribute in a v1 file.
     # It must also keep the gold close button (palette guard).
     python3 -c "import xml.etree.ElementTree as ET, sys; r = ET.parse(sys.argv[1]).getroot(); assert r.tag == 'metacity_theme' and 'version' not in r.attrib, sys.argv[1]" \
         "$theme_dir/metacity-1/metacity-theme-1.xml"

@@ -3,10 +3,14 @@
      Minimal metacity theme: solid lapis titlebar, cream title, gold close
      button. Validated against metacity 3.54's own theme parser
      (libmetacity/meta-theme-metacity.c): element and attribute names used
-     here are exactly the ones the parser accepts. If this file ever fails
-     to parse, marco falls back to its built-in default — the same behaviour
-     as today, when no Faseela metacity theme exists at all. -->
-<metacity_theme version="3.0">
+     here are exactly the ones the parser accepts. The root version MUST
+     carry a comparison operator (">= 3.0"): marco 1.28.2's check_version
+     regex requires one, and a bare "3.0" is a FATAL parse error
+     ("Bad version specification '3.0'") — theme_error_is_fatal() aborts
+     the load before the v1 twin is ever tried (marco
+     src/ui/theme-parser.c). If this file ever fails to parse, marco falls
+     back to its built-in default. -->
+<metacity_theme version=">= 3.0">
   <info>
     <name>Faseela-Light</name>
     <author>Faseela</author>

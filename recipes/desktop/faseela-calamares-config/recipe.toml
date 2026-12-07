@@ -1,9 +1,11 @@
 # desktop recipe: Faseela's Calamares configuration and branding.
 # Pure-assets package, modeled on faseela-branding: it ships the module
 # sequence (settings.conf), the Faseela branding (lapis #0F196C, gold
-# #EBC156, palm logo), the module configs, the finalize script that runs
-# in the target chroot (saq initramfs + GRUB + live-user cleanup) and the
-# "Install Faseela" desktop entry.
+# #EBC156, palm logo), the module configs, the boot-files script that
+# copies the kernel + initramfs from the live media into /boot before
+# finalize runs, the finalize script that runs in the target chroot (saq
+# initramfs + GRUB + live-user cleanup) and the "Install Faseela" desktop
+# entry.
 # The installer approach is: copy the live system onto disk (unpackfs,
 # rsync from /), then personalize — regular user + root password (users
 # module), live user removed (removeuser module), GRUB installed by the
@@ -22,7 +24,7 @@
 [package]
 name = "faseela-calamares-config"
 version = "0.1"
-rel = 3
+rel = 4
 arch = ["any"]
 summary = "Faseela Calamares configuration, branding and finalize script"
 license = ["CC0-1.0"]
@@ -42,8 +44,10 @@ include = [
     "assets/calamares/modules/machineid.conf",
     "assets/calamares/modules/fstab.conf",
     "assets/calamares/modules/users.conf",
+    "assets/calamares/modules/faseela-bootfiles.conf",
     "assets/calamares/modules/faseela-finalize.conf",
     "assets/calamares/modules/faseela-pkgcache.conf",
+    "assets/calamares/bootfiles.sh",
     "assets/calamares/finalize.sh",
     "assets/desktop/faseela-install.desktop",
 ]
@@ -79,8 +83,10 @@ install -Dm0644 %{assetsdir}/assets/calamares/modules/unpackfs.conf %{pkgdir}/et
 install -Dm0644 %{assetsdir}/assets/calamares/modules/machineid.conf %{pkgdir}/etc/calamares/modules/machineid.conf
 install -Dm0644 %{assetsdir}/assets/calamares/modules/fstab.conf %{pkgdir}/etc/calamares/modules/fstab.conf
 install -Dm0644 %{assetsdir}/assets/calamares/modules/users.conf %{pkgdir}/etc/calamares/modules/users.conf
+install -Dm0644 %{assetsdir}/assets/calamares/modules/faseela-bootfiles.conf %{pkgdir}/etc/calamares/modules/faseela-bootfiles.conf
 install -Dm0644 %{assetsdir}/assets/calamares/modules/faseela-finalize.conf %{pkgdir}/etc/calamares/modules/faseela-finalize.conf
 install -Dm0644 %{assetsdir}/assets/calamares/modules/faseela-pkgcache.conf %{pkgdir}/etc/calamares/modules/faseela-pkgcache.conf
+install -Dm0755 %{assetsdir}/assets/calamares/bootfiles.sh %{pkgdir}/usr/libexec/faseela/calamares-bootfiles
 install -Dm0755 %{assetsdir}/assets/calamares/finalize.sh %{pkgdir}/usr/libexec/faseela/calamares-finalize
 install -Dm0755 %{assetsdir}/assets/desktop/faseela-install.desktop %{pkgdir}/usr/share/applications/faseela-install.desktop
 install -Dm0755 %{assetsdir}/assets/desktop/faseela-install.desktop %{pkgdir}/etc/skel/Desktop/faseela-install.desktop

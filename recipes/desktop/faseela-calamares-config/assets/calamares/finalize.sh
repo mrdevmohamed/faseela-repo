@@ -17,12 +17,16 @@ set -eu
 log() { echo "faseela-finalize: $*"; }
 
 # --- 1) installed-system initramfs -------------------------------------------
-# /boot holds the copied live kernel + live initramfs. The live initramfs
-# boots the squashfs; the installed system needs one that mounts the real
-# root by UUID, so regenerate it with saq (same as install.sh step 4).
-# If saq is missing or fails, the copied live initramfs stays: it boots
-# the installed disk too when root=UUID= is passed (the /init script
-# checks that first), so this is a warning, not a failure.
+# /boot holds the kernel + initramfs the faseela-bootfiles step copied from
+# the live media (/cdrom/boot) before this script ran. unpackfs copies the
+# live root — which has no /boot — and excludes /cdrom, so without that
+# step there is no kernel here at all (live-proven 2026-12-07, finding
+# P1: the install failed here with "no kernel in /boot"). The live
+# initramfs boots the squashfs; the installed system needs one that mounts
+# the real root by UUID, so regenerate it with saq (same as install.sh
+# step 4). If saq is missing or fails, the copied live initramfs stays:
+# it boots the installed disk too when root=UUID= is passed (the /init
+# script checks that first), so this is a warning, not a failure.
 KVER=""
 for k in /boot/vmlinuz-*; do
     [ -e "$k" ] || continue

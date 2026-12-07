@@ -215,11 +215,17 @@ PATCH
 # kbd-model-map: map the ara XKB layout to the us console keymap (see the
 # header comment). kbd ships no ara console keymap, so the unpatched map
 # makes localed write KEYMAP=ara and systemd-vconsole-setup fail on Cosmic.
-patch -p1 < "%{assetsdir}/patches/kbd-model-map-ara-console-us.patch"
-python3 - <<'PY'
+# NOTE: nawa runs the build steps in the directory holding the extracted
+# source (the source root's parent), not in the source root itself, so the
+# patch and the guard below must address the file under $SOURCE_ROOT.
+# A bare `patch -p1` from the parent fails with "can't find file to patch"
+# — that is what broke the first CI build of this patch (run 47742847449).
+(cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/kbd-model-map-ara-console-us.patch")
+python3 - "$SOURCE_ROOT/src/locale/kbd-model-map" <<'PY'
+import sys
 from pathlib import Path
 
-rows = Path("src/locale/kbd-model-map").read_text(encoding="utf-8").splitlines()
+rows = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
 fields = lambda r: [f for f in r.split("\t") if f]
 ara_rows = [r for r in rows if len(fields(r)) >= 2 and fields(r)[1] == "ara,us"]
 if len(ara_rows) != 1 or fields(ara_rows[0])[0] != "us":

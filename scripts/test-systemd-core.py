@@ -25,6 +25,30 @@ systemd_pkg = systemd["package"]
 require(systemd_pkg["name"] == "systemd", "system/systemd package name changed")
 require(systemd_pkg["version"] == "262.2", "Review the pinned systemd version and update this test")
 require(systemd_pkg["rel"] >= 6, "Bump systemd rel when changing its authenticated package metadata")
+
+# The Cosmic flavor's systemd-vconsole-setup failed because localed derived
+# KEYMAP=ara from the distro's "us,ara" XKB layout, and kbd 2.10.0 ships no
+# ara console keymap. The recipe patches kbd-model-map so the ara XKB row
+# maps to the us console keymap instead; the GUI layout stays "us,ara".
+require(
+    "patches/kbd-model-map-ara-console-us.patch" in systemd.get("assets", {}).get("include", []),
+    "systemd must ship the kbd-model-map patch mapping ara to the us console keymap",
+)
+patch_path = ROOT / "recipes" / "system" / "systemd" / "patches" / "kbd-model-map-ara-console-us.patch"
+require(patch_path.is_file(), "systemd kbd-model-map patch file is missing")
+patch_lines = patch_path.read_text(encoding="utf-8").splitlines()
+require(
+    any(line.startswith("+us\t") and "ara,us" in line for line in patch_lines),
+    "systemd kbd-model-map patch must add a row mapping the ara XKB layout to the us console keymap",
+)
+require(
+    any(line.startswith("-ara\t") and "ara,us" in line for line in patch_lines),
+    "systemd kbd-model-map patch must remove the row mapping the ara XKB layout to the ara console keymap",
+)
+require(
+    "kbd-model-map-ara-console-us.patch" in systemd.get("build", {}).get("configure", ""),
+    "systemd configure step must apply the kbd-model-map patch",
+)
 require(systemd_pkg["arch"] == ["x86_64"], "systemd must be restricted to the supported architecture")
 require(
     systemd_pkg["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa",

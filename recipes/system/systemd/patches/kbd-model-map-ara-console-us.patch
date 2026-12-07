@@ -1,0 +1,8 @@
+--- a/src/locale/kbd-model-map
++++ b/src/locale/kbd-model-map
+@@ -74,4 +74,4 @@
+ lv			lv	pc105		apostrophe	terminate:ctrl_alt_bksp				lv-LV,lv
+ lv-tilde		lv	pc105		tilde		terminate:ctrl_alt_bksp				-
+ ge			ge,us	pc105		-		terminate:ctrl_alt_bksp				ka-GE,ka
+-ara			ara,us	pc105		-		terminate:ctrl_alt_bksp,grp:shifts_toggle,grp_led:scroll	ar-SA,ar
++us			ara,us	pc105		-		terminate:ctrl_alt_bksp,grp:shifts_toggle,grp_led:scroll	ar-SA,ar

@@ -10,6 +10,16 @@
 #     machined, nspawn, importd, remote, coredump, efi/bootloader/ukify: those
 #     either pull dependency cycles (cryptsetup -> lvm2 -> libudev) or are not
 #     part of the distribution (Podman replaces nspawn/machined).
+#   * kbd-model-map: localed derives the console keymap from the XKB layout.
+#     COSMIC applies the distro's "us,ara" layout through localed, whose
+#     legacy map matches the "ara" row (reversed-list score 9) and writes
+#     KEYMAP=ara — but kbd 2.10.0 ships no ara console keymap (only
+#     consolefonts/README.Arabic), so loadkeys fails and
+#     systemd-vconsole-setup.service fails on the Cosmic flavor only
+#     (gui-test runs 47731732557, 47739347985). The console cannot toggle
+#     layouts anyway, so the ara row maps to the us console keymap (the
+#     distro's first layout); the GUI layout stays "us,ara". See
+#     patches/kbd-model-map-ara-console-us.patch.
 #   * the PAM service file (systemd-user) is shipped by systemd-units, not here,
 #     because Faseela has no system-auth/system-account stacks to include.
 #
@@ -27,7 +37,7 @@
 [package]
 name = "systemd"
 version = "262.2"
-rel = 8
+rel = 9
 arch = ["x86_64"]
 summary = "systemd init system with udev, journald, logind, networkd, resolved and timesyncd"
 license = ["LGPL-2.1-or-later", "GPL-2.0-or-later"]
@@ -57,6 +67,11 @@ provides = ["init-system=systemd"]
 schema = 1
 conflicts = ["eudev", "elogind"]
 replaces = ["eudev", "elogind"]
+
+[assets]
+include = [
+  "patches/kbd-model-map-ara-console-us.patch",
+]
 
 [build]
 configure = '''set -eu
@@ -196,6 +211,24 @@ if text.count(old) != 1:
     )
 path.write_text(text.replace(old, new), encoding="utf-8")
 PATCH
+
+# kbd-model-map: map the ara XKB layout to the us console keymap (see the
+# header comment). kbd ships no ara console keymap, so the unpatched map
+# makes localed write KEYMAP=ara and systemd-vconsole-setup fail on Cosmic.
+patch -p1 < "%{assetsdir}/patches/kbd-model-map-ara-console-us.patch"
+python3 - <<'PY'
+from pathlib import Path
+
+rows = Path("src/locale/kbd-model-map").read_text(encoding="utf-8").splitlines()
+fields = lambda r: [f for f in r.split("\t") if f]
+ara_rows = [r for r in rows if len(fields(r)) >= 2 and fields(r)[1] == "ara,us"]
+if len(ara_rows) != 1 or fields(ara_rows[0])[0] != "us":
+    raise SystemExit(
+        "systemd: kbd-model-map ara row must map to the us console keymap"
+    )
+if any(fields(r) and fields(r)[0] == "ara" for r in rows):
+    raise SystemExit("systemd: kbd-model-map still contains an ara console keymap")
+PY
 meson setup "$SOURCE_ROOT/build" "$SOURCE_ROOT" \
   --prefix=/usr \
   --libdir=lib \

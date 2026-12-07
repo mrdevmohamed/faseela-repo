@@ -1,37 +1,37 @@
 <?xml version="1.0"?>
 <!-- Faseela-Light window borders (MATE marco).
-     Minimal metacity theme: solid lapis titlebar, cream title, gold close
-     button. Validated against MARCO 1.28.2's own theme parser
-     (src/ui/theme-parser.c, src/ui/theme.c) — NOT GNOME metacity's: the
-     two parsers accept different things at the same declared version.
-     This file declares ">= 3.0", so anything the parser gates behind
-     format 3.1+ is FORBIDDEN here: no ellipsize_width on <title>
-     (needs 3.1), no <window type="attached"> (needs 3.2). And every
-     frame_style MUST define the unshade/unabove/unstick buttons
-     (meta_frame_style_validate requires them at format 3.0); they reuse
-     the shade/stick/above draw_ops. And every <frame state="normal">
-     in a frame_style_set MUST carry resize="both":
-     parse_style_set_element requires it for normal frames (FATAL if
-     missing — MATE-only retest after PR #322, 13/14: Line 265 `No
-     "resize" attribute on element <frame>`). Maximized/shaded frames
-     must NOT carry resize (shaded defaults to "both" at format >= 2).
-     Menta does exactly this. The root version MUST carry a
-     comparison operator (">= 3.0"): marco's check_version regex
-     requires one, and a bare "3.0" is a FATAL parse error
-     ("Bad version specification '3.0'") — the load aborts before the
-     v1 twin is ever tried. If this file ever fails to parse, marco
-     falls back to its built-in default. -->
+     Minimal metacity theme: macOS design language — neutral gray
+     titlebar, traffic-light window buttons. Validated against MARCO
+     1.28.2's own theme parser (src/ui/theme-parser.c, src/ui/theme.c)
+     — NOT GNOME metacity's: the two parsers accept different things
+     at the same declared version. This file declares ">= 3.0", so
+     anything the parser gates behind format 3.1+ is FORBIDDEN here:
+     no ellipsize_width on <title> (needs 3.1), no <window
+     type="attached"> (needs 3.2). And every frame_style MUST define
+     the unshade/unabove/unstick buttons (meta_frame_style_validate
+     requires them at format 3.0); they reuse the shade/stick/above
+     draw_ops. And every <frame state="normal"> in a frame_style_set
+     MUST carry resize="both": parse_style_set_element requires it for
+     normal frames (FATAL if missing — MATE-only retest after PR #322,
+     13/14: Line 265 `No "resize" attribute on element <frame>`).
+     Maximized/shaded frames must NOT carry resize (shaded defaults
+     to "both" at format >= 2). Menta does exactly this. The root
+     version MUST carry a comparison operator (">= 3.0"): marco's
+     check_version regex requires one, and a bare "3.0" is a FATAL
+     parse error ("Bad version specification '3.0'") — the load aborts
+     before the v1 twin is ever tried. If this file ever fails to
+     parse, marco falls back to its built-in default. -->
 <metacity_theme version=">= 3.0">
   <info>
     <name>Faseela-Light</name>
     <author>Faseela</author>
     <copyright>MIT</copyright>
     <date>2026-12-01</date>
-    <description>Faseela light window borders — cream and gold</description>
+    <description>Faseela light window borders — macOS style</description>
   </info>
 
   <frame_geometry name="normal" has_title="true" title_scale="medium"
-                  rounded_top_left="false" rounded_top_right="false"
+                  rounded_top_left="true" rounded_top_right="true"
                   rounded_bottom_left="false" rounded_bottom_right="false">
     <distance name="left_width" value="1"/>
     <distance name="right_width" value="1"/>
@@ -55,16 +55,16 @@
 
   <!-- titlebar + frame fills -->
   <draw_ops name="titlebar_focused">
-    <rectangle color="#EADFC8" x="0" y="0" width="width" height="height" filled="true"/>
+    <rectangle color="#F0F0F0" x="0" y="0" width="width" height="height" filled="true"/>
   </draw_ops>
   <draw_ops name="titlebar_unfocused">
-    <rectangle color="#E5DCC0" x="0" y="0" width="width" height="height" filled="true"/>
+    <rectangle color="#E8E8E8" x="0" y="0" width="width" height="height" filled="true"/>
   </draw_ops>
   <draw_ops name="edge_focused">
-    <rectangle color="#D8CBA8" x="0" y="0" width="width" height="height" filled="true"/>
+    <rectangle color="#F0F0F0" x="0" y="0" width="width" height="height" filled="true"/>
   </draw_ops>
   <draw_ops name="edge_unfocused">
-    <rectangle color="#E5DCC0" x="0" y="0" width="width" height="height" filled="true"/>
+    <rectangle color="#E8E8E8" x="0" y="0" width="width" height="height" filled="true"/>
   </draw_ops>
 
   <!-- window titles: NO ellipsize_width — marco 1.28.2's parser only
@@ -76,78 +76,84 @@
        a fixed ellipsize width; the v1 twin already drops it for the
        same reason. -->
   <draw_ops name="title_focused">
-    <title color="#0F196C" x="0" y="0"/>
+    <title color="#1D1D1F" x="0" y="0"/>
   </draw_ops>
   <draw_ops name="title_unfocused">
-    <title color="#5A5F7A" x="0" y="0"/>
+    <title color="#6E6E73" x="0" y="0"/>
   </draw_ops>
 
-  <!-- close: gold button, lapis-deep X (2 px strokes) -->
+  <!-- close: macOS traffic light — red circle; X glyph on hover
+       (prelight), darker circle when pressed. Drawn with <arc>: marco
+       1.28.2's parser (src/ui/theme-parser.c) has no <circle>/<ellipse>
+       op, so a filled arc with extent 360 is the circle (theme.c renders
+       arc angles in degrees; width == height gives a true circle). -->
   <draw_ops name="close_normal">
-    <rectangle color="#EBC156" x="1" y="1" width="width - 2" height="height - 2" filled="true"/>
-    <line color="#0A1248" x1="5" y1="5" x2="15" y2="15"/>
-    <line color="#0A1248" x1="6" y1="5" x2="16" y2="15"/>
-    <line color="#0A1248" x1="15" y1="5" x2="5" y2="15"/>
-    <line color="#0A1248" x1="16" y1="5" x2="6" y2="15"/>
+    <arc color="#FF5F57" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
   </draw_ops>
   <draw_ops name="close_prelight">
-    <rectangle color="#FFF8E6" x="1" y="1" width="width - 2" height="height - 2" filled="true"/>
-    <line color="#0A1248" x1="5" y1="5" x2="15" y2="15"/>
-    <line color="#0A1248" x1="6" y1="5" x2="16" y2="15"/>
-    <line color="#0A1248" x1="15" y1="5" x2="5" y2="15"/>
-    <line color="#0A1248" x1="16" y1="5" x2="6" y2="15"/>
+    <arc color="#FF5F57" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
+    <line color="#7A1F16" x1="7" y1="7" x2="13" y2="13"/>
+    <line color="#7A1F16" x1="13" y1="7" x2="7" y2="13"/>
   </draw_ops>
   <draw_ops name="close_pressed">
-    <rectangle color="#D9A21B" x="1" y="1" width="width - 2" height="height - 2" filled="true"/>
-    <line color="#0A1248" x1="5" y1="5" x2="15" y2="15"/>
-    <line color="#0A1248" x1="6" y1="5" x2="16" y2="15"/>
-    <line color="#0A1248" x1="15" y1="5" x2="5" y2="15"/>
-    <line color="#0A1248" x1="16" y1="5" x2="6" y2="15"/>
+    <arc color="#E0493F" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
+    <line color="#7A1F16" x1="7" y1="7" x2="13" y2="13"/>
+    <line color="#7A1F16" x1="13" y1="7" x2="7" y2="13"/>
+  </draw_ops>
+  <draw_ops name="close_unfocused">
+    <arc color="#C6C6C6" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
   </draw_ops>
 
-  <!-- minimize: 2 px horizontal bar near the bottom -->
+  <!-- minimize: yellow traffic light; bar glyph on hover. -->
   <draw_ops name="minimize_normal">
-    <line color="#0F196C" x1="5" y1="14" x2="15" y2="14"/>
-    <line color="#0F196C" x1="5" y1="15" x2="15" y2="15"/>
+    <arc color="#FEBC2E" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
   </draw_ops>
   <draw_ops name="minimize_prelight">
-    <line color="#EBC156" x1="5" y1="14" x2="15" y2="14"/>
-    <line color="#EBC156" x1="5" y1="15" x2="15" y2="15"/>
+    <arc color="#FEBC2E" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
+    <line color="#7A5C00" x1="7" y1="10" x2="13" y2="10"/>
+    <line color="#7A5C00" x1="7" y1="11" x2="13" y2="11"/>
   </draw_ops>
   <draw_ops name="minimize_pressed">
-    <line color="#D9A21B" x1="5" y1="14" x2="15" y2="14"/>
-    <line color="#D9A21B" x1="5" y1="15" x2="15" y2="15"/>
+    <arc color="#DE9F1F" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
+    <line color="#7A5C00" x1="7" y1="10" x2="13" y2="10"/>
+    <line color="#7A5C00" x1="7" y1="11" x2="13" y2="11"/>
+  </draw_ops>
+  <draw_ops name="minimize_unfocused">
+    <arc color="#C6C6C6" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
   </draw_ops>
 
-  <!-- maximize: square outline -->
+  <!-- maximize: green traffic light; square glyph on hover. -->
   <draw_ops name="maximize_normal">
-    <rectangle color="#0F196C" x="5" y="5" width="10" height="10" filled="false"/>
-    <rectangle color="#0F196C" x="6" y="6" width="8" height="8" filled="false"/>
+    <arc color="#28C840" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
   </draw_ops>
   <draw_ops name="maximize_prelight">
-    <rectangle color="#EBC156" x="5" y="5" width="10" height="10" filled="false"/>
-    <rectangle color="#EBC156" x="6" y="6" width="8" height="8" filled="false"/>
+    <arc color="#28C840" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
+    <rectangle color="#145A1F" x="7" y="7" width="6" height="6" filled="false"/>
   </draw_ops>
   <draw_ops name="maximize_pressed">
-    <rectangle color="#D9A21B" x="5" y="5" width="10" height="10" filled="false"/>
-    <rectangle color="#D9A21B" x="6" y="6" width="8" height="8" filled="false"/>
+    <arc color="#1FAE35" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
+    <rectangle color="#145A1F" x="7" y="7" width="6" height="6" filled="false"/>
+  </draw_ops>
+  <draw_ops name="maximize_unfocused">
+    <arc color="#C6C6C6" x="4" y="4" width="12" height="12" filled="true" start_angle="0" extent_angle="360"/>
   </draw_ops>
 
-  <!-- menu: three horizontal bars -->
+  <!-- menu: three horizontal bars (no circle — only close/minimize/
+       maximize are traffic lights); accent blue on hover. -->
   <draw_ops name="menu_normal">
-    <line color="#0F196C" x1="5" y1="6" x2="15" y2="6"/>
-    <line color="#0F196C" x1="5" y1="10" x2="15" y2="10"/>
-    <line color="#0F196C" x1="5" y1="14" x2="15" y2="14"/>
+    <line color="#1D1D1F" x1="5" y1="6" x2="15" y2="6"/>
+    <line color="#1D1D1F" x1="5" y1="10" x2="15" y2="10"/>
+    <line color="#1D1D1F" x1="5" y1="14" x2="15" y2="14"/>
   </draw_ops>
   <draw_ops name="menu_prelight">
-    <line color="#EBC156" x1="5" y1="6" x2="15" y2="6"/>
-    <line color="#EBC156" x1="5" y1="10" x2="15" y2="10"/>
-    <line color="#EBC156" x1="5" y1="14" x2="15" y2="14"/>
+    <line color="#0A84FF" x1="5" y1="6" x2="15" y2="6"/>
+    <line color="#0A84FF" x1="5" y1="10" x2="15" y2="10"/>
+    <line color="#0A84FF" x1="5" y1="14" x2="15" y2="14"/>
   </draw_ops>
   <draw_ops name="menu_pressed">
-    <line color="#D9A21B" x1="5" y1="6" x2="15" y2="6"/>
-    <line color="#D9A21B" x1="5" y1="10" x2="15" y2="10"/>
-    <line color="#D9A21B" x1="5" y1="14" x2="15" y2="14"/>
+    <line color="#0866C6" x1="5" y1="6" x2="15" y2="6"/>
+    <line color="#0866C6" x1="5" y1="10" x2="15" y2="10"/>
+    <line color="#0866C6" x1="5" y1="14" x2="15" y2="14"/>
   </draw_ops>
 
   <!-- shade / stick / above reuse the menu bars; only their meaning differs -->
@@ -232,13 +238,13 @@
     <piece position="left_edge" draw_ops="edge_unfocused"/>
     <piece position="right_edge" draw_ops="edge_unfocused"/>
     <piece position="bottom_edge" draw_ops="edge_unfocused"/>
-    <button function="close" state="normal" draw_ops="close_normal"/>
+    <button function="close" state="normal" draw_ops="close_unfocused"/>
     <button function="close" state="prelight" draw_ops="close_prelight"/>
     <button function="close" state="pressed" draw_ops="close_pressed"/>
-    <button function="minimize" state="normal" draw_ops="minimize_normal"/>
+    <button function="minimize" state="normal" draw_ops="minimize_unfocused"/>
     <button function="minimize" state="prelight" draw_ops="minimize_prelight"/>
     <button function="minimize" state="pressed" draw_ops="minimize_pressed"/>
-    <button function="maximize" state="normal" draw_ops="maximize_normal"/>
+    <button function="maximize" state="normal" draw_ops="maximize_unfocused"/>
     <button function="maximize" state="prelight" draw_ops="maximize_prelight"/>
     <button function="maximize" state="pressed" draw_ops="maximize_pressed"/>
     <button function="menu" state="normal" draw_ops="menu_normal"/>
@@ -267,6 +273,13 @@
     <button function="unstick" state="pressed" draw_ops="stick_pressed"/>
   </frame_style>
 
+  <!-- resize="both" is REQUIRED on state="normal" frames: marco 1.28.2's
+       parse_frame (theme-parser.c) treats a missing resize as a FATAL
+       parse error (MATE retest after PR #322, 13/14: Line 265 `No
+       "resize" attribute on element <frame>`). Maximized, shaded and
+       maximized_and_shaded frames must NOT carry resize (the parser
+       rejects it there); shaded defaults to "both". Menta does exactly
+       this. -->
   <frame_style_set name="normal">
     <frame focus="yes" state="normal" resize="both" style="normal-focused"/>
     <frame focus="no" state="normal" resize="both" style="normal-unfocused"/>

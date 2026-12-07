@@ -1108,18 +1108,22 @@ for option in ("CONFIG_NAMESPACES", "CONFIG_USER_NS", "CONFIG_FUSE_FS"):
     assert f"require_config {option} y" in kernel_config
 
 # --- Faseela themes: one shared Dark (+ Light) theme for every desktop -----
-# The brand kit's own CSS is only a 67-line partial snippet, so the theme
-# is Adwaita 3.24.52's SCSS (from the gtk3 tarball) recolored to the
-# approved Faseela palette (BRAND.md): lapis #0F196C / lapis deep
-# #0A1248 / cream #F4EBD3 / sand #EADFC8 / gold #EBC156 / gold deep
-# #D9A21B. Only the eight base variables in _colors.scss change — the
-# rest of Adwaita derives from them. The SCSS is compiled with sassc at
-# build time (same flags gtk's own meson build uses); before the recolor
-# that compile was verified locally to reproduce upstream's shipped
-# gtk-contained.css byte-for-byte.
+# The theme is Adwaita 3.24.52's SCSS (from the gtk3 tarball) recolored to
+# the macOS design language — light: window #F0F0F0 / content white / text
+# #1D1D1F; dark: window #323232 / content #2E2E2E / text #F5F5F7; accent
+# macOS blue #0A84FF in both variants. Only the eight base variables in
+# _colors.scss change — the rest of Adwaita derives from them. The SCSS is
+# compiled with sassc at build time (same flags gtk's own meson build
+# uses); before the recolor that compile was verified locally to reproduce
+# upstream's shipped gtk-contained.css byte-for-byte. The traffic-light
+# headerbar buttons (red #FF5F57 / yellow #FEBC2E / green #28C840 circles
+# on the left) come from assets/gtk-macos-overrides.css, appended to the
+# compiled CSS — the base variables cannot express them. (The brand mark,
+# logo, boot splash and GRUB theme stay lapis+gold; this is the desktop
+# look only.)
 themes = recipe("desktop", "faseela-themes")
 assert themes["package"]["version"] == "1.0"
-assert themes["package"]["rel"] >= 9, "Bump faseela-themes rel when changing its shipped files"
+assert themes["package"]["rel"] >= 10, "Bump faseela-themes rel when changing its shipped files"
 assert themes["package"]["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
 themes_source = themes["package"]["sources"][0]
 assert themes_source["url"] == "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"
@@ -1137,17 +1141,23 @@ for asset in (
     "xfwm4/themerc-dark",
     "xfwm4/themerc-light",
     "xfwm4/gen-buttons.py",
+    "assets/gtk-macos-overrides.css",
 ):
     assert asset in themes["assets"]["include"], f"faseela-themes is missing asset: {asset}"
     assert (ROOT / "recipes" / "desktop" / "faseela-themes" / asset).is_file()
 themes_patch = (ROOT / "recipes" / "desktop" / "faseela-themes" / "patches" / "faseela-colors.patch").read_text(encoding="utf-8")
 assert "Faseela recolor" in themes_patch
-assert "#EBC156" in themes_patch
-assert "#0F196C" in themes_patch
+assert "#0A84FF" in themes_patch
+assert "#F0F0F0" in themes_patch
+assert "#323232" in themes_patch
+assert "#2E2E2E" in themes_patch
 assert "gtk/theme/Adwaita/_colors.scss" in themes_patch
 assert "patches/faseela-colors.patch" in themes["build"]["prepare"]
 assert "sassc -a -M -t compact gtk/theme/Adwaita/gtk-contained.scss" in themes["build"]["compile"]
 assert "sassc -a -M -t compact gtk/theme/Adwaita/gtk-contained-dark.scss" in themes["build"]["compile"]
+assert "assets/gtk-macos-overrides.css" in themes["build"]["compile"], (
+    "The compile must append the macOS traffic-light overrides to the built CSS"
+)
 assert "#3584e4" in themes["build"]["compile"], (
     "The compile must guard against Adwaita blue surviving the recolor"
 )
@@ -1161,8 +1171,8 @@ for required in (
     "xfwm4/gen-buttons.py",
     "close-active.xpm",
     "maximize-toggled-active.xpm",
-    "theme_bg_color #0F196C",
-    "theme_bg_color #F4EBD3",
+    "theme_bg_color #323232",
+    "theme_bg_color #F0F0F0",
 ):
     assert required in themes_install, f"faseela-themes install is missing: {required}"
 # The metacity themes must be well-formed XML — marco falls back silently
@@ -1186,6 +1196,13 @@ for variant in ("dark", "light"):
     _root1 = _et.parse(_xml1).getroot()
     assert _root1.tag == "metacity_theme", f"{_xml1.name}: wrong root element"
     assert "version" not in _root1.attrib, f"{_xml1.name}: v1 file must not carry a version attribute"
+    # The traffic-light buttons must be in both variants: red close,
+    # yellow minimize, green maximize (drawn with <arc> — marco 1.28.2's
+    # parser has no <circle> op; a filled 360-degree arc is the circle).
+    for _fxml in (_xml, _xml1):
+        _ftext = _fxml.read_text(encoding="utf-8")
+        for _tl in ("#FF5F57", "#FEBC2E", "#28C840"):
+            assert _tl in _ftext, f"{_fxml.name}: missing traffic-light colour {_tl}"
     # Every frame_geometry MUST declare title_border and button_border:
     # marco 1.28.2's meta_frame_layout_validate (src/ui/theme.c) defaults
     # every border side to -1 and rejects the geometry if any side is
@@ -1385,11 +1402,15 @@ for variant in ("dark", "light"):
                     )
 
 # The theme's own index.theme names the matching icon theme (Dark pairs
-# with Papirus-Dark, Light with Papirus-Light — stage 2 wiring).
+# with Papirus-Dark, Light with Papirus-Light — stage 2 wiring) and puts
+# the traffic-light buttons on the LEFT (macOS order: close, minimize,
+# maximize).
 themes_dark_index = (ROOT / "recipes" / "desktop" / "faseela-themes" / "index.theme-dark").read_text(encoding="utf-8")
 themes_light_index = (ROOT / "recipes" / "desktop" / "faseela-themes" / "index.theme-light").read_text(encoding="utf-8")
 assert "IconTheme=Papirus-Dark" in themes_dark_index
 assert "IconTheme=Papirus-Light" in themes_light_index
+assert "ButtonLayout=close,minimize,maximize:" in themes_dark_index
+assert "ButtonLayout=close,minimize,maximize:" in themes_light_index
 
 # --- Session defaults: every graphical session names Faseela-Dark ----------
 # The override filenames are per-package so no two packages own the same

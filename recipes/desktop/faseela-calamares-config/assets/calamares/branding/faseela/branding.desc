@@ -3,7 +3,10 @@
 #
 # Faseela branding for Calamares. Colors from the approved brand kit:
 # lapis #0F196C, gold #EBC156, cream #F4EBD3. The logo is the Faseela palm
-# mark (faseela-branding package); no slideshow in v1 (QML is off).
+# mark (faseela-branding package). The slideshow is empty in v1 (QML is
+# off) but the key MUST be present: Calamares 3.3.14 treats a missing
+# `slideshow` key as FATAL and exits on start ("key not found:
+# slideshow") — proven live in the first full install test (F2).
 ---
 componentName:  faseela
 
@@ -41,3 +44,6 @@ style:
    SidebarText:              "#F4EBD3"
    SidebarTextCurrent:       "#0F196C"
    SidebarBackgroundCurrent: "#EBC156"
+
+# No slideshow in v1 (QML is off) — but the key must exist, see the header.
+slideshow: ""

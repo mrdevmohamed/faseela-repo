@@ -1541,4 +1541,19 @@ nogui_resolved = subprocess.run(
 assert "faseela-themes" not in nogui_resolved, "iso-nogui must not pull in the GTK themes"
 assert "papirus-icon-theme" not in nogui_resolved, "iso-nogui must not pull in Papirus"
 
+# --- Calamares installer branding ------------------------------------------
+# Calamares 3.3.14 treats a missing `slideshow` key in branding.desc as
+# FATAL and exits on start ("key not found: slideshow"), so the installer
+# could not start at all as shipped — proven live in the first full
+# install test (F2). The slideshow is empty in v1 (QML is off), but the
+# key must be present.
+calamares_config = recipe("desktop", "faseela-calamares-config")
+assert calamares_config["package"]["rel"] >= 3, "Bump faseela-calamares-config rel when changing its shipped files"
+assert "assets/calamares/branding/faseela/branding.desc" in calamares_config["assets"]["include"]
+assert "branding/faseela/branding.desc" in calamares_config["build"]["install"]
+_branding_desc = (ROOT / "recipes" / "desktop" / "faseela-calamares-config" / "assets" / "calamares" / "branding" / "faseela" / "branding.desc").read_text(encoding="utf-8")
+assert "slideshow:" in _branding_desc, (
+    "branding.desc must carry a slideshow key (empty in v1) — Calamares 3.3.14 exits FATAL without it"
+)
+
 print("DESKTOP INTEGRATION VALIDATION PASSED")

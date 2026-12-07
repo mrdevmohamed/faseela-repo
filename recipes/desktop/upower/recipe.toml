@@ -1,6 +1,11 @@
 # gui recipe: UPower — D-Bus system service for power-device information.
 # UPower is activated on demand by the system D-Bus; systemd supervises dbus-system,
 # not a second always-running UPower service. Systemd unit installation is disabled.
+# The upstream D-Bus service file declares SystemdService=upower.service, which
+# would route activation to systemd for a unit that is deliberately not installed
+# (MATE ISO 47727019520: activation failed with "Unit upower.service not found"
+# and mate-power-manager segfaulted on the NULL proxy) — so the install step
+# strips that line and D-Bus spawns /usr/libexec/upowerd directly via Exec=.
 # GObject introspection IS enabled: the Cinnamon shell's calendar + power
 # applets require the UPowerGlib namespace via GI at runtime (QEMU Cinnamon
 # ISO retest 2026-12-01: "Typelib file for namespace 'UPowerGlib' (any
@@ -8,7 +13,7 @@
 [package]
 name = "upower"
 version = "1.91.5"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Power-device enumeration and statistics service"
 license = ["GPL-2.0-or-later"]
@@ -47,6 +52,17 @@ test -s "$DBUS_SERVICE"
 test -s "$DBUS_POLICY"
 grep -Fq 'Name=org.freedesktop.UPower' "$DBUS_SERVICE"
 grep -Fq 'Exec=/usr/libexec/upowerd' "$DBUS_SERVICE"
+# The upstream service file declares SystemdService=upower.service, so the
+# system bus routes activation to systemd — but no upower.service is installed
+# (systemdsystemunitdir=no, by design: D-Bus activates upowerd on demand).
+# With the line present, activation fails with "Unit upower.service not found"
+# and mate-power-manager segfaults on the NULL UPower proxy (MATE ISO
+# 47727019520). Strip it so D-Bus spawns upowerd directly via Exec=.
+sed -i '/^SystemdService=/d' "$DBUS_SERVICE"
+if grep -Fq '^SystemdService=' "$DBUS_SERVICE"; then
+    echo "upower: SystemdService line survived the strip" >&2
+    exit 1
+fi
 # The UPowerGlib typelib is the reason introspection is on (Cinnamon shell's
 # calendar + power applets need it).
 test -e %{pkgdir}/usr/share/gir-1.0/UPowerGlib-1.0.gir

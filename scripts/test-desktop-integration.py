@@ -1123,7 +1123,7 @@ for option in ("CONFIG_NAMESPACES", "CONFIG_USER_NS", "CONFIG_FUSE_FS"):
 # look only.)
 themes = recipe("desktop", "faseela-themes")
 assert themes["package"]["version"] == "1.0"
-assert themes["package"]["rel"] >= 9, "Bump faseela-themes rel when changing its shipped files"
+assert themes["package"]["rel"] >= 10, "Bump faseela-themes rel when changing its shipped files"
 assert themes["package"]["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
 themes_source = themes["package"]["sources"][0]
 assert themes_source["url"] == "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"

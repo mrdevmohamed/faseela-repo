@@ -15,7 +15,7 @@
 [package]
 name = "calamares"
 version = "3.3.14"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Calamares system installer (Qt6 widgets UI, Python modules)"
 license = ["GPL-3.0-or-later"]
@@ -51,7 +51,33 @@ schema = 1
 conflicts = []
 replaces = []
 
+# unpackfs do_count must never abort the install on a progress-count
+# error: on the live system the bare `find / -type f` exits 1 (debugfs
+# loop under /sys/kernel/debug/pinctrl, the untraversable gvfs FUSE mount,
+# transient /proc races) and the uncaught CalledProcessError killed the
+# first full install test at job 10/25 (F6). The patch prunes the virtual
+# filesystems — the same list the rsync copy excludes — and tolerates
+# whatever find error remains, keeping the partial count.
+[assets]
+include = ["patches/unpackfs-do-count-tolerate-find-errors.patch"]
+
 [build]
+# nawa runs the build steps in the directory holding the extracted source
+# (the source root's parent), not in the source root itself — a bare
+# `patch -p1` fails with "can't find file to patch" (see systemd's
+# kbd-model-map patch, PR #315). Patch from inside $SOURCE_ROOT, then
+# guard that the patch landed.
+prepare = '''set -eu
+SOURCE_ROOT="$(cat .faseela-source-root)"
+(cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/unpackfs-do-count-tolerate-find-errors.patch")
+python3 - "$SOURCE_ROOT/src/modules/unpackfs/main.py" <<'PY'
+import sys
+from pathlib import Path
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+if "def run_count(args):" not in text or '"-prune"' not in text:
+    raise SystemExit("calamares: unpackfs do_count patch did not apply")
+PY
+'''
 # SKIP_MODULES: everything Faseela does not use in v1. Kept modules are
 # welcome, locale, keyboard, partition, users, summary, finished (show)
 # and partition, mount, unpackfs, machineid, locale, keyboard, fstab,

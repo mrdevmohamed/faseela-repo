@@ -16,6 +16,12 @@
 # What this recipe adds to the tarball:
 #   * distribution/policies.json with DisableAppUpdate: updates come from nawa,
 #     not from Firefox's own updater (which could not write to /usr anyway)
+#   * the same policies.json also disables the first-run experience:
+#     OverrideFirstRunPage "" (no about:welcome onboarding tour),
+#     OverridePostUpdatePage "" (no post-update page) and SkipTermsOfUse
+#     (no Terms of Use dialog). Live-proven 2026-12-07: on a fresh profile
+#     the "Welcome to Firefox" modal eats all input until dismissed, so a
+#     fresh live session blocks on it.
 #   * /usr/bin/firefox, a desktop entry and the hicolor icons
 # A guard in `install` runs ldd on every shipped ELF file and fails the build if a
 # library is missing, so a dependency this recipe forgot shows up in the build log
@@ -28,7 +34,7 @@
 [package]
 name = "firefox"
 version = "153.8.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Mozilla Firefox web browser (ESR, official binary)"
 license = ["MPL-2.0"]
@@ -75,12 +81,22 @@ if [ -n "$missing" ]; then
     exit 1
 fi
 
-# updates come from nawa
+# updates come from nawa, and the first-run experience is disabled:
+# live-proven 2026-12-07, a fresh profile shows a modal "Welcome to
+# Firefox" (Terms of Use + onboarding tour) that eats all input until
+# dismissed, so a fresh live session blocks on it. OverrideFirstRunPage
+# "" turns the onboarding tour (about:welcome) off, SkipTermsOfUse
+# skips the Terms of Use dialog, OverridePostUpdatePage "" does the
+# same for the post-update page (Mozilla enterprise policies,
+# firefox-admin-docs.mozilla.org).
 install -d "$d/distribution"
 cat > "$d/distribution/policies.json" <<'EOF'
 {
   "policies": {
-    "DisableAppUpdate": true
+    "DisableAppUpdate": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "SkipTermsOfUse": true
   }
 }
 EOF

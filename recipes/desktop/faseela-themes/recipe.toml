@@ -21,7 +21,7 @@
 [package]
 name = "faseela-themes"
 version = "1.0"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Faseela GTK themes (Dark + Light) — lapis and gold"
 license = ["LGPL-2.0-or-later", "MIT"]

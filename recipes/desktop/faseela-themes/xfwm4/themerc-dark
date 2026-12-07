@@ -1,15 +1,16 @@
-# Faseela-Dark xfwm4 theme — lapis titlebar, cream title, gold buttons.
+# Faseela-Dark xfwm4 theme — macOS style: neutral gray titlebar, light
+# title, traffic-light buttons on the left (close/hide/maximize).
 # The button glyphs are generated at build time by xfwm4/gen-buttons.py.
-active_color=#0A1248
-inactive_color=#10163A
-active_text_color=#F4EBD3
-inactive_text_color=#AEB6E6
+active_color=#2E2E2E
+inactive_color=#232323
+active_text_color=#F5F5F7
+inactive_text_color=#8E8E93
 title_shadow_active=false
 title_shadow_inactive=false
 title_vertical_offset_active=1
 title_vertical_offset_inactive=1
 title_horizontal_offset=4
-button_layout=O|SHMC
+button_layout=CHM|SO
 button_spacing=2
 full_width_title=true
 maximized_offset=0

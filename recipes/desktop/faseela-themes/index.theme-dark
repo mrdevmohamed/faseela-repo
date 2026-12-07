@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=X-GNOME-Metatheme
 Name=Faseela-Dark
-Comment=Faseela dark theme — lapis and gold
+Comment=Faseela dark theme — macOS style
 Encoding=UTF-8
 
 [X-GNOME-Metatheme]
@@ -9,4 +9,4 @@ GtkTheme=Faseela-Dark
 MetacityTheme=Faseela-Dark
 IconTheme=Papirus-Dark
 CursorTheme=Adwaita
-ButtonLayout=:minimize,maximize,close
+ButtonLayout=close,minimize,maximize:

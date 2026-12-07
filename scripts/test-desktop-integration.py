@@ -1172,9 +1172,16 @@ for variant in ("dark", "light"):
     _xml = ROOT / "recipes" / "desktop" / "faseela-themes" / "metacity-1" / f"metacity-theme-3-{variant}.xml"
     _root = _et.parse(_xml).getroot()
     assert _root.tag == "metacity_theme", f"{_xml.name}: wrong root element"
-    # The v1 twin is what marco 1.28.2 actually loads (it rejects the
-    # v3 file's bare version "3.0"): same root, but NO version attribute
-    # anywhere — the v1 parser forbids it.
+    # The v3 root MUST carry version=">= 3.0": marco 1.28.2's check_version
+    # regex requires a comparison operator, and a bare "3.0" is a FATAL
+    # parse error ("Bad version specification '3.0'") — theme_error_is_fatal
+    # aborts the load before the v1 twin is ever tried (marco
+    # src/ui/theme-parser.c). PR #310's v1 twin alone did not fix MATE.
+    assert _root.attrib.get("version") == ">= 3.0", (
+        f"{_xml.name}: v3 root version must be '>= 3.0', got {_root.attrib.get('version')!r}"
+    )
+    # The v1 twin stays as a fallback for older parsers: same root, but NO
+    # version attribute anywhere — the v1 parser forbids it.
     _xml1 = ROOT / "recipes" / "desktop" / "faseela-themes" / "metacity-1" / f"metacity-theme-1-{variant}.xml"
     _root1 = _et.parse(_xml1).getroot()
     assert _root1.tag == "metacity_theme", f"{_xml1.name}: wrong root element"

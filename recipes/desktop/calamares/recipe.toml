@@ -65,9 +65,24 @@ include = ["patches/unpackfs-do-count-tolerate-find-errors.patch"]
 # nawa runs the build steps in the directory holding the extracted source
 # (the source root's parent), not in the source root itself — a bare
 # `patch -p1` fails with "can't find file to patch" (see systemd's
-# kbd-model-map patch, PR #315). Patch from inside $SOURCE_ROOT, then
-# guard that the patch landed.
+# kbd-model-map patch, PR #315). And `.faseela-source-root` is NOT written
+# by nawa: systemd's configure writes it for itself, so a prepare step
+# cannot read it (the first CI build of this patch failed exactly there:
+# `cat: .faseela-source-root: No such file or directory`). Locate the
+# source root here instead, with the same rglob technique systemd's
+# configure uses, then patch from inside it and guard that it landed.
 prepare = '''set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+# Source archives can use different top-level directory names. Find the
+# real calamares source root by the unpackfs module file.
+hits = sorted(Path(".").rglob("src/modules/unpackfs/main.py"))
+if len(hits) != 1:
+    found = ", ".join(str(path) for path in hits) or "none"
+    sys.exit("calamares: expected one unpackfs main.py; found: " + found)
+Path(".faseela-source-root").write_text(str(hits[0].parents[3].resolve()) + "\n", encoding="utf-8")
+PY
 SOURCE_ROOT="$(cat .faseela-source-root)"
 (cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/unpackfs-do-count-tolerate-find-errors.patch")
 python3 - "$SOURCE_ROOT/src/modules/unpackfs/main.py" <<'PY'

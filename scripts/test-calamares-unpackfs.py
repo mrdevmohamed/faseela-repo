@@ -51,6 +51,11 @@ assert patch_rel in prepare, "calamares prepare must apply the unpackfs patch"
 assert '(cd "$SOURCE_ROOT" && patch -p1' in prepare, (
     "nawa runs build steps in the source root's parent — patch from inside $SOURCE_ROOT (PR #315)"
 )
+assert 'rglob("src/modules/unpackfs/main.py")' in prepare, (
+    ".faseela-source-root is written by systemd's own configure, not by nawa — "
+    "prepare must locate the source root itself (first CI build of this patch "
+    "failed with 'cat: .faseela-source-root: No such file or directory')"
+)
 assert "def run_count(args):" in prepare, "calamares prepare must guard that the patch landed"
 
 # --- Fetch the pinned upstream source and apply the patch ------------------

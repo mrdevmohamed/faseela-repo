@@ -36,6 +36,16 @@
     <distance name="title_vertical_pad" value="6"/>
     <distance name="button_width" value="20"/>
     <distance name="button_height" value="20"/>
+    <!-- Borders are REQUIRED, not decoration: marco 1.28.2's
+         meta_frame_layout_validate (src/ui/theme.c) rejects any frame
+         geometry whose title_border or button_border is missing a
+         dimension — every side defaults to -1, and the first missing
+         one ("top" for title_border) is a FATAL parse error, so the
+         theme never loads (round-14 MATE: 13/14 checks pass, only the
+         Marco theme check failed on this). Zeroes add no padding
+         beyond the distances above, so the design is unchanged. -->
+    <border name="title_border" left="0" right="0" top="0" bottom="0"/>
+    <border name="button_border" left="0" right="0" top="0" bottom="0"/>
   </frame_geometry>
 
   <!-- titlebar + frame fills -->

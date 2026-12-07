@@ -6,7 +6,7 @@
 [package]
 name = "mate-screensaver"
 version = "1.28.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "MATE screen saver and screen locker"
 license = ["GPL-2.0-or-later", "LGPL-2.0-or-later"]
@@ -33,4 +33,45 @@ replaces = []
 [build]
 configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static --enable-pam --with-systemd --without-elogind --without-console-kit"
 compile = "make -j%{jobs}"
-install = "make DESTDIR=%{pkgdir} install"
+install = '''
+make DESTDIR=%{pkgdir} install
+
+# --- Screensaver off by default: no idle blank, no idle lock ----------------
+# Retest-13 Firefox deep-dive (ISO run 47746164748): after a few idle
+# minutes — exactly the time the CI spends waiting for Firefox to map
+# under TCG — mate-screensaver activates and holds an active X keyboard
+# grab (XGrabKeyboard -> AlreadyGrabbed; org.mate.ScreenSaver GetActive
+# true), so no key event reaches ANY client: even mate-terminal ignored
+# typed text while the grab was active. Deactivating it
+# (`mate-screensaver-command -d`) restores input instantly. Upstream
+# 1.28.1 defaults to idle activation on + lock on (gs-prefs.c:
+# idle_activation_enabled TRUE, lock_enabled TRUE), and it ships no
+# gschema override, so the daemon falls back to those compiled-in
+# defaults. Ship the system defaults here: the package that owns the
+# schema owns its defaults override (same principle as PR #307, which
+# shipped the xfce4-screensaver channel defaults in the xfce4-screensaver
+# recipe). A gschema override applies only where the user has no value
+# of their own — a user who enables the screensaver later is respected.
+# Manual locking still works: `lock-enabled` only gates the automatic
+# lock timer (gs-manager.c activate_lock_timeout); an explicit
+# `mate-screensaver-command -l` sets lock-active directly
+# (gs-monitor.c gs_monitor_lock_screen), gated only by the admin
+# lockdown key, not by lock-enabled.
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate-screensaver.gschema.override <<'GSCHEMA'
+[org.mate.screensaver]
+idle-activation-enabled=false
+lock-enabled=false
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate-screensaver.gschema.override
+grep -Fqx '[org.mate.screensaver]' %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate-screensaver.gschema.override
+grep -Fqx 'idle-activation-enabled=false' %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate-screensaver.gschema.override
+grep -Fqx 'lock-enabled=false' %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-mate-screensaver.gschema.override
+'''
+
+[hooks]
+post_install = '''
+# The Faseela gschema override above only takes effect once the schemas are
+# compiled (same hook the mate-session recipe runs); never fail the install on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+'''

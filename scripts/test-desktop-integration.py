@@ -1248,6 +1248,24 @@ assert "adwaita-icon-theme" in mate_session["depends"]["run"], (
     "Adwaita stays installed as a fallback icon theme"
 )
 
+# MATE screensaver off by default (retest-13 Firefox deep-dive): after a
+# few idle minutes mate-screensaver activates and holds an X keyboard grab,
+# so no input reaches any client — including the Firefox the CI waits for
+# to map under TCG. The owning package ships the default as a gschema
+# override (same principle as PR #307 for xfce4-screensaver).
+mate_screensaver = recipe("mate", "mate-screensaver")
+assert mate_screensaver["package"]["rel"] >= 3, (
+    "Bump mate-screensaver rel for the screensaver-off default"
+)
+mate_screensaver_install = mate_screensaver["build"]["install"]
+assert "90-faseela-mate-screensaver.gschema.override" in mate_screensaver_install
+assert "[org.mate.screensaver]" in mate_screensaver_install
+assert "idle-activation-enabled=false" in mate_screensaver_install
+assert "lock-enabled=false" in mate_screensaver_install
+assert "glib-compile-schemas /usr/share/glib-2.0/schemas" in mate_screensaver.get("hooks", {}).get("post_install", ""), (
+    "mate-screensaver: post_install must compile the schemas for the override"
+)
+
 # Sway: GTK apps read org.gnome.desktop.interface from dconf, and the
 # dconf default (Adwaita) beats /etc/xdg/gtk-3.0/settings.ini — without
 # this override every GTK app renders Adwaita-light (QEMU retest round 9).

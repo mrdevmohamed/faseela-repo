@@ -196,6 +196,13 @@
     <button function="menu" state="pressed" draw_ops="menu_pressed"/>
   </frame_style>
 
+  <!-- resize="both" is REQUIRED on state="normal" frames: marco 1.28.2's
+       parse_frame (theme-parser.c) treats a missing resize as a FATAL
+       parse error (MATE retest after PR #322, 13/14: Line 265 `No
+       "resize" attribute on element <frame>`). Maximized, shaded and
+       maximized_and_shaded frames must NOT carry resize (the parser
+       rejects it there); shaded defaults to "both". Menta does exactly
+       this. -->
   <frame_style_set name="normal">
     <frame focus="yes" state="normal" resize="both" style="normal-focused"/>
     <frame focus="no" state="normal" resize="both" style="normal-unfocused"/>

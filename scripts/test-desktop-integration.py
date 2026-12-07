@@ -1119,7 +1119,7 @@ for option in ("CONFIG_NAMESPACES", "CONFIG_USER_NS", "CONFIG_FUSE_FS"):
 # gtk-contained.css byte-for-byte.
 themes = recipe("desktop", "faseela-themes")
 assert themes["package"]["version"] == "1.0"
-assert themes["package"]["rel"] >= 7, "Bump faseela-themes rel when changing its shipped files"
+assert themes["package"]["rel"] >= 8, "Bump faseela-themes rel when changing its shipped files"
 assert themes["package"]["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
 themes_source = themes["package"]["sources"][0]
 assert themes_source["url"] == "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"
@@ -1208,6 +1208,43 @@ for variant in ("dark", "light"):
                         f"{_fxml.name}: border {_bname!r} must specify dimension {_side!r} "
                         f"as a non-negative integer, got {_b.attrib.get(_side)!r}"
                     )
+    # No version-gated features at the file's declared version: marco
+    # 1.28.2's parser rejects them as FATAL parse errors, and the v3 file
+    # declares ">= 3.0" — ellipsize_width on <title> needs format >= 3.1
+    # (theme-parser.c: peek_required_version < 3001) and <window
+    # type="attached"> needs >= 3.2. The MATE-only retest after PR #319
+    # proved the first one (13/14: Line 61 `No "ellipsize_width"
+    # attribute on element <title>`); the attached window would be the
+    # next fatal error after it. Both twins must be clean — the v1 files
+    # already drop both for the same reason.
+    for _fxml in (_xml, _xml1):
+        _froot = _et.parse(_fxml).getroot()
+        for _title in _froot.iter("title"):
+            assert "ellipsize_width" not in _title.attrib, (
+                f"{_fxml.name}: <title> must not carry ellipsize_width "
+                f"(needs format >= 3.1, file declares an older version)"
+            )
+        assert _froot.find("window[@type='attached']") is None, (
+            f"{_fxml.name}: <window type='attached'> needs format >= 3.2 "
+            f"(attached windows fall back to the normal style at runtime)"
+        )
+    # Every frame_style in the v3 file MUST define the unshade/unabove/
+    # unstick buttons: meta_frame_style_validate (theme.c) requires a
+    # button for every function whose earliest version is <= the declared
+    # format (3.0) — the un* functions date from 2.0, so a style without
+    # them fails validation after parsing. They reuse the shade/stick/
+    # above draw_ops (Menta does the same). The v1 twin needs none of
+    # this: at format 1.0 only close/maximize/minimize/menu are required.
+    for _style in _root.iter("frame_style"):
+        _sname = _style.attrib.get("name")
+        for _fname in ("unshade", "unabove", "unstick"):
+            for _state in ("normal", "prelight", "pressed"):
+                assert _style.find(
+                    f"button[@function='{_fname}'][@state='{_state}']"
+                ) is not None, (
+                    f"{_xml.name}: frame_style {_sname!r} is missing "
+                    f"<button function='{_fname}' state='{_state}'>"
+                )
 
 # The theme's own index.theme names the matching icon theme (Dark pairs
 # with Papirus-Dark, Light with Papirus-Light — stage 2 wiring).

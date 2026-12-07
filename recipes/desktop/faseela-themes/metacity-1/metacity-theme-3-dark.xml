@@ -1,15 +1,20 @@
 <?xml version="1.0"?>
 <!-- Faseela-Dark window borders (MATE marco).
      Minimal metacity theme: solid lapis titlebar, cream title, gold close
-     button. Validated against metacity 3.54's own theme parser
-     (libmetacity/meta-theme-metacity.c): element and attribute names used
-     here are exactly the ones the parser accepts. The root version MUST
-     carry a comparison operator (">= 3.0"): marco 1.28.2's check_version
-     regex requires one, and a bare "3.0" is a FATAL parse error
-     ("Bad version specification '3.0'") — theme_error_is_fatal() aborts
-     the load before the v1 twin is ever tried (marco
-     src/ui/theme-parser.c). If this file ever fails to parse, marco falls
-     back to its built-in default. -->
+     button. Validated against MARCO 1.28.2's own theme parser
+     (src/ui/theme-parser.c, src/ui/theme.c) — NOT GNOME metacity's: the
+     two parsers accept different things at the same declared version.
+     This file declares ">= 3.0", so anything the parser gates behind
+     format 3.1+ is FORBIDDEN here: no ellipsize_width on <title>
+     (needs 3.1), no <window type="attached"> (needs 3.2). And every
+     frame_style MUST define the unshade/unabove/unstick buttons
+     (meta_frame_style_validate requires them at format 3.0); they reuse
+     the shade/stick/above draw_ops. The root version MUST carry a
+     comparison operator (">= 3.0"): marco's check_version regex
+     requires one, and a bare "3.0" is a FATAL parse error
+     ("Bad version specification '3.0'") — the load aborts before the
+     v1 twin is ever tried. If this file ever fails to parse, marco
+     falls back to its built-in default. -->
 <metacity_theme version=">= 3.0">
   <info>
     <name>Faseela-Dark</name>
@@ -56,12 +61,19 @@
     <rectangle color="#10163A" x="0" y="0" width="width" height="height" filled="true"/>
   </draw_ops>
 
-  <!-- window titles -->
+  <!-- window titles: NO ellipsize_width — marco 1.28.2's parser only
+       accepts it at format >= 3.1 (theme-parser.c: the gate is
+       peek_required_version < 3001) and this file declares ">= 3.0",
+       so it is a FATAL parse error (MATE-only retest after PR #319,
+       13/14: Line 61 `No "ellipsize_width" attribute on element
+       <title>`). The title still renders and truncates, just without
+       a fixed ellipsize width; the v1 twin already drops it for the
+       same reason. -->
   <draw_ops name="title_focused">
-    <title color="#F4EBD3" x="0" y="0" ellipsize_width="width"/>
+    <title color="#F4EBD3" x="0" y="0"/>
   </draw_ops>
   <draw_ops name="title_unfocused">
-    <title color="#AEB6E6" x="0" y="0" ellipsize_width="width"/>
+    <title color="#AEB6E6" x="0" y="0"/>
   </draw_ops>
 
   <!-- close: gold button, lapis-deep X (2 px strokes) -->
@@ -189,6 +201,22 @@
     <button function="above" state="normal" draw_ops="above_normal"/>
     <button function="above" state="prelight" draw_ops="above_prelight"/>
     <button function="above" state="pressed" draw_ops="above_pressed"/>
+    <!-- The un* buttons are REQUIRED, not optional: marco 1.28.2's
+         meta_frame_style_validate (src/ui/theme.c) requires a button for
+         every function whose earliest version is <= the declared format
+         (3.0) — unshade/unabove/unstick date from 2.0, so a frame style
+         without them fails validation after parsing. They reuse the
+         shade/stick/above draw_ops, so each button looks identical and
+         just toggles (the Menta reference theme does the same). -->
+    <button function="unshade" state="normal" draw_ops="shade_normal"/>
+    <button function="unshade" state="prelight" draw_ops="shade_prelight"/>
+    <button function="unshade" state="pressed" draw_ops="shade_pressed"/>
+    <button function="unabove" state="normal" draw_ops="above_normal"/>
+    <button function="unabove" state="prelight" draw_ops="above_prelight"/>
+    <button function="unabove" state="pressed" draw_ops="above_pressed"/>
+    <button function="unstick" state="normal" draw_ops="stick_normal"/>
+    <button function="unstick" state="prelight" draw_ops="stick_prelight"/>
+    <button function="unstick" state="pressed" draw_ops="stick_pressed"/>
   </frame_style>
 
   <frame_style name="normal-unfocused" geometry="normal">
@@ -219,6 +247,18 @@
     <button function="above" state="normal" draw_ops="above_normal"/>
     <button function="above" state="prelight" draw_ops="above_prelight"/>
     <button function="above" state="pressed" draw_ops="above_pressed"/>
+    <!-- Un* buttons required by meta_frame_style_validate (see the
+         normal-focused style above); they reuse the shade/stick/above
+         draw_ops. -->
+    <button function="unshade" state="normal" draw_ops="shade_normal"/>
+    <button function="unshade" state="prelight" draw_ops="shade_prelight"/>
+    <button function="unshade" state="pressed" draw_ops="shade_pressed"/>
+    <button function="unabove" state="normal" draw_ops="above_normal"/>
+    <button function="unabove" state="prelight" draw_ops="above_prelight"/>
+    <button function="unabove" state="pressed" draw_ops="above_pressed"/>
+    <button function="unstick" state="normal" draw_ops="stick_normal"/>
+    <button function="unstick" state="prelight" draw_ops="stick_prelight"/>
+    <button function="unstick" state="pressed" draw_ops="stick_pressed"/>
   </frame_style>
 
   <frame_style_set name="normal">
@@ -238,5 +278,11 @@
   <window type="utility" style_set="normal"/>
   <window type="menu" style_set="normal"/>
   <window type="border" style_set="normal"/>
-  <window type="attached" style_set="normal"/>
+  <!-- No <window type="attached">: marco 1.28.2 only accepts the attached
+       type at format >= 3.2 (theme-parser.c) and this file declares
+       ">= 3.0", so it would be the next FATAL parse error after the
+       title fix (same class as ellipsize_width above). Attached windows
+       fall back to the border/normal style at runtime, and the mapping
+       would have pointed at the same "normal" style set anyway — the
+       v1 twin already drops it for the same reason. -->
 </metacity_theme>

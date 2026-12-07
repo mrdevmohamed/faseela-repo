@@ -1,0 +1,123 @@
+# desktop recipe: faseela-icons — Faseela's macOS-style icon theme.
+# Big Sur look, Faseela's own SVGs: rounded-square app icons with soft
+# vertical gradients and macOS-style light folders (NOT the gold folders
+# of the Papirus fallback — the gold recolor stays in papirus-icon-theme,
+# which this theme inherits as its fallback).
+#
+# Style reference: WhiteSur (vinceliuice/WhiteSur-icon-theme), the
+# standard Big Sur look on Linux — freedesktop contexts under scalable/,
+# index.theme with an Inherits fallback chain, app-name alias files. Only
+# the layout convention is borrowed; every SVG here is generated from
+# scratch by gen-icons.py (no WhiteSur file is vendored), so no
+# third-party license applies to these icons.
+#
+# Scope is deliberate, not a 100k-file vendor: 74 hand-made icons for
+# what the user actually sees — the default apps of the four GTK flavors
+# (Firefox, caja/nemo/thunar/pcmanfm, mate-terminal/xfce4-terminal/foot,
+# pluma/mousepad, atril, eom/ristretto, engrampa/xarchiver, the system
+# monitors, settings, mpv, pavucontrol, xfce4-screenshooter, calamares,
+# plus a calculator for when one ships), the folders at every XDG place,
+# and the common mimetypes. Everything else resolves through
+# Inherits=Papirus-Dark,Papirus,hicolor — including the xsi-*-symbolic
+# aliases Papirus ships, which is why papirus-icon-theme must stay
+# installed wherever this theme is the default.
+#
+# Desktop look only: the brand mark, logo, boot splash and GRUB theme
+# are untouched (faseela-branding owns those).
+[package]
+name = "faseela-icons"
+version = "1.0"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "Faseela macOS-style icon theme (Big Sur look), Papirus-Dark fallback"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[depends]
+# python: gen-icons.py runs at install time to draw the SVGs.
+# librsvg + gtk3: same rationale as papirus-icon-theme — the icons are
+# SVG (librsvg pixbuf loader) and the post_install hook refreshes the
+# icon cache with gtk-update-icon-cache.
+build = ["python"]
+run = ["librsvg", "gtk3", "papirus-icon-theme"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = [
+  "index.theme",
+  "gen-icons.py",
+]
+
+[build]
+compile = "true"
+install = '''set -eu
+# Draw the icons straight into the theme dir (the generator is
+# deterministic: same input, same 74 SVGs).
+theme=%{pkgdir}/usr/share/icons/Faseela
+install -d -m755 "$theme"
+python3 "%{assetsdir}/gen-icons.py" --out "$theme"
+install -Dm644 "%{assetsdir}/index.theme" "$theme/index.theme"
+# Build-time guards: the theme index, the fallback chain, and the icons
+# the user actually sees must all be there; every SVG must be well-formed
+# (GTK falls back silently on a broken icon, so a parse error here would
+# ship invisible breakage).
+test -f "$theme/index.theme"
+grep -Fqx 'Name=Faseela' "$theme/index.theme"
+grep -Fqx 'Inherits=Papirus-Dark,Papirus,hicolor' "$theme/index.theme"
+for f in \
+    "$theme/scalable/apps/firefox.svg" \
+    "$theme/scalable/apps/caja.svg" \
+    "$theme/scalable/apps/nemo.svg" \
+    "$theme/scalable/apps/thunar.svg" \
+    "$theme/scalable/apps/pcmanfm.svg" \
+    "$theme/scalable/apps/mate-terminal.svg" \
+    "$theme/scalable/apps/foot.svg" \
+    "$theme/scalable/apps/pluma.svg" \
+    "$theme/scalable/apps/mousepad.svg" \
+    "$theme/scalable/apps/atril.svg" \
+    "$theme/scalable/apps/eom.svg" \
+    "$theme/scalable/apps/engrampa.svg" \
+    "$theme/scalable/apps/mpv.svg" \
+    "$theme/scalable/apps/calamares.svg" \
+    "$theme/scalable/places/folder.svg" \
+    "$theme/scalable/places/folder-download.svg" \
+    "$theme/scalable/places/user-home.svg" \
+    "$theme/scalable/mimetypes/text-x-generic.svg" \
+    "$theme/scalable/mimetypes/application-pdf.svg" \
+; do
+    test -f "$f" || { echo "faseela-icons: missing icon $f" >&2; exit 1; }
+done
+# The folders must be macOS-style light, NOT the gold of the Papirus
+# fallback: no Faseela icon may carry the gold folder hex.
+if grep -rq '#EBC156' "$theme/scalable/places/" ; then
+    echo "faseela-icons: gold #EBC156 leaked into the macOS folders" >&2
+    exit 1
+fi
+python3 -c "
+import sys, xml.etree.ElementTree as ET
+from pathlib import Path
+bad = [str(p) for p in Path(sys.argv[1]).rglob('*.svg') if ET.parse(p).getroot().tag != '{http://www.w3.org/2000/svg}svg']
+if bad:
+    print('faseela-icons: malformed SVG:', *bad, file=sys.stderr); sys.exit(1)
+" "$theme"
+'''
+
+[hooks]
+post_install = '''
+set -eu
+# Refresh the icon cache so GTK does not have to scan the theme on first
+# use. The cache is only an optimization — GTK falls back to directory
+# scanning without it — so never fail the install on it.
+# gtk-update-icon-cache comes from gtk3 (a run dep of this package).
+if [ -s /usr/share/icons/Faseela/index.theme ]; then
+    gtk-update-icon-cache --force /usr/share/icons/Faseela 2>/dev/null || true
+fi
+'''

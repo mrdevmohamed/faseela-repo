@@ -1119,7 +1119,7 @@ for option in ("CONFIG_NAMESPACES", "CONFIG_USER_NS", "CONFIG_FUSE_FS"):
 # gtk-contained.css byte-for-byte.
 themes = recipe("desktop", "faseela-themes")
 assert themes["package"]["version"] == "1.0"
-assert themes["package"]["rel"] >= 8, "Bump faseela-themes rel when changing its shipped files"
+assert themes["package"]["rel"] >= 9, "Bump faseela-themes rel when changing its shipped files"
 assert themes["package"]["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
 themes_source = themes["package"]["sources"][0]
 assert themes_source["url"] == "https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"
@@ -1228,23 +1228,161 @@ for variant in ("dark", "light"):
             f"{_fxml.name}: <window type='attached'> needs format >= 3.2 "
             f"(attached windows fall back to the normal style at runtime)"
         )
-    # Every frame_style in the v3 file MUST define the unshade/unabove/
-    # unstick buttons: meta_frame_style_validate (theme.c) requires a
-    # button for every function whose earliest version is <= the declared
-    # format (3.0) — the un* functions date from 2.0, so a style without
-    # them fails validation after parsing. They reuse the shade/stick/
-    # above draw_ops (Menta does the same). The v1 twin needs none of
-    # this: at format 1.0 only close/maximize/minimize/menu are required.
-    for _style in _root.iter("frame_style"):
-        _sname = _style.attrib.get("name")
-        for _fname in ("unshade", "unabove", "unstick"):
-            for _state in ("normal", "prelight", "pressed"):
-                assert _style.find(
-                    f"button[@function='{_fname}'][@state='{_state}']"
-                ) is not None, (
-                    f"{_xml.name}: frame_style {_sname!r} is missing "
-                    f"<button function='{_fname}' state='{_state}'>"
+    # Structural validation mirroring marco 1.28.2's parser + validators
+    # (src/ui/theme-parser.c, src/ui/theme.c) — the FULL audit, not a
+    # denylist of known-bad attributes. Every rule below is a FATAL load
+    # failure if broken, and each one already cost a full ISO round:
+    # bare v3 version (#310), aspect_ratio (#316), title/button borders
+    # (#319), ellipsize_width + attached + un* buttons (#322), frame
+    # resize (this fix). The audit was done against marco 1.28.2 source
+    # + the Menta reference theme; the v3 file declares ">= 3.0" (format
+    # 3000), the v1 twins format 1.0 (1000).
+    for _fxml, _froot, _is_v3 in ((_xml, _root, True), (_xml1, _root1, False)):
+        # <info>: meta_theme_validate requires all five, non-empty.
+        _info = _froot.find("info")
+        assert _info is not None, f"{_fxml.name}: missing <info>"
+        for _tag in ("name", "author", "copyright", "date", "description"):
+            _el = _info.find(_tag)
+            assert _el is not None and (_el.text or "").strip(), (
+                f"{_fxml.name}: <info> is missing non-empty <{_tag}>"
+            )
+        # Name registries: duplicates are a FATAL parse error, and every
+        # reference below must resolve.
+        _geoms = list(_froot.iter("frame_geometry"))
+        _geom_names = [_g.attrib.get("name") for _g in _geoms]
+        assert len(set(_geom_names)) == len(_geom_names), (
+            f"{_fxml.name}: duplicate frame_geometry name"
+        )
+        _style_names = [_s.attrib.get("name") for _s in _froot.iter("frame_style")]
+        assert len(set(_style_names)) == len(_style_names), (
+            f"{_fxml.name}: duplicate frame_style name"
+        )
+        _ops_names = [_o.attrib.get("name") for _o in _froot.iter("draw_ops")]
+        assert len(set(_ops_names)) == len(_ops_names), (
+            f"{_fxml.name}: duplicate draw_ops name"
+        )
+        # Geometry completeness: meta_frame_layout_validate requires
+        # every distance below (default -1 = missing), both borders in
+        # full (pinned above), and a button sizing — FIXED here via
+        # button_width/button_height (aspect_ratio name="button" would
+        # conflict with them, #316). top_height is NOT required.
+        for _geom in _geoms:
+            _gname = _geom.attrib.get("name")
+            assert _geom.attrib.get("title_scale", "medium") in (
+                "small", "medium", "large"), (
+                f"{_fxml.name}: frame_geometry {_gname!r} has unknown "
+                f"title_scale {_geom.attrib.get('title_scale')!r}"
+            )
+            for _dname in ("left_width", "right_width", "bottom_height",
+                           "title_vertical_pad", "left_titlebar_edge",
+                           "right_titlebar_edge", "button_width",
+                           "button_height"):
+                _d = _geom.find(f"distance[@name='{_dname}']")
+                assert _d is not None and _d.attrib.get("value", "").isdigit(), (
+                    f"{_fxml.name}: frame_geometry {_gname!r} is missing "
+                    f"<distance name='{_dname}'> as a non-negative integer"
                 )
+            assert _geom.find("aspect_ratio[@name='button']") is None, (
+                f"{_fxml.name}: frame_geometry {_gname!r} must not combine "
+                f"aspect_ratio name='button' with button_width/button_height"
+            )
+        # Window types: meta_theme_validate requires a style set for
+        # every type except attached (attached needs format >= 3.2).
+        for _wtype in ("normal", "dialog", "modal_dialog", "utility",
+                       "menu", "border"):
+            assert _froot.find(f"window[@type='{_wtype}']") is not None, (
+                f"{_fxml.name}: missing <window type='{_wtype}'>"
+            )
+        # Buttons: meta_frame_style_validate requires every function
+        # whose earliest version is <= the declared format, in all three
+        # states, in every frame_style. At 3.0 that is close/maximize/
+        # minimize/menu/shade/above/stick/unshade/unabove/unstick
+        # (appmenu needs 3.5, single-background buttons 3.3 — both would
+        # be FATAL if used here); at 1.0 only close/maximize/minimize/
+        # menu. Every piece/button must reference a defined draw_ops,
+        # and every frame_style must reference a defined geometry.
+        _required_buttons = (
+            ("close", "maximize", "minimize", "menu", "shade", "above",
+             "stick", "unshade", "unabove", "unstick") if _is_v3 else
+            ("close", "maximize", "minimize", "menu")
+        )
+        for _style in _froot.iter("frame_style"):
+            _sname = _style.attrib.get("name")
+            assert _style.attrib.get("geometry") in _geom_names, (
+                f"{_fxml.name}: frame_style {_sname!r} references unknown "
+                f"geometry {_style.attrib.get('geometry')!r}"
+            )
+            for _fname in _required_buttons:
+                for _state in ("normal", "prelight", "pressed"):
+                    _btn = _style.find(
+                        f"button[@function='{_fname}'][@state='{_state}']")
+                    assert _btn is not None, (
+                        f"{_fxml.name}: frame_style {_sname!r} is missing "
+                        f"<button function='{_fname}' state='{_state}'>"
+                    )
+                    assert _btn.attrib.get("draw_ops") in _ops_names, (
+                        f"{_fxml.name}: frame_style {_sname!r} button "
+                        f"{_fname}/{_state} references unknown draw_ops "
+                        f"{_btn.attrib.get('draw_ops')!r}"
+                    )
+            for _piece in _style.iter("piece"):
+                assert _piece.attrib.get("draw_ops") in _ops_names, (
+                    f"{_fxml.name}: frame_style {_sname!r} piece "
+                    f"{_piece.attrib.get('position')!r} references unknown "
+                    f"draw_ops {_piece.attrib.get('draw_ops')!r}"
+                )
+        # <frame> resize rules (parse_style_set_element): a
+        # state="normal" frame REQUIRES resize (none/vertical/horizontal/
+        # both) — missing it is FATAL (MATE-only retest after PR #322,
+        # 13/14: Line 265 `No "resize" attribute on element <frame>`).
+        # Maximized, tiled and maximized_and_shaded frames must NOT carry
+        # resize; shaded frames may carry it at v3 (defaults to "both")
+        # but must NOT at v1. Menta does exactly this.
+        for _set in _froot.iter("frame_style_set"):
+            for _frame in _set.iter("frame"):
+                _fstate = _frame.attrib.get("state")
+                _fresize = _frame.attrib.get("resize")
+                assert _frame.attrib.get("focus") in ("yes", "no"), (
+                    f"{_fxml.name}: <frame> focus must be 'yes'/'no', got "
+                    f"{_frame.attrib.get('focus')!r}"
+                )
+                assert _frame.attrib.get("style") in _style_names, (
+                    f"{_fxml.name}: <frame> references unknown style "
+                    f"{_frame.attrib.get('style')!r}"
+                )
+                if _fstate == "normal":
+                    assert _fresize in ("none", "vertical", "horizontal",
+                                        "both"), (
+                        f"{_fxml.name}: <frame state='normal'> must carry "
+                        f"resize='both' (or none/vertical/horizontal), got "
+                        f"{_fresize!r}"
+                    )
+                elif _fstate in ("maximized", "maximized_and_shaded",
+                                 "tiled_left", "tiled_right",
+                                 "tiled_left_and_shaded",
+                                 "tiled_right_and_shaded"):
+                    assert _fresize is None, (
+                        f"{_fxml.name}: <frame state='{_fstate}'> must NOT "
+                        f"carry resize (got {_fresize!r})"
+                    )
+                elif _fstate == "shaded":
+                    if not _is_v3:
+                        assert _fresize is None, (
+                            f"{_fxml.name}: v1 <frame state='shaded'> must "
+                            f"NOT carry resize (got {_fresize!r})"
+                        )
+                    elif _fresize is not None:
+                        assert _fresize in ("none", "vertical", "horizontal",
+                                            "both"), (
+                            f"{_fxml.name}: <frame state='shaded'> resize "
+                            f"must be none/vertical/horizontal/both, got "
+                            f"{_fresize!r}"
+                        )
+                else:
+                    assert False, (
+                        f"{_fxml.name}: <frame> has unknown state "
+                        f"{_fstate!r}"
+                    )
 
 # The theme's own index.theme names the matching icon theme (Dark pairs
 # with Papirus-Dark, Light with Papirus-Light — stage 2 wiring).

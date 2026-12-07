@@ -33,7 +33,15 @@ Rules that keep the result correct, not merely fast:
     flavor installs only one session. With a published catalog (--catalog)
     the planner splits such packages into separate shards (greedy
     first-fit on the shared-file graph); without one it plans as before
-    and the build may still hit the conflict;
+    and the build may still hit the conflict. A file shared INSIDE one
+    dependency-connected component cannot be fixed by sharding at all
+    (the component is indivisible): that happens when a new shared
+    dependency glues its consumers together, e.g. faseela-icons in the
+    todo makes the sessions one component (PR #320). Such a component is
+    broken apart at the WAVE level instead: split the wave by dependency
+    level, so the glue lands in an earlier wave and the conflicting
+    packages become separate components the splitter can place in
+    different shards;
   * packages whose archive already exists (published, or in the pull request
     cache with a matching build key) are not planned at all;
   * each shard lists the archives it needs from outside (`needs`: every
@@ -288,11 +296,16 @@ def split_conflicting(groups: list[list[str]], files_by_pkg: dict[str, set[str]]
     even when no flavor ever installs them together (the session
     meta-packages all ship /etc/xdg/mimeapps.list with per-desktop
     content; one shard holding two of them failed run 47824588841).
-    Units are never split: packages tied by dependencies must share a
-    shard, so a file shared inside one unit is a recipe bug (the
-    per-flavor check in scripts/check-file-conflicts.py catches it) that
-    sharding cannot fix. Without a catalog (`files_by_pkg` is None) there
-    is nothing to split on and the input comes back unchanged.
+    Units are never split across shards of one wave: packages tied by
+    dependencies must share a shard there, so a file shared inside one
+    unit cannot be fixed by sharding — it is broken apart at the wave
+    level instead (see _split_conflicted_waves), which is safe because a
+    shard only ever waits on earlier waves. Whether the shared file is a
+    recipe bug is for the per-flavor check in
+    scripts/check-file-conflicts.py to decide: a shard is not a flavor,
+    and the sessions legitimately share spec-fixed paths that no flavor
+    ever installs together. Without a catalog (`files_by_pkg` is None)
+    there is nothing to split on and the input comes back unchanged.
     """
     if not files_by_pkg:
         return [groups] if groups else []
@@ -317,6 +330,57 @@ def split_conflicting(groups: list[list[str]], files_by_pkg: dict[str, set[str]]
 def flatten(groups: list[list[str]]) -> list[str]:
     """Package names of a super-group, sorted for a deterministic shard."""
     return sorted(n for group in groups for n in group)
+
+
+def _shared_file(component: list[str], files_by_pkg: dict[str, set[str]] | None) -> str | None:
+    """A file owned by two packages of `component`, or None.
+
+    A dependency-connected component is indivisible for sharding, so a
+    file shared inside one is a conflict no shard split can fix — the
+    component must be broken apart at the wave level instead (see
+    _split_conflicted_waves). Without a catalog there is nothing to
+    check on and the answer is None.
+    """
+    if not files_by_pkg:
+        return None
+    seen: dict[str, str] = {}
+    for name in sorted(component):
+        for path in files_by_pkg.get(name) or set():
+            if path in seen and seen[path] != name:
+                return path
+            seen[path] = name
+    return None
+
+
+def _component_conflicts(groups: list[list[str]], files_by_pkg: dict[str, set[str]] | None) -> bool:
+    """True if any group owns the same file twice (see _shared_file)."""
+    return any(_shared_file(group, files_by_pkg) is not None for group in groups)
+
+
+def _split_conflicted_waves(waves: list[list[str]], level_of: dict[str, int],
+                            recipes: dict[str, dict],
+                            files_by_pkg: dict[str, set[str]] | None) -> list[list[str]]:
+    """Split waves whose component owns the same file twice, by level.
+
+    A wave cut by split_waves may merge several dependency levels; if the
+    merged wave's component then owns a file twice, sharding cannot help
+    (components are indivisible), so split that wave into one wave per
+    dependency level, lowest first. Within one level no two packages can
+    be dependency-linked — a link always goes to a strictly lower level —
+    so each level's components are singletons and split_conflicting can
+    place conflicting packages in different shards. The wave invariant
+    holds: a package's selected dependencies are all in earlier waves.
+    """
+    out: list[list[str]] = []
+    for wave in waves:
+        if _component_conflicts(components(wave, recipes), files_by_pkg):
+            by_level: dict[int, list[str]] = defaultdict(list)
+            for name in wave:
+                by_level[level_of[name]].append(name)
+            out.extend(sorted(by_level[lv]) for lv in sorted(by_level))
+        else:
+            out.append(wave)
+    return out
 
 
 def make_shard(number: int, index: int, names: list[str], recipes: dict[str, dict],
@@ -366,22 +430,37 @@ def plan(
     todo_deps_cache = {n: closure(recipes, {n}) & todo for n in todo}
     # Small todo: one wave, one shard — unless two of its packages own the
     # same file, in which case each conflicting super-group gets its own
-    # shard (see split_conflicting). Dependency-connected components are
-    # never split: a shard must never need another shard of its own wave.
+    # shard (see split_conflicting). That only works BETWEEN components: a
+    # file shared INSIDE one component (a new shared dependency gluing its
+    # consumers together, e.g. faseela-icons + the sessions) cannot be
+    # split by sharding, so such a todo falls through to the level-based
+    # path instead, which puts the glue in an earlier wave.
+    # Dependency-connected components are never split across shards of one
+    # wave: a shard must never need another shard of its own wave.
     # Everything still builds in dependency order inside a shard, and
     # `waits` stays empty because no earlier wave builds a selected
     # dependency of this one.
-    if todo and sum(cost.values()) + SETUP_MINUTES < SMALL_BUILD_MINUTES:
+    collapse = (
+        bool(todo)
+        and sum(cost.values()) + SETUP_MINUTES < SMALL_BUILD_MINUTES
+        and not _component_conflicts(components(sorted(todo), recipes), files_by_pkg)
+    )
+    if collapse:
         out_waves = [[
             make_shard(1, index, flatten(part), recipes, todo_deps_cache, cost)
             for index, part in enumerate(
                 split_conflicting(components(sorted(todo), recipes), files_by_pkg), start=1)
         ]]
     else:
+        level_of = levels(todo, todo_deps_cache)
         by_level: dict[int, list[str]] = defaultdict(list)
-        for name, level in levels(todo, todo_deps_cache).items():
+        for name, level in level_of.items():
             by_level[level].append(name)
         waves = split_waves(by_level, cost, max_waves) if todo else []
+        # A merged wave whose component owns the same file twice cannot be
+        # fixed by sharding either: split it by dependency level (see
+        # _split_conflicted_waves) before numbering the waves.
+        waves = _split_conflicted_waves(waves, level_of, recipes, files_by_pkg)
         out_waves = []
         for number, wave in enumerate(waves, start=1):
             shards = []

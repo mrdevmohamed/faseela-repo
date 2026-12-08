@@ -113,7 +113,11 @@ assert "mate-polkit" in desktop["depends"]["run"]
 agent = recipe("flatpak", "mate-polkit")
 assert "polkit" in agent["depends"]["run"]
 assert "gtk3" in agent["depends"]["run"]
-assert "s/^OnlyShowIn=MATE;$/OnlyShowIn=COSMIC;/" in agent["build"]["prepare"]
+# The agent serves both desktops that install it (mate-session and
+# cosmic-desktop both run-depend on mate-polkit); scoping it to COSMIC
+# only left MATE with no auth agent, so partitions could not be mounted
+# from Caja. The autostart entry must list both.
+assert "s/^OnlyShowIn=MATE;$/OnlyShowIn=MATE;COSMIC;/" in agent["build"]["prepare"]
 
 # AppStream and its XML/YAML dependencies are packaged, rather than relying on
 # the pure-Rust catalog parser alone or host libraries from the build runner.

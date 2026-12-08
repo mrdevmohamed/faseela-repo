@@ -8,7 +8,7 @@
 [package]
 name = "wlroots"
 version = "0.18.2"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Modular Wayland compositor library (with Xwayland support)"
 license = ["MIT"]
@@ -33,7 +33,44 @@ schema = 1
 conflicts = []
 replaces = []
 
+[assets]
+# rel 6: libinput 1.32.0 added LIBINPUT_SWITCH_KEYPAD_SLIDE and wlroots
+# 0.18.2's handle_switch_toggle does not handle it, so -Werror=switch
+# fails the build (packages run 47935618695, wave 2 shard w2s2).
+# Backports upstream 3676ab4d (add WLR_SWITCH_TYPE_KEYPAD_SLIDE) minus
+# its HAVE_LIBINPUT_SWITCH_KEYPAD_SLIDE guard: the in-tree libinput is
+# pinned at 1.32.0, so the enum is always present at build time. No
+# bare `default:` case: -Wswitch stays as the tripwire for the next
+# enum libinput adds.
+include = ["patches/libinput-1.32-keypad-slide-switch.patch"]
+
 [build]
+# nawa runs the build steps in the directory holding the extracted source
+# (the source root's parent), not in the source root itself — a bare
+# `patch -p1` fails with "can't find file to patch" (see PR #315).
+# Locate the source root with the same rglob technique, then patch from
+# inside it and guard that it landed.
+prepare = '''set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+hits = sorted(Path(".").rglob("backend/libinput/switch.c"))
+if len(hits) != 1:
+    found = ", ".join(str(path) for path in hits) or "none"
+    sys.exit("wlroots: expected one backend/libinput/switch.c; found: " + found)
+Path(".faseela-source-root").write_text(str(hits[0].parents[2].resolve()) + "\n", encoding="utf-8")
+PY
+SOURCE_ROOT="$(cat .faseela-source-root)"
+(cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/libinput-1.32-keypad-slide-switch.patch")
+python3 - "$SOURCE_ROOT/backend/libinput/switch.c" "$SOURCE_ROOT/include/wlr/types/wlr_switch.h" <<'PY'
+import sys
+from pathlib import Path
+switch_c = Path(sys.argv[1]).read_text(encoding="utf-8")
+switch_h = Path(sys.argv[2]).read_text(encoding="utf-8")
+if "LIBINPUT_SWITCH_KEYPAD_SLIDE" not in switch_c or "WLR_SWITCH_TYPE_KEYPAD_SLIDE" not in switch_h:
+    raise SystemExit("wlroots: keypad-slide patch did not apply")
+PY
+'''
 configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D xwayland=enabled -D examples=false -D backends=drm,libinput -D renderers=gles2 -D allocators=gbm -D session=enabled -D xcb-errors=disabled"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

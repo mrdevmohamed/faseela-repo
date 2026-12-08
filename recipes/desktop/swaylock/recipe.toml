@@ -1,10 +1,17 @@
-# gui recipe: swaylock — no PAM in this distro: it authenticates against /etc/shadow,
-# so the binary is setuid root (asserted again in post_install).
-# sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r swaylock` pins it.
+# gui recipe: swaylock — PAM authentication (linux-pam), so the binary is NOT
+# setuid: upstream's PAM backend aborts on a setuid binary ("swaylock is
+# setuid, but was compiled with the PAM backend"). The privileged check runs
+# inside pam_unix via linux-pam's setuid unix_chkpwd helper (installed and
+# reasserted 4755 by the linux-pam recipe). The live user has an empty
+# password by design, so the PAM service carries nullok (same reason
+# lightdm/cosmic-greeter carry it). Upstream installs pam/swaylock ("auth
+# include login"); it is overwritten below with the self-contained Faseela
+# service (Faseela has no system-auth stack, and the login include would tie
+# unlock to the login service's shape).
 [package]
 name = "swaylock"
 version = "1.8.6"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Screen locker for Wayland (sway)"
 license = ["MIT"]
@@ -17,8 +24,14 @@ sha256 = "a15154348fef852fdb224112d137c393c826478b777f63479beb15e8d3812eaf"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "wayland", "wayland-protocols", "libxkbcommon", "cairo", "libxcrypt"]
-run = ["wayland", "libxkbcommon", "cairo", "libxcrypt", "shadow"]
+build = ["meson", "ninja", "pkgconf", "wayland", "wayland-protocols", "libxkbcommon", "cairo", "libxcrypt", "linux-pam"]
+run = ["wayland", "libxkbcommon", "cairo", "libxcrypt", "shadow", "linux-pam"]
+
+[assets]
+# rel 4: /etc/pam.d/swaylock ships from assets. Upstream's meson install
+# writes pam/swaylock ("auth include login"); it is overwritten below with
+# the self-contained Faseela service.
+include = ["assets/pam.d/swaylock"]
 
 [capabilities]
 provides = []
@@ -34,15 +47,17 @@ opts=
 for o in man-pages gdk-pixbuf; do
     if grep -qs "'$o'" meson_options.txt; then opts="$opts -D $o=disabled"; fi
 done
-meson setup build --prefix=/usr --libdir=lib --buildtype=release -D pam=disabled $opts
+meson setup build --prefix=/usr --libdir=lib --buildtype=release -D pam=enabled $opts
 '''
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build
-chmod 4755 %{pkgdir}/usr/bin/swaylock
-'''
-
-[hooks]
-post_install = '''
-chown root:root /usr/bin/swaylock 2>/dev/null && chmod 4755 /usr/bin/swaylock 2>/dev/null || true
+# Upstream installs pam/swaylock ("auth include login"); overwrite it with
+# the self-contained Faseela service (nullok: the live user has an empty
+# password by design). With the PAM backend the binary must NOT be setuid:
+# upstream aborts on a setuid binary, so assert that here.
+install -Dm644 %{assetsdir}/assets/pam.d/swaylock %{pkgdir}/etc/pam.d/swaylock
+test -s %{pkgdir}/etc/pam.d/swaylock || { echo "swaylock: missing PAM service swaylock" >&2; exit 1; }
+grep -q "pam_unix.so nullok" %{pkgdir}/etc/pam.d/swaylock || { echo "swaylock: swaylock PAM service must allow empty passwords (nullok)" >&2; exit 1; }
+test ! -u %{pkgdir}/usr/bin/swaylock || { echo "swaylock: binary must not be setuid with the PAM backend" >&2; exit 1; }
 '''

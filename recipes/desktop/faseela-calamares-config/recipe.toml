@@ -24,7 +24,7 @@
 [package]
 name = "faseela-calamares-config"
 version = "0.1"
-rel = 5
+rel = 6
 arch = ["any"]
 summary = "Faseela Calamares configuration, branding and finalize script"
 license = ["CC0-1.0"]
@@ -45,6 +45,7 @@ include = [
     "assets/calamares/modules/fstab.conf",
     "assets/calamares/modules/users.conf",
     "assets/calamares/modules/faseela-bootfiles.conf",
+    "assets/calamares/modules/faseela-chroot-mounts.conf",
     "assets/calamares/modules/faseela-finalize.conf",
     "assets/calamares/modules/faseela-pkgcache.conf",
     "assets/calamares/bootfiles.sh",
@@ -84,6 +85,7 @@ install -Dm0644 %{assetsdir}/assets/calamares/modules/machineid.conf %{pkgdir}/e
 install -Dm0644 %{assetsdir}/assets/calamares/modules/fstab.conf %{pkgdir}/etc/calamares/modules/fstab.conf
 install -Dm0644 %{assetsdir}/assets/calamares/modules/users.conf %{pkgdir}/etc/calamares/modules/users.conf
 install -Dm0644 %{assetsdir}/assets/calamares/modules/faseela-bootfiles.conf %{pkgdir}/etc/calamares/modules/faseela-bootfiles.conf
+install -Dm0644 %{assetsdir}/assets/calamares/modules/faseela-chroot-mounts.conf %{pkgdir}/etc/calamares/modules/faseela-chroot-mounts.conf
 install -Dm0644 %{assetsdir}/assets/calamares/modules/faseela-finalize.conf %{pkgdir}/etc/calamares/modules/faseela-finalize.conf
 install -Dm0644 %{assetsdir}/assets/calamares/modules/faseela-pkgcache.conf %{pkgdir}/etc/calamares/modules/faseela-pkgcache.conf
 install -Dm0755 %{assetsdir}/assets/calamares/bootfiles.sh %{pkgdir}/usr/libexec/faseela/calamares-bootfiles

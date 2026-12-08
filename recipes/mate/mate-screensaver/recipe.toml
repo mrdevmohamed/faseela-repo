@@ -87,7 +87,7 @@ grep -Fqx 'lock-enabled=false' %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-m
 install -Dm644 %{assetsdir}/assets/pam.d/mate-screensaver %{pkgdir}/etc/pam.d/mate-screensaver
 test -s %{pkgdir}/etc/pam.d/mate-screensaver || { echo "mate-screensaver: missing PAM service" >&2; exit 1; }
 grep -q "pam_unix.so nullok" %{pkgdir}/etc/pam.d/mate-screensaver || { echo "mate-screensaver: PAM service must allow empty passwords (nullok)" >&2; exit 1; }
-grep -q "system-auth" %{pkgdir}/etc/pam.d/mate-screensaver && { echo "mate-screensaver: PAM service must not include system-auth" >&2; exit 1; }
+if grep -q "system-auth" %{pkgdir}/etc/pam.d/mate-screensaver; then echo "mate-screensaver: PAM service must not include system-auth" >&2; exit 1; fi
 '''
 
 [hooks]

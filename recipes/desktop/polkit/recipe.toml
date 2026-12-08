@@ -1,8 +1,17 @@
-# gui recipe: PolicyKit authorization framework (systemd-logind session tracking, shadow authentication).
+# gui recipe: PolicyKit authorization framework (systemd-logind session tracking, PAM authentication).
+# The helper MUST use the PAM backend (authfw=pam): the shadow backend
+# (polkitagenthelper-shadow.c) authenticates by crypt()ing the entered
+# password against /etc/shadow, and crypt("", "") returns NULL, so a user
+# with a blank password (the live user) can never authenticate through it
+# — and the shadow backend never consults /etc/pam.d/polkit-1 at all, so the
+# nullok PAM service shipped here was inert for GUI authentication.
+# With authfw=pam the helper honours /etc/pam.d/polkit-1, and pam_unix with
+# nullok authenticates a blank password (proven by direct PAM test:
+# pam_authenticate("polkit-1", "live", "") == PAM_SUCCESS).
 [package]
 name = "polkit"
 version = "128"
-rel = 13
+rel = 14
 arch = ["x86_64"]
 summary = "PolicyKit authorization framework and privileged action helper"
 license = ["GPL-2.0-or-later"]
@@ -19,8 +28,8 @@ strip_components = 1
 # the distutils-precedence.pth shim only activates if setuptools is
 # installed in this package's build root, so it must be a build dep
 # (PR #239: glib-gir failed with "No module named 'distutils'").
-build = ["meson", "ninja", "pkgconf", "glib", "expat", "duktape", "libxcrypt", "systemd", "gettext", "gobject-introspection", "glib-gir", "setuptools"]
-run = ["glib", "glib-gir", "expat", "duktape", "libxcrypt", "dbus-system", "base-files", "coreutils", "systemd"]
+build = ["meson", "ninja", "pkgconf", "glib", "expat", "duktape", "libxcrypt", "linux-pam", "systemd", "gettext", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "expat", "duktape", "libxcrypt", "linux-pam", "dbus-system", "base-files", "coreutils", "systemd"]
 
 [assets]
 # rel 13: /etc/pam.d/polkit-1 ships from assets. Upstream's meson install
@@ -40,7 +49,7 @@ replaces = []
 [build]
 # Polkit 128 wires logind_dep into polkitd's own dependencies (and
 # the backend static library), so the 126-era prepare patch is gone.
-configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release -Dauthfw=shadow -Dsession_tracking=logind -Dpolkitd_user=polkitd -Dprivileged_group=wheel -Dos_type=lfs -Dintrospection=true -Dgettext=false -Dgtk_doc=false -Dman=false -Dexamples=false -Dtests=false -Dsystemdsystemunitdir=no"
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release -Dauthfw=pam -Dsession_tracking=logind -Dpolkitd_user=polkitd -Dprivileged_group=wheel -Dos_type=lfs -Dintrospection=true -Dgettext=false -Dgtk_doc=false -Dman=false -Dexamples=false -Dtests=false -Dsystemdsystemunitdir=no"
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build

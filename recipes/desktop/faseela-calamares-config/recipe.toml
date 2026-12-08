@@ -24,7 +24,7 @@
 [package]
 name = "faseela-calamares-config"
 version = "0.1"
-rel = 4
+rel = 5
 arch = ["any"]
 summary = "Faseela Calamares configuration, branding and finalize script"
 license = ["CC0-1.0"]

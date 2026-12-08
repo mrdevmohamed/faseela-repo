@@ -2,7 +2,7 @@
 [package]
 name = "polkit"
 version = "128"
-rel = 12
+rel = 13
 arch = ["x86_64"]
 summary = "PolicyKit authorization framework and privileged action helper"
 license = ["GPL-2.0-or-later"]
@@ -21,6 +21,13 @@ strip_components = 1
 # (PR #239: glib-gir failed with "No module named 'distutils'").
 build = ["meson", "ninja", "pkgconf", "glib", "expat", "duktape", "libxcrypt", "systemd", "gettext", "gobject-introspection", "glib-gir", "setuptools"]
 run = ["glib", "glib-gir", "expat", "duktape", "libxcrypt", "dbus-system", "base-files", "coreutils", "systemd"]
+
+[assets]
+# rel 13: /etc/pam.d/polkit-1 ships from assets. Upstream's meson install
+# does not ship it, and without it polkit-agent-helper-1 falls back to the
+# deny-all /etc/pam.d/other, so every interactive polkit authentication
+# fails (pkexec, the Calamares installer icon).
+include = ["assets/pam.d/polkit-1"]
 
 [capabilities]
 provides = []
@@ -60,6 +67,16 @@ printf '%s\n' 'enable polkit.service' > %{pkgdir}/usr/lib/systemd/system-preset/
 # Setuid programs must be root-owned on the installed system. Keep the mode
 # in the archive as well; post_install reasserts ownership and mode.
 chmod 4755 %{pkgdir}/usr/bin/pkexec %{pkgdir}/usr/lib/polkit-1/polkit-agent-helper-1
+# polkit-agent-helper-1 authenticates through the PAM service "polkit-1".
+# Upstream does not ship /etc/pam.d/polkit-1, and without it PAM falls back
+# to /etc/pam.d/other, which is deny-all -- so every interactive polkit
+# authentication fails. Ship the service here, self-contained (Faseela has
+# no system-auth stack). `nullok` is required: root and `live` have empty
+# passwords on the live session, same reason lightdm/cosmic-greeter carry
+# nullok.
+install -Dm644 %{assetsdir}/assets/pam.d/polkit-1 %{pkgdir}/etc/pam.d/polkit-1
+test -s %{pkgdir}/etc/pam.d/polkit-1 || { echo "polkit: missing PAM service polkit-1" >&2; exit 1; }
+grep -q "pam_unix.so nullok" %{pkgdir}/etc/pam.d/polkit-1 || { echo "polkit: polkit-1 PAM service must allow empty passwords (nullok)" >&2; exit 1; }
 '''
 
 [hooks]

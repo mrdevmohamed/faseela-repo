@@ -9,7 +9,8 @@
 # modules; this script does the parts only Faseela can do:
 #   1. regenerate the installed-system initramfs with saq
 #   2. install GRUB (BIOS + UEFI) with the static Faseela grub.cfg + theme
-#   3. remove the live session's leftovers (doas rule, login banner, home)
+#   3. remove the live session's leftovers (live user account, doas rule,
+#      login banner, home)
 #
 # The root password and the regular user are already set by the users
 # module, so this script never prompts for a password.
@@ -171,9 +172,18 @@ EOF
 # --- 3) live session leftovers -------------------------------------------------
 # The live session's extras (initramfs.sh: make_live_user) were copied with
 # the rest of the root: the passwordless `live` user, its home, its doas
-# rule and the login banner. The removeuser module deletes the user itself
-# (it runs after this step); here remove the bits it does not cover, so an
-# installed system never carries a passwordless login over.
+# rule and the login banner. Delete the account itself here, as well as in
+# the removeuser module (which runs after this step and needs its own
+# removeuser.conf): the module silently does nothing when its config is
+# missing, and a passwordless local account must never survive the install
+# (live-proven 2026-12-08, install test #2 finding F13). If this step
+# already removed the account, the module's userdel fails on a missing
+# user — but that module never fails the install, it only logs a warning.
+if command -v userdel >/dev/null 2>&1; then
+    userdel -f live || log "warning: userdel live failed; removeuser module will retry"
+else
+    log "warning: userdel not found; live account left for the removeuser module"
+fi
 [ ! -f /etc/doas.conf ] || sed -i '/^permit nopass live$/d' /etc/doas.conf
 [ ! -f /etc/issue ] || sed -i '/Faseela live session/,/doas faseela-install/d' /etc/issue
 rm -rf /home/live

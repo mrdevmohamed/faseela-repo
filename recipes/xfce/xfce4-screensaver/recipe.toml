@@ -2,7 +2,7 @@
 [package]
 name = "xfce4-screensaver"
 version = "4.20.2"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Xfce screen saver and secure session locker"
 license = ["GPL-2.0-or-later"]
@@ -34,13 +34,17 @@ DESTDIR=%{pkgdir} meson install -C build
 
 # The upstream PAM example includes system-auth, which Faseela does not ship.
 # Keep unlock authentication on the same local-account module as LightDM.
+# nullok: the live user has an empty password by design (same reason
+# lightdm/cosmic-greeter carry nullok); without it pam_unix rejects the
+# empty password and a live manual unlock can never succeed.
 install -d -m0755 "%{pkgdir}/etc/pam.d"
 cat > "%{pkgdir}/etc/pam.d/xfce4-screensaver" <<'PAM'
 # Faseela local-account authentication for screen unlock.
-auth required pam_unix.so
+auth required pam_unix.so nullok
 account required pam_unix.so
 PAM
 chmod 0644 "%{pkgdir}/etc/pam.d/xfce4-screensaver"
+grep -q "pam_unix.so nullok" "%{pkgdir}/etc/pam.d/xfce4-screensaver" || { echo "xfce4-screensaver: PAM service must allow empty passwords (nullok)" >&2; exit 1; }
 
 # --- Screensaver off by default: no idle blank, no idle lock ----------------
 # Round-12 QEMU retest (ISO run 47629395738): after ~5 min idle the

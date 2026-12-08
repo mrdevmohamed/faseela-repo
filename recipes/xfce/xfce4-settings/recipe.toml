@@ -2,7 +2,7 @@
 [package]
 name = "xfce4-settings"
 version = "4.20.5"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Xfce settings manager (xfsettingsd, display, keyboard, appearance dialogs)"
 license = ["GPL-2.0-or-later"]
@@ -37,14 +37,15 @@ prepare = '''# Faseela defaults: the shipped xsettings.xml is the source of the
 # defaults xfsettingsd applies when no user settings exist yet.
 # ThemeName Adwaita -> Faseela-Dark; the empty CursorThemeName ->
 # Adwaita (it defaults to the X cursor otherwise); IconThemeName
-# Adwaita -> Papirus-Dark (stage 2; the SVG loader is enabled in the
-# librsvg recipe, so Papirus renders).
+# Adwaita -> Faseela (stage 3, macOS-style icons; the SVG loader is
+# enabled in the librsvg recipe, so the SVGs render, and Papirus-Dark
+# stays installed as the fallback via the theme's Inherits chain).
 sed -i 's|name="ThemeName" type="string" value="Adwaita"|name="ThemeName" type="string" value="Faseela-Dark"|' xfsettingsd/xsettings.xml
 sed -i 's|name="CursorThemeName" type="string" value=""|name="CursorThemeName" type="string" value="Adwaita"|' xfsettingsd/xsettings.xml
-sed -i 's|name="IconThemeName" type="string" value="Adwaita"|name="IconThemeName" type="string" value="Papirus-Dark"|' xfsettingsd/xsettings.xml
+sed -i 's|name="IconThemeName" type="string" value="Adwaita"|name="IconThemeName" type="string" value="Faseela"|' xfsettingsd/xsettings.xml
 grep -Fq 'value="Faseela-Dark"' xfsettingsd/xsettings.xml
 grep -Fq 'name="CursorThemeName" type="string" value="Adwaita"' xfsettingsd/xsettings.xml
-grep -Fq 'name="IconThemeName" type="string" value="Papirus-Dark"' xfsettingsd/xsettings.xml
+grep -Fq 'name="IconThemeName" type="string" value="Faseela"' xfsettingsd/xsettings.xml
 '''
 configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static --disable-debug --enable-xrandr --enable-libnotify --disable-colord"
 compile = "make -j%{jobs}"

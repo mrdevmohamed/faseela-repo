@@ -335,15 +335,79 @@ class ConflictSplitTests(unittest.TestCase):
         (shard,) = shards(result)
         self.assertEqual(shard["pkgs"], "a b c")
 
-    def test_dependency_linked_packages_are_never_split(self):
-        # A file shared inside one dependency-connected component is a
-        # recipe bug (check-file-conflicts.py catches it per flavor); the
-        # planner must not separate the component across same-wave shards.
+    def test_dependency_linked_conflicting_packages_split_across_waves(self):
+        # A file shared inside one dependency-connected component used to
+        # be treated as a recipe bug the planner must not touch — but a
+        # shard is not a flavor: the sessions legitimately share spec-fixed
+        # paths (PR #320: a new shared dep glues its consumers into one
+        # component) and the per-flavor check is the recipe-bug authority.
+        # What the planner must never do is separate linked packages
+        # across shards OF ONE WAVE (a shard would need another shard's
+        # output mid-wave). Separating them across WAVES is safe: the
+        # later shard waits on the earlier one.
         recipes = make(recipe("b"), recipe("a", build=["b"]))
         files = {"a": {"etc/xdg/mimeapps.list"}, "b": {"etc/xdg/mimeapps.list"}}
         result = planner.plan(recipes, ["a", "b"], [], set(), set(), {}, files_by_pkg=files)
+        wave = {n: s["wave"] for s in shards(result) for n in s["pkgs"].split()}
         owner = {n: s["id"] for s in shards(result) for n in s["pkgs"].split()}
-        self.assertEqual(owner["a"], owner["b"])
+        self.assertLess(wave["b"], wave["a"])
+        self.assertNotEqual(owner["a"], owner["b"])
+        a_shard = [s for s in shards(result) if "a" in s["pkgs"].split()][0]
+        self.assertIn("b", a_shard["waits"].split())
+        planned = [n for s in shards(result) for n in s["pkgs"].split()]
+        self.assertEqual(sorted(planned), ["a", "b"])
+
+    def test_new_shared_dep_gluing_conflicting_consumers(self):
+        # PR #320: a new shared dependency (faseela-icons) in the todo
+        # glues its consumers into ONE dependency-connected component, so
+        # split_conflicting cannot separate the sessions by sharding —
+        # the small-todo collapse would put them all in one shard and the
+        # build would fail on the shared files (run 47825108746). The
+        # planner must break the component at the wave level instead: the
+        # glue in an earlier wave, the sessions split across shards.
+        recipes = make(
+            recipe("faseela-icons"),
+            recipe("mate-session", run=["faseela-icons"]),
+            recipe("cinnamon-desktop-session", run=["faseela-icons"]),
+            recipe("xfce-session", run=["faseela-icons"]),
+            recipe("gui-session", run=["faseela-icons"]),
+        )
+        sessions = ("mate-session", "cinnamon-desktop-session", "xfce-session", "gui-session")
+        files = {n: set(self.SHARED) for n in sessions}
+        files["faseela-icons"] = {"usr/share/icons/Faseela/index.theme"}
+        result = planner.plan(recipes, list(recipes), [], set(), set(), {}, files_by_pkg=files)
+        wave = {n: s["wave"] for s in shards(result) for n in s["pkgs"].split()}
+        owner = {n: s["id"] for s in shards(result) for n in s["pkgs"].split()}
+        for session in sessions:
+            self.assertLess(wave["faseela-icons"], wave[session])
+            self.assertIn("faseela-icons",
+                          [s for s in shards(result) if session in s["pkgs"].split()][0]["waits"].split())
+        self.assertEqual(len({owner[s] for s in sessions}), len(sessions))
+        planned = [n for s in shards(result) for n in s["pkgs"].split()]
+        self.assertEqual(sorted(planned), sorted(recipes))
+
+    def test_merged_wave_with_internal_conflict_splits_by_level(self):
+        # When split_waves merges several levels into one wave (here
+        # forced with max_waves=1), the merged wave's component may own a
+        # file twice. The planner must re-split that wave by dependency
+        # level instead of letting the conflict through to a shard.
+        recipes = make(
+            recipe("faseela-icons"),
+            recipe("mate-session", run=["faseela-icons"]),
+            recipe("cinnamon-desktop-session", run=["faseela-icons"]),
+        )
+        sessions = ("mate-session", "cinnamon-desktop-session")
+        files = {n: set(self.SHARED) for n in sessions}
+        files["faseela-icons"] = {"usr/share/icons/Faseela/index.theme"}
+        result = planner.plan(recipes, list(recipes), [], set(), set(), {},
+                              files_by_pkg=files, max_waves=1)
+        wave = {n: s["wave"] for s in shards(result) for n in s["pkgs"].split()}
+        owner = {n: s["id"] for s in shards(result) for n in s["pkgs"].split()}
+        self.assertLess(wave["faseela-icons"], wave["mate-session"])
+        self.assertLess(wave["faseela-icons"], wave["cinnamon-desktop-session"])
+        self.assertNotEqual(owner["mate-session"], owner["cinnamon-desktop-session"])
+        planned = [n for s in shards(result) for n in s["pkgs"].split()]
+        self.assertEqual(sorted(planned), sorted(recipes))
 
     def test_partial_overlap_colors_greedily(self):
         # A shares with B, B shares with C, A and C are disjoint:

@@ -1431,36 +1431,42 @@ def _check_gschema_override(category, name, rel, override, keys, hook=True):
         )
     return pkg
 
-_check_gschema_override("cinnamon", "cinnamon-desktop-session", 5,
+_check_gschema_override("cinnamon", "cinnamon-desktop-session", 8,
                         "90-faseela-cinnamon.gschema.override", (
                             "[org.cinnamon.desktop.interface]",
                             "gtk-theme='Faseela-Dark'",
-                            "icon-theme='Papirus-Dark'",
+                            "icon-theme='Faseela'",
                             "cursor-theme='Adwaita'",
                             "[org.cinnamon.desktop.background]",
                             "picture-uri='file:///usr/share/backgrounds/faseela/default.png'",
                         ))
 cinnamon_session = recipe("cinnamon", "cinnamon-desktop-session")
+assert "faseela-icons" in cinnamon_session["depends"]["run"], (
+    "Cinnamon must ship Faseela, its default icon theme"
+)
 assert "papirus-icon-theme" in cinnamon_session["depends"]["run"], (
-    "Cinnamon must ship Papirus-Dark, its default icon theme"
+    "Cinnamon must keep Papirus-Dark installed: Faseela inherits it as fallback"
 )
 assert "adwaita-icon-theme" in cinnamon_session["depends"]["run"], (
     "Adwaita stays installed as a fallback icon theme"
 )
 
-_check_gschema_override("mate", "mate-session", 5,
+_check_gschema_override("mate", "mate-session", 9,
                         "90-faseela-mate.gschema.override", (
                             "[org.mate.interface]",
                             "gtk-theme='Faseela-Dark'",
-                            "icon-theme='Papirus-Dark'",
+                            "icon-theme='Faseela'",
                             "[org.mate.background]",
                             "picture-filename='/usr/share/backgrounds/faseela/default.png'",
                             "[org.mate.peripherals-mouse]",
                             "cursor-theme='Adwaita'",
                         ))
 mate_session = recipe("mate", "mate-session")
+assert "faseela-icons" in mate_session["depends"]["run"], (
+    "MATE must ship Faseela, its default icon theme"
+)
 assert "papirus-icon-theme" in mate_session["depends"]["run"], (
-    "MATE must ship Papirus-Dark, its default icon theme"
+    "MATE must keep Papirus-Dark installed: Faseela inherits it as fallback"
 )
 assert "adwaita-icon-theme" in mate_session["depends"]["run"], (
     "Adwaita stays installed as a fallback icon theme"
@@ -1488,16 +1494,19 @@ assert "glib-compile-schemas /usr/share/glib-2.0/schemas" in mate_screensaver.ge
 # dconf default (Adwaita) beats /etc/xdg/gtk-3.0/settings.ini — without
 # this override every GTK app renders Adwaita-light (QEMU retest round 9).
 # No background key: Sway sets its wallpaper via swaybg, not gsettings.
-_check_gschema_override("desktop", "gui-session", 35,
+_check_gschema_override("desktop", "gui-session", 36,
                         "90-faseela-sway.gschema.override", (
                             "[org.gnome.desktop.interface]",
                             "gtk-theme='Faseela-Dark'",
-                            "icon-theme='Papirus-Dark'",
+                            "icon-theme='Faseela'",
                             "cursor-theme='Adwaita'",
                         ))
 gui_session = recipe("desktop", "gui-session")
+assert "faseela-icons" in gui_session["depends"]["run"], (
+    "Sway must ship Faseela, its default icon theme"
+)
 assert "papirus-icon-theme" in gui_session["depends"]["run"], (
-    "Sway must ship Papirus-Dark, its default icon theme"
+    "Sway must keep Papirus-Dark installed: Faseela inherits it as fallback"
 )
 assert "adwaita-icon-theme" in gui_session["depends"]["run"], (
     "Adwaita stays installed as a fallback icon theme"
@@ -1506,13 +1515,14 @@ assert "adwaita-icon-theme" in gui_session["depends"]["run"], (
 # XFCE: the theme comes from xfce4-settings' shipped xsettings.xml (the
 # source of the defaults xfsettingsd applies), not from a gschema override.
 xfce_settings = recipe("xfce", "xfce4-settings")
-assert xfce_settings["package"]["rel"] >= 5, "Bump xfce4-settings rel for the Papirus-Dark icon default"
+assert xfce_settings["package"]["rel"] >= 6, "Bump xfce4-settings rel for the Faseela icon default"
 assert "Faseela-Dark" in xfce_settings["build"]["prepare"]
 assert 'name="CursorThemeName" type="string" value="Adwaita"' in xfce_settings["build"]["prepare"]
-assert 'name="IconThemeName" type="string" value="Papirus-Dark"' in xfce_settings["build"]["prepare"]
+assert 'name="IconThemeName" type="string" value="Faseela"' in xfce_settings["build"]["prepare"]
 xfce_session = recipe("xfce", "xfce-session")
-assert xfce_session["package"]["rel"] >= 18, "Bump xfce-session rel for the Papirus-Dark icon default"
+assert xfce_session["package"]["rel"] >= 21, "Bump xfce-session rel for the Faseela icon default"
 assert "faseela-themes" in xfce_session["depends"]["run"]
+assert "faseela-icons" in xfce_session["depends"]["run"]
 assert "papirus-icon-theme" in xfce_session["depends"]["run"]
 xfce_session_install = xfce_session["build"]["install"]
 # xfdesktop addresses backdrops by RandR connector name, so a static
@@ -1527,24 +1537,26 @@ assert "OnlyShowIn=XFCE;" in xfce_session_install
 
 # The greeter paints in Faseela-Dark too.
 greeter = recipe("greeter", "lightdm-gtk-greeter")
-assert greeter["package"]["rel"] >= 8, "Bump lightdm-gtk-greeter rel for the Papirus-Dark icon default"
+assert greeter["package"]["rel"] >= 9, "Bump lightdm-gtk-greeter rel for the Faseela icon default"
 assert "faseela-themes" in greeter["depends"]["run"]
+assert "faseela-icons" in greeter["depends"]["run"]
 assert "papirus-icon-theme" in greeter["depends"]["run"]
 greeter_install = greeter["build"]["install"]
 assert "theme-name=Faseela-Dark" in greeter_install
-assert "icon-theme-name=Papirus-Dark" in greeter_install
+assert "icon-theme-name=Faseela" in greeter_install
 assert "cursor-theme-name=Adwaita" in greeter_install
 
 # Sway has no settings daemon: GTK apps read /etc/xdg/gtk-3.0/settings.ini.
 sway_session = recipe("desktop", "gui-session")
-assert sway_session["package"]["rel"] >= 33, "Bump gui-session rel for the Papirus-Dark icon default"
+assert sway_session["package"]["rel"] >= 36, "Bump gui-session rel for the Faseela icon default"
 assert "faseela-themes" in sway_session["depends"]["run"]
+assert "faseela-icons" in sway_session["depends"]["run"]
 assert "papirus-icon-theme" in sway_session["depends"]["run"]
 assert "adwaita-icon-theme" in sway_session["depends"]["run"]
 sway_install = sway_session["build"]["install"]
 assert "etc/xdg/gtk-3.0/settings.ini" in sway_install
 assert "gtk-theme-name=Faseela-Dark" in sway_install
-assert "gtk-icon-theme-name=Papirus-Dark" in sway_install
+assert "gtk-icon-theme-name=Faseela" in sway_install
 assert "gtk-cursor-theme-name=Adwaita" in sway_install
 
 # --- P0 UX wiring: default applications + missing icons ----------------------
@@ -1617,8 +1629,8 @@ for a11y_icon in ("com.system76.CosmicAppletA11y.svg",
 # gdk-pixbuf is built PNG+JPEG only and librsvg's pixbuf loader was
 # disabled, so no SVG icon theme could render in GTK apps. Stage 2
 # enables the loader, registers it in the post_install hook, and ships
-# Papirus (base + Dark + Light) with gold folders as the default icon
-# theme of the four GTK flavors. Papirus-Dark is the dark pairing:
+# Papirus (base + Dark + Light) with gold folders as the fallback under
+# the Faseela icon theme of the four GTK flavors. Papirus-Dark is the dark pairing:
 # its light panel/status icons are what a dark bar needs (the base
 # Papirus panel icons are dark-on-dark). Its large size dirs are
 # symlinks into ../Papirus, so all three variants ship in the one
@@ -1672,6 +1684,160 @@ assert "gtk-update-icon-cache --force" in papirus_hook, (
 )
 assert "/usr/share/icons/Papirus-Dark" in papirus_hook
 
+# --- Faseela icons: macOS-style (Big Sur) theme, stage 3 --------------------
+# The default icon theme of the four GTK flavors is now Faseela, not
+# Papirus-Dark: hand-made rounded-square app icons with soft gradients
+# and macOS-style light folders (NOT gold — the gold folder recolor stays
+# in papirus-icon-theme, which is now the fallback). The theme is
+# intentionally small: icons for the default apps, the folders and the
+# common mimetypes, generated from scratch by gen-icons.py (no WhiteSur
+# file is vendored — WhiteSur is only the style/layout reference). Every
+# other name resolves through Inherits=Papirus-Dark,Papirus,hicolor,
+# including the xsi-*-symbolic aliases Papirus ships.
+# COSMIC is deliberately untouched: cosmic-desktop hardcodes
+# icon-theme='cosmic-icons' (its own theme, kept on purpose) and its
+# closure must not pull in faseela-icons (see the closure checks below).
+faseela_icons = recipe("desktop", "faseela-icons")
+assert faseela_icons["package"]["version"] == "1.0"
+assert faseela_icons["package"]["rel"] >= 2, "New recipes must start at rel >= 2"
+assert faseela_icons["package"]["source"] == "local:/nawa-package-relations-1-requires-a-newer-nawa"
+assert faseela_icons["package"]["source_date_epoch"] is not None, (
+    "faseela-icons is relation-only and must pin source_date_epoch"
+)
+assert "python" in faseela_icons["depends"]["build"], (
+    "faseela-icons runs gen-icons.py at install time"
+)
+assert {"librsvg", "gtk3", "papirus-icon-theme"} <= set(faseela_icons["depends"]["run"]), (
+    "faseela-icons needs the librsvg loader to render, gtk3 for "
+    "gtk-update-icon-cache, and papirus-icon-theme as its Inherits fallback"
+)
+for asset in ("index.theme", "gen-icons.py"):
+    assert asset in faseela_icons["assets"]["include"], f"faseela-icons is missing asset: {asset}"
+    assert (ROOT / "recipes" / "desktop" / "faseela-icons" / asset).is_file()
+faseela_index = (ROOT / "recipes" / "desktop" / "faseela-icons" / "index.theme").read_text(encoding="utf-8")
+assert "Name=Faseela" in faseela_index
+assert "Inherits=Papirus-Dark,Papirus,hicolor" in faseela_index, (
+    "Faseela must inherit Papirus-Dark so the fallback + xsi aliases keep working"
+)
+assert "Directories=scalable/apps,scalable/places,scalable/mimetypes" in faseela_index
+faseela_install = faseela_icons["build"]["install"]
+for required in (
+    'gen-icons.py" --out "$theme"',
+    'index.theme" "$theme/index.theme',
+    "usr/share/icons/Faseela",
+    "scalable/apps/firefox.svg",
+    "scalable/places/folder.svg",
+    "scalable/mimetypes/application-pdf.svg",
+    "#EBC156",
+):
+    assert required in faseela_install, f"faseela-icons install is missing: {required}"
+faseela_hook = faseela_icons.get("hooks", {}).get("post_install", "")
+assert "gtk-update-icon-cache --force" in faseela_hook, (
+    "faseela-icons must refresh the icon cache at install time"
+)
+assert "/usr/share/icons/Faseela" in faseela_hook
+# Run the generator and pin the whole inventory: every icon it writes
+# must exist, parse as SVG, and the folders must carry no gold (the
+# macOS folders are light, not the Papirus gold).
+import importlib.util as _ilu
+import tempfile as _tf
+import xml.etree.ElementTree as _et2
+_gen_spec = _ilu.spec_from_file_location(
+    "faseela_gen_icons", ROOT / "recipes" / "desktop" / "faseela-icons" / "gen-icons.py"
+)
+_gen = _ilu.module_from_spec(_gen_spec)
+_gen_spec.loader.exec_module(_gen)
+_expected_icons = [
+    "scalable/apps/accessories-calculator.svg",
+    "scalable/apps/accessories-text-editor.svg",
+    "scalable/apps/applets-screenshooter.svg",
+    "scalable/apps/atril.svg",
+    "scalable/apps/caja.svg",
+    "scalable/apps/calamares.svg",
+    "scalable/apps/cinnamon-settings.svg",
+    "scalable/apps/engrampa.svg",
+    "scalable/apps/eog.svg",
+    "scalable/apps/eom.svg",
+    "scalable/apps/firefox.svg",
+    "scalable/apps/foot.svg",
+    "scalable/apps/gnome-calculator.svg",
+    "scalable/apps/mate-control-center.svg",
+    "scalable/apps/mate-system-monitor.svg",
+    "scalable/apps/mate-terminal.svg",
+    "scalable/apps/mousepad.svg",
+    "scalable/apps/mpv.svg",
+    "scalable/apps/nemo.svg",
+    "scalable/apps/org.xfce.mousepad.svg",
+    "scalable/apps/org.xfce.ristretto.svg",
+    "scalable/apps/pavucontrol.svg",
+    "scalable/apps/pcmanfm.svg",
+    "scalable/apps/pluma.svg",
+    "scalable/apps/preferences-desktop.svg",
+    "scalable/apps/preferences-system.svg",
+    "scalable/apps/ristretto.svg",
+    "scalable/apps/system-file-manager.svg",
+    "scalable/apps/thunar.svg",
+    "scalable/apps/utilities-system-monitor.svg",
+    "scalable/apps/utilities-terminal.svg",
+    "scalable/apps/xarchiver.svg",
+    "scalable/apps/xfce4-screenshooter.svg",
+    "scalable/apps/xfce4-taskmanager.svg",
+    "scalable/apps/xfce4-terminal.svg",
+    "scalable/mimetypes/application-pdf.svg",
+    "scalable/mimetypes/application-x-archive.svg",
+    "scalable/mimetypes/application-x-executable.svg",
+    "scalable/mimetypes/application-x-sharedlib.svg",
+    "scalable/mimetypes/audio-x-generic.svg",
+    "scalable/mimetypes/font-x-generic.svg",
+    "scalable/mimetypes/image-jpeg.svg",
+    "scalable/mimetypes/image-png.svg",
+    "scalable/mimetypes/image-svg+xml.svg",
+    "scalable/mimetypes/image-x-generic.svg",
+    "scalable/mimetypes/inode-directory.svg",
+    "scalable/mimetypes/package-x-generic.svg",
+    "scalable/mimetypes/text-html.svg",
+    "scalable/mimetypes/text-x-generic.svg",
+    "scalable/mimetypes/video-x-generic.svg",
+    "scalable/places/folder-desktop.svg",
+    "scalable/places/folder-documents.svg",
+    "scalable/places/folder-download.svg",
+    "scalable/places/folder-downloads.svg",
+    "scalable/places/folder-home.svg",
+    "scalable/places/folder-music.svg",
+    "scalable/places/folder-network.svg",
+    "scalable/places/folder-open.svg",
+    "scalable/places/folder-pictures.svg",
+    "scalable/places/folder-publicshare.svg",
+    "scalable/places/folder-remote.svg",
+    "scalable/places/folder-templates.svg",
+    "scalable/places/folder-trash.svg",
+    "scalable/places/folder-videos.svg",
+    "scalable/places/folder.svg",
+    "scalable/places/user-desktop.svg",
+    "scalable/places/user-documents.svg",
+    "scalable/places/user-download.svg",
+    "scalable/places/user-home.svg",
+    "scalable/places/user-music.svg",
+    "scalable/places/user-pictures.svg",
+    "scalable/places/user-trash-full.svg",
+    "scalable/places/user-trash.svg",
+    "scalable/places/user-videos.svg",
+]
+assert _gen.icon_files() == _expected_icons, (
+    "faseela-icons inventory changed: update gen-icons.py AND this pin together"
+)
+with _tf.TemporaryDirectory() as _tmp:
+    _written = _gen.generate(Path(_tmp))
+    assert sorted(str(p.relative_to(_tmp)) for p in _written) == _expected_icons
+    for _svg in _written:
+        assert _et2.parse(_svg).getroot().tag == "{http://www.w3.org/2000/svg}svg", (
+            f"{_svg.name}: not a well-formed SVG"
+        )
+        if "places" in str(_svg):
+            assert "#EBC156" not in _svg.read_text(encoding="utf-8"), (
+                f"{_svg.name}: gold leaked into the macOS folders"
+            )
+
 # --- Closure: faseela-themes must reach every graphical flavor -------------
 # (and stay out of the text-only flavor, which ships no GTK session).
 # Papirus + the librsvg loader reach the three GTK flavors and Sway through
@@ -1683,6 +1849,7 @@ for flavor in ("iso-cinnamon", "iso-mate", "iso-xfce", "iso-sway"):
         capture_output=True, text=True, check=True,
     ).stdout.split()
     assert "faseela-themes" in resolved, f"{flavor} does not resolve faseela-themes"
+    assert "faseela-icons" in resolved, f"{flavor} does not resolve faseela-icons"
     assert "papirus-icon-theme" in resolved, f"{flavor} does not resolve papirus-icon-theme"
     assert "librsvg" in resolved, f"{flavor} does not resolve librsvg"
 cosmic_resolved = subprocess.run(
@@ -1690,6 +1857,9 @@ cosmic_resolved = subprocess.run(
     capture_output=True, text=True, check=True,
 ).stdout.split()
 assert "faseela-themes" in cosmic_resolved, "iso-cosmic does not resolve faseela-themes"
+assert "faseela-icons" not in cosmic_resolved, (
+    "iso-cosmic keeps cosmic-icons; it must not pull in faseela-icons"
+)
 assert "papirus-icon-theme" not in cosmic_resolved, (
     "iso-cosmic keeps cosmic-icons; it must not pull in Papirus"
 )
@@ -1698,6 +1868,7 @@ nogui_resolved = subprocess.run(
     capture_output=True, text=True, check=True,
 ).stdout.split()
 assert "faseela-themes" not in nogui_resolved, "iso-nogui must not pull in the GTK themes"
+assert "faseela-icons" not in nogui_resolved, "iso-nogui must not pull in Faseela icons"
 assert "papirus-icon-theme" not in nogui_resolved, "iso-nogui must not pull in Papirus"
 
 # --- Calamares installer branding ------------------------------------------

@@ -2,7 +2,7 @@
 [package]
 name = "gui-session"
 version = "0.1"
-rel = 35
+rel = 36
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Wayland desktop session: seatd service, start-sway, default fonts/terminal/wallpaper/file manager"
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [depends]
 build = ["shadow"]
-run = ["appimage-support", "sway", "swaybg", "foot", "wmenu", "swaylock", "swayidle", "grim", "slurp", "wl-clipboard", "brightnessctl", "alsa-utils", "pipewire", "wireplumber", "audio-session", "network-manager", "bluez", "polkit", "dbus-system", "seatd-systemd", "mesa", "dejavu-fonts", "nerd-fonts-symbols", "systemd", "shadow", "base-files", "faseela-branding", "faseela-themes", "papirus-icon-theme", "adwaita-icon-theme", "coreutils", "xdg-utils", "gnome-keyring", "upower", "rsync", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "mako", "waybar", "xdg-user-dirs", "pavucontrol", "pcmanfm", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
+run = ["appimage-support", "sway", "swaybg", "foot", "wmenu", "swaylock", "swayidle", "grim", "slurp", "wl-clipboard", "brightnessctl", "alsa-utils", "pipewire", "wireplumber", "audio-session", "network-manager", "bluez", "polkit", "dbus-system", "seatd-systemd", "mesa", "dejavu-fonts", "nerd-fonts-symbols", "systemd", "shadow", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "coreutils", "xdg-utils", "gnome-keyring", "upower", "rsync", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "mako", "waybar", "xdg-user-dirs", "pavucontrol", "pcmanfm", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
 
 [capabilities]
 provides = []
@@ -201,21 +201,22 @@ chmod 644 %{pkgdir}/etc/profile.d/gui-session.sh
 # left every GTK app Adwaita-light (QEMU retest round 9). So the theme is
 # set in BOTH places: the settings.ini below for GTK's own fallback, and
 # the 90-faseela-sway gschema override after it, which is what dconf
-# actually reads. Icons are Papirus-Dark in stage 2 (the SVG loader is
-# enabled in the librsvg recipe, so Papirus renders); the wallpaper is
+# actually reads. Icons are Faseela in stage 3 (macOS-style icons,
+# faseela-icons, inheriting Papirus-Dark as fallback — so
+# papirus-icon-theme stays installed); the wallpaper is
 # already the Faseela image via the sway config drop-in above.
 install -d -m755 %{pkgdir}/etc/xdg/gtk-3.0
 cat > %{pkgdir}/etc/xdg/gtk-3.0/settings.ini <<'GTKINI'
 [Settings]
 gtk-theme-name=Faseela-Dark
-gtk-icon-theme-name=Papirus-Dark
+gtk-icon-theme-name=Faseela
 gtk-cursor-theme-name=Adwaita
 GTKINI
 chmod 644 %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
 grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
-grep -Fqx 'gtk-icon-theme-name=Papirus-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-icon-theme-name=Faseela' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
 
-# --- GSettings default theme: Faseela-Dark / Papirus-Dark --------------------
+# --- GSettings default theme: Faseela-Dark / Faseela --------------------
 # Sway has no settings daemon, so nothing ever writes the theme into dconf
 # — the override is the only thing that makes the default apply out of the
 # box. Per-package filename, like the Cinnamon/MATE/Cosmic overrides
@@ -224,12 +225,12 @@ install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
 cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-sway.gschema.override <<'GSCHEMA'
 [org.gnome.desktop.interface]
 gtk-theme='Faseela-Dark'
-icon-theme='Papirus-Dark'
+icon-theme='Faseela'
 cursor-theme='Adwaita'
 GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-sway.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-sway.gschema.override
-grep -Fqx "icon-theme='Papirus-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-sway.gschema.override
+grep -Fqx "icon-theme='Faseela'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-sway.gschema.override
 
 # --- Default applications: wire the flavor's apps as the system defaults --
 # Without mimeapps.list / defaults.list, file-open, link-open and

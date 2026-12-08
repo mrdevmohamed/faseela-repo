@@ -1,0 +1,27 @@
+[Icon Theme]
+Name=Faseela
+Comment=macOS-style icon theme for Faseela (Big Sur look) — rounded-square app icons, macOS-style folders; falls back to Papirus-Dark
+Inherits=Papirus-Dark,Papirus,hicolor
+Directories=scalable/apps,scalable/places,scalable/mimetypes
+Example=folder
+
+[scalable/apps]
+Size=48
+Context=Applications
+Type=Scalable
+MinSize=16
+MaxSize=512
+
+[scalable/places]
+Size=48
+Context=Places
+Type=Scalable
+MinSize=16
+MaxSize=512
+
+[scalable/mimetypes]
+Size=48
+Context=MimeTypes
+Type=Scalable
+MinSize=16
+MaxSize=512

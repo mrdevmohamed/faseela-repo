@@ -6,7 +6,7 @@
 [package]
 name = "sway"
 version = "1.10.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "i3-compatible Wayland compositor (with Xwayland support)"
 license = ["MIT"]
@@ -30,7 +30,43 @@ schema = 1
 conflicts = []
 replaces = []
 
+[assets]
+# rel 6: libinput 1.32.0 added LIBINPUT_CONFIG_SCROLL_CIRCULAR and sway
+# 1.10.1's scroll-method switch in sway/ipc-json.c does not handle it, so
+# -Werror=switch fails the build (packages run 47996232359, wave 2 shard
+# w2s2). Backports upstream sway 1652c54b (handle
+# LIBINPUT_CONFIG_SCROLL_CIRCULAR, incl. the `circular` scroll_method
+# command and the HAVE_... meson check). No bare `default:` case:
+# -Wswitch stays as the tripwire for the next enum libinput adds.
+include = ["patches/libinput-1.32-circular-scroll.patch"]
+
 [build]
+# nawa runs the build steps in the directory holding the extracted source
+# (the source root's parent), not in the source root itself — a bare
+# `patch -p1` fails with "can't find file to patch" (see PR #315).
+# Locate the source root with the same rglob technique, then patch from
+# inside it and guard that it landed.
+prepare = '''set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+hits = sorted(Path(".").rglob("sway/ipc-json.c"))
+if len(hits) != 1:
+    found = ", ".join(str(path) for path in hits) or "none"
+    sys.exit("sway: expected one sway/ipc-json.c; found: " + found)
+Path(".faseela-source-root").write_text(str(hits[0].parents[1].resolve()) + "\n", encoding="utf-8")
+PY
+SOURCE_ROOT="$(cat .faseela-source-root)"
+(cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/libinput-1.32-circular-scroll.patch")
+python3 - "$SOURCE_ROOT/sway/ipc-json.c" "$SOURCE_ROOT/meson.build" <<'PY'
+import sys
+from pathlib import Path
+ipc_json = Path(sys.argv[1]).read_text(encoding="utf-8")
+meson = Path(sys.argv[2]).read_text(encoding="utf-8")
+if "LIBINPUT_CONFIG_SCROLL_CIRCULAR" not in ipc_json or "LIBINPUT_CONFIG_SCROLL_CIRCULAR" not in meson:
+    raise SystemExit("sway: circular-scroll patch did not apply")
+PY
+'''
 configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D man-pages=disabled -D tray=disabled -D gdk-pixbuf=disabled -D default-wallpaper=false -D zsh-completions=false -D bash-completions=false -D fish-completions=false"
 compile = "ninja -C build"
 install = '''

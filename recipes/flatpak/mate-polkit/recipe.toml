@@ -1,9 +1,13 @@
-# flatpak recipe: mate-polkit — GTK authentication agent for COSMIC's Polkit requests.
-# The upstream agent is desktop-neutral GTK3; scope its autostart entry to COSMIC.
+# flatpak recipe: mate-polkit — GTK authentication agent for MATE's and COSMIC's Polkit requests.
+# The upstream agent is desktop-neutral GTK3; both desktops install this same
+# package (mate-session and cosmic-desktop both run-depend on mate-polkit), so
+# its autostart entry must list both (a single OnlyShowIn=COSMIC; left MATE
+# with no auth agent at all: clicking a partition in Caja failed with
+# "Not authorized to perform operation" and no password dialog appeared).
 [package]
 name = "mate-polkit"
 version = "1.28.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "GTK3 authentication agent for PolicyKit"
 license = ["GPL-2.0-or-later"]
@@ -29,7 +33,7 @@ conflicts = []
 replaces = []
 
 [build]
-prepare = "sed -i 's/^OnlyShowIn=MATE;$/OnlyShowIn=COSMIC;/' src/polkit-mate-authentication-agent-1.desktop.in.in && grep -Fqx 'OnlyShowIn=COSMIC;' src/polkit-mate-authentication-agent-1.desktop.in.in"
+prepare = "sed -i 's/^OnlyShowIn=MATE;$/OnlyShowIn=MATE;COSMIC;/' src/polkit-mate-authentication-agent-1.desktop.in.in && grep -Fqx 'OnlyShowIn=MATE;COSMIC;' src/polkit-mate-authentication-agent-1.desktop.in.in"
 configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --buildtype=release -Daccountsservice=false -Dappindicator=no"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

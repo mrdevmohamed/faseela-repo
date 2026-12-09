@@ -1,0 +1,14 @@
+# Faseela local-account authentication for the Cinnamon session/lock.
+# Upstream ships /etc/pam.d/cinnamon with `include` lines for a distro
+# auth stack Faseela does not ship — and the cinnamon-screensaver helper
+# authenticates against the `cinnamon` service (not `cinnamon-screensaver`),
+# so the unlock can never succeed as shipped (live-proven 2026-12-09: the
+# helper logged "unable to open config" ~2000 times while the screen was
+# locked, and the unlock dialog never authenticated). `nullok` is required
+# because the live user has an empty password by design.
+# NOTE: this file must not contain the name of the missing stack — the
+# recipe's install guard rejects the file if that string appears in it.
+auth required pam_unix.so nullok
+account required pam_unix.so
+password required pam_unix.so nullok
+session required pam_unix.so

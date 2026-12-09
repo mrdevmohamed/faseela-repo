@@ -32,7 +32,7 @@
 [package]
 name = "cinnamon"
 version = "6.8.4"
-rel = 13
+rel = 14
 arch = ["x86_64"]
 summary = "Cinnamon desktop environment (shell and settings)"
 license = ["GPL-2.0-or-later"]
@@ -86,7 +86,13 @@ conflicts = []
 replaces = []
 
 [assets]
-include = ["patches/faseela-icon-retarget.patch", "patches/no-gtk4-skip-background-daemon.patch"]
+# rel 14: /etc/pam.d/cinnamon ships from assets. Upstream's file is
+# `include system-auth` on all four stacks, and Faseela ships no
+# system-auth stack — and the cinnamon-screensaver helper authenticates
+# against the `cinnamon` service (not `cinnamon-screensaver`), so the
+# unlock can never succeed as shipped (same class as the screensaver
+# PAM file fixed by PR #330).
+include = ["patches/faseela-icon-retarget.patch", "patches/no-gtk4-skip-background-daemon.patch", "assets/pam.d/cinnamon"]
 
 [build]
 prepare = '''set -eu
@@ -95,4 +101,23 @@ patch -p1 < %{assetsdir}/patches/no-gtk4-skip-background-daemon.patch
 '''
 configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D build_recorder=true -D nm_agent=internal -D wayland=false"
 compile = "ninja -C build"
-install = "DESTDIR=%{pkgdir} meson install -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+
+# --- PAM: session/lock authentication ------------------------------------
+# Upstream installs /etc/pam.d/cinnamon (data/pam/cinnamon.pam) as
+# `include system-auth` on all four stacks, and Faseela ships no
+# system-auth stack. The cinnamon-screensaver helper authenticates
+# against the `cinnamon` service (live-proven 2026-12-09:
+# pam_unix(cinnamon:auth) in the journal), so the shipped file makes
+# every Cinnamon unlock fail — the helper respawns in a loop while the
+# screen is locked (~2000 "unable to open config for system-auth"
+# lines) and the dialog never authenticates. Ship the self-contained
+# local-account service instead (the cinnamon-screensaver precedent,
+# PR #330); `nullok` is required because the live user has an empty
+# password by design.
+install -Dm644 %{assetsdir}/assets/pam.d/cinnamon %{pkgdir}/etc/pam.d/cinnamon
+test -s %{pkgdir}/etc/pam.d/cinnamon || { echo "cinnamon: missing PAM service" >&2; exit 1; }
+grep -q "pam_unix.so nullok" %{pkgdir}/etc/pam.d/cinnamon || { echo "cinnamon: PAM service must allow empty passwords (nullok)" >&2; exit 1; }
+if grep -q "system-auth" %{pkgdir}/etc/pam.d/cinnamon; then echo "cinnamon: PAM service must not include system-auth" >&2; exit 1; fi
+'''

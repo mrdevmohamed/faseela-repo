@@ -21,6 +21,17 @@
 # would otherwise fall back to the sysprof git-wrap (network).
 # -Dskip_dbus_tests/-Dskip_gtk_tests: the build requires dbus-run-session
 # and a display for the test programs otherwise; installed tests off.
+# -DXP_UNIX (c_args + cpp_args): mozjs-140's public headers require
+# XP_UNIX (or XP_WIN) — mozilla/UniquePtrExtensions.h errors
+# "#error \"Unsupported OS?\"" without it — but mozjs-140.pc does not
+# define it and the js140 package ships no mozilla-config.h (where
+# Mozilla's own build defines it). This is upstream Mozilla Bug
+# 1973994 ("mozjs-140.pc does not contain -DXP_UNIX on Linux",
+# reported against this exact gjs failure, still open). The define is
+# honest: gjs IS built on Unix. The structural fix (export it from the
+# js140 .pc) needs a full SpiderMonkey rebuild, so it waits until
+# js140 is rebuilt for another reason; every direct mozjs-140
+# consumer must define XP_UNIX itself until then.
 [package]
 name = "gjs"
 version = "1.90.2"
@@ -53,6 +64,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D profiler=disabled -D installed_tests=false -D readline=enabled -D skip_dbus_tests=true -D skip_gtk_tests=true"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D profiler=disabled -D installed_tests=false -D readline=enabled -D skip_dbus_tests=true -D skip_gtk_tests=true -Dc_args=-DXP_UNIX -Dcpp_args=-DXP_UNIX"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

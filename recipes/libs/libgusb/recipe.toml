@@ -1,0 +1,53 @@
+# libs recipe: libgusb — GObject wrapper for libusb
+#
+# GNOME 51 platform stack (Wave 2, support lib). Version 0.4.9 is the
+# latest release (github.com/hughsie/libgusb); the tarball sha256 below
+# was verified against the release's published .sha256sum file.
+#
+# Needed by colord (hard dep: gusb >= 0.2.7). Deps, all in the tree:
+# glib, libusb-1.0, json-glib. hwdata is a run dep only: the default
+# usb_ids path (/usr/share/hwdata/usb.ids) is consulted at runtime for
+# human-readable USB names; hwdata 0.413 is published in stable-v5.
+#
+# Disabled with reasons (minimal path):
+# - tests=false: the test suite wants umockdev (not in the tree).
+# - umockdev=disabled: same reason; the option is a feature, default auto.
+# - vapi=false: no Vala consumer in this stack.
+# - docs=false: gi-docgen API reference, not shipped.
+# Introspection stays on (colord links the library; the .gir is part of
+# its public API surface in the tree's convention).
+[package]
+name = "libgusb"
+version = "0.4.9"
+rel = 2
+arch = ["x86_64"]
+summary = "GObject wrapper for libusb"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libgusb"
+url = "https://github.com/hughsie/libgusb/releases/download/%{version}/libgusb-%{version}.tar.xz"
+sha256 = "9df5ef301d6a4b361002aa52cce1165a87a89744055879bdbab31e7e86f1e846"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "glib", "libusb", "json-glib", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "libusb", "json-glib", "hwdata"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D introspection=true -D vapi=false -D docs=false -D tests=false -D umockdev=disabled"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

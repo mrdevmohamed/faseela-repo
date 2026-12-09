@@ -1,0 +1,71 @@
+# desktop recipe: colord — system service for managing color profiles
+#
+# GNOME 51 platform stack (Wave 2, support lib). Version 1.4.8, verified
+# against the published .sha256sum on freedesktop.org/software/colord.
+#
+# Needed by mutter (hard dep: colord >= 1.4.5) and gnome-control-center.
+# Deps, all in the tree: glib, lcms2 (>= 2.6), sqlite3, libgusb
+# (>= 0.2.7), libgudev, libudev + udev + libsystemd (systemd recipe),
+# polkit (>= 0.103, daemon on).
+#
+# Disabled with reasons (minimal path):
+# - sane=false: SANE scanner support (no sane-backends recipe in the
+#   tree; the option defaults to false already — stated explicitly).
+# - bash_completion=false: would need bash-completion at build time for
+#   one completion file; the daemon works without it.
+# - man=false, docs=false: man pages (docbook) and gtk-doc reference,
+#   not shipped.
+# - tests=false: the self-test suite needs umockdev/valgrind fixtures.
+# - vapi=false: no Vala consumer in this stack.
+# - libcolordcompat=false, session_example=false, print_profiles=false:
+#   upstream defaults; the example would drag gnome-desktop-3.0 +
+#   colord-gtk, neither in the tree.
+# - argyllcms_sensor stays at its upstream default (true): it only warns
+#   if the `spotread` helper is absent, no hard dep.
+#
+# Daemon user: -Ddaemon_user=colord (upstream default is root, which the
+# build itself warns against). With a non-root daemon user, meson also
+# installs /usr/lib/sysusers.d/colord-sysusers.conf; the post_install
+# hook creates the same account via ensure-system-account (repo
+# convention, e.g. polkit/lightdm) so the daemon has its account even
+# where sysusers.d is never processed, and owns /var/lib/colord.
+[package]
+name = "colord"
+version = "1.4.8"
+rel = 2
+arch = ["x86_64"]
+summary = "System service for managing color profiles"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "colord"
+url = "https://www.freedesktop.org/software/colord/releases/colord-%{version}.tar.xz"
+sha256 = "21500bd68975312a7f0f3ce6019d9f75f42aacaa75ca7115ec720b5445406896"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "lcms2", "sqlite", "libgusb", "libgudev", "systemd", "polkit", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "lcms2", "sqlite", "libgusb", "libgudev", "systemd", "polkit"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D daemon=true -D daemon_user=colord -D systemd=true -D udev_rules=true -D introspection=true -D vapi=false -D sane=false -D bash_completion=false -D man=false -D docs=false -D tests=false -D installed_tests=false -D libcolordcompat=false -D session_example=false -D print_profiles=false"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"
+
+[hooks]
+post_install = '''/usr/libexec/faseela/ensure-system-account user colord colord "colord colour management daemon" /var/lib/colord /usr/bin/false
+install -d -m755 -o colord -g colord /var/lib/colord
+'''

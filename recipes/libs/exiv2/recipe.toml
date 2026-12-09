@@ -1,0 +1,51 @@
+# libs recipe: exiv2 — C++ library for EXIF/IPTC/XMP image metadata
+#
+# Needed by gexiv2 >= 0.16 (which nautilus 51.2 requires for extensions).
+# Latest stable 0.28.9, verified against github.com/Exiv2/exiv2
+# (release v0.28.9; upstream publishes no separate source tarball, so
+# the GitHub tag archive is the source, as Debian does).
+#
+# CMake defaults are kept except where the tree lacks the dep:
+# - EXIV2_ENABLE_INIH=OFF: the tree's inih recipe is built with
+#   -Dwith_INIReader=false, and exiv2's inih support needs the INIReader
+#   C++ wrapper. The option is #ifdef-guarded upstream (it only reads an
+#   optional user config file for lens-data defaults).
+# - WEBREADY/CURL stay OFF (no libcurl recipe in the tree).
+# - BMFF+BROTLI stay ON (brotli is in the tree), XMP stays ON (expat is
+#   in the tree), NLS stays OFF (no gettext needed).
+[package]
+name = "exiv2"
+version = "0.28.9"
+rel = 2
+arch = ["x86_64"]
+summary = "C++ library for EXIF, IPTC and XMP image metadata"
+license = ["GPL-2.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "exiv2"
+url = "https://github.com/Exiv2/exiv2/archive/refs/tags/v0.28.9.tar.gz"
+sha256 = "700b76b97695b2fab4ef8c79619c68ae57d09e0c130724791cafbd39e0eb4aef"
+strip_components = 1
+
+[depends]
+build = ["cmake", "pkgconf", "expat", "zlib", "brotli"]
+run = ["expat", "zlib", "brotli"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DEXIV2_ENABLE_INIH=OFF -DEXIV2_ENABLE_WEBREADY=OFF -DEXIV2_ENABLE_CURL=OFF -DEXIV2_BUILD_SAMPLES=OFF -DEXIV2_BUILD_UNIT_TESTS=OFF -DEXIV2_BUILD_FUZZ_TESTS=OFF -DEXIV2_BUILD_DOC=OFF"
+compile = "cmake --build build -j%{jobs}"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+test -e %{pkgdir}/usr/lib/libexiv2.so
+test -e %{pkgdir}/usr/lib/pkgconfig/exiv2.pc
+test -x %{pkgdir}/usr/bin/exiv2
+'''

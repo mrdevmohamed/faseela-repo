@@ -1,0 +1,69 @@
+# networking recipe: modemmanager — mobile broadband modem manager (ModemManager)
+#
+# gnome-control-center 51.2 HARD-depends on mm-glib on Linux
+# (meson.build:352, no disable option). Latest stable 1.18.12,
+# verified against freedesktop.org/software/ModemManager/.
+# Ships mm-glib.pc (the name gcc looks up) + the ModemManager daemon;
+# the daemon is fine to ship — gsd's wwan plugin is disabled for v1,
+# but gcc needs the library.
+#
+# 1.18.12 is still AUTOTOOLS (configure.ac, no meson.build) — the
+# task's "meson.build:352" is gcc's line, not this package's.
+# --without-mbim --without-qmi: libmbim/libqmi are not in the tree,
+# and configure errors if they are enabled but missing. QRTR goes
+# with QMI. ppp is not a build-time dep (configure.ac has no ppp
+# reference; pppd is only used at runtime by PPP bearers).
+# --with-dbus-sys-dir=/usr/share/dbus-1/system.d: the system bus reads
+# both locations; /usr/share matches the upower precedent and keeps
+# the policy out of /etc. --with-udev-base-dir=/usr/lib/udev likewise
+# (tree convention: udev rules live under /usr/lib/udev).
+# --with-systemdsystemunitdir is passed explicitly: the unit lands in
+# /usr/lib/systemd/system either way, but the default comes from a
+# pkg-config variable that must resolve at configure time.
+# vala + gtk-doc off (nothing needs the vapi or the API docs);
+# introspection on (ships ModemManager-1.0.gir/.typelib).
+[package]
+name = "modemmanager"
+version = "1.18.12"
+rel = 2
+arch = ["x86_64"]
+summary = "Mobile broadband modem manager (ModemManager, mm-glib)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "modemmanager"
+url = "https://www.freedesktop.org/software/ModemManager/ModemManager-1.18.12.tar.xz"
+sha256 = "b464e4925d955a6ca86dd08616e763b26ae46d7fd37dbe281678e34065b1e430"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["pkgconf", "glib", "libgudev", "polkit", "systemd", "gettext", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "libgudev", "polkit", "systemd", "dbus-system"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static --without-mbim --without-qmi --without-qrtr --with-polkit=strict --with-udev-base-dir=/usr/lib/udev --with-dbus-sys-dir=/usr/share/dbus-1/system.d --with-systemdsystemunitdir=/usr/lib/systemd/system --disable-gtk-doc --disable-vala --enable-introspection"
+compile = "make -j%{jobs}"
+install = '''
+make DESTDIR=%{pkgdir} install
+test -e %{pkgdir}/usr/lib/pkgconfig/mm-glib.pc
+test -e %{pkgdir}/usr/lib/pkgconfig/ModemManager.pc
+test -x %{pkgdir}/usr/sbin/ModemManager
+test -x %{pkgdir}/usr/bin/mmcli
+test -e %{pkgdir}/usr/share/gir-1.0/ModemManager-1.0.gir
+test -e %{pkgdir}/usr/lib/girepository-1.0/ModemManager-1.0.typelib
+test -e %{pkgdir}/usr/share/dbus-1/system.d/org.freedesktop.ModemManager1.conf
+test -e %{pkgdir}/usr/lib/udev/rules.d/80-mm-candidate.rules
+'''

@@ -1,0 +1,39 @@
+# Plasma 6.8.4 — kinfocenter: system information center for Plasma.
+# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
+#   kcmutils (KF6 6.32.0 framework), qtgraphs (Qt6 Graphs module — Wave 0
+#   did not include it), kirigami (KF6 6.32.0, QML module checked by
+#   ecm_find_qmlmodule, not REQUIRED at configure but needed at runtime).
+# No Piece A dep. UDev comes from the systemd recipe (same as solid);
+# egl comes from mesa; SystemSettings is optional and not in the tree; skipped.
+# KF6DocTools is optional; skipped.
+[package]
+name = "kinfocenter"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma system information center"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kinfocenter"
+url = "https://download.kde.org/stable/plasma/%{version}/kinfocenter-%{version}.tar.xz"
+sha256 = "42a806cf7c70a0c8c205d9a77664596f554c4003027a2718d2939057b51198a0"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtgraphs", "kconfig", "kcoreaddons", "ki18n", "kcmutils", "kio", "kservice", "solid", "kauth", "kirigami", "libdrm", "mesa", "systemd", "gettext", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "qtgraphs", "kconfig", "kcoreaddons", "ki18n", "kcmutils", "kio", "kservice", "solid", "kauth", "kirigami", "libdrm", "mesa", "systemd"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DBUILD_DOC=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

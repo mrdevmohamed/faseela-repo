@@ -15,6 +15,7 @@
 #   iso-cinnamon common base + Cinnamon desktop on Xorg
 #   iso-mate    common base + MATE desktop on Xorg
 #   iso-cosmic  common base + COSMIC Wayland desktop
+#   iso-kde     common base + KDE Plasma 6 Wayland desktop (SDDM login)
 #
 # Optional applications (media players, editors, messaging, VPN clients,
 # peripherals, developer tools) are installed separately through Nawa.
@@ -169,3 +170,34 @@ include = ["@cosmic", "firefox", "mpv", "greetd", "cosmic-greeter", "ibus", "cal
 exclude = ["lightdm", "lightdm-gtk-greeter"]
 disable_services = ["getty@tty1", "lightdm"]
 enable_services = ["cosmic-greeter"]
+
+# KDE Plasma 6 desktop image. Select its own login manager and reserve VT 1
+# for it. Do not ship LightDM in this flavor: SDDM owns the login VT.
+# Plasma 6.8 is Wayland-only (kwin_wayland), like COSMIC/Sway — no Xorg
+# session. kde-session pulls the Plasma stack, its services and the KDE
+# apps; sddm + kscreenlocker + polkit-kde-agent-1 + xdg-desktop-portal-kde
+# come from Piece B (kde/sddm-lock-portal) and the tier-2 frameworks from
+# a later wave — the flavor resolves only once those land.
+[flavor.iso-kde]
+summary = "Live system with KDE Plasma 6 on Wayland and SDDM"
+extends = ["iso-nogui"]
+include = [
+    "kde-session",
+    "sddm",
+    "dolphin",
+    "konsole",
+    "kate",
+    "gwenview",
+    "okular",
+    "ark",
+    "firefox",
+    "mpv",
+    "pavucontrol",
+    "ibus",
+    "flatpak",
+    "calamares",
+    "faseela-calamares-config"
+]
+exclude = ["lightdm", "lightdm-gtk-greeter"]
+disable_services = ["getty@tty1", "lightdm"]
+enable_services = ["sddm"]

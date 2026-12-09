@@ -1,0 +1,40 @@
+# KDE Gear 26.08.3 — gwenview: KDE image viewer.
+# Blocked on Piece A only: kparts (KF6::Parts). exiv2 (LibExiv2, TYPE
+# REQUIRED) landed on main via GNOME PR #353, so it is no longer a blocker.
+# WITHOUT_X11=ON: Wayland-only flavor, no X11 integration.
+# GWENVIEW_IMAGEANNOTATOR=OFF: kImageAnnotator is not in the tree.
+# Optional, skipped (not in tree): KF6Baloo (semantic-info backend falls back
+# to None without it), KDcraw (RAW decoding), KActivities, KF6DocTools,
+# KF6Purpose, CFitsio (FITS format). TIFF is optional upstream but in the
+# tree, so it stays enabled.
+[package]
+name = "gwenview"
+version = "26.08.3"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE image viewer"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gwenview"
+url = "https://download.kde.org/stable/release-service/%{version}/src/gwenview-%{version}.tar.xz"
+sha256 = "14cd907c8290e49450e2e26dd894854eaed3a7d5dc383c744ab7cc4728ea2bee"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtsvg", "qtmultimedia", "qtwayland", "kio", "kitemmodels", "ki18n", "kparts", "kwindowsystem", "kiconthemes", "knotifications", "kguiaddons", "kwidgetsaddons", "kcrash", "libjpeg-turbo", "libpng", "lcms2", "libtiff", "exiv2", "wayland", "wayland-protocols", "gettext"]
+run = ["qtbase", "qtsvg", "qtmultimedia", "qtwayland", "kio", "kitemmodels", "ki18n", "kparts", "kwindowsystem", "kiconthemes", "knotifications", "kguiaddons", "kwidgetsaddons", "kcrash", "libjpeg-turbo", "libpng", "lcms2", "libtiff", "exiv2", "wayland", "wayland-protocols"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DWITHOUT_X11=ON -DGWENVIEW_IMAGEANNOTATOR=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

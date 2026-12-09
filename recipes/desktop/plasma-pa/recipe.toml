@@ -1,0 +1,40 @@
+# Plasma 6.8.4 — plasma-pa: PulseAudio volume applet + KCM for Plasma.
+# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
+#   kdeclarative, kcmutils (KF6 6.32.0 frameworks),
+#   pulseaudio-qt (KF6PulseAudioQt >= 1.6.0; latest 1.9.0 at
+#   https://download.kde.org/stable/pulseaudio-qt/).
+# Blocked on Piece A: plasma-framework (Plasma), ksvg (KF6::Svg).
+# Runtime-only, skipped (not in tree): KF6Kirigami / KirigamiAddons (KCM QML),
+# CanberraPulse + SoundThemeFreedesktop (volume feedback sounds),
+# KF6DocTools (docs). libpulse is the PipeWire-compatible client lib.
+[package]
+name = "plasma-pa"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma applet and configuration module for PulseAudio volume"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "plasma-pa"
+url = "https://download.kde.org/stable/plasma/%{version}/plasma-pa-%{version}.tar.xz"
+sha256 = "cef2bde2578c11c77fddeab47adb9c1328329aefda5c0974f0aeaab36d5a4ba5"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdeclarative", "kglobalaccel", "kstatusnotifieritem", "ki18n", "kcmutils", "ksvg", "kdbusaddons", "plasma-framework", "libcanberra", "pulseaudio-qt", "libpulse", "glib", "gettext", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdeclarative", "kglobalaccel", "kstatusnotifieritem", "ki18n", "kcmutils", "ksvg", "kdbusaddons", "plasma-framework", "libcanberra", "pulseaudio-qt", "libpulse", "glib"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DBUILD_DOC=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

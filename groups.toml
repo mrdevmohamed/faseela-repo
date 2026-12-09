@@ -59,6 +59,18 @@ default = ["lightdm", "lightdm-gtk-greeter", "network-manager-applet", "xarchive
 
 [[group]]
 schema = 1
+id = "kde"
+name = "KDE Plasma Desktop (Wayland)"
+description = "The KDE Plasma 6 Wayland session. SDDM and desktop applications are selectable defaults; the shell, window manager, services and core applications come with kde-session."
+mandatory = ["kde-session"]
+default = ["sddm", "dolphin", "konsole", "kate", "gwenview", "okular", "ark", "firefox", "mpv", "pavucontrol", "ibus", "flatpak", "calamares", "faseela-calamares-config"]
+# No optional KDE packages yet: every KDE component in the repository is
+# already in kde-session's run closure (Plasma services, lock screen agent,
+# portal backend, file manager, terminal, editor, image viewer, document
+# viewer, archiver).
+
+[[group]]
+schema = 1
 id = "multimedia"
 name = "Multimedia"
 description = "Audio services, media playback, codecs, and media download utilities."

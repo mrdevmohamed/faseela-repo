@@ -1,0 +1,212 @@
+# kde recipe: kde-session — KDE Plasma 6 Wayland session integration for
+# Faseela (meta package in the cosmic-desktop/mate-session style: no upstream
+# source, only configuration and service wiring on top of the real packages).
+#
+# Plasma 6.8 is Wayland-only: the session runs kwin_wayland under SDDM
+# (Piece B), no Xorg session, no LightDM. Faseela runs systemd as PID 1
+# with the system D-Bus and logind, so this package wires Plasma into that
+# stack the same way cosmic-desktop does for COSMIC.
+#
+# Blocked deps (not in the tree yet — the PR cannot build until they land):
+#   Piece A (branch kde/plasma-core, not created yet at PR time):
+#     plasma-desktop, plasma-workspace, kwin, breeze,
+#     plasma-framework, ksvg, kparts, ktexteditor, kactivities
+#   Piece B (branch kde/sddm-lock-portal): sddm, kscreenlocker,
+#     polkit-kde-agent-1, xdg-desktop-portal-kde
+#   This piece (same PR): plasma-nm, plasma-pa, powerdevil, kscreen,
+#     plasma-systemmonitor, kinfocenter, kdeplasma-addons, dolphin, konsole,
+#     kate, gwenview, okular, ark
+#
+# Implementation choices (NOT Jana-approved decisions — see PR body):
+#   * gnome-keyring is the Secret portal backend until kwallet lands
+#     (kwallet is a KF6 framework with no recipe yet); Plasma itself
+#     stores nothing in it, it only backs xdg-desktop-portal's Secret API.
+#   * Default apps: Dolphin (files), Kate (text), Gwenview (images),
+#     Okular (PDF), Firefox (web), mpv (audio/video).
+#   * Breeze Dark + Faseela icons as the system defaults; a custom Plasma
+#     color scheme and the Faseela wallpaper hookup are follow-ups, not here.
+#   * SDDM autologin / session config lives in Piece B's sddm recipe, not here.
+[package]
+name = "kde-session"
+version = "0.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "KDE Plasma 6 Wayland desktop session integration for Faseela (systemd + dbus + SDDM)"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[depends]
+build = []
+run = ["plasma-desktop", "plasma-workspace", "kwin", "breeze", "sddm", "kscreenlocker", "polkit-kde-agent-1", "xdg-desktop-portal-kde", "plasma-nm", "plasma-pa", "powerdevil", "kscreen", "plasma-systemmonitor", "kinfocenter", "kdeplasma-addons", "dolphin", "konsole", "kate", "gwenview", "okular", "ark", "mesa", "dbus", "dbus-system", "systemd", "polkit", "pipewire", "wireplumber", "network-manager", "bluez", "upower", "seatd-systemd", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "coreutils", "audio-session", "alsa-utils", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "ibus", "xkeyboard-config"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+# --- XDG runtime directory + libseat backend for the compositor --------------
+# Same snippet cosmic-desktop ships: Faseela builds libseat with the seatd
+# backend only (no systemd), so pin the backend selection. kwin_wayland
+# takes the DRM seat through libseat.
+install -d -m755 %{pkgdir}/etc/profile.d
+cat > %{pkgdir}/etc/profile.d/kde-session.sh <<'EOF'
+# /etc/profile.d/kde-session.sh — environment for running Plasma from a tty
+if [ -z "$XDG_RUNTIME_DIR" ]; then
+    _uid=$(id -u)
+    if [ -d "/run/user/$_uid" ] && [ -O "/run/user/$_uid" ]; then
+        XDG_RUNTIME_DIR=/run/user/$_uid
+    elif [ "$_uid" = 0 ]; then
+        XDG_RUNTIME_DIR=/run/user/0
+        mkdir -p "$XDG_RUNTIME_DIR" 2>/dev/null && chmod 700 "$XDG_RUNTIME_DIR"
+    else
+        XDG_RUNTIME_DIR=/tmp/runtime-$_uid
+        mkdir -p "$XDG_RUNTIME_DIR" 2>/dev/null && chmod 700 "$XDG_RUNTIME_DIR"
+    fi
+    if [ -d "$XDG_RUNTIME_DIR" ] && [ -O "$XDG_RUNTIME_DIR" ]; then
+        export XDG_RUNTIME_DIR
+    else
+        unset XDG_RUNTIME_DIR
+    fi
+    unset _uid
+fi
+# kwin_wayland takes the DRM seat through libseat; Faseela builds libseat with
+# the seatd backend only (no systemd), so pin the backend selection.
+export LIBSEAT_BACKEND=seatd
+EOF
+chmod 644 %{pkgdir}/etc/profile.d/kde-session.sh
+
+# --- per-session audio: PipeWire/WirePlumber via the shared helper -----------
+# Same autostart entry the Sway, Xfce and COSMIC sessions use; audio-session
+# is idempotent, so it coexists with the other desktops.
+install -d -m755 %{pkgdir}/etc/xdg/autostart
+cat > %{pkgdir}/etc/xdg/autostart/faseela-audio-session-kde.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Faseela Audio Session
+Comment=Start PipeWire audio services for this desktop session
+Exec=/usr/bin/faseela-audio-session
+TryExec=/usr/bin/faseela-audio-session
+OnlyShowIn=KDE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-audio-session-kde.desktop
+
+# --- Keyboard layouts: US + Arabic, Alt+Shift toggles ------------------------
+# Xorg side (XWayland / X apps): same 01- file the MATE session ships, so the
+# Calamares installer's 00-keyboard.conf (us only) does not win over it.
+install -d -m755 %{pkgdir}/etc/X11/xorg.conf.d
+cat > %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf <<'KBD'
+Section "InputClass"
+    Identifier "faseela-keyboard"
+    MatchIsKeyboard "on"
+    Option "XkbLayout" "us,ara"
+    Option "XkbOptions" "grp:alt_shift_toggle"
+EndSection
+KBD
+chmod 644 %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+
+# Wayland side: kwin_wayland reads the Plasma keyboard settings (kxkbrc),
+# not the Xorg file. Same layouts, same toggle.
+install -d -m755 %{pkgdir}/etc/xdg
+cat > %{pkgdir}/etc/xdg/kxkbrc <<'KXKBRC'
+[Layout]
+LayoutList=us,ara
+Options=grp:alt_shift_toggle
+Use=true
+KXKBRC
+chmod 644 %{pkgdir}/etc/xdg/kxkbrc
+
+# --- Faseela defaults: Breeze Dark color scheme + Faseela icons --------------
+# Plasma does not read gsettings. These are the system defaults a user
+# overrides in System Settings; a custom Faseela Plasma color scheme is a
+# follow-up, this PR stays on Breeze Dark + Faseela icons (minimal path).
+cat > %{pkgdir}/etc/xdg/kdeglobals <<'KDEGLOBALS'
+[General]
+Name=BreezeDark
+
+[Icons]
+Theme=Faseela
+KDEGLOBALS
+chmod 644 %{pkgdir}/etc/xdg/kdeglobals
+grep -Fqx 'Name=BreezeDark' %{pkgdir}/etc/xdg/kdeglobals
+grep -Fqx 'Theme=Faseela' %{pkgdir}/etc/xdg/kdeglobals
+
+# --- Faseela defaults for GTK apps: theme, icons, cursor --------------------
+# Plasma itself does not read GTK settings, but its GTK applications do
+# (Firefox, the portal backends, anything using GTK). Same per-package
+# override pattern cosmic-desktop / mate-session use; the post_install
+# hook compiles the schemas.
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-kde.gschema.override <<'GSCHEMA'
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Faseela'
+cursor-theme='Adwaita'
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-kde.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-kde.gschema.override
+grep -Fqx "icon-theme='Faseela'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-kde.gschema.override
+
+# --- Default applications: wire the flavor's apps as the system defaults --
+# Without mimeapps.list / defaults.list, file-open, link-open and
+# "default browser/editor" fall back to upstream guesses. One data file
+# per session (same file in both XDG spots).
+install -d -m755 %{pkgdir}/usr/share/applications
+cat > %{pkgdir}/etc/xdg/mimeapps.list <<'MIMEAPPS'
+[Default Applications]
+inode/directory=org.kde.dolphin.desktop
+text/plain=org.kde.kate.desktop
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+image/png=org.kde.gwenview.desktop
+image/jpeg=org.kde.gwenview.desktop
+image/gif=org.kde.gwenview.desktop
+image/svg+xml=org.kde.gwenview.desktop
+image/webp=org.kde.gwenview.desktop
+image/bmp=org.kde.gwenview.desktop
+image/tiff=org.kde.gwenview.desktop
+image/*=org.kde.gwenview.desktop
+application/pdf=org.kde.okular.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/*=mpv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/*=mpv.desktop
+MIMEAPPS
+chmod 644 %{pkgdir}/etc/xdg/mimeapps.list
+cp %{pkgdir}/etc/xdg/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+chmod 644 %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=org.kde.dolphin.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'text/plain=org.kde.kate.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'inode/directory=org.kde.dolphin.desktop' %{pkgdir}/usr/share/applications/defaults.list
+'''
+
+[hooks]
+post_install = '''
+# The shared seatd-systemd package creates seat/video/render/input groups.
+# Plasma's per-user audio helper needs the audio group.
+/usr/libexec/faseela/ensure-system-account group audio
+
+# The Faseela gschema override above only takes effect once the schemas are
+# compiled (same hook the gtk3 recipe runs); never fail the install on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+
+echo "kde-session: add your user to the desktop groups:"
+echo "kde-session:   usermod -aG seat,video,render,input,audio <user>"
+echo "kde-session: enable the login manager:  systemctl enable sddm"
+echo "kde-session: disable getty-tty1 first if it owns VT 1"
+'''

@@ -1,0 +1,39 @@
+# KDE Gear 26.08.3 — konsole: KDE terminal emulator.
+# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
+#   knewstuff, knotifyconfig (KF6 6.32.0 frameworks).
+# Blocked on Piece A: kparts (KF6::Parts).
+# WITH_LIBSSH=OFF + ENABLE_PLUGIN_SSHMANAGER=OFF: libssh is not in the tree.
+# WITH_X11=OFF: Wayland-only flavor, no X11 integration. WITH_KAPSULE stays
+# OFF (upstream default). KF6DocTools is optional; skipped. QCoro6 is
+# optional; skipped.
+[package]
+name = "konsole"
+version = "26.08.3"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE terminal emulator"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "konsole"
+url = "https://download.kde.org/stable/release-service/%{version}/src/konsole-%{version}.tar.xz"
+sha256 = "3189d1d048300fbe0628eab001b8ea11bfd6fe4fb6c0bbabc7c5aa0461dad430"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtmultimedia", "kbookmarks", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kguiaddons", "kiconthemes", "kio", "knewstuff", "knotifications", "knotifyconfig", "kparts", "kservice", "ktextwidgets", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "kpty", "kdbusaddons", "kglobalaccel", "icu", "gettext"]
+run = ["qtbase", "qtmultimedia", "kbookmarks", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kguiaddons", "kiconthemes", "kio", "knewstuff", "knotifications", "knotifyconfig", "kparts", "kservice", "ktextwidgets", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "kpty", "kdbusaddons", "kglobalaccel", "icu"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DWITH_LIBSSH=OFF -DENABLE_PLUGIN_SSHMANAGER=OFF -DWITH_X11=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

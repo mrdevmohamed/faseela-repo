@@ -1,0 +1,41 @@
+# KDE Gear 26.08.3 — okular: KDE document viewer.
+# BLOCKED (tree gap, not a new recipe): the tree's poppler is built with
+# -DENABLE_QT6=OFF, so find_package(Poppler COMPONENTS Qt6) fails at
+# configure. Okular needs the poppler recipe to enable its Qt6 bindings
+# (or a poppler-qt6 split) — out of scope for this piece.
+# Blocked on Piece A: kparts (KF6::Parts).
+# Optional, skipped (not in tree): KF6Wallet, KF6DocTools, KF6Purpose,
+# Phonon4Qt6, Qt6TextToSpeech, DjVuLibre, LibSpectre, KExiv2Qt6, EPub,
+# QMobipocket6, Discount. TIFF is optional upstream but in the tree, so it
+# stays enabled. BUILD_MOBILE stays OFF (desktop default).
+[package]
+name = "okular"
+version = "26.08.3"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE document viewer (PDF, EPUB, images)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "okular"
+url = "https://download.kde.org/stable/release-service/%{version}/src/okular-%{version}.tar.xz"
+sha256 = "8db527297b4e6aa17b3063739f8e1a4fe206691428ffc4ff544053e111187412"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtsvg", "karchive", "kbookmarks", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kio", "threadweaver", "kwindowsystem", "kxmlgui", "kiconthemes", "kparts", "kcolorscheme", "kcrash", "ktextwidgets", "kwidgetsaddons", "zlib", "poppler", "freetype", "libtiff", "gettext"]
+run = ["qtbase", "qtsvg", "karchive", "kbookmarks", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kio", "threadweaver", "kwindowsystem", "kxmlgui", "kiconthemes", "kparts", "kcolorscheme", "kcrash", "ktextwidgets", "kwidgetsaddons", "zlib", "poppler", "freetype", "libtiff"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

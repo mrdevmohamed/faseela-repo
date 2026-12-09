@@ -1,0 +1,39 @@
+# KDE Gear 26.08.3 — dolphin: KDE file manager.
+# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
+#   kcmutils, knewstuff, kfilemetadata (KF6 6.32.0 frameworks; FileMetaData
+#   is TYPE REQUIRED for metadata labels).
+# Blocked on Piece A: kparts (KF6::Parts).
+# Optional, skipped (not in tree): KF6UserFeedback, PackageKitQt6 (service-menu
+# software installer), KF6Baloo + BalooWidgets (semantic info; the backend
+# falls back when Baloo is absent), KF6DocTools.
+[package]
+name = "dolphin"
+version = "26.08.3"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE file manager"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "dolphin"
+url = "https://download.kde.org/stable/release-service/%{version}/src/dolphin-%{version}.tar.xz"
+sha256 = "8d73851ba561f81b9aa27bba53157a59d9eeaa548fd82f0c9c2167b5a7c4a65d"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kcmutils", "knewstuff", "kcoreaddons", "ki18n", "kdbusaddons", "kbookmarks", "kconfig", "kio", "kparts", "solid", "kiconthemes", "kcompletion", "ktextwidgets", "knotifications", "kcrash", "kwindowsystem", "kwidgetsaddons", "kcodecs", "kguiaddons", "kcolorscheme", "kfilemetadata", "gettext"]
+run = ["qtbase", "kcmutils", "knewstuff", "kcoreaddons", "ki18n", "kdbusaddons", "kbookmarks", "kconfig", "kio", "kparts", "solid", "kiconthemes", "kcompletion", "ktextwidgets", "knotifications", "kcrash", "kwindowsystem", "kwidgetsaddons", "kcodecs", "kguiaddons", "kcolorscheme", "kfilemetadata"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

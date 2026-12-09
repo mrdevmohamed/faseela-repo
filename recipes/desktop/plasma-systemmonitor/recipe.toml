@@ -1,0 +1,38 @@
+# Plasma 6.8.4 — plasma-systemmonitor: system monitor app for Plasma.
+# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
+#   knewstuff (KF6 6.32.0 framework), kirigami-addons (KF6KirigamiAddons
+#   >= 1.1.0, REQUIRED at configure), libksysguard (KSysGuard, Plasma 6.8.4
+#   tarball, TYPE REQUIRED), ksystemstats (Plasma 6.8.4 tarball, runtime),
+#   kirigami + kquickcharts (KF6 6.32.0, runtime QML modules).
+# No Piece A dep: everything else it needs is already in the tree.
+[package]
+name = "plasma-systemmonitor"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma system monitor (CPU, memory, network, sensors)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "plasma-systemmonitor"
+url = "https://download.kde.org/stable/plasma/%{version}/plasma-systemmonitor-%{version}.tar.xz"
+sha256 = "754807bb2b8a365b9362d1a2af1d3acba96b97be3cd78073830118da7e795541"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "ki18n", "kconfig", "kcrash", "kservice", "kglobalaccel", "kio", "kdbusaddons", "knewstuff", "kitemmodels", "kwindowsystem", "kpackage", "libksysguard", "kirigami-addons", "gettext"]
+run = ["qtbase", "qtdeclarative", "ki18n", "kconfig", "kcrash", "kservice", "kglobalaccel", "kio", "kdbusaddons", "knewstuff", "kitemmodels", "kwindowsystem", "kpackage", "libksysguard", "ksystemstats", "kirigami", "kquickcharts", "kirigami-addons"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

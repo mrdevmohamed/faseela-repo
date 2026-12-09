@@ -1,0 +1,40 @@
+# Plasma 6.8.4 — kdeplasma-addons: extra Plasma applets, runners and wallpapers.
+# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
+#   kdeclarative, kcmutils, kholidays, knewstuff (KF6 6.32.0 frameworks),
+#   corrosion (Rust/CMake bridge — find_package(Corrosion REQUIRED) is
+#   unconditional at the top level; only used by the kdeds/kameleon QMK
+#   keyboard helper, but there is no CMake option to disable it).
+# Blocked on Piece A: plasma-framework (Plasma + PlasmaQuick), ksvg (KF6::Svg).
+# Optional, skipped (not in tree): Qt6Quick3D, KF6Purpose, KF6KirigamiAddons.
+# KF6ItemModels is runtime-only (dictionary / profile applets) and in the tree.
+[package]
+name = "kdeplasma-addons"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Extra Plasma applets, runners, wallpapers and data engines"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kdeplasma-addons"
+url = "https://download.kde.org/stable/plasma/%{version}/kdeplasma-addons-%{version}.tar.xz"
+sha256 = "56b541a68fac34f218453178dba08dc604da32daaa77caf978f16819f8ac86cb"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kauth", "kio", "kcmutils", "knotifications", "krunner", "kservice", "sonnet", "kunitconversion", "kxmlgui", "knewstuff", "kjobwidgets", "ksvg", "kitemmodels", "icu", "corrosion", "plasma-framework", "gettext"]
+run = ["qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kauth", "kio", "kcmutils", "knotifications", "krunner", "kservice", "sonnet", "kunitconversion", "kxmlgui", "knewstuff", "kjobwidgets", "ksvg", "kitemmodels", "icu", "plasma-framework"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

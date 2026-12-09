@@ -12,6 +12,9 @@
 # "sddm-autologin" for autologin.
 # UID_MIN/UID_MAX are passed explicitly: the repo ships no /etc/login.defs,
 # so CMake's autodetection from it would fail the configure step.
+# -DCMAKE_POLICY_VERSION_MINIMUM=3.5: SDDM's cmake_minimum_required is 3.4
+# and the tree's CMake removed compatibility with CMake < 3.5 (json-c
+# precedent in this repo).
 # The bundled `maya` theme's metadata defaults to QtVersion=5 (upstream
 # metadata has no QtVersion key), which would make the daemon look for the
 # Qt5 greeter binary and fall back to the embedded theme; the install step
@@ -54,7 +57,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_WITH_QT6=ON -DBUILD_MAN_PAGES=OFF -DINSTALL_PAM_CONFIGURATION=OFF -DUID_MIN=1000 -DUID_MAX=60000"
+configure = "cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_WITH_QT6=ON -DBUILD_MAN_PAGES=OFF -DINSTALL_PAM_CONFIGURATION=OFF -DUID_MIN=1000 -DUID_MAX=60000"
 compile = "cmake --build build --parallel %{jobs}"
 install = '''
 DESTDIR=%{pkgdir} cmake --install build

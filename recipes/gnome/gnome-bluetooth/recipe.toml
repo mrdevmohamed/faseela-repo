@@ -1,0 +1,53 @@
+# gnome recipe: gnome-bluetooth — GNOME Bluetooth libraries and utilities
+#
+# gnome-control-center 51.2 HARD-depends on gnome-bluetooth-ui-3.0 on
+# Linux (meson.build:372, no disable option). Latest stable 47.2,
+# verified against download.gnome.org (sha256 matches the published
+# .sha256sum). Provides gnome-bluetooth-3.0.pc + gnome-bluetooth-ui-3.0.pc.
+#
+# libudev comes from the systemd recipe (it ships libudev.pc); the
+# daemon itself (bluez) is a runtime D-Bus peer, not a link dep, so it
+# is not listed here — the session meta-package includes bluez.
+# gettext is a build dep: po/meson.build runs i18n.gettext and
+# sendto/meson.build uses i18n.merge_file.
+[package]
+name = "gnome-bluetooth"
+version = "47.2"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME Bluetooth libraries and utilities (gnome-bluetooth-ui-3.0)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-bluetooth"
+url = "https://download.gnome.org/sources/gnome-bluetooth/47/gnome-bluetooth-47.2.tar.xz"
+sha256 = "41f20e6d6176b72590af63552b232d83f2fffdd77ecfaa5eaf32c5a4a86fad64"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "libadwaita", "gsound", "libnotify", "systemd", "upower", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "gtk4", "libadwaita", "gsound", "libnotify", "systemd", "upower"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dgtk_doc=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/gnome-bluetooth-3.0.pc
+test -e %{pkgdir}/usr/lib/pkgconfig/gnome-bluetooth-ui-3.0.pc
+test -e %{pkgdir}/usr/share/gir-1.0/GnomeBluetooth-3.0.gir
+test -x %{pkgdir}/usr/bin/bluetooth-sendto
+'''

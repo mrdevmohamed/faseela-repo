@@ -1,0 +1,44 @@
+# gnome recipe: gnome-backgrounds — GNOME default wallpapers (data only)
+#
+# Data-only package: wallpapers under /usr/share/backgrounds/gnome
+# plus the .xml property files under
+# /usr/share/gnome-background-properties. No code, no library.
+# gnome-control-center's Background panel reads these properties;
+# the session package (Agent 3) points the Faseela default at the
+# Faseela wallpaper instead, so this is the stock set, not the
+# default. Latest stable 51.0, verified against download.gnome.org.
+[package]
+name = "gnome-backgrounds"
+version = "51.0"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME default wallpapers"
+license = ["CC-BY-SA-3.0"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-backgrounds"
+url = "https://download.gnome.org/sources/gnome-backgrounds/51/gnome-backgrounds-51.0.tar.xz"
+sha256 = "5811d24118d78f41b66c616efb1094c20507cb546e484dca4963fe738a4ba7db"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "gettext"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -d %{pkgdir}/usr/share/backgrounds/gnome
+test -d %{pkgdir}/usr/share/gnome-background-properties
+'''

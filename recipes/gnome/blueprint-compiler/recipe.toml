@@ -1,0 +1,48 @@
+# gnome recipe: blueprint-compiler — markup compiler for GTK UI definitions
+#
+# HARD build requirement of nautilus >= 51 and gnome-control-center 51.2
+# (meson find_program('blueprint-compiler', version: '>= 0.19')).
+# Latest stable 0.22.2, verified against gitlab.gnome.org
+# (GNOME/blueprint-compiler v0.22.2).
+#
+# Pure-Python tool built with meson: no gtk4 needed at build time — it only
+# imports gi.repository GLib/GObject/GIRepository at runtime (PyGObject),
+# and loads Gtk/Adw .gir files from the *caller's* build root when
+# compiling .blp files, so gtk4/libadwaita are NOT run deps here.
+# The meson install puts the module under the python3 site-packages dir
+# and the .pc file in /usr/share/pkgconfig (same layout as tecla's).
+[package]
+name = "blueprint-compiler"
+version = "0.22.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Markup compiler for GTK user interface definitions (Blueprint)"
+license = ["LGPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "blueprint-compiler"
+url = "https://gitlab.gnome.org/GNOME/blueprint-compiler/-/archive/v0.22.2/blueprint-compiler-v0.22.2.tar.gz"
+sha256 = "ba4dddeb22a1929ed5987e74cb69c592e22bc74f0c04cfdb9028b907cf688af6"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "python"]
+run = ["python", "pygobject", "glib-gir"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Ddocs=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -x %{pkgdir}/usr/bin/blueprint-compiler
+test -e %{pkgdir}/usr/share/pkgconfig/blueprint-compiler.pc
+'''

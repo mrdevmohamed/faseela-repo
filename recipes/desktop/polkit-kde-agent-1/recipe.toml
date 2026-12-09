@@ -1,0 +1,57 @@
+# desktop recipe: polkit-kde-agent-1 — KDE's PolicyKit authentication agent.
+# The agent the Plasma session autostarts (OnlyShowIn=KDE) for interactive
+# polkit prompts; do NOT reuse mate-polkit here. Builds against the tier-1
+# KF6 frameworks (Wave 1, PR #347) + polkit-qt-1 (PolkitQt6-1).
+# KF6Kirigami is TYPE RUNTIME upstream (optional at build: find_package
+# without REQUIRED), so it is NOT a build dep — but the main auth dialog
+# (qml/QuickAuthDialog.qml) imports org.kde.kirigami 2.19, so the agent's
+# dialog cannot render until a kirigami recipe lands (no kirigami recipe
+# exists in the tree yet; follow-up piece). The build succeeds without it
+# and the agent binary, autostart entry and QML files all install.
+[package]
+name = "polkit-kde-agent-1"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE PolicyKit authentication agent"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "polkit-kde-agent-1"
+# KDE publishes Plasma tarballs under the full version (6.8.4/).
+url = "https://download.kde.org/stable/plasma/6.8.4/polkit-kde-agent-1-%{version}.tar.xz"
+sha256 = "c0a36d7864ce08d8e34f11c910c933afb1f0374e7add85dc6bf1852c1d9277a1"
+strip_components = 1
+
+[depends]
+# gettext: ki18n_install(po) runs msgfmt. Every KF6 component the agent
+# links is a build dep; kirigami is deliberately absent (see header: build-
+# optional upstream, no recipe in the tree — check-recipes rejects deps
+# with no recipe, so it cannot be declared until it exists).
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "polkit-qt-1", "gettext", "ki18n", "kwindowsystem", "knotifications", "kdbusaddons", "kcoreaddons", "kcrash"]
+# A library the binary links must be in run deps, not only build deps.
+run = ["qtbase", "qtdeclarative", "polkit-qt-1", "polkit", "ki18n", "kwindowsystem", "knotifications", "kdbusaddons", "kcoreaddons", "kcrash"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+# ECM's KDEInstallDirs (verified in extra-cmake-modules 6.32.0): the agent
+# binary goes to LIBDIR/libexec (/usr/lib/libexec with -DLIBDIR=lib) and the
+# autostart entry to SYSCONFDIR/xdg/autostart (/etc/xdg/autostart). The
+# desktop file Execs the binary by absolute path; both must agree.
+test -x %{pkgdir}/usr/lib/libexec/polkit-kde-authentication-agent-1 || { echo "polkit-kde-agent-1: missing agent binary" >&2; exit 1; }
+test -f %{pkgdir}/etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop || { echo "polkit-kde-agent-1: missing autostart entry" >&2; exit 1; }
+grep -Fqx 'Exec=/usr/lib/libexec/polkit-kde-authentication-agent-1' %{pkgdir}/etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop || { echo "polkit-kde-agent-1: autostart Exec must point at the installed binary" >&2; exit 1; }
+grep -Fqx 'OnlyShowIn=KDE;' %{pkgdir}/etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop || { echo "polkit-kde-agent-1: autostart entry must be KDE-only" >&2; exit 1; }
+'''

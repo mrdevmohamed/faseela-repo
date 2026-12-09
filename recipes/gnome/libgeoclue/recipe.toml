@@ -1,0 +1,65 @@
+# gnome recipe: libgeoclue — geolocation service (Geoclue daemon + lib)
+#
+# GNOME 51 platform stack (Wave 2, support lib). Version 2.8.2 from
+# gitlab.freedesktop.org/geoclue/geoclue (tag 2.8.2). No published
+# checksum exists for the GitLab archive, so the hash below was computed
+# locally after downloading the archive over HTTPS (HTTP 200).
+#
+# Needed by gnome-settings-daemon (HARD dep: libgeoclue-2.0 >= 2.3.1,
+# unconditional in its meson.build) and gnome-control-center's
+# location-services panel. Deps, all in the tree: glib, json-glib,
+# libsoup3 (libsoup-3.0 >= 3.0.0, the daemon's web source), systemd
+# (optional in meson.build, required:false — listed so the D-Bus system
+# service + geoclue.service unit install deterministically).
+#
+# Disabled with reasons (minimal path):
+# - 3g-source/cdma-source/modem-gps-source=false: all three need
+#   mm-glib (ModemManager); no modemmanager recipe in the tree, and
+#   the v1 GNOME test VM has no WWAN.
+# - nmea-source=false: needs avahi-client + avahi-glib; no avahi recipe
+#   in the tree.
+# - demo-agent=false: the where-am-i demo binary + desktop file; not
+#   shipped.
+# - vapi=false: no Vala consumer in this stack (vala is in the tree, but
+#   nothing needs the .vapi).
+# - gtk-doc=false: API reference, not shipped.
+# Kept on: wifi-source (beacondb web source, json-glib + libsoup3),
+# static-source, ip-source, compass, enable-backend (the daemon itself).
+# dbus-srv-user stays at its upstream default (root): with root, meson
+# installs no sysusers file, so no account hook is needed.
+# Introspection stays on (gsd links the library via its .gir).
+[package]
+name = "libgeoclue"
+version = "2.8.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Geolocation service (Geoclue daemon and library)"
+license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libgeoclue"
+url = "https://gitlab.freedesktop.org/geoclue/geoclue/-/archive/%{version}/geoclue-%{version}.tar.bz2"
+sha256 = "d4d65933b704d4c8d4ca9747dc511b883e35099abe534c8560f2aab3017e4cd4"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "json-glib", "libsoup3", "systemd", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "json-glib", "libsoup3"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D libgeoclue=true -D introspection=true -D vapi=false -D gtk-doc=false -D wifi-source=true -D 3g-source=false -D cdma-source=false -D modem-gps-source=false -D nmea-source=false -D static-source=true -D ip-source=true -D compass=true -D enable-backend=true -D demo-agent=false"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

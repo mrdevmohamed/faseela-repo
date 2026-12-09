@@ -1,0 +1,48 @@
+# gnome recipe: librest — RESTful web API query library
+#
+# Needed by gnome-online-accounts (goabackend): GOA does
+# dependency('rest-1.0', fallback: ['librest', ...]) and the fallback is
+# a wrap-only subproject, which would try a network fetch in the
+# sandbox. This recipe is the fix. Latest stable 0.10.2, verified
+# against download.gnome.org.
+#
+# Soup2 stays off (GOA wants libsoup3); introspection stays on (GOA
+# links rest via GObject); examples/gtk-doc/tests off.
+[package]
+name = "librest"
+version = "0.10.2"
+rel = 2
+arch = ["x86_64"]
+summary = "RESTful web API query library (rest-1.0)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "librest"
+url = "https://download.gnome.org/sources/librest/0.10/librest-0.10.2.tar.xz"
+sha256 = "7b6cb912bb3a22cfa7dcf005925dcb62883024db0c09099486e7d6851185c9b8"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "glib", "libsoup3", "json-glib", "libxml2", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "libsoup3", "json-glib", "libxml2"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D introspection=true -D vapi=false -D examples=false -D gtk_doc=false -D tests=false -D soup2=false -D ca_certificates=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/rest-1.0.pc
+'''

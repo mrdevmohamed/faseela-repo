@@ -1,0 +1,40 @@
+# KF6 Frameworks 6.32.0 — kio: network-transparent file access library
+# WITH_WAYLAND=OFF: the Wayland code includes <KWaylandExtras>, which is only installed when
+# kwindowsystem is built with Wayland support (needs qtwayland, a later tier). LibMount 2.26 is
+# REQUIRED (util-linux 2.42.4; found via pkg-config, hence pkgconf). ACL is optional and enabled
+# (acl recipe exists; KIOCore and kio_file link it). kded is a run-only dep: KIO uses the kded
+# daemon at runtime for proxy management and cookie storage (KF6KDED is never linked). KF6Wallet
+# (kpasswdserver) and KF6DocTools (help worker) are optional and not in the tree; skipped.
+# SwitcherooControl is optional and has no recipe; skipped.
+[package]
+name = "kio"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 network-transparent file access library"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kio"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kio-%{version}.tar.xz"
+sha256 = "d16d302a3db7a140703082f0a9a7c7127a5bff795c497f2ae7f8cbb53b100b59"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kbookmarks", "kcolorscheme", "kcompletion", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kguiaddons", "ki18n", "kiconthemes", "kitemviews", "kjobwidgets", "kservice", "solid", "kwidgetsaddons", "kwindowsystem", "acl", "util-linux", "gettext", "pkgconf"]
+run = ["qtbase", "acl", "util-linux", "kbookmarks", "kcolorscheme", "kcompletion", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kguiaddons", "ki18n", "kiconthemes", "kitemviews", "kjobwidgets", "kded", "kservice", "solid", "kwidgetsaddons", "kwindowsystem"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DWITH_WAYLAND=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,36 @@
+# KF6 Frameworks 6.32.0 — kguiaddons: GUI addons library
+# WITH_WAYLAND=OFF: Wayland support needs Qt6WaylandClient + PlasmaWaylandProtocols (qtwayland, a
+# later tier). WITH_X11 stays ON. No PySide6/Shiboken6 in the tree, so Python bindings stay OFF.
+# The QML plugin is guarded by `if (TARGET Qt6::Qml)` and is skipped without qtdeclarative.
+[package]
+name = "kguiaddons"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 GUI addons library"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kguiaddons"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kguiaddons-%{version}.tar.xz"
+sha256 = "ea1bf879d181e498d1786451234a0e58827f35cfb4c667661412cd551741e81a"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "libX11", "libxcb", "gettext"]
+run = ["qtbase", "libX11", "libxcb"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DWITH_WAYLAND=OFF -DBUILD_PYTHON_BINDINGS=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

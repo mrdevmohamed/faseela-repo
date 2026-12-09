@@ -23,6 +23,17 @@
 # - ENABLE_EXAMPLES/ENABLE_TESTS=OFF: not shipped.
 # - WITH_OPENLDAP=OFF: no OpenLDAP recipe in the tree (WITH_KRB5 stays on:
 #   system/krb5 is in the tree. WITH_PHONENUMBER defaults to OFF already.)
+# - WITH_LIBDB=OFF: libdb (Berkeley DB) is used ONLY by the local file
+#   address-book backend to migrate legacy pre-2015 BDB address books
+#   (addressbook.db) to the SQLite store (contacts.db) — see
+#   src/addressbook/backends/file/e-book-backend-file-migrate-bdb.c, the
+#   only HAVE_LIBDB consumer in the tree. The live store is SQLite, and a
+#   fresh Faseela system has no legacy addressbook.db to migrate; with
+#   OFF the migrate sources are simply not compiled (guarded by
+#   if(HAVE_LIBDB) in that backend's CMakeLists.txt). gnome-shell needs
+#   only libecal/libedataserver, not BDB migration. WITH_LIBDB defaults
+#   to ON upstream and FATAL_ERRORs without <db.h> (CMakeLists.txt:560),
+#   so it must be disabled explicitly — no libdb recipe in the tree.
 # - ENABLE_VALA_BINDINGS defaults OFF already.
 # Kept on: SMIME (nspr + nss are in the tree), IPv6, dot locking.
 # gperf and zlib are hard requirements upstream (configure FATAL_ERRORs
@@ -60,6 +71,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_LIBEXECDIR=libexec -DENABLE_TESTS=OFF -DENABLE_INSTALLED_TESTS=OFF -DENABLE_GTK=OFF -DENABLE_GTK4=OFF -DENABLE_EXAMPLES=OFF -DENABLE_GOA=OFF -DENABLE_WEATHER=OFF -DENABLE_CANBERRA=OFF -DENABLE_INTROSPECTION=ON -DWITH_OPENLDAP=OFF"
+configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_LIBEXECDIR=libexec -DENABLE_TESTS=OFF -DENABLE_INSTALLED_TESTS=OFF -DENABLE_GTK=OFF -DENABLE_GTK4=OFF -DENABLE_EXAMPLES=OFF -DENABLE_GOA=OFF -DENABLE_WEATHER=OFF -DENABLE_CANBERRA=OFF -DENABLE_INTROSPECTION=ON -DWITH_OPENLDAP=OFF -DWITH_LIBDB=OFF"
 compile = "cmake --build build -j %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

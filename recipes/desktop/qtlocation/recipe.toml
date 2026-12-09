@@ -1,0 +1,48 @@
+# qt recipe: Qt Location module (QtLocation, QtPositioningQuick maps).
+# plasma-workspace 6.8.4 hard-requires Qt6Location + Qt6Positioning.
+# Built against the qtbase recipe in this same directory (version must match
+# qtbase exactly). No configure script in this tarball: plain CMake against
+# the installed Qt 6 (found via /usr/lib/cmake).
+# NOTE: the module silently builds NOTHING if any of Qml/Quick/Network/Test/
+# QuickTest/Positioning/PositioningQuick/QuickShapes is missing at configure
+# time (assertTargets in its top CMakeLists), so qtpositioning is a hard
+# build dependency, not just a runtime one.
+[package]
+name = "qtlocation"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 Location: mapping, routing and place search (QtLocation)"
+license = ["LGPL-3.0-only", "GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtlocation"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtlocation-everywhere-src-%{version}.tar.xz"
+sha256 = "2bf9c9f48550412b2d4d18f3fa7bacd9af9a236a88a1376dc5741be2f6f9eb7b"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase. qtpositioning must
+# be installed first: QtLocation's configure step skips the whole module if
+# Qt6PositioningQuick is not findable. qtshadertools is a BUILD-ONLY
+# dependency: the map items compile their shaders with the qsb host tool.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtdeclarative", "qtpositioning", "qtshadertools"]
+run = ["qtbase", "qtdeclarative", "qtpositioning"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# -DQT_GENERATE_SBOM=OFF: Qt 6.12 generates an SPDX SBOM by default and
+# installs it to usr/sbom/qtlocation-6.12.1.spdx; the file embeds the absolute
+# build path (/build/src), which nawa lint rejects (same as qtbase).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_GENERATE_SBOM=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

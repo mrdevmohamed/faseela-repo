@@ -1,0 +1,48 @@
+# qt recipe: Qt Speech module (Qt TextToSpeech, Qt6TextToSpeech).
+# ktexteditor 6.32.0 hard-requires Qt6 TextToSpeech. In Qt 6 the module is
+# shipped as the `qtspeech` submodule (there is no qttexttospeech tarball).
+# Built against the qtbase recipe in this same directory (version must match
+# qtbase exactly). No configure script in this tarball: plain CMake against
+# the installed Qt 6 (found via /usr/lib/cmake).
+# Backends: the speech-dispatcher and flite TTS engine plugins are skipped
+# (speech-dispatcher and flite are not in the tree yet); the core
+# Qt6TextToSpeech library and the mock plugin still build, which is what
+# ktexteditor links. A follow-up can add the backend recipes.
+[package]
+name = "qtspeech"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 Speech: text-to-speech (Qt6TextToSpeech)"
+license = ["LGPL-3.0-only", "GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtspeech"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtspeech-everywhere-src-%{version}.tar.xz"
+sha256 = "9df7bab664597abf09d5f3a012a487545125e2a2f8b585681ccfd184d9eacdbd"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase. qtmultimedia is
+# a PUBLIC link dependency of libQt6TextToSpeech; qtdeclarative is needed
+# for the QML bindings (built only if Qt::Qml is found).
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtdeclarative", "qtmultimedia"]
+run = ["qtbase", "qtdeclarative", "qtmultimedia"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# -DQT_GENERATE_SBOM=OFF: Qt 6.12 generates an SPDX SBOM by default and
+# installs it to usr/sbom/qtspeech-6.12.1.spdx; the file embeds the absolute
+# build path (/build/src), which nawa lint rejects (same as qtbase).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_GENERATE_SBOM=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

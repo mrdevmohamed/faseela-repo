@@ -1,0 +1,74 @@
+# gnome recipe: gnome-shell — GNOME Shell (compositor shell + greeter)
+#
+# GNOME 51 platform stack (Wave 2, core). Version 51.2, verified against
+# the published .sha256sum on download.gnome.org.
+#
+# Gate (now OPEN): needs gjs >= 1.87.1 — gjs 1.90.2 merged + published
+# by PR #350 (merge efaeec9, main build 48374712958). Also needs
+# mutter >= 51.0 (separate PR, must merge + publish first) and
+# glycin-2 >= 2.0 (Wave 2 support-libs PR #351, must merge + publish
+# first). Other hard deps, all in the tree: gcr-4 >= 3.90.0 (gcr4),
+# libecal-2.0 + libedataserver-1.2 >= 3.33.1 (evolution-data-server),
+# gtk4, polkit-agent-1 (polkit), gsettings-desktop-schemas
+# >= 50.alpha, gnome-desktop-4 >= 40, pipewire >= 0.3.49
+# (camera_monitor), json-glib >= 1.6, librsvg >= 2.46, libnm >= 1.24
+# (network-manager), libsecret-1 >= 0.18, atk-bridge-2.0 (at-spi2-core),
+# cairo, gdk-pixbuf, libxml2, pango, libsystemd + systemd >= 246.
+# gvc, libsheww and extensions-tool are VENDORED meson subprojects —
+# no recipes. jasmine-gjs is tests-only (tests=false).
+# gnome-keybindings is an optional dep (required:false) — absent in the
+# tree, skipped; the shell builds without it.
+#
+# Disabled with reasons (minimal path):
+# - man=false: man pages need rst2man (docutils); the tree has no
+#   man-page pattern for these.
+# - tests=false: the test suite needs jasmine + a display.
+# - gtk_doc=false: API reference (already the upstream default).
+# Kept on (upstream defaults): camera_monitor, extensions_tool,
+# networkmanager, portal_helper (needs networkmanager only, no extra
+# dep), systemd.
+# sassc is a build dep: the shell theme (data/theme) is compiled from
+# SCSS at build time. The `gjs` program is also needed at build time
+# (find_program('gjs') in meson.build), so gjs is a build dep as well
+# as a run dep. The shell requires mutter built with fonts + xwayland
+# support (meson reads them from libmutter's .pc variables) — both are
+# on in the mutter recipe.
+[package]
+name = "gnome-shell"
+version = "51.2"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME Shell (Wayland compositor shell and login greeter)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-shell"
+url = "https://download.gnome.org/sources/gnome-shell/51/gnome-shell-%{version}.tar.xz"
+sha256 = "70c9439d8f1956acafa92e301c3d95f4f113757db2c1273561d046d2eb5f5399"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "sassc", "gjs", "glib", "mutter", "gcr4", "evolution-data-server", "gtk4", "polkit", "gsettings-desktop-schemas", "gnome-desktop", "pipewire", "json-glib", "librsvg", "glycin", "network-manager", "libsecret", "at-spi2-core", "cairo", "gdk-pixbuf", "libxml2", "pango", "systemd", "libX11", "libXext", "libXfixes", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "mutter", "gjs", "gcr4", "evolution-data-server", "gtk4", "polkit", "gsettings-desktop-schemas", "gnome-desktop", "pipewire", "json-glib", "librsvg", "glycin", "network-manager", "libsecret", "at-spi2-core", "cairo", "gdk-pixbuf", "libxml2", "pango", "systemd", "libX11", "libXext", "libXfixes"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D camera_monitor=true -D extensions_tool=true -D networkmanager=true -D portal_helper=true -D systemd=true -D gtk_doc=false -D man=false -D tests=false"
+compile = "ninja -C build"
+install = '''DESTDIR=%{pkgdir} meson install -C build
+# Build-time guards: the shell binary + the greeter/login helpers.
+test -x %{pkgdir}/usr/bin/gnome-shell
+test -x %{pkgdir}/usr/bin/gnome-extensions
+'''

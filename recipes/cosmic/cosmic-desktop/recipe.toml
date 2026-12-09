@@ -13,7 +13,7 @@
 [package]
 name = "cosmic-desktop"
 version = "0.1"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "COSMIC Wayland desktop session integration for Faseela (systemd + dbus)"
@@ -97,20 +97,26 @@ chmod 644 %{pkgdir}/usr/share/cosmic/com.system76.CosmicComp/v1/xkb_config
 # --- Faseela defaults for GTK apps: theme, icons, cursor --------------------
 # COSMIC itself does not read GTK settings, but its GTK applications do
 # (Firefox, the portal backends, anything using libadwaita/GTK). The
-# interface theme is set here; icons stay cosmic-icons (COSMIC's own,
-# kept on purpose) and the wallpaper stays wired by cosmic-bg to
-# /usr/share/backgrounds/faseela/default.png. The filename is per-package
+# interface theme is set here; icons stay COSMIC's own (kept on purpose,
+# not Faseela's) and the wallpaper stays wired by cosmic-bg to
+# /usr/share/backgrounds/faseela/default.png. The icon-theme value must be
+# the theme directory name, 'Cosmic' — 'cosmic-icons' is the package name,
+# not a theme: no /usr/share/icons/cosmic-icons exists, so GTK fell back
+# to hicolor and the gui-test read icon-theme='cosmic-icons' whenever
+# cosmic-settings-daemon had not yet overwritten it with 'Cosmic'
+# (libcosmic's default). The filename is per-package
 # so no two packages own the same override file (file-ownership rule).
 # The post_install hook compiles the schemas.
 install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
 cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cosmic.gschema.override <<'GSCHEMA'
 [org.gnome.desktop.interface]
 gtk-theme='Faseela-Dark'
-icon-theme='cosmic-icons'
+icon-theme='Cosmic'
 cursor-theme='Adwaita'
 GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cosmic.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cosmic.gschema.override
+grep -Fqx "icon-theme='Cosmic'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-cosmic.gschema.override
 
 # --- Default applications: wire the flavor's apps as the system defaults --
 # Without mimeapps.list / defaults.list, file-open, link-open and

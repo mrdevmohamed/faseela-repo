@@ -89,13 +89,14 @@ assert "/etc/sv/cosmic-greeter" not in desktop_install
 
 # Faseela defaults for GTK apps under COSMIC: the compositor itself does
 # not read GTK settings, but its GTK applications do. The theme is
-# Faseela-Dark; icons stay cosmic-icons (COSMIC's own, kept on purpose)
+# Faseela-Dark; icons stay COSMIC's own (kept on purpose, theme dir
+# 'Cosmic' — 'cosmic-icons' is the package name, not a theme dir)
 # and the wallpaper stays wired by cosmic-bg to default.png.
 assert desktop["package"]["rel"] >= 5, "Bump cosmic-desktop rel for the Faseela theme defaults"
 assert "faseela-themes" in desktop_run
 assert "90-faseela-cosmic.gschema.override" in desktop_install
 assert "gtk-theme='Faseela-Dark'" in desktop_install
-assert "icon-theme='cosmic-icons'" in desktop_install
+assert "icon-theme='Cosmic'" in desktop_install
 assert "cursor-theme='Adwaita'" in desktop_install
 assert "glib-compile-schemas /usr/share/glib-2.0/schemas" in desktop.get("hooks", {}).get("post_install", "")
 

@@ -1695,7 +1695,7 @@ assert "/usr/share/icons/Papirus-Dark" in papirus_hook
 # other name resolves through Inherits=Papirus-Dark,Papirus,hicolor,
 # including the xsi-*-symbolic aliases Papirus ships.
 # COSMIC is deliberately untouched: cosmic-desktop hardcodes
-# icon-theme='cosmic-icons' (its own theme, kept on purpose) and its
+# icon-theme='Cosmic' (its own theme, kept on purpose) and its
 # closure must not pull in faseela-icons (see the closure checks below).
 faseela_icons = recipe("desktop", "faseela-icons")
 assert faseela_icons["package"]["version"] == "1.0"

@@ -1,0 +1,52 @@
+# qt recipe: Qt Image Formats module (extra image format plugins: WebP,
+# TIFF, MNG, JP2, TGA, WBMP, ICNS). Extends QtGui's built-in PNG/JPEG/GIF
+# support; needed by Plasma 6.8.4 for thumbnails and wallpapers in the
+# extra formats.
+# Built against the qtbase recipe in this same directory (version must match
+# qtbase exactly). No configure script in this tarball: plain CMake against
+# the installed Qt 6 (found via /usr/lib/cmake).
+# Optional formats: the WebP plugin builds against libwebp (in the tree);
+# the TIFF/MNG/Jasper plugins auto-disable — there is no libtiff, libmng
+# or jasper recipe in the tree, and Qt skips those plugins with a warning
+# rather than failing. If those formats are ever needed, add the library
+# recipes first and the plugins will pick them up.
+# GCC 16 note: Qt's tested Linux reference compilers for 6.12 top out at
+# GCC 15; GCC 16.2.0 is untested upstream. The first CI build of the Qt
+# modules in this wave is the real test.
+[package]
+name = "qtimageformats"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 extra image formats: WebP, TIFF, MNG, JP2, TGA plugins"
+license = ["LGPL-3.0-only", "GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtimageformats"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtimageformats-everywhere-src-%{version}.tar.xz"
+sha256 = "20a40732228cf0734c5b2335d4a816c1cab97dcdcc6d13073c0b1065e1c6c608"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase. libwebp builds
+# the WebP image plugin.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "libwebp"]
+run = ["qtbase", "libwebp", "gcc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# -DQT_GENERATE_SBOM=OFF: Qt 6.12 generates an SPDX SBOM by default and
+# installs it to usr/sbom/qtimageformats-6.12.1.spdx; the file embeds the absolute
+# build path (/build/src), which nawa lint rejects (same as qtbase).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_GENERATE_SBOM=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,47 @@
+# qt recipe: Qt 5 Compatibility module (QtCore5Compat, Qt5Compat
+# GraphicalEffects). Lets Qt 5-era QML (e.g. QtGraphicalEffects imports)
+# keep working under Qt 6; needed by Plasma 6.8.4 components that still
+# use the Qt 5 compatibility APIs.
+# Built against the qtbase recipe in this same directory (version must match
+# qtbase exactly). No configure script in this tarball: plain CMake against
+# the installed Qt 6 (found via /usr/lib/cmake). qtdeclarative is a hard
+# dependency: the GraphicalEffects submodule is built on QtQuick.
+# GCC 16 note: Qt's tested Linux reference compilers for 6.12 top out at
+# GCC 15; GCC 16.2.0 is untested upstream. The first CI build of the Qt
+# modules in this wave is the real test.
+[package]
+name = "qt5compat"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 Qt 5 compatibility: QtCore5Compat and QtGraphicalEffects"
+license = ["LGPL-3.0-only", "GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qt5compat"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qt5compat-everywhere-src-%{version}.tar.xz"
+sha256 = "32f47f68de1299d48faf02858be66fd708ee1273b1579e4fad474e7e728318b5"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtdeclarative"]
+run = ["qtbase", "qtdeclarative", "gcc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# -DQT_GENERATE_SBOM=OFF: Qt 6.12 generates an SPDX SBOM by default and
+# installs it to usr/sbom/qt5compat-6.12.1.spdx; the file embeds the absolute
+# build path (/build/src), which nawa lint rejects (same as qtbase).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_GENERATE_SBOM=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

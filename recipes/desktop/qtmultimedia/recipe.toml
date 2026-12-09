@@ -1,0 +1,71 @@
+# qt recipe: Qt Multimedia module (QtMultimedia, QtMultimediaQuick,
+# QtSpatialAudio). Needed by Plasma 6.8.4 (notifications, media applets).
+# Built against the qtbase recipe in this same directory (version must match
+# qtbase exactly). No configure script in this tarball: plain CMake against
+# the installed Qt 6 (found via /usr/lib/cmake). qtdeclarative is a hard
+# dependency: the QtMultimediaQuick bindings are built on QtQuick.
+# qtshadertools is a BUILD-ONLY dependency: src/multimedia/CMakeLists.txt
+# runs a hard find_package(Qt6 COMPONENTS ShaderTools) at configure time,
+# but no target links Qt::ShaderTools, so there is no run dependency.
+# Backend: FFmpeg (ffmpeg 7.1.1, already in the tree and already in the
+# Sway ISO via mpv). Qt builds both backends when both are found and
+# prefers FFmpeg at runtime; GStreamer is deliberately NOT a dependency
+# here — depending on it would drag the whole GStreamer stack into every
+# flavor that includes @desktop (the WebKitGTK guard test forbids
+# gstreamer in iso-sway and friends). Without any backend the library
+# still configures but ships with no playback/capture backend at all, so
+# the FFmpeg dep is required for a useful build, not optional.
+# Audio: libpulse (PulseAudio API, served by PipeWire's pulse server on
+# the Plasma flavor). Without it QtMultimedia has no Linux audio backend
+# and QAudioOutput/QSoundEffect silently do nothing; ALSA is intentionally
+# not enabled (its feature is conditioned on NOT QT_FEATURE_pulseaudio,
+# so it would be dead weight next to PulseAudio). mesa is a real
+# dependency, not a precaution: QtMultimedia links EGL (dmabuf texture
+# importer, FFmpeg video output) when it is found at configure time, and
+# without it those features silently disappear.
+# GCC 16 note: Qt's tested Linux reference compilers for 6.12 top out at
+# GCC 15; GCC 16.2.0 is untested upstream. The first CI build of the Qt
+# modules in this wave is the real test.
+[package]
+name = "qtmultimedia"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 multimedia: audio/video playback and capture (FFmpeg backend)"
+license = ["LGPL-3.0-only", "GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtmultimedia"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtmultimedia-everywhere-src-%{version}.tar.xz"
+sha256 = "5a125bc2bede8c6512296e0f3204a9922741fd144fcae7d4a66b3c007bb125e3"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase. ffmpeg provides
+# the multimedia backend; libpulse the Linux audio backend; mesa the EGL
+# backing for video output. vulkan-headers is a hard build dependency:
+# QtGui was built with Vulkan, so qthreadlocalrhi.cpp / qvideowindow.cpp
+# use QRhiVulkanInitParams — only declared in QtGui's qrhi_platform.h
+# when <vulkan/vulkan.h> is findable (__has_include guard). Without the
+# headers the build fails the same way qtdeclarative first did.
+# Headers-only: no run dep.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtdeclarative", "qtshadertools", "ffmpeg", "libpulse", "mesa", "vulkan-headers"]
+run = ["qtbase", "qtdeclarative", "ffmpeg", "libpulse", "mesa", "gcc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# -DQT_GENERATE_SBOM=OFF: Qt 6.12 generates an SPDX SBOM by default and
+# installs it to usr/sbom/qtmultimedia-6.12.1.spdx; the file embeds the absolute
+# build path (/build/src), which nawa lint rejects (same as qtbase).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_GENERATE_SBOM=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

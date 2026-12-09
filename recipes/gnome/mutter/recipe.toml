@@ -22,8 +22,12 @@
 # Disabled with reasons (minimal path):
 # - profiler=false: needs sysprof-capture-4; no sysprof recipe in the
 #   tree and profiling is a dev feature (same call as the gjs recipe).
-# - tests=false (+ mutter_tests/clutter_tests/cogl_tests=false): the
-#   test suites need gtk3, dbusmock, umockdev and a display.
+# - tests=disabled (+ mutter_tests/clutter_tests/cogl_tests=false): the
+#   test suites need gtk3, dbusmock, umockdev and a display. NOTE: the
+#   top-level `tests` option is a Meson *feature* option in mutter 51.2
+#   (enabled/disabled/auto), NOT a boolean — `-D tests=false` fails
+#   configure with "not one of the choices" (proven by CI run
+#   48394999327); the three per-suite options are plain booleans.
 # - installed_tests=false: installed test binaries, not shipped (the
 #   option defaults to true — must be stated).
 # - devkit=disabled: the compositor SDK would auto-enable (gtk4 +
@@ -68,7 +72,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D profiler=false -D tests=false -D mutter_tests=false -D clutter_tests=false -D cogl_tests=false -D installed_tests=false -D devkit=disabled -D docs=false -D egl=true -D gles2=true -D xwayland=true -D remote_desktop=true -D libwacom=true -D sound_player=true -D startup_notification=true -D introspection=true"
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D profiler=false -D tests=disabled -D mutter_tests=false -D clutter_tests=false -D cogl_tests=false -D installed_tests=false -D devkit=disabled -D docs=false -D egl=true -D gles2=true -D xwayland=true -D remote_desktop=true -D libwacom=true -D sound_player=true -D startup_notification=true -D introspection=true"
 compile = "ninja -C build"
 install = '''DESTDIR=%{pkgdir} meson install -C build
 # Build-time guards: the library + compositor the shell links must exist.

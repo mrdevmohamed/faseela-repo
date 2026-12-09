@@ -1,0 +1,44 @@
+# gnome recipe: libei — Emulated Input library (mutter needs it)
+#
+# GNOME 51 platform stack (Wave 1). Latest release 1.6.0 from the
+# freedesktop GitLab tag archive (same precedent as the libevdev recipe:
+# the GitLab archive is used when the project publishes no tarball).
+# No published checksum file; sha256 is the hash of the archive downloaded
+# from gitlab.freedesktop.org.
+#
+# Deps are all optional upstream (required: false) but are provided so the
+# libraries build with full functionality: libevdev (ei-daemon device
+# handling) and libxkbcommon (keymap handling). The sd-bus provider is
+# auto-detected and resolves to libsystemd from the systemd recipe; if it
+# were absent, meson would error (liboeffis is auto, not disabled).
+[package]
+name = "libei"
+version = "1.6.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Emulated Input library (libei/libeis/liboeffis)"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libei"
+url = "https://gitlab.freedesktop.org/libinput/libei/-/archive/%{version}/libei-%{version}.tar.gz"
+sha256 = "81b4b967f0e5938492434a04f7ea2e6c6d96d3e6c44700bc691821f82281e602"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "libevdev", "libxkbcommon", "systemd"]
+run = ["libevdev", "libxkbcommon", "systemd"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D tests=disabled"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

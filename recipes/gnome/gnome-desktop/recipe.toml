@@ -1,0 +1,54 @@
+# gnome recipe: gnome-desktop — libgnome-desktop-4 (desktop integration library)
+#
+# GNOME 51 platform stack (Wave 1). Version 51.0, verified against
+# download.gnome.org (sha256 matches the published .sha256sum).
+#
+# Hard deps, all in the tree: gtk4, glib, gsettings-desktop-schemas,
+# fontconfig, xkeyboard-config, iso-codes, libsystemd + libudev (both from
+# the systemd recipe), libseccomp (Linux-only, unconditional in meson.build).
+# No accountsservice dep (checked: meson.build never references it).
+#
+# Disabled with reasons (minimal path):
+# - legacy_library=false: builds libgnome-desktop-3.0 (GTK3) too; no GNOME 51
+#   consumer needs the GTK3 legacy lib, and it would drag gtk3 into the run
+#   closure for nothing.
+# - qr=disabled: the QR widget pulls the qrcodegen SUBPROJECT (network
+#   fetch at configure time); unused by the shell/apps in this stack.
+# - debug_tools=false: developer debug binaries, not shipped.
+# desktop_docs stays on (it only installs the FDL/GPL/LGPL license texts).
+# udev/systemd stay auto (systemd is in the tree, so both enable).
+[package]
+name = "gnome-desktop"
+version = "51.0"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME desktop integration library (libgnome-desktop-4)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-desktop"
+url = "https://download.gnome.org/sources/gnome-desktop/51/gnome-desktop-%{version}.tar.xz"
+sha256 = "9ebeb9f1769d3c310caeadd921ab34c8f264b92937740518b3bc859a579a6912"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "gsettings-desktop-schemas", "fontconfig", "xkeyboard-config", "iso-codes", "systemd", "libseccomp", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "gtk4", "gsettings-desktop-schemas", "fontconfig", "xkeyboard-config", "iso-codes", "systemd", "libseccomp"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D introspection=true -D build_gtk4=true -D legacy_library=false -D qr=disabled -D debug_tools=false -D gtk_doc=false"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

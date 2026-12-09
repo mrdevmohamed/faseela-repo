@@ -1,0 +1,46 @@
+# gnome recipe: libportal — sandboxed portal API (libportal + libportal-gtk4)
+#
+# GNOME 51 platform stack (Wave 1). Latest release 0.11.0 from GitHub
+# (flatpak/libportal); sha256 matches the published .sha256sum asset.
+#
+# VERIFIED NECESSARY (not speculative): nautilus 51.2 hard-requires
+# libportal >= 0.7 AND libportal-gtk4 >= 0.5 in its meson.build, so both
+# backends are built. Qt backends are disabled — no GNOME consumer needs
+# them (nautilus only asks for the GTK ones) and they would drag qtbase
+# into the build closure. vapi off (no Vala consumer in this stack);
+# introspection on; docs need gi-docgen, which is not in the tree.
+[package]
+name = "libportal"
+version = "0.11.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Sandboxed portal API (libportal + GTK backends)"
+license = ["LGPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libportal"
+url = "https://github.com/flatpak/libportal/releases/download/%{version}/libportal-%{version}.tar.xz"
+sha256 = "abb9e452a1c372133bd3eb8f0bb30d07b2d0a8fb02001c4155cf287555db4040"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "glib", "gtk3", "gtk4", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "gtk3", "gtk4"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D introspection=true -D vapi=false -D docs=false -D tests=false -D backend-gtk3=enabled -D backend-gtk4=enabled -D backend-qt5=disabled -D backend-qt6=disabled"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

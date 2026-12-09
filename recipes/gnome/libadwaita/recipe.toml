@@ -1,0 +1,50 @@
+# gnome recipe: libadwaita — GNOME adaptive widgets on top of GTK 4
+#
+# GNOME 51 platform stack (Wave 1). Latest stable 1.10.0, verified against
+# download.gnome.org (sha256 matches the published .sha256sum).
+# Requires gtk >= 4.23.1 and glib >= 2.89.3; the tree now has gtk4 4.24.2
+# (same PR) and glib 2.90.2.
+#
+# Two build inputs that look optional but are not:
+# - sassc: src/stylesheet/meson.build does find_program('sassc') and falls
+#   back to the bundled sassc git-wrap (network) when it is absent. The
+#   tree already has devtools/sassc, so it is a plain build dep.
+# - ministream: meson dependency('ministream') with a git-wrap fallback.
+#   New recipe in this PR (recipes/gnome/ministream); with it installed,
+#   meson finds the system pc file and never touches the wrap.
+# vapi stays on (vala is in the tree); tests/examples/docs off.
+[package]
+name = "libadwaita"
+version = "1.10.0"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME adaptive widgets on top of GTK 4"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libadwaita"
+url = "https://download.gnome.org/sources/libadwaita/1.10/libadwaita-%{version}.tar.xz"
+sha256 = "b1bf56239269d101a6391ad4553c910eff9cc6170b803916405477ef60a66c84"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "glib", "gtk4", "fribidi", "sassc", "ministream", "vala", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "gtk4", "fribidi", "ministream"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D introspection=enabled -D vapi=true -D tests=false -D examples=false -D documentation=false"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

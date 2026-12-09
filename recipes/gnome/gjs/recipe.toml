@@ -1,0 +1,54 @@
+# gnome recipe: gjs — GNOME JavaScript bindings (SpiderMonkey)
+#
+# GNOME 51 platform stack (Wave 1). Version 1.84.2 is deliberate, NOT the
+# latest: gjs >= 1.86.0 requires mozjs-140 (checked in each release's
+# meson.build: 1.84.2 is the last line on dependency('mozjs-128')), and the
+# tree only has js128 128.14.0. There is no mozjs-140 recipe yet.
+#
+# CONSEQUENCE FOR WAVE 2 (gnome-shell, read this): gnome-shell 51.2
+# hard-requires gjs >= 1.87.1 (its meson.build: gjs_req = '>= 1.87.1'),
+# so the shell stack CANNOT build against this gjs. The follow-up is a
+# js140 recipe (SpiderMonkey 140 ESR) + a gjs bump to 1.90.x; until then
+# this recipe serves GNOME 51 apps that only need a working gjs, not the
+# shell. Do not "fix" this by bumping gjs alone — the mozjs requirement
+# moves with it.
+#
+# -Dprofiler=disabled: sysprof-capture-4 is not in the tree and the option
+# would otherwise fall back to the sysprof git-wrap (network).
+# -Dskip_dbus_tests/-Dskip_gtk_tests: the build requires dbus-run-session
+# and a display for the test programs otherwise; installed tests off.
+[package]
+name = "gjs"
+version = "1.84.2"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME JavaScript bindings (SpiderMonkey 128)"
+license = ["MIT", "LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gjs"
+url = "https://download.gnome.org/sources/gjs/1.84/gjs-%{version}.tar.xz"
+sha256 = "35142edf345705636300291ec3a7d583f14969ff3fae0ff30f4a95b1e6740166"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "glib", "gobject-introspection", "glib-gir", "setuptools", "cairo", "libffi", "readline", "js128"]
+run = ["glib", "glib-gir", "cairo", "readline", "js128"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D profiler=disabled -D installed_tests=false -D readline=enabled -D skip_dbus_tests=true -D skip_gtk_tests=true"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

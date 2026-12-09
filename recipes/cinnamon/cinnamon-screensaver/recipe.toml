@@ -29,7 +29,10 @@ strip_components = 1
 
 [depends]
 # linux-pam provides libpam, used for unlocking.
-build = ["meson", "ninja", "pkgconf", "gtk3", "glib", "dbus", "libX11", "libXext", "libXrandr", "libXinerama", "linux-pam", "gobject-introspection", "glib-gir", "libxdo"]
+# setuptools: g-ir-scanner imports distutils (removed from Python 3.12);
+# without it the libcscreensaver GIR build fails with
+# "ModuleNotFoundError: No module named 'distutils'" (PR #343 CI, wave 1).
+build = ["meson", "ninja", "pkgconf", "gtk3", "glib", "dbus", "libX11", "libXext", "libXrandr", "libXinerama", "linux-pam", "gobject-introspection", "glib-gir", "libxdo", "setuptools"]
 run = ["gtk3", "glib", "glib-gir", "dbus", "libX11", "libXext", "linux-pam", "libxdo", "python", "python-xapp", "xorg-xprop"]
 
 [assets]

@@ -5,6 +5,9 @@
 # Only the library is built (WITH_TOOLS=OFF: the qrencode CLI needs libpng).
 # Upstream publishes no release assets, so the source is the GitHub tag
 # archive (same codeload form the systemd recipe uses).
+# -DCMAKE_POLICY_VERSION_MINIMUM=3.5: CMakeLists sets
+# cmake_minimum_required(VERSION 3.1.0), and compatibility with CMake
+# < 3.5 was removed in CMake 4.5 (configure fails without the flag).
 [package]
 name = "qrencode"
 version = "4.1.1"
@@ -33,6 +36,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DWITH_TOOLS=OFF -DWITHOUT_PNG=ON"
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_TESTING=OFF -DWITH_TOOLS=OFF -DWITHOUT_PNG=ON"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

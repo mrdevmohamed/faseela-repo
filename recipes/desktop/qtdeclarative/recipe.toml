@@ -31,8 +31,14 @@ strip_components = 1
 # is a BUILD-ONLY dependency: Qt Quick compiles its scenegraph shaders
 # with the qsb host tool (qt_internal_add_shaders), but QtQuick does not
 # link libQt6ShaderTools (QShader lives in QtGui's RHI in 6.12), so there
-# is no run dependency on it.
-build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtshadertools"]
+# is no run dependency on it. vulkan-headers is a hard build dependency:
+# QtGui was built with Vulkan (QT_FEATURE_vulkan=1), so Qt Quick's
+# qquickgraphicsconfiguration.cpp / qsgrhisupport.cpp use
+# QRhiVulkanInitParams — but that type is only declared in QtGui's
+# qrhi_platform.h when <vulkan/vulkan.h> is findable
+# (__has_include guard), so without the headers the build fails with
+# "'QRhiVulkanInitParams' has not been declared". Headers-only: no run dep.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtshadertools", "vulkan-headers"]
 run = ["qtbase", "gcc"]
 
 [capabilities]

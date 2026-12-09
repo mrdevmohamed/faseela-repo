@@ -45,8 +45,13 @@ strip_components = 1
 # qtbase must be the same version (6.12.1); perl is needed for syncqt,
 # which the module build runs from the installed qtbase. ffmpeg provides
 # the multimedia backend; libpulse the Linux audio backend; mesa the EGL
-# backing for video output.
-build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtdeclarative", "qtshadertools", "ffmpeg", "libpulse", "mesa"]
+# backing for video output. vulkan-headers is a hard build dependency:
+# QtGui was built with Vulkan, so qthreadlocalrhi.cpp / qvideowindow.cpp
+# use QRhiVulkanInitParams — only declared in QtGui's qrhi_platform.h
+# when <vulkan/vulkan.h> is findable (__has_include guard). Without the
+# headers the build fails the same way qtdeclarative first did.
+# Headers-only: no run dep.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtdeclarative", "qtshadertools", "ffmpeg", "libpulse", "mesa", "vulkan-headers"]
 run = ["qtbase", "qtdeclarative", "ffmpeg", "libpulse", "mesa", "gcc"]
 
 [capabilities]

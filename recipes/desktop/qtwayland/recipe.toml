@@ -1,8 +1,11 @@
 # qt recipe: Qt Wayland module (QtWaylandClient, QtWaylandCompositor).
-# Provides the Wayland QPA plugin (libqwayland-generic / libqwayland-egl):
-# qtbase deliberately does NOT ship it (its tarball only carries the
-# protocol XMLs and FindWayland CMake helpers for this module). Plasma
-# 6.8.4 is Wayland-only, so this is a hard requirement for the KDE flavor.
+# Provides the QtWayland client/compositor libraries, shell and decoration
+# integration, and the hardware-integration plugins (incl. wayland-egl).
+# Correction to an earlier claim: the Wayland QPA platform plugin itself
+# (libqwayland-generic / libqwayland-egl) ships in qtbase
+# (src/plugins/platforms/wayland/), NOT in this module. Plasma 6.8.4 is
+# Wayland-only, so this module is still a hard requirement for the KDE
+# flavor (KWin talks to Qt apps through QtWaylandClient).
 # Built against the qtbase recipe in this same directory (version must match
 # qtbase exactly). No configure script in this tarball: plain CMake against
 # the installed Qt 6 (found via /usr/lib/cmake). qtdeclarative is a hard
@@ -11,8 +14,9 @@
 # protocol XMLs the scanner runs over come from the installed qtbase
 # (usr/share/qt6/wayland/protocols), NOT from the wayland-protocols
 # recipe, so that recipe is not a dependency. libxkbcommon is needed for
-# keymap handling. libwayland-egl comes from mesa, already a run
-# dependency of qtbase.
+# keymap handling. mesa is a real dependency: without EGL the
+# wayland-egl compositor hardware integration is silently skipped
+# (QT_FEATURE_wayland_egl off); libwayland-egl itself comes from wayland.
 # GCC 16 note: Qt's tested Linux reference compilers for 6.12 top out at
 # GCC 15; GCC 16.2.0 is untested upstream. The first CI build of the Qt
 # modules in this wave is the real test.
@@ -21,7 +25,7 @@ name = "qtwayland"
 version = "6.12.1"
 rel = 2
 arch = ["x86_64"]
-summary = "Qt 6 Wayland support: Wayland QPA plugin and QtWaylandCompositor"
+summary = "Qt 6 Wayland support: QtWaylandClient and QtWaylandCompositor libraries"
 license = ["LGPL-3.0-only", "GPL-3.0-only"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
@@ -34,8 +38,8 @@ strip_components = 1
 [depends]
 # qtbase must be the same version (6.12.1); perl is needed for syncqt,
 # which the module build runs from the installed qtbase.
-build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtdeclarative", "wayland", "libxkbcommon"]
-run = ["qtbase", "qtdeclarative", "wayland", "libxkbcommon", "gcc"]
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtdeclarative", "wayland", "libxkbcommon", "mesa"]
+run = ["qtbase", "qtdeclarative", "wayland", "libxkbcommon", "mesa", "gcc"]
 
 [capabilities]
 provides = []

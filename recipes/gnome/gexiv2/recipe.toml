@@ -1,0 +1,50 @@
+# gnome recipe: gexiv2 — GObject bindings for exiv2
+#
+# nautilus 51.2 requires gexiv2-0.16 >= 0.16.0 when extensions=true.
+# Latest stable 0.16.2, verified against download.gnome.org
+# (sha256 matches the published .sha256sum).
+#
+# Introspection + vapi stay on (defaults): nautilus links the library,
+# and the gir/vapi match the tree's convention for GNOME libraries.
+# The python3 option stays on: it only installs the GExiv2.py gi
+# override and needs the pygobject gi module at build time.
+[package]
+name = "gexiv2"
+version = "0.16.2"
+rel = 2
+arch = ["x86_64"]
+summary = "GObject bindings for exiv2 (GExiv2)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gexiv2"
+url = "https://download.gnome.org/sources/gexiv2/0.16/gexiv2-0.16.2.tar.xz"
+sha256 = "aad9e240fdffbe85e390f46ee0a567e251baea5c29c3d8690260388683dc8d0a"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "glib", "exiv2", "gobject-introspection", "glib-gir", "setuptools", "vala", "python", "pygobject"]
+run = ["glib", "glib-gir", "exiv2", "pygobject"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dgtk_doc=false -Dtests=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/gexiv2-0.16.pc
+test -e %{pkgdir}/usr/share/gir-1.0/GExiv2-0.16.gir
+test -e %{pkgdir}/usr/lib/girepository-1.0/GExiv2-0.16.typelib
+'''

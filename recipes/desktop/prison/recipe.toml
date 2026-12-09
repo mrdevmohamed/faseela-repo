@@ -5,10 +5,19 @@
 # ZXing barcode scanning/PDF417 (WITH_ZXING) are optional and disabled:
 # libdmtx and zxing-cpp are not in the tree. WITH_MULTIMEDIA stays on
 # (scanner support needs Qt6Multimedia, in the tree).
+# Patch: with WITH_ZXING=OFF the scanner subdir never builds (src/
+# CMakeLists.txt adds it only when TARGET ZXing::ZXing exists), so the
+# KF6PrisonScanner target — and its export — never exist, but the
+# top-level CMakeLists.txt installs that export unconditionally under
+# WITH_MULTIMEDIA (CI run 48410781799: "INSTALL(EXPORT) given unknown
+# export KF6PrisonScannerTargets"). The patch guards the whole scanner
+# config/export install block on TARGET KF6PrisonScanner, so with ZXing
+# off no scanner config ships; if ZXing is ever added, the scanner
+# builds and the block installs as upstream intended.
 [package]
 name = "prison"
 version = "6.32.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "KDE Frameworks 6 barcode generation and scanning"
 license = ["LGPL-2.0-or-later"]
@@ -33,7 +42,27 @@ schema = 1
 conflicts = []
 replaces = []
 
+[assets]
+include = ["patches/prison-scanner-export-guard.patch"]
+
 [build]
+# nawa runs build steps in the directory HOLDING the extracted source, so
+# locate the source root with the same rglob technique as wlroots/sway and
+# kholidays, then apply the patch from inside it and guard it.
+prepare = '''set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+roots = sorted({p.parent for p in Path(".").rglob("CMakeLists.txt") if (p.parent / "src" / "scanner").is_dir()})
+if len(roots) != 1:
+    found = ", ".join(str(r) for r in roots) or "none"
+    sys.exit("prison: expected one source root with src/scanner; found: " + found)
+Path(".faseela-source-root").write_text(str(roots[0].resolve()), encoding="utf-8")
+PY
+SOURCE_ROOT="$(cat .faseela-source-root)"
+(cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/prison-scanner-export-guard.patch")
+grep -qF 'if (WITH_MULTIMEDIA AND TARGET KF6PrisonScanner)' "$SOURCE_ROOT/CMakeLists.txt"
+'''
 configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DWITH_DMTX=OFF -DWITH_ZXING=OFF"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,35 +1,50 @@
 # gnome recipe: gjs — GNOME JavaScript bindings (SpiderMonkey)
 #
-# GNOME 51 platform stack (Wave 1). Version 1.84.2 is deliberate, NOT the
-# latest: gjs >= 1.86.0 requires mozjs-140 (checked in each release's
-# meson.build: 1.84.2 is the last line on dependency('mozjs-128')), and the
-# tree only has js128 128.14.0. There is no mozjs-140 recipe yet.
+# GNOME 51 platform stack (Wave 1 follow-up). Version 1.90.2 is the
+# latest gjs 1.90.x release at preparation time (2026-12-09; verified
+# against the download.gnome.org/sources/gjs/1.90/ listing and its
+# gjs-1.90.2.sha256sum file). 1.90.x is the GNOME 51 line: 1.90.0 was the
+# GNOME 51.0 release, 1.90.1 / 1.90.2 are its bugfix releases.
 #
-# CONSEQUENCE FOR WAVE 2 (gnome-shell, read this): gnome-shell 51.2
-# hard-requires gjs >= 1.87.1 (its meson.build: gjs_req = '>= 1.87.1'),
-# so the shell stack CANNOT build against this gjs. The follow-up is a
-# js140 recipe (SpiderMonkey 140 ESR) + a gjs bump to 1.90.x; until then
-# this recipe serves GNOME 51 apps that only need a working gjs, not the
-# shell. Do not "fix" this by bumping gjs alone — the mozjs requirement
-# moves with it.
+# This bump REQUIRES the js140 recipe (SpiderMonkey 140 ESR, added by
+# the js140 PR): gjs 1.90.2 meson.build line 165 is
+# dependency('mozjs-140') — unversioned, any 140.x satisfies it — while
+# gjs 1.84.2 line 144 was dependency('mozjs-128'). The mozjs requirement
+# moves with the gjs version; do not apply this bump before js140 merges.
+#
+# Unblocks Wave 2: gnome-shell 51.2 hard-requires gjs >= 1.87.1 (its
+# meson.build line 25: gjs_req = '>= 1.87.1'), which 1.90.2 satisfies.
+# gjs 1.90.2 also needs glib >= 2.86.0 (its meson.build line 128); the
+# tree ships glib 2.90.2, so no glib bump is needed.
 #
 # -Dprofiler=disabled: sysprof-capture-4 is not in the tree and the option
 # would otherwise fall back to the sysprof git-wrap (network).
 # -Dskip_dbus_tests/-Dskip_gtk_tests: the build requires dbus-run-session
 # and a display for the test programs otherwise; installed tests off.
+# -DXP_UNIX (c_args + cpp_args): mozjs-140's public headers require
+# XP_UNIX (or XP_WIN) — mozilla/UniquePtrExtensions.h errors
+# "#error \"Unsupported OS?\"" without it — but mozjs-140.pc does not
+# define it and the js140 package ships no mozilla-config.h (where
+# Mozilla's own build defines it). This is upstream Mozilla Bug
+# 1973994 ("mozjs-140.pc does not contain -DXP_UNIX on Linux",
+# reported against this exact gjs failure, still open). The define is
+# honest: gjs IS built on Unix. The structural fix (export it from the
+# js140 .pc) needs a full SpiderMonkey rebuild, so it waits until
+# js140 is rebuilt for another reason; every direct mozjs-140
+# consumer must define XP_UNIX itself until then.
 [package]
 name = "gjs"
-version = "1.84.2"
+version = "1.90.2"
 rel = 2
 arch = ["x86_64"]
-summary = "GNOME JavaScript bindings (SpiderMonkey 128)"
+summary = "GNOME JavaScript bindings (SpiderMonkey 140)"
 license = ["MIT", "LGPL-2.0-or-later"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "gjs"
-url = "https://download.gnome.org/sources/gjs/1.84/gjs-%{version}.tar.xz"
-sha256 = "35142edf345705636300291ec3a7d583f14969ff3fae0ff30f4a95b1e6740166"
+url = "https://download.gnome.org/sources/gjs/1.90/gjs-%{version}.tar.xz"
+sha256 = "f52c8e3d4185a6436dde44f9f2311684c9afa7eb68a5b2a98e3355343ba6f261"
 strip_components = 1
 
 [depends]
@@ -37,8 +52,8 @@ strip_components = 1
 # the distutils-precedence.pth shim only activates if setuptools is
 # installed in this package's build root, so it must be a build dep
 # (PR #239: glib-gir failed with "No module named 'distutils'").
-build = ["meson", "ninja", "pkgconf", "glib", "gobject-introspection", "glib-gir", "setuptools", "cairo", "libffi", "readline", "js128"]
-run = ["glib", "glib-gir", "cairo", "readline", "js128"]
+build = ["meson", "ninja", "pkgconf", "glib", "gobject-introspection", "glib-gir", "setuptools", "cairo", "libffi", "readline", "js140"]
+run = ["glib", "glib-gir", "cairo", "readline", "js140"]
 
 [capabilities]
 provides = []
@@ -49,6 +64,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D profiler=disabled -D installed_tests=false -D readline=enabled -D skip_dbus_tests=true -D skip_gtk_tests=true"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D profiler=disabled -D installed_tests=false -D readline=enabled -D skip_dbus_tests=true -D skip_gtk_tests=true -Dc_args=-DXP_UNIX -Dcpp_args=-DXP_UNIX"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

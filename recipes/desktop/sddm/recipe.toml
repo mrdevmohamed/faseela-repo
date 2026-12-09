@@ -1,0 +1,113 @@
+# desktop recipe: sddm — Simple Desktop Display Manager, Qt6 build, Wayland greeter.
+# Display manager for the KDE Plasma flavor (iso-kde): Plasma 6.8 retired native
+# X11 support, so the greeter runs on Wayland (DisplayServer=wayland in the
+# shipped vendor config) with kwin_wayland as the greeter compositor.
+# BUILD_WITH_QT6=ON: the daemon links Qt6 and the greeter is sddm-greeter-qt6.
+# INSTALL_PAM_CONFIGURATION=OFF: upstream's PAM files `include system-login` /
+# `include system-local-login` on every stack and Faseela ships neither stack,
+# so the sddm/sddm-autologin/sddm-greeter services ship self-contained from
+# assets instead (same class as the Cinnamon PAM fix, PR #330). Service names
+# verified from upstream source: src/helper/backend/PamBackend.cpp uses
+# "sddm" for normal login, "sddm-greeter" when the user is `sddm`, and
+# "sddm-autologin" for autologin.
+# UID_MIN/UID_MAX are passed explicitly: the repo ships no /etc/login.defs,
+# so CMake's autodetection from it would fail the configure step.
+# The bundled `maya` theme's metadata defaults to QtVersion=5 (upstream
+# metadata has no QtVersion key), which would make the daemon look for the
+# Qt5 greeter binary and fall back to the embedded theme; the install step
+# patches QtVersion=6 into the installed metadata so maya runs under
+# sddm-greeter-qt6.
+[package]
+name = "sddm"
+version = "0.21.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Simple Desktop Display Manager (Wayland greeter for Plasma)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "sddm"
+# SDDM publishes no release tarball assets for v0.21.0; the git tag tarball
+# from codeload is the upstream source (same pattern as xdg-desktop-portal-cosmic).
+url = "https://codeload.github.com/sddm/sddm/tar.gz/refs/tags/v0.21.0"
+sha256 = "f895de2683627e969e4849dbfbbb2b500787481ca5ba0de6d6dfdae5f1549abf"
+strip_components = 1
+
+[depends]
+# No ECM: plain CMake. No libxkbcommon: SDDM's XKB is libxcb-xkb (libxcb
+# built with --enable-xkb). qtwayland is a run dep only: the Wayland greeter
+# is the Qt Wayland platform plugin, nothing links WaylandClient at build time.
+build = ["cmake", "ninja", "pkgconf", "qtbase", "qtdeclarative", "qttools", "linux-pam", "libXau", "libxcb", "systemd"]
+run = ["qtbase", "qtdeclarative", "qtwayland", "linux-pam", "libxcb", "libXau", "dbus-system", "systemd", "shadow"]
+
+[assets]
+# rel 2: self-contained PAM services + the Faseela KDE vendor config.
+include = ["assets/pam.d/sddm", "assets/pam.d/sddm-autologin", "assets/pam.d/sddm-greeter", "assets/sddm.conf.d/10-faseela-kde.conf"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_WITH_QT6=ON -DBUILD_MAN_PAGES=OFF -DINSTALL_PAM_CONFIGURATION=OFF -DUID_MIN=1000 -DUID_MAX=60000"
+compile = "cmake --build build --parallel %{jobs}"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+# Upstream installs sddm.service (Alias=display-manager.service), the
+# sysusers/tmpfiles fragments and the D-Bus system config; keep them.
+test -x %{pkgdir}/usr/bin/sddm || { echo "sddm: missing daemon binary" >&2; exit 1; }
+test -x %{pkgdir}/usr/bin/sddm-greeter-qt6 || { echo "sddm: missing Qt6 greeter binary" >&2; exit 1; }
+test -f %{pkgdir}/usr/lib/systemd/system/sddm.service || { echo "sddm: missing systemd unit" >&2; exit 1; }
+grep -Fqx 'Alias=display-manager.service' %{pkgdir}/usr/lib/systemd/system/sddm.service || { echo "sddm: unit must alias display-manager.service" >&2; exit 1; }
+
+# --- PAM: self-contained services -------------------------------------------
+# Upstream's files include system-login / system-local-login, which Faseela
+# does not ship, so login could never authenticate. Ship the local-account
+# services instead (cinnamon/polkit-1 precedent); `nullok` is required
+# because the live user has an empty password by design.
+install -d -m755 %{pkgdir}/etc/pam.d
+for svc in sddm sddm-autologin sddm-greeter; do
+    install -Dm644 %{assetsdir}/assets/pam.d/$svc %{pkgdir}/etc/pam.d/$svc
+    test -s %{pkgdir}/etc/pam.d/$svc || { echo "sddm: missing PAM service $svc" >&2; exit 1; }
+    if grep -q "system-login\|system-local-login" %{pkgdir}/etc/pam.d/$svc; then echo "sddm: PAM service $svc must not include a distro auth stack" >&2; exit 1; fi
+done
+grep -q "pam_unix.so nullok" %{pkgdir}/etc/pam.d/sddm || { echo "sddm: sddm PAM service must allow empty passwords (nullok)" >&2; exit 1; }
+grep -q "pam_permit.so" %{pkgdir}/etc/pam.d/sddm-autologin || { echo "sddm: sddm-autologin PAM service must permit autologin" >&2; exit 1; }
+grep -q "pam_permit.so" %{pkgdir}/etc/pam.d/sddm-greeter || { echo "sddm: sddm-greeter PAM service must permit the greeter" >&2; exit 1; }
+
+# --- Vendor config: Wayland greeter + live autologin -------------------------
+# /usr/lib/sddm/sddm.conf.d is SDDM's lowest-priority config directory, so
+# /etc/sddm.conf.d and /etc/sddm.conf (installer / administrator) override it.
+install -Dm644 %{assetsdir}/assets/sddm.conf.d/10-faseela-kde.conf %{pkgdir}/usr/lib/sddm/sddm.conf.d/10-faseela-kde.conf
+grep -Fqx 'DisplayServer=wayland' %{pkgdir}/usr/lib/sddm/sddm.conf.d/10-faseela-kde.conf
+grep -Fqx 'User=live' %{pkgdir}/usr/lib/sddm/sddm.conf.d/10-faseela-kde.conf
+grep -Fqx 'Session=plasma' %{pkgdir}/usr/lib/sddm/sddm.conf.d/10-faseela-kde.conf
+grep -Fqx 'CompositorCommand=kwin_wayland --no-lockscreen' %{pkgdir}/usr/lib/sddm/sddm.conf.d/10-faseela-kde.conf
+
+# --- Greeter theme: maya under the Qt6 greeter ------------------------------
+# maya's upstream metadata has no QtVersion key, so the daemon defaults it to
+# 5 and would look for the (nonexistent) Qt5 greeter binary, then fall back
+# to the embedded theme. Declare Qt 6 so maya runs under sddm-greeter-qt6.
+meta=%{pkgdir}/usr/share/sddm/themes/maya/metadata.desktop
+test -f "$meta" || { echo "sddm: missing bundled maya theme metadata" >&2; exit 1; }
+if ! grep -Fq 'QtVersion=6' "$meta"; then
+    printf '%s\n' 'QtVersion=6' >> "$meta"
+fi
+grep -Fqx 'QtVersion=6' "$meta" || { echo "sddm: maya theme metadata must declare QtVersion=6" >&2; exit 1; }
+
+# State directory for the sddm greeter account (upstream's tmpfiles fragment
+# creates it at boot too; the post_install hook owns it to the account).
+install -d -m750 %{pkgdir}/var/lib/sddm
+'''
+
+[hooks]
+post_install = '''
+# The greeter runs unprivileged as the sddm account (lightdm precedent).
+/usr/libexec/faseela/ensure-system-account user sddm sddm "SDDM Greeter Account" /var/lib/sddm /usr/bin/false
+install -d -m750 -o sddm -g sddm /var/lib/sddm
+'''

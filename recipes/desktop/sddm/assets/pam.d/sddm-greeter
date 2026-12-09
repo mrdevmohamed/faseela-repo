@@ -1,0 +1,11 @@
+#%PAM-1.0
+# Faseela self-contained SDDM greeter service (sddm recipe). Modelled on
+# upstream services/sddm-greeter.pam.in (pam_env + pam_permit, no password
+# change) with pam_systemd for the greeter session. The greeter runs as the
+# unprivileged `sddm` user and must always start without authentication.
+auth      required pam_env.so
+auth      required pam_permit.so
+account   required pam_permit.so
+password  required pam_deny.so
+session   required pam_unix.so
+session   optional pam_systemd.so class=greeter type=wayland

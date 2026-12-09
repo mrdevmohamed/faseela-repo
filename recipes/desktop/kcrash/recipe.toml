@@ -1,0 +1,35 @@
+# KF6 Frameworks 6.32.0 — kcrash: crash handling library
+# WITH_X11 stays ON (libX11 is in the tree; KCrash links X11::X11). Gradle is Android-only. Qt6Test
+# comes with qtbase.
+[package]
+name = "kcrash"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 crash handling library"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kcrash"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kcrash-%{version}.tar.xz"
+sha256 = "fe627df1797fa92a24e53a7f33de07111c7556070028d39f258035a0c3bdb5df"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kcoreaddons", "libX11", "gettext"]
+run = ["qtbase", "kcoreaddons", "libX11"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

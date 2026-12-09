@@ -1,0 +1,37 @@
+# KF6 Frameworks 6.32.0 — kwindowsystem: window system library
+# KWINDOWSYSTEM_QML=OFF: QML bindings need qtdeclarative. KWINDOWSYSTEM_WAYLAND=OFF: Wayland
+# support needs Qt6WaylandClient + PlasmaWaylandProtocols (qtwayland, a later tier). X11 support
+# stays ON (links X11::X11, XCB::XCB/RES/KEYSYMS, X11::Xfixes; the XCB ICCCM component is found at
+# configure time via xcb-util-wm, which is not linked, so it is a build-only dep).
+[package]
+name = "kwindowsystem"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 window system library"
+license = ["LGPL-2.1-only", "LGPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kwindowsystem"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kwindowsystem-%{version}.tar.xz"
+sha256 = "43a32eb940c740f5acc917ce24c4939ba08b9e08c26091dbb5577ad0ef74f3a0"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "libX11", "libXfixes", "libxcb", "xcb-util-keysyms", "xcb-util-wm", "gettext"]
+run = ["qtbase", "libX11", "libXfixes", "libxcb", "xcb-util-keysyms"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKWINDOWSYSTEM_QML=OFF -DKWINDOWSYSTEM_WAYLAND=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

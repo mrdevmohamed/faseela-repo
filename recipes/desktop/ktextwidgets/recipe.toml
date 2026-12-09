@@ -1,0 +1,34 @@
+# KF6 Frameworks 6.32.0 — ktextwidgets: text widgets library
+# WITH_TEXT_TO_SPEECH=OFF: needs Qt6TextToSpeech (qttexttospeech), not in the tree.
+[package]
+name = "ktextwidgets"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 text widgets library"
+license = ["LGPL-2.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "ktextwidgets"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/ktextwidgets-%{version}.tar.xz"
+sha256 = "7d8bf911d600bd695d2c9a9bdd0ff26e40092195aa18926adf89aef46a330e84"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kcompletion", "kconfig", "ki18n", "sonnet", "kwidgetsaddons", "gettext"]
+run = ["qtbase", "kcompletion", "kconfig", "ki18n", "sonnet", "kwidgetsaddons"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DWITH_TEXT_TO_SPEECH=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

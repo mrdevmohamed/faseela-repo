@@ -1,0 +1,34 @@
+# KF6 Frameworks 6.32.0 — kservice: service discovery library
+# KF6DocTools is optional and not in the tree; skipped.
+[package]
+name = "kservice"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 service discovery library"
+license = ["LGPL-2.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kservice"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kservice-%{version}.tar.xz"
+sha256 = "495545ac7120305e3c13d5d1c7760c5607527db5816c6ceedf8c9a623b051e2e"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kconfig", "kcoreaddons", "ki18n", "gettext"]
+run = ["qtbase", "kconfig", "kcoreaddons", "ki18n"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

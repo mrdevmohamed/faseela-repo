@@ -1,0 +1,56 @@
+# gnome recipe: gnome-session — GNOME session manager
+#
+# GNOME 51 platform stack (Wave 2, session infra). Version 51.0,
+# verified against the published .sha256sum on download.gnome.org.
+#
+# Simple by design: hard deps are glib (>= 2.82.0), gnome-desktop-4
+# and libsystemd >= 209 (+ systemd for the user units), all in the tree.
+# No introspection: gnome-session builds no .gir, so no setuptools /
+# glib-gir build dep is needed.
+#
+# Options: docbook=false, man=false (man pages need xmlto/docbook; the
+# tree has no man-page pattern for these). mimeapps stays on (upstream
+# default): it installs /usr/share/applications/gnome-mimeapps.list,
+# which does NOT collide with the session meta-package's
+# /etc/xdg/mimeapps.list (different path, different purpose).
+# Installs the session definitions gnome-session consumes itself:
+# /usr/share/gnome-session/sessions/gnome.session,
+# /usr/share/wayland-sessions/gnome.desktop,
+# /usr/share/xsessions/gnome-xorg.desktop, plus the gnome-portals.conf
+# and the gschema override directory entry.
+[package]
+name = "gnome-session"
+version = "51.0"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME session manager"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-session"
+url = "https://download.gnome.org/sources/gnome-session/51/gnome-session-%{version}.tar.xz"
+sha256 = "5195c4f60542a953ab6ebd288f3785b8e7746292d8c167e0c99d353438a184d1"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gnome-desktop", "systemd"]
+run = ["glib", "gnome-desktop", "systemd"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D docbook=false -D man=false -D mimeapps=true"
+compile = "ninja -C build"
+install = '''DESTDIR=%{pkgdir} meson install -C build
+# Build-time guards: the session definition + binaries the greeter needs.
+test -s %{pkgdir}/usr/share/gnome-session/sessions/gnome.session
+test -x %{pkgdir}/usr/bin/gnome-session
+test -x %{pkgdir}/usr/libexec/gnome-session-service
+'''

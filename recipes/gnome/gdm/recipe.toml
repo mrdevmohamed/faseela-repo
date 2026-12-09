@@ -1,0 +1,108 @@
+# gnome recipe: gdm — GNOME Display Manager
+#
+# GNOME 51 platform stack (Wave 2, session infra). Version 51.2,
+# verified against the published .sha256sum on download.gnome.org.
+#
+# Hard deps, all in the tree: glib, gudev-1.0 (>= 232), dconf (optional
+# upstream, but in the tree — the greeter-dconf-defaults target runs the
+# `dconf` program at build time), json-glib >= 1.2.0, accountsservice
+# >= 0.6.35, polkit-gobject-1, libsystemd (logind-provider systemd),
+# libkeyutils (optional upstream, in the tree), xau (x11-support on).
+# libgdm builds a .gir (libgdm/meson.build), so gobject-introspection +
+# glib-gir + setuptools are build deps.
+#
+# Options, with reasons:
+# - plymouth=disabled: no plymouth recipe in the tree.
+# - libaudit=disabled: no libaudit recipe in the tree.
+# - selinux=disabled: no SELinux on Faseela.
+# - default-pam-config=none + distro=none: with distro=none upstream
+#   installs NO PAM files at all, so the recipe ships self-contained
+#   ones from [assets] (see below) — never the redhat templates, which
+#   `include system-auth` / `password-auth` / `postlogin` stacks Faseela
+#   does not ship (cinnamon #341 lesson).
+# - logind-provider=systemd (default, stated explicitly).
+# - x11-support stays on (upstream default true): GDM still offers the
+#   gnome-xorg session; the driver tests Wayland.
+#
+# PAM services shipped (assets/pam.d/): gdm-password (nullok — the
+# GUI-test driver gates on it; gnome-shell uses this service for login
+# AND unlock), gdm-autologin, gdm-launch-environment, gdm-fingerprint,
+# gdm-smartcard. Fingerprint/smartcard fail closed (pam_deny): no such
+# stack is packaged and GDM only consults them when the hardware is
+# present. The install step guards that gdm-password contains nullok
+# and that no shipped file references system-auth.
+#
+# The greeter runs as the `gdm` user (home /var/lib/gdm); the
+# post_install hook creates the account via ensure-system-account
+# (same pattern as lightdm) and owns /var/lib/gdm + /var/log/gdm.
+# The user is also added to the video group (cosmic-greeter precedent)
+# so the greeter's Wayland session can open DRM devices even before
+# logind hands it the session devices.
+[package]
+name = "gdm"
+version = "51.2"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME Display Manager"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gdm"
+url = "https://download.gnome.org/sources/gdm/51/gdm-%{version}.tar.xz"
+sha256 = "b9e5f940ba8a4a2a488f84f756c1be5b79c520931e054e82db4fe91d37feb03d"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "libgudev", "dconf", "json-glib", "accountsservice", "keyutils", "polkit", "libXau", "systemd", "gobject-introspection", "glib-gir", "setuptools"]
+# gnome-session: GDM execs gnome-session(-binary) for the greeter and
+# for every user session; without it the display manager has nothing
+# to launch. linux-pam: the shipped /etc/pam.d services reference its
+# modules (pam_unix/pam_env/pam_systemd are session-stack entries).
+run = ["glib", "glib-gir", "dconf", "json-glib", "accountsservice", "keyutils", "polkit", "libXau", "systemd", "libgudev", "gnome-session", "linux-pam"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = ["assets/pam.d/gdm-password", "assets/pam.d/gdm-autologin", "assets/pam.d/gdm-launch-environment", "assets/pam.d/gdm-fingerprint", "assets/pam.d/gdm-smartcard"]
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D plymouth=disabled -D libaudit=disabled -D selinux=disabled -D default-pam-config=none -D distro=none -D logind-provider=systemd -D x11-support=true"
+compile = "ninja -C build"
+install = '''DESTDIR=%{pkgdir} meson install -C build
+# The daemon runs as root and execs from sbindir; fail the build if the
+# unit and the binary ever disagree (lightdm precedent).
+test -x %{pkgdir}/usr/sbin/gdm
+grep -Fqx 'ExecStart=/usr/sbin/gdm' %{pkgdir}/usr/lib/systemd/system/gdm.service
+
+# --- PAM: self-contained services (no distro auth stack) --------------
+install -d -m755 %{pkgdir}/etc/pam.d
+for service in gdm-password gdm-autologin gdm-launch-environment gdm-fingerprint gdm-smartcard; do
+  install -Dm644 %{assetsdir}/assets/pam.d/$service %{pkgdir}/etc/pam.d/$service
+done
+# The driver gates on nullok in gdm-password (passwordless live user).
+grep -q "pam_unix.so nullok" %{pkgdir}/etc/pam.d/gdm-password || { echo "gdm: gdm-password must allow empty passwords (nullok)" >&2; exit 1; }
+# No shipped service may reference a distro auth stack Faseela lacks.
+if grep -rq "system-auth\|password-auth\|fingerprint-auth\|smartcard-auth\|postlogin" %{pkgdir}/etc/pam.d/; then echo "gdm: PAM service must not include a distro auth stack" >&2; exit 1; fi
+# Directories the daemon and greeter write into.
+install -d -m755 %{pkgdir}/var/lib/gdm
+install -d -m755 %{pkgdir}/var/log/gdm
+'''
+
+[hooks]
+post_install = '''/usr/libexec/faseela/ensure-system-account group video
+/usr/libexec/faseela/ensure-system-account user gdm gdm "GNOME Display Manager" /var/lib/gdm /usr/bin/false
+/usr/libexec/faseela/ensure-system-account member gdm video
+install -d -m755 -o gdm -g gdm /var/lib/gdm
+install -d -m755 -o gdm -g gdm /var/log/gdm
+'''

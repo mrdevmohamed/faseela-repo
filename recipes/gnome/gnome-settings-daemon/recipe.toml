@@ -1,0 +1,70 @@
+# gnome recipe: gnome-settings-daemon — GNOME session settings daemon
+#
+# GNOME 51 platform stack (Wave 2, session infra). Version 51.1,
+# verified against the published .sha256sum on download.gnome.org.
+#
+# Hard deps, all in the tree: glib, geocode-glib (optional upstream —
+# in the tree, kept), gnome-desktop-4, gsettings-desktop-schemas,
+# gweather4 (libgweather), libcanberra, libgeoclue-2.0 >= 2.3.1 (HARD
+# and unconditional in meson.build — from the Wave 2 support-libs PR),
+# libnotify, libpulse-mainloop-glib (libpulse), polkit-gobject-1
+# >= 0.114, upower-glib >= 0.99.12 (upower), libsystemd (systemd),
+# gudev-1.0 (libgudev), gcr-4 (smartcard plugin), cups (libcups),
+# libnm (network-manager), x11 + xfixes. gvc is a VENDORED meson
+# subproject (subprojects/gvc) — no recipe — but it still runs
+# g-ir-scanner, so gobject-introspection + glib-gir + setuptools are
+# build deps.
+#
+# Options, with reasons:
+# - colord=false: disables the color plugin. The GUI-test driver gates
+#   on ANY gsd-* child, not the color plugin, so v1 ships without it;
+#   colord itself is still packaged (mutter needs it) and the plugin
+#   can be re-enabled later without a rebuild of anything else.
+# - wwan=false: needs mm-glib (ModemManager); no modemmanager recipe in
+#   the tree, and the v1 test VM has no WWAN.
+# - cups=true (upstream default): libcups is in the tree; keeps the
+#   print-notifications plugin.
+# - smartcard/usb-protection/network_manager/rfkill/alsa/gudev/systemd/
+#   xwayland stay at their upstream defaults (true); gcr3=false
+#   (default) selects gcr-4 for the smartcard plugin.
+[package]
+name = "gnome-settings-daemon"
+version = "51.1"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME session settings daemon (gsd-*)"
+license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-settings-daemon"
+url = "https://download.gnome.org/sources/gnome-settings-daemon/51/gnome-settings-daemon-%{version}.tar.xz"
+sha256 = "e7de8d30ae2d63c7a9a21f8f0247219275cbc1d7f5ed09205e4a47642666f6ae"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "geocode-glib", "gnome-desktop", "gsettings-desktop-schemas", "libgweather", "libcanberra", "libgeoclue", "libnotify", "libpulse", "polkit", "upower", "systemd", "libgudev", "gcr4", "libcups", "network-manager", "libX11", "libXfixes", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "geocode-glib", "gnome-desktop", "gsettings-desktop-schemas", "libgweather", "libcanberra", "libgeoclue", "libnotify", "libpulse", "polkit", "upower", "systemd", "libgudev", "gcr4", "libcups", "network-manager", "libX11", "libXfixes"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D colord=false -D wwan=false -D cups=true -D smartcard=true -D usb-protection=true -D network_manager=true -D rfkill=true -D alsa=true -D gudev=true -D systemd=true -D systemd-units=true -D xwayland=true -D gcr3=false"
+compile = "ninja -C build"
+install = '''DESTDIR=%{pkgdir} meson install -C build
+# Build-time guards: the plugin binaries the session starts (gsd 51 has
+# no monolithic daemon binary — each plugin is its own gsd-* executable
+# started by its systemd user unit; the driver gates on ANY gsd-* child).
+test -x %{pkgdir}/usr/libexec/gsd-power
+test -x %{pkgdir}/usr/libexec/gsd-media-keys
+'''

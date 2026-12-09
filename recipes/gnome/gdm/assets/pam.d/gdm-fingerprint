@@ -1,0 +1,16 @@
+#%PAM-1.0
+# Faseela self-contained GDM fingerprint service.
+#
+# Upstream's redhat template (gdm-51.2/data/pam-redhat/gdm-fingerprint.pam)
+# is `substack gdm-fingerprint-auth-substack` + `include fingerprint-auth`
+# — stacks Faseela does not ship, and no fingerprint stack is packaged.
+# GDM only consults this service when fingerprint hardware is present,
+# so it fails closed: deny fingerprint auth, local accounts only.
+# (Same self-contained lesson as cinnamon #341: never `include
+# system-auth` or any other distro auth stack.)
+auth       required   pam_deny.so
+account    required   pam_nologin.so
+account    required   pam_unix.so
+password   required   pam_deny.so
+session    required   pam_unix.so
+session    optional   pam_systemd.so

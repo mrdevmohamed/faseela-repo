@@ -8,10 +8,16 @@
 # -DCMAKE_POLICY_VERSION_MINIMUM=3.5: CMakeLists sets
 # cmake_minimum_required(VERSION 3.1.0), and compatibility with CMake
 # < 3.5 was removed in CMake 4.5 (configure fails without the flag).
+# -DCMAKE_POSITION_INDEPENDENT_CODE=ON: upstream builds only a static
+# lib by default, and prison 6.32.0 links that static lib into its
+# shared libKF6Prison.so — without -fPIC the link fails with
+# "relocation R_X86_64_PC32 ... recompile with -fPIC" (CI run
+# 48425547020). PIC costs nothing here and keeps the static-only
+# install (no .so added).
 [package]
 name = "qrencode"
 version = "4.1.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "QR Code encoding library"
 license = ["LGPL-2.1-or-later"]
@@ -36,6 +42,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_TESTING=OFF -DWITH_TOOLS=OFF -DWITHOUT_PNG=ON"
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_TESTING=OFF -DWITH_TOOLS=OFF -DWITHOUT_PNG=ON"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

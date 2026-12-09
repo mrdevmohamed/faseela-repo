@@ -1,0 +1,42 @@
+# Plasma Wayland Protocols 1.23.0: KDE Wayland protocol extensions.
+# Data-only package: installs protocol XMLs + a CMake config; no libraries.
+# Required by kwindowsystem with Wayland support — its Wayland platform plugin
+# generates client code from these XMLs (blur, contrast, slide,
+# plasma-window-management, shadow). No translations, no Qt.
+[package]
+name = "plasma-wayland-protocols"
+version = "1.23.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Wayland protocol extensions"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "plasma-wayland-protocols"
+url = "https://download.kde.org/stable/plasma-wayland-protocols/plasma-wayland-protocols-%{version}.tar.xz"
+sha256 = "16c5ad917bde2ed795942dacba76654819ddc6a1566842325ef34e0b553ef138"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+test -e "%{pkgdir}/usr/share/cmake/PlasmaWaylandProtocols/PlasmaWaylandProtocolsConfig.cmake" || {
+    echo "plasma-wayland-protocols: PlasmaWaylandProtocolsConfig.cmake was not installed" >&2
+    exit 1
+}
+'''

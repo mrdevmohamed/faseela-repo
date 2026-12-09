@@ -1,0 +1,44 @@
+# gnome recipe: gnome-console — GNOME terminal (kgx)
+#
+# Latest stable 51.0, verified against download.gnome.org. Needs
+# vte-2.91-gtk4 >= 0.77.0 — provided by the vte-gtk4 recipe in this
+# PR (the tree's vte recipe builds GTK3 only). Tests off (the test
+# suite needs a display/dbus session); devel off (kgx, not kgx-devel).
+#
+# desktop-file-validate / appstreamcli are only required when tests
+# are on, so -Dtests=false also drops those build-time lookups.
+[package]
+name = "gnome-console"
+version = "51.0"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME terminal (kgx)"
+license = ["GPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-console"
+url = "https://download.gnome.org/sources/gnome-console/51/gnome-console-51.0.tar.xz"
+sha256 = "f40d13903b1f067f0c02e0812f78df8ec25d8cd129794e7e46bd56ca0c156f2f"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "libadwaita", "pango", "libgtop", "pcre2", "gsettings-desktop-schemas", "vte-gtk4"]
+run = ["glib", "gtk4", "libadwaita", "pango", "libgtop", "pcre2", "vte-gtk4", "hicolor-icon-theme"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D tests=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/bin/kgx
+test -e %{pkgdir}/usr/share/applications/org.gnome.Console.desktop
+'''

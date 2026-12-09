@@ -1,0 +1,94 @@
+# gnome recipe: mutter — GNOME Wayland compositor library + window manager
+#
+# GNOME 51 platform stack (Wave 2, core). Version 51.2, verified against
+# the published .sha256sum on download.gnome.org.
+#
+# Hard deps, all in the tree or in the Wave 2 support-libs PR (#351,
+# which must merge + publish first: colord, libwacom): glib >= 2.81.1
+# (tree 2.90.2), graphene, gtk4 >= 4.14.0 (tree 4.24.2 — REQUIRED when
+# xwayland is on: meson errors "X11 client support requires gtk4"
+# without it), pango, pixman >= 0.42 (tree 0.43.4),
+# gsettings-desktop-schemas >= 51.rc, libei >= 1.3.901 (tree 1.6.0),
+# libdisplay-info, wayland-server >= 1.26, wayland-protocols >= 1.48,
+# libinput >= 1.31.0 (tree 1.32.0), libdrm >= 2.4.118, libpipewire
+# >= 1.6.0 (tree 1.6.12), colord >= 1.4.5, libwacom >= 0.13,
+# libcanberra, X11 libs (x11/xcomposite/xcursor/xdamage/xext/xfixes/
+# xi/xrandr/xcb-res/xinerama/xau/x11-xcb), xkbcommon (incl. xkbregistry),
+# xkeyboard-config, atk (at-spi2-core), harfbuzz, fribidi, udev/gudev
+# + libsystemd (systemd), gbm/gl/egl/glesv2 (mesa), startup-notification,
+# gnome-desktop-4, lcms2.
+# gvdb is a VENDORED meson subproject (subprojects/gvdb) — no recipe.
+#
+# Disabled with reasons (minimal path):
+# - profiler=false: needs sysprof-capture-4; no sysprof recipe in the
+#   tree and profiling is a dev feature (same call as the gjs recipe).
+# - tests=disabled (+ mutter_tests/clutter_tests/cogl_tests=false): the
+#   test suites need gtk3, dbusmock, umockdev and a display. NOTE: the
+#   top-level `tests` option is a Meson *feature* option in mutter 51.2
+#   (enabled/disabled/auto), NOT a boolean — `-D tests=false` fails
+#   configure with "not one of the choices" (proven by CI run
+#   48394999327); the three per-suite options are plain booleans.
+# - installed_tests=false: installed test binaries, not shipped (the
+#   option defaults to true — must be stated).
+# - devkit=disabled: the compositor SDK would auto-enable (gtk4 +
+#   libadwaita + remote_desktop all present) and pull libadwaita into
+#   the build for dev tooling the shell does not need.
+# - docs=false: gi-docgen reference (already the upstream default).
+# Kept on (upstream defaults): egl, gles2, xwayland, remote_desktop,
+# libwacom, sound_player, startup_notification, introspection.
+# - bash_completion=false: tools/meson.build calls
+#   find_program('register-python-argcomplete') unconditionally when on,
+#   and the argcomplete recipe (3.8.0) only unpacks the wheel into
+#   site-packages — it ships no console script, so the program is never
+#   in the build root (proven by CI run 48397388970). It only generates
+#   the gdctl bash completion file, a dev nicety the shell does not need.
+#   (The bash-completion recipe itself stays in the tree for other users.)
+# xwayland is a run dep: mutter spawns /usr/bin/Xwayland itself (same
+# pattern as cosmic-comp/wlroots). It must ALSO be a build dep: meson's
+# configure probes for the Xwayland program (meson.build:589) and fails
+# with "Program 'Xwayland' not found" without it in the build root
+# (proven by CI run 48395889952).
+# python-docutils is a build dep: doc/man/meson.build calls
+# find_program('rst2man') unconditionally (no option gates the man-page
+# generation), and rst2man comes from docutils (proven by CI run
+# 48400175358). Only rst2man is needed; the recipe installs just that
+# one console script next to the unpacked wheel.
+[package]
+name = "mutter"
+version = "51.2"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME Wayland compositor library and window manager (libmutter-51)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "mutter"
+url = "https://download.gnome.org/sources/mutter/51/mutter-%{version}.tar.xz"
+sha256 = "6dbdcb65e7ee8b7821ca97875347d804ba9207720169eba307a321f025181b3d"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "pango", "cairo", "harfbuzz", "fribidi", "pixman", "graphene", "gsettings-desktop-schemas", "libei", "libdisplay-info", "wayland", "wayland-protocols", "libinput", "libdrm", "pipewire", "colord", "lcms2", "libwacom", "libcanberra", "at-spi2-core", "libxkbcommon", "xkeyboard-config", "libX11", "libXcomposite", "libXcursor", "libXdamage", "libXext", "libXfixes", "libXi", "libXinerama", "libXrandr", "libXres", "libxcb", "libXau", "mesa", "systemd", "libgudev", "startup-notification", "gnome-desktop", "gobject-introspection", "glib-gir", "setuptools", "bash-completion", "xwayland", "python-docutils"]
+run = ["glib", "glib-gir", "gtk4", "pango", "cairo", "harfbuzz", "fribidi", "pixman", "graphene", "gsettings-desktop-schemas", "libei", "libdisplay-info", "wayland", "wayland-protocols", "libinput", "libdrm", "pipewire", "colord", "lcms2", "libwacom", "libcanberra", "at-spi2-core", "libxkbcommon", "xkeyboard-config", "libX11", "libXcomposite", "libXcursor", "libXdamage", "libXext", "libXfixes", "libXi", "libXinerama", "libXrandr", "libXres", "libxcb", "libXau", "mesa", "systemd", "libgudev", "startup-notification", "gnome-desktop", "xwayland"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D profiler=false -D tests=disabled -D mutter_tests=false -D clutter_tests=false -D cogl_tests=false -D installed_tests=false -D devkit=disabled -D docs=false -D bash_completion=false -D egl=true -D gles2=true -D xwayland=true -D remote_desktop=true -D libwacom=true -D sound_player=true -D startup_notification=true -D introspection=true"
+compile = "ninja -C build"
+install = '''DESTDIR=%{pkgdir} meson install -C build
+# Build-time guards: the library + compositor the shell links must exist.
+test -s %{pkgdir}/usr/lib/libmutter-51.so.0
+test -x %{pkgdir}/usr/bin/mutter
+'''

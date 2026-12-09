@@ -1,0 +1,13 @@
+--- a/meson.build
++++ b/meson.build
+@@ -24,10 +24,8 @@
+ includedir = get_option('prefix') / get_option('includedir')
+ 
+ cargo_target_dir = meson.project_build_root() / 'cargo-target'
+-cargo_home = meson.project_build_root() / 'cargo-home'
+ cargo_manifest = meson.project_source_root() / 'Cargo.toml'
+ 
+ cargo_env = environment()
+-cargo_env.set('CARGO_HOME', cargo_home)
+ 
+ if meson.is_cross_build()

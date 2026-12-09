@@ -1,0 +1,53 @@
+# gnome recipe: gnome-online-accounts — online accounts service (goa)
+#
+# gnome-control-center's Online Accounts panel needs goa-1.0: gcc does
+# dependency('goa-1.0', fallback: 'goa') and the fallback is a
+# wrap-only subproject, which would fail in the sandbox. This recipe
+# is the fix. Latest stable 3.58.1, verified against
+# download.gnome.org.
+#
+# goabackend stays on: the goa-daemon (the part gcc talks to over
+# D-Bus) is only built when goabackend is enabled. goabackend needs
+# librest (new recipe in this PR — the system lib is found, so the
+# wrap is never touched). Kerberos stays on (krb5 + libkeyutils + gcr-4
+# are in the tree); fedora stays off (default); documentation/man off
+# (gi-docgen/docbook are not in the tree); introspection/vapi on.
+[package]
+name = "gnome-online-accounts"
+version = "3.58.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Online accounts service (GNOME Online Accounts, goa-1.0)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-online-accounts"
+url = "https://download.gnome.org/sources/gnome-online-accounts/3.58/gnome-online-accounts-3.58.1.tar.xz"
+sha256 = "9ec1900cc51409c2067c07c828c10be06fe3bf68d2999bb72d7d5ed325ed9bbc"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "dbus", "json-glib", "libsecret", "libsoup3", "libxml2", "librest", "gtk4", "libadwaita", "gcr4", "krb5", "keyutils", "gobject-introspection", "glib-gir", "setuptools", "vala"]
+run = ["glib", "glib-gir", "json-glib", "libsecret", "libsoup3", "libxml2", "librest", "gtk4", "libadwaita", "gcr4", "krb5", "keyutils", "hicolor-icon-theme"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D goabackend=true -D documentation=false -D introspection=true -D vapi=true -D man=false -D exchange=true -D google=true -D imap_smtp=true -D kerberos=true -D owncloud=true -D webdav=true -D ms_graph=true -D fedora=false -D google_files=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/goa-1.0.pc
+test -e %{pkgdir}/usr/libexec/goa-daemon
+'''

@@ -1,0 +1,35 @@
+# KF6 Frameworks 6.32.0 — kiconthemes: icon themes library
+# KICONTHEMES_USE_QTQUICK=OFF: the QML plugin needs qtdeclarative. USE_BreezeIcons=OFF: the Breeze
+# icon theme is not a tier-1 recipe. Requires KF6ColorScheme (added in this same PR).
+[package]
+name = "kiconthemes"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 icon themes library"
+license = ["LGPL-2.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kiconthemes"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kiconthemes-%{version}.tar.xz"
+sha256 = "1bd4fe3246af5527c136afc650703e5231b8b2de32ca1eac48fa310adece8db8"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtsvg", "karchive", "kcolorscheme", "ki18n", "kwidgetsaddons", "gettext"]
+run = ["qtbase", "qtsvg", "karchive", "kcolorscheme", "ki18n", "kwidgetsaddons"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKICONTHEMES_USE_QTQUICK=OFF -DUSE_BreezeIcons=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

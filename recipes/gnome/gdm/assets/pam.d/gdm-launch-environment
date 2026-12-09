@@ -1,0 +1,16 @@
+#%PAM-1.0
+# Faseela self-contained GDM greeter (launch-environment) service.
+#
+# The greeter runs as the `gdm` user with no password; upstream's redhat
+# template (gdm-51.2/data/pam-redhat/gdm-launch-environment.pam) is
+# `include system-auth` / `include postlogin` — stacks Faseela does not
+# ship (same lesson as cinnamon #341). pam_systemd class=greeter
+# registers the greeter session with logind as a greeter session.
+auth       required   pam_env.so
+auth       required   pam_permit.so
+account    required   pam_permit.so
+password   required   pam_permit.so
+session    required   pam_unix.so
+session    optional   pam_loginuid.so
+session    optional   pam_keyinit.so force revoke
+session    optional   pam_systemd.so class=greeter

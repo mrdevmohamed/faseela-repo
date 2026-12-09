@@ -46,7 +46,7 @@ hits = sorted(Path(".").rglob("newns.c"))
 if len(hits) != 1:
     found = ", ".join(str(path) for path in hits) or "none"
     sys.exit("os-prober: expected one newns.c; found: " + found)
-Path(".faseela-source-root").write_text(str(hits[0].parent.resolve()) + "\\n", encoding="utf-8")
+Path(".faseela-source-root").write_text(str(hits[0].parent.resolve()), encoding="utf-8")
 PY
 '''
 

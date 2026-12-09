@@ -1,0 +1,36 @@
+# KF6 Frameworks 6.32.0 — modemmanager-qt: Qt wrapper for ModemManager's D-Bus API.
+# plasma-nm lists KF6 ModemManagerQt REQUIRED. The library links Qt6::Core/DBus
+# only — mm-glib headers are used for enums, so modemmanager is a build dep (its
+# mm-glib.pc must be present for ECM's FindModemManager), not a run dep.
+[package]
+name = "modemmanager-qt"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 Qt wrapper for ModemManager"
+license = ["LGPL-2.1-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "modemmanager-qt"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/modemmanager-qt-%{version}.tar.xz"
+sha256 = "b2be9d84fb6035d79c642c1f6b8196d3f04e673ea61e11deea8bf04213b0fe87"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "modemmanager", "pkgconf"]
+run = ["qtbase"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

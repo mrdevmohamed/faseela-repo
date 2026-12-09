@@ -8,6 +8,19 @@
 # (>= 0.2.7), libgudev, libudev + udev + libsystemd (systemd recipe),
 # polkit (>= 0.103, daemon on).
 #
+# NOTE: this stem (1.4.8-2) is ALREADY published in stable-v5
+# (packages-v5-0003, 2026-11-25, from the old Unity-era recipe, removed
+# with the Unity flavor). The shard planner therefore treats it as up
+# to date and skips rebuilding it from this recipe. The published
+# archive provides what Wave 2 needs (colord.pc + libcolord.so.2 for
+# mutter; the daemon runs as User=colord with the same sysusers file
+# this recipe installs). The recipe is re-added so the package stays
+# declared, resolvable and rebuildable from the tree (a future bump
+# goes to rel 3 and rebuilds it — that build would drop the old
+# archive's sane scanner plugin and gain the Colord-1.0.gir this recipe
+# enables, since the published archive was built with sane on and
+# introspection off).
+#
 # Disabled with reasons (minimal path):
 # - sane=false: SANE scanner support (no sane-backends recipe in the
 #   tree; the option defaults to false already — stated explicitly).

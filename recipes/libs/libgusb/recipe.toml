@@ -9,6 +9,16 @@
 # usb_ids path (/usr/share/hwdata/usb.ids) is consulted at runtime for
 # human-readable USB names; hwdata 0.413 is published in stable-v5.
 #
+# NOTE: this stem (0.4.9-2) is ALREADY published in stable-v5
+# (packages-v5-0003, 2026-11-25, from the old Unity-era recipe, removed
+# with the Unity flavor). The shard planner therefore treats it as up
+# to date and skips rebuilding it from this recipe; the published
+# archive provides gusb.pc + libgusb.so.2, which is all colord needs.
+# The recipe is re-added so the package stays declared, resolvable and
+# rebuildable from the tree (a future bump goes to rel 3 and rebuilds
+# it, including the GUsb-1.0.gir this recipe enables — the published
+# archive was built without introspection).
+#
 # Disabled with reasons (minimal path):
 # - tests=false: the test suite wants umockdev (not in the tree).
 # - umockdev=disabled: same reason; the option is a feature, default auto.

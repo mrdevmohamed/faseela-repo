@@ -2,7 +2,7 @@
 [package]
 name = "xfce4-screensaver"
 version = "4.20.2"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Xfce screen saver and secure session locker"
 license = ["GPL-2.0-or-later"]
@@ -46,33 +46,39 @@ PAM
 chmod 0644 "%{pkgdir}/etc/pam.d/xfce4-screensaver"
 grep -q "pam_unix.so nullok" "%{pkgdir}/etc/pam.d/xfce4-screensaver" || { echo "xfce4-screensaver: PAM service must allow empty passwords (nullok)" >&2; exit 1; }
 
-# --- Screensaver off by default: no idle blank, no idle lock ----------------
+# --- Screensaver on by default (upstream defaults): manual lock must work --
 # Round-12 QEMU retest (ISO run 47629395738): after ~5 min idle the
 # screensaver dialog blanked to a pure black fullscreen window with no
 # unlock UI, and nothing short of `xfwm4 --replace` restored the desktop.
-# Upstream 4.20.2 defaults to saver on + lock on with a 5-minute idle
-# delay (gs-prefs.h: DEFAULT_KEY_SAVER_ENABLED TRUE, DEFAULT_KEY_IDLE_DELAY
-# 5, DEFAULT_KEY_LOCK_ENABLED TRUE), and it ships no xfconf channel
-# defaults file, so the daemon falls back to those compiled-in defaults.
-# Ship the system defaults here: the package that owns the channel owns
-# its defaults file, same as xfce4-session's xfce4-session.xml (the
+# That blank was unrecoverable because unlock authentication failed
+# (unix_chkpwd had lost its setuid bit — fixed by faseela PR #103, and the
+# unlock path is now proven live 2/2 on ISO run 48277874664), so the
+# saver was shipped disabled here as a workaround. But disabling it broke
+# manual locking entirely, and the comment below was WRONG: live test on
+# run 48277874664 proved /saver/enabled=false gates explicit lock
+# requests too — `xfce4-screensaver-command --lock` (addressed to the
+# daemon's own bus) returned exit 0 while the screensaver stayed
+# inactive, and Ctrl+Alt+L did nothing. Only after setting
+# /saver/enabled=true + /lock/enabled=true did --lock and Ctrl+Alt+L
+# engage, and the unlock then authenticated the blank password twice.
+# So ship the upstream defaults (saver on + lock on, 5-minute idle delay
+# per gs-prefs.h). The idle blank is now an escapable lock screen, not a
+# trap — same posture as Cinnamon, which idle-locks by default. Ship the
+# system defaults here: the package that owns the channel owns its
+# defaults file, same as xfce4-session's xfce4-session.xml (the
 # xfce-session meta package must not ship channel files). Xfconf reads
 # /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/*.xml as defaults, so these
-# apply only where the user has no value of their own — a user who
-# enables the screensaver later is respected. Manual locking still
-# works: /saver/enabled only gates the idle listener (gs-listener-dbus.c)
-# and /lock/enabled only gates the automatic lock timer (gs-manager.c);
-# neither gates an explicit `xflock4` / `xfce4-screensaver-command --lock`.
+# apply only where the user has no value of their own.
 install -d -m0755 "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
 cat > "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml" <<'XFCONF'
 <?xml version="1.0" encoding="UTF-8"?>
 
 <channel name="xfce4-screensaver" version="1.0">
   <property name="saver" type="empty">
-    <property name="enabled" type="bool" value="false"/>
+    <property name="enabled" type="bool" value="true"/>
   </property>
   <property name="lock" type="empty">
-    <property name="enabled" type="bool" value="false"/>
+    <property name="enabled" type="bool" value="true"/>
   </property>
 </channel>
 XFCONF
@@ -80,5 +86,5 @@ chmod 0644 "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver
 grep -Fq '<channel name="xfce4-screensaver" version="1.0">' "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml"
 grep -Fq '<property name="saver" type="empty">' "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml"
 grep -Fq '<property name="lock" type="empty">' "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml"
-test "$(grep -c 'type="bool" value="false"/>' "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml")" = 2
+test "$(grep -c 'type="bool" value="true"/>' "%{pkgdir}/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-screensaver.xml")" = 2
 '''

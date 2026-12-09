@@ -1,0 +1,34 @@
+# KF6 Frameworks 6.32.0 — kxmlgui: XML-based GUI library
+
+[package]
+name = "kxmlgui"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 XML-based GUI library"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kxmlgui"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kxmlgui-%{version}.tar.xz"
+sha256 = "3b9be65d4f30e372bc9b77321da5a31dec9fe997a946a6a8a03b64377856ab38"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kconfig", "kconfigwidgets", "kcoreaddons", "kglobalaccel", "kguiaddons", "ki18n", "kiconthemes", "kitemviews", "kwidgetsaddons", "gettext"]
+run = ["qtbase", "kconfig", "kconfigwidgets", "kcoreaddons", "kglobalaccel", "kguiaddons", "ki18n", "kiconthemes", "kitemviews", "kwidgetsaddons"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_PYTHON_BINDINGS=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -12,8 +12,15 @@
 # - legacy_library=false: builds libgnome-desktop-3.0 (GTK3) too; no GNOME 51
 #   consumer needs the GTK3 legacy lib, and it would drag gtk3 into the run
 #   closure for nothing.
-# - qr=disabled: the QR widget pulls the qrcodegen SUBPROJECT (network
-#   fetch at configure time); unused by the shell/apps in this stack.
+# - qr=disabled (Wave 1): the QR widget pulls the qrcodegen SUBPROJECT
+#   (network fetch at configure time); unused by the shell/apps in this
+#   stack.
+#   Wave 2 rel 3: qr=ENABLED. gnome-control-center 51.2 hard-requires
+#   gnome-qr-gtk-4, and the published 51.0-2 archive was verified to
+#   lack gnome-qr-gtk-4.pc for exactly this reason. The qrcodegen
+#   subproject IS vendored in the 51.0 tarball (subprojects/qrcodegen/
+#   with its own meson.build), so enabling it needs no network fetch.
+#   gnome-qr-gtk-4.pc + libgnome-qr-gtk-4.so are now shipped.
 # - debug_tools=false: developer debug binaries, not shipped.
 # desktop_docs stays on (it only installs the FDL/GPL/LGPL license texts).
 # - itstool (build dep): the desktop-docs are built with gnome.yelp, which
@@ -25,7 +32,7 @@
 [package]
 name = "gnome-desktop"
 version = "51.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "GNOME desktop integration library (libgnome-desktop-4)"
 license = ["LGPL-2.0-or-later"]
@@ -54,6 +61,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D introspection=true -D build_gtk4=true -D legacy_library=false -D qr=disabled -D debug_tools=false -D gtk_doc=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D introspection=true -D build_gtk4=true -D legacy_library=false -D qr=enabled -D debug_tools=false -D gtk_doc=false"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

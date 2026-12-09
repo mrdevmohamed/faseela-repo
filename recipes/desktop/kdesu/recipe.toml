@@ -1,0 +1,35 @@
+# KF6 Frameworks 6.32.0 — kdesu: privilege escalation library
+# libX11 is a build-only dep: HAVE_X11 gates the DISPLAY/xauth-file handling in KCookie, but
+# nothing links X11.
+[package]
+name = "kdesu"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 privilege escalation library"
+license = ["GPL-2.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kdesu"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kdesu-%{version}.tar.xz"
+sha256 = "db3f46d8f293be7e2d4ccf6dd3da724b691fb6f816bd96352f65a72ed838c08a"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kconfig", "kcoreaddons", "ki18n", "kpty", "libX11", "gettext"]
+run = ["qtbase", "kconfig", "kcoreaddons", "ki18n", "kpty"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

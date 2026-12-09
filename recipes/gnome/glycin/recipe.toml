@@ -1,0 +1,85 @@
+# gnome recipe: glycin — sandboxed image-loading library (Rust + C API)
+#
+# GNOME 51 platform stack (Wave 2, support lib). Version 2.2.6, verified
+# against the published .sha256sum on download.gnome.org.
+#
+# Needed by gnome-shell (HARD: glycin-2 >= 2.0) and nautilus (HARD:
+# glycin-2 + glycin-gtk4-2). Deps, all in the tree: rust 1.96.1
+# (glycin's rust-version is 1.93), glib, gtk4, fontconfig, libseccomp
+# (>= 2.5.0; tree 2.6.2). The [fetch.cargo] phase vendors the crates
+# from Cargo.lock before the build, so the meson-driven cargo build runs
+# offline — the same mechanism as the COSMIC Rust recipes and librsvg
+# (meson + cargo precedent).
+#
+# Patches (see patches/keep-nawa-cargo-home.patch): glycin's meson.build
+# overrides CARGO_HOME with an empty build-tree directory
+# (cargo_home = build_root / 'cargo-home'). Nawa's [fetch.cargo] build
+# environment points CARGO_HOME at the per-build view of the fetched
+# registry cache with CARGO_NET_OFFLINE=true; letting meson clobber it
+# would leave cargo with an empty registry and the offline build would
+# fail ("no matching package"). The patch drops the override so cargo
+# inherits nawa's CARGO_HOME; meson environment() otherwise inherits the
+# process environment, so CARGO_NET_OFFLINE survives too.
+#
+# Loaders (minimal path): only glycin-image-rs (pure-Rust JPEG/PNG/TIFF/
+# WebP) and glycin-svg (librsvg + cairo) are built. glycin-heif needs
+# libheif, glycin-jxl needs libjxl, glycin-raw needs libopenraw — none
+# of the three C libraries is in the tree. HEIF/JXL/RAW images will
+# fail to load until those libraries are packaged; plain formats cover
+# the shell + nautilus v1 needs. (CI run 48377499607 wave 1: the svg
+# loader hard-requires librsvg-2.0 >= 2.52.0 + cairo >= 1.17.0 in
+# glycin-loaders/meson.build — both are deps here, build and run, since
+# the loader binary links them.)
+#
+# Other options: lto=false (cargo LTO over the whole workspace is heavy
+# in the build sandbox; upstream default is auto-on for x86_64 — revisit
+# if a size/perf reason appears), tests=false, vapi=false, profile
+# release. Introspection stays on (gnome-shell consumes Glycin-2.0.gir).
+# bubblewrap is a run dep: the glycin loaders run sandboxed through it
+# (SandboxSelector), so image loading fails without the helper binary.
+[package]
+name = "glycin"
+version = "2.2.6"
+rel = 2
+arch = ["x86_64"]
+summary = "Sandboxed image-loading library (glycin-2 + glycin-gtk4-2)"
+license = ["MPL-2.0", "LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "glycin"
+url = "https://download.gnome.org/sources/glycin/2.2/glycin-%{version}.tar.xz"
+sha256 = "6a114aa1117ec2d7bd578c8cefd235d993304dedfd1a62575dc31be9a146b791"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "rust", "glib", "gtk4", "fontconfig", "libseccomp", "librsvg", "cairo", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "gtk4", "fontconfig", "libseccomp", "librsvg", "cairo", "bubblewrap"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = ["patches/keep-nawa-cargo-home.patch"]
+
+[fetch.cargo]
+dir = "."
+
+[build]
+prepare = "patch -p1 < %{assetsdir}/patches/keep-nawa-cargo-home.patch"
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D libglycin=true -D libglycin-gtk4=true -D introspection=true -D vapi=false -D glycin-loaders=true -D loaders=glycin-image-rs,glycin-svg -D glycin-thumbnailer=true -D tests=false -D profile=release -D lto=false"
+compile = "ninja -C build"
+install = '''DESTDIR=%{pkgdir} meson install -C build
+# Build-time guards: the two libraries gnome-shell/nautilus link must exist.
+test -s %{pkgdir}/usr/lib/libglycin-2.so.0
+test -s %{pkgdir}/usr/lib/libglycin-gtk4-2.so.0
+'''

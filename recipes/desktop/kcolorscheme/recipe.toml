@@ -1,0 +1,36 @@
+# KF6 Frameworks 6.32.0 — kcolorscheme: color scheme library
+# Not in the original tier-1 list, but REQUIRED by kconfigwidgets, kiconthemes and kio, so it is
+# added here as a tier-1 prerequisite. Qt6GuiPrivate is required (Qt >= 6.10) and comes with
+# qtbase.
+[package]
+name = "kcolorscheme"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 color scheme library"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kcolorscheme"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kcolorscheme-%{version}.tar.xz"
+sha256 = "235c73afa46669c41cbe2e3a14c5a6ae1f8ad8cbb386b3f65261f65449d2b915"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kconfig", "kguiaddons", "ki18n", "gettext"]
+run = ["qtbase", "kconfig", "kguiaddons", "ki18n"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

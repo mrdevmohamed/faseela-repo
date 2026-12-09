@@ -3,10 +3,24 @@
 # requires the NMA namespace via GI at runtime (QEMU Cinnamon ISO retest
 # 2026-12-01: "Typelib file for namespace 'NMA' (any version) not found"),
 # so the package must ship NMA-1.0.gir/.typelib.
+#
+# rel 6 (2026-12-09): enable the GTK4 library (-Dlibnma_gtk4=true).
+# gnome-control-center 51.2 HARD-depends on libnma-gtk4 >= 1.10.2
+# (meson.build:356); the 1.10.6-5 build had -Dlibnma_gtk4=false and
+# shipped no libnma-gtk4.pc. Verified in the 1.10.6 meson.build:
+# the gtk4 library only needs gtk4 >= 4.0, and also generates the
+# NMA4-1.0 gir/typelib. gtk4 is a BUILD dep only, deliberately NOT
+# a run dep: gtk4's own run deps include gstreamer (it is built with
+# -Dmedia-gstreamer=enabled), and network-manager-applet — in every
+# flavor that includes @desktop (iso-sway) — run-depends on libnma,
+# so a gtk4 run dep here would drag the whole GStreamer media stack
+# into iso-sway and trip the WebKitGTK/gstreamer flavor guard
+# (test-webkitgtk.py). The only consumer of libnma-gtk4 is
+# gnome-control-center, which declares gtk4 in its own run deps.
 [package]
 name = "libnma"
 version = "1.10.6"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "GTK library for NetworkManager connection dialogs"
 license = ["GPL-2.0-only"]
@@ -19,7 +33,7 @@ sha256 = "53a6fb2b190ad37c5986caed3e98bede7c3c602399ee4f93c8fc054303d76dab"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gcr", "gtk3", "iso-codes", "network-manager", "gobject-introspection", "glib-gir", "setuptools"]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gcr", "gtk3", "gtk4", "iso-codes", "network-manager", "gobject-introspection", "glib-gir", "setuptools"]
 run = ["glib", "gcr", "gtk3", "iso-codes", "network-manager", "glib-gir"]
 
 [capabilities]
@@ -31,7 +45,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dgtk_doc=false -Dintrospection=true -Dvapi=false -Dlibnma_gtk4=false -Dmobile_broadband_provider_info=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dgtk_doc=false -Dintrospection=true -Dvapi=false -Dlibnma_gtk4=true -Dmobile_broadband_provider_info=false"
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build
@@ -40,4 +54,9 @@ rm -f %{pkgdir}/usr/share/glib-2.0/schemas/org.gnome.nm-applet.gschema.xml
 # network applet needs it).
 test -e %{pkgdir}/usr/share/gir-1.0/NMA-1.0.gir
 test -e %{pkgdir}/usr/lib/girepository-1.0/NMA-1.0.typelib
+# The GTK4 library (rel 6): gnome-control-center 51.2 needs
+# libnma-gtk4.pc + the NMA4 typelib.
+test -e %{pkgdir}/usr/lib/pkgconfig/libnma-gtk4.pc
+test -e %{pkgdir}/usr/share/gir-1.0/NMA4-1.0.gir
+test -e %{pkgdir}/usr/lib/girepository-1.0/NMA4-1.0.typelib
 '''

@@ -1,0 +1,47 @@
+# gnome recipe: gnome-autoar — automatic archive extraction/creation
+#
+# Hard dep of nautilus (gnome-autoar-0 >= 0.4.4). Latest stable 0.5.2,
+# verified against download.gnome.org. Meson >= 1.8.0 required; the
+# tree has meson 1.12.1.
+#
+# Introspection stays on (nautilus uses the Autoar gir via its own
+# introspection); vapi/docs/tests off (vapi defaults off, docs default
+# off, tests default off).
+[package]
+name = "gnome-autoar"
+version = "0.5.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Automatic archive extraction and creation library"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-autoar"
+url = "https://download.gnome.org/sources/gnome-autoar/0.5/gnome-autoar-0.5.2.tar.xz"
+sha256 = "6c20bd16c87aba15869e56444424481f632ac302989a203e8ce4dcc73dea33a5"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "glib", "libarchive", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "libarchive"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D introspection=enabled -D vapi=false -D tests=false -D docs=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/gnome-autoar-0.pc
+'''

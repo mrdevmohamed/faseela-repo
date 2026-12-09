@@ -1,0 +1,34 @@
+# KF6 Frameworks 6.32.0 — kdbusaddons: D-Bus addons library
+# Qt6DBus + Qt6GuiPrivate (both from qtbase).
+[package]
+name = "kdbusaddons"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 D-Bus addons library"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kdbusaddons"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kdbusaddons-%{version}.tar.xz"
+sha256 = "84dd9e0775ccff18eb751f6a86ea909bf9eb4a95596baef097684b6646e33764"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "gettext"]
+run = ["qtbase"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

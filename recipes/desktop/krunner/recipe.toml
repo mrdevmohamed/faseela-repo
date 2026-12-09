@@ -1,0 +1,34 @@
+# KF6 Frameworks 6.32.0 — krunner: runner library
+# Links KF6::ItemModels PRIVATE unconditionally, so kitemmodels is a build + run dep.
+[package]
+name = "krunner"
+version = "6.32.0"
+rel = 3
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 runner library"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "krunner"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/krunner-%{version}.tar.xz"
+sha256 = "5f9729b5f160fdf17c676b8dd1c5edad861576d4793c1a20cd0cb23ff9d2052b"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kconfig", "kcoreaddons", "ki18n", "kwindowsystem", "gettext", "kitemmodels"]
+run = ["qtbase", "kconfig", "kcoreaddons", "ki18n", "kwindowsystem", "kitemmodels"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

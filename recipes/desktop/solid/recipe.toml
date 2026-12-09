@@ -1,0 +1,37 @@
+# KF6 Frameworks 6.32.0 — solid: hardware detection library
+# Upstream tarball is solid-6.32.0.tar.xz (there is no ksolid tarball); recipe follows the upstream
+# name. UDev is REQUIRED (libudev comes from the systemd recipe, as in qtbase); LibMount is
+# optional and enabled via util-linux. FLEX/BISON are REQUIRED build tools. IMobileDevice/PList are
+# Apple-only; skipped.
+[package]
+name = "solid"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 hardware detection library"
+license = ["LGPL-2.1-only", "LGPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "solid"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/solid-%{version}.tar.xz"
+sha256 = "9620a6065403c5097fce0518abb7d4f038f4f11327e7ce94094ae9561bce0008"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "systemd", "util-linux", "gettext", "bison", "flex"]
+run = ["qtbase", "systemd", "util-linux"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

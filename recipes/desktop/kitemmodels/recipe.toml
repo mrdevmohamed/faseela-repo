@@ -1,0 +1,42 @@
+# KF6 Frameworks 6.32.0 — kitemmodels: item models library
+# Links Qt6::Core only; QML bindings stay off (no qtdeclarative dep — same no-QML
+# policy as the rest of tier 1). No translations (no po/ dir), so no qttools or
+# gettext. Required by krunner, which links KF6::ItemModels PRIVATE unconditionally.
+[package]
+name = "kitemmodels"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 item models library"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kitemmodels"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kitemmodels-%{version}.tar.xz"
+sha256 = "3a280dbdfc0733ffc9607897109b70b57af89c81dfca534ab92efb948eab3179"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase"]
+run = ["qtbase"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+test -e "%{pkgdir}/usr/lib/cmake/KF6ItemModels/KF6ItemModelsConfig.cmake" || {
+    echo "kitemmodels: KF6ItemModelsConfig.cmake was not installed" >&2
+    exit 1
+}
+'''

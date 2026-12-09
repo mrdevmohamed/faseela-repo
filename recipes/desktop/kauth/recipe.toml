@@ -18,7 +18,7 @@ sha256 = "5bcdb298a2ee84bca93a989247fd6d6e34a1e1029caae17705a85b8ac4dbe837"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kcoreaddons", "kwindowsystem", "polkit-qt-1", "gettext"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "kcoreaddons", "kwindowsystem", "polkit-qt-1", "gettext"]
 run = ["qtbase", "kcoreaddons", "kwindowsystem", "polkit-qt-1"]
 
 [capabilities]

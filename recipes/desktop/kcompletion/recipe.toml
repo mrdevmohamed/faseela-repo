@@ -17,7 +17,7 @@ sha256 = "1ec8c0f952af1b18b07c30265610c220acadf429ef1a16558d2c64679b93dcc7"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kcodecs", "kconfig", "kwidgetsaddons", "gettext"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "kcodecs", "kconfig", "kwidgetsaddons", "gettext"]
 run = ["qtbase", "kcodecs", "kconfig", "kwidgetsaddons"]
 
 [capabilities]

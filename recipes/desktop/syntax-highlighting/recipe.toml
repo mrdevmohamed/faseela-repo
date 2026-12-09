@@ -19,7 +19,7 @@ sha256 = "561d01001509299ad0578a02365e6bc714f2799724ac5980bc021c1ec2a44a67"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "gettext", "perl", "python"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "gettext", "perl", "python"]
 run = ["qtbase"]
 
 [capabilities]

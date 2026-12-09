@@ -1,0 +1,127 @@
+# gnome recipe: js140 — SpiderMonkey JavaScript engine (Firefox 140 ESR)
+# Built from the Firefox ESR source tree (there is no standalone mozjs
+# tarball): the js shell is built from js/src with mach/mozbuild.
+#
+# Why this recipe exists: gjs >= 1.86 requires mozjs-140 (gjs 1.90.2
+# meson.build line 165: dependency('mozjs-140'), unversioned — any 140.x
+# satisfies it; gjs 1.84.2 line 144 still says dependency('mozjs-128')).
+# gnome-shell 51.2 hard-requires gjs >= 1.87.1 (its meson.build line 25:
+# gjs_req = '>= 1.87.1'), so the shell stack cannot build against the
+# gjs 1.84.2 / js128 pair from Wave 1 PR #348. This recipe unblocks the
+# gjs bump to 1.90.x (prepared, not filed yet — see the gjs-bump note in
+# the js140 workdir) and then the Wave 2 shell stack. js128 stays: cjs /
+# Cinnamon 6.6 still need it, and the two engines install side by side
+# (js140 / js140-config / mozjs-140, the Debian convention, mirroring
+# js128's js128 / js128-config / mozjs-128).
+#
+# Version: 140.17.0 is the latest Firefox 140 ESR release listed on
+# archive.mozilla.org at recipe time (2026-12-09); the sha256 below is
+# from Mozilla's official SHA256SUMS for 140.17.0esr. gjs 1.90.2 needs
+# glib >= 2.86.0 (its meson.build line 128) — the tree ships glib 2.90.2,
+# so no glib blocker remains (the old js128 comment about glib 2.82.2 is
+# stale). Toolchain at recipe time: rust 1.96.1, clang 19.1.7 — both meet
+# Firefox 140 ESR's minimums.
+#
+# Honest caveats (read before changing flags), inherited from js128:
+# - Non-PGO, non-LTO build first. The build is heavy (561 MB source,
+#   multi-GB objdir); the flags below are the standard standalone
+#   SpiderMonkey set and have NOT yet been proven by a real build run in
+#   this repo — the first CI build of this recipe is the validation.
+# - The linker is bfd, not lld: this repo's llvm builds clang but NOT lld.
+# - ICU, NSPR and NSS are the BUNDLED copies from the Firefox tree (no
+#   --with-system-* flags): fewer moving parts for the first build.
+# - MOZBUILD_STATE_PATH is kept inside the build tree so mach never writes
+#   outside the sandbox.
+# - mach lives at the TOP of the Firefox tree, there is no js/src/mach.
+#   mach is therefore run from the tree root, and MOZCONFIG is exported
+#   explicitly so mach finds the js/src/.mozconfig (Firefox Source Docs:
+#   mach is "located in the top directory of your checkout"). First seen
+#   on js128, PR #237 wave 1 (run 46113938187).
+# - --disable-jemalloc: jemalloc_default() is False only when js_package
+#   is true, i.e. when the source tree has no browser/ directory. This
+#   recipe builds from the FULL Firefox tarball (browser/ present), so the
+#   default is jemalloc ON for Linux and libmozjs would be built against a
+#   jemalloc/mozglue it does not ship; consumers then fail at link with
+#   undefined moz_arena_malloc / moz_arena_realloc (js128, PR #241 wave 2,
+#   run 46152203249) and the SpiderMonkey sanity check segfaults (run
+#   46161538799). Debian, BLFS and Yocto all build standalone SpiderMonkey
+#   with --disable-jemalloc (BLFS: jemalloc is meant only for the Firefox
+#   browser).
+# - `mach install` fails with "has_build - Must have a build": has_build
+#   is is_firefox_or_android() or is_thunderbird(), and a js-shell build
+#   has MOZ_BUILD_APP == "js", so has_build is False BY DESIGN. The
+#   command's body is just `_run_make(directory=".", target="install")` —
+#   make install in the objdir — so the install step runs that directly
+#   instead (js128, PR #237 waves 1-2, runs 46126068976 + 46126226861).
+#   The objdir is obj-<config-guess> at the tree root (MOZ_OBJDIR from the
+#   configure dump). The shell installs as `js` upstream; it is renamed to
+#   `js140` (and js-config to js140-config) to match the install tests.
+[package]
+name = "js140"
+version = "140.17.0"
+rel = 2
+arch = ["x86_64"]
+summary = "SpiderMonkey JavaScript engine (Firefox 140 ESR)"
+license = ["MPL-2.0"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+# NOTE: no workdir — strip_components = 1 strips the tarball's top
+# directory, so the staged workspace IS the Firefox tree root (js/,
+# browser/, ...). The old js128 workdir = "firefox-128.14.0" named the
+# stripped top directory, so nawa failed with "workdir does not exist"
+# (PR #237 wave 1). The build steps below already run relative to the
+# tree root.
+
+[[package.sources]]
+name = "firefox-esr-source"
+url = "https://archive.mozilla.org/pub/firefox/releases/140.17.0esr/source/firefox-140.17.0esr.source.tar.xz"
+sha256 = "4d6ed3b18b2069c55bab12d8ba95da6013ac0b036d8a031df8b9f39a25d05c33"
+strip_components = 1
+
+[depends]
+build = ["llvm", "rust", "python", "zip", "cbindgen", "readline", "zlib", "pkgconf", "perl", "unzip"]
+run = ["gcc", "glibc", "readline", "zlib"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+prepare = '''
+cat > js/src/.mozconfig <<'EOF'
+ac_add_options --enable-application=js
+ac_add_options --enable-optimize
+ac_add_options --disable-debug
+ac_add_options --enable-release
+ac_add_options --disable-tests
+ac_add_options --enable-linker=bfd
+ac_add_options --disable-jemalloc
+ac_add_options --with-system-zlib
+ac_add_options --prefix=/usr
+EOF
+'''
+compile = '''
+export MOZBUILD_STATE_PATH="$PWD/mozbuild-state"
+export MOZCONFIG="$PWD/js/src/.mozconfig"
+export CC=clang CXX=clang++
+python3 mach build
+'''
+install = '''
+set -eu
+objdir="$(ls -d %{srcdir}/obj-*/ | head -n 1)"
+test -n "$objdir"
+test -f "$objdir/config.status"
+DESTDIR=%{pkgdir} make -C "$objdir" install
+if [ -x %{pkgdir}/usr/bin/js ] && [ ! -e %{pkgdir}/usr/bin/js140 ]; then
+  mv %{pkgdir}/usr/bin/js %{pkgdir}/usr/bin/js140
+fi
+if [ -e %{pkgdir}/usr/bin/js-config ] && [ ! -e %{pkgdir}/usr/bin/js140-config ]; then
+  mv %{pkgdir}/usr/bin/js-config %{pkgdir}/usr/bin/js140-config
+fi
+test -x %{pkgdir}/usr/bin/js140
+test -e %{pkgdir}/usr/include/mozjs-140/js/Value.h
+'''

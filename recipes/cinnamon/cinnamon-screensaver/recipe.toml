@@ -8,10 +8,14 @@
 # screensaver dies at startup with "ModuleNotFoundError: No module named
 # 'xapp'" (QEMU Cinnamon ISO test 2026-12-01). python itself is a direct
 # run dep: the screensaver entry point is a Python script.
+# xorg-xprop: /usr/libexec/cinnamon-backup-locker execs `xprop` to monitor
+# the lock window — without it every lock logs 'Unable to monitor window:
+# Failed to execute child process "xprop"' (live Cinnamon ISO test
+# 2026-12-09, run 48277874664).
 [package]
 name = "cinnamon-screensaver"
 version = "6.8.1"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 summary = "Cinnamon screen saver and locker"
 license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
@@ -26,7 +30,7 @@ strip_components = 1
 [depends]
 # linux-pam provides libpam, used for unlocking.
 build = ["meson", "ninja", "pkgconf", "gtk3", "glib", "dbus", "libX11", "libXext", "libXrandr", "libXinerama", "linux-pam", "gobject-introspection", "glib-gir", "libxdo"]
-run = ["gtk3", "glib", "glib-gir", "dbus", "libX11", "libXext", "linux-pam", "libxdo", "python", "python-xapp"]
+run = ["gtk3", "glib", "glib-gir", "dbus", "libX11", "libXext", "linux-pam", "libxdo", "python", "python-xapp", "xorg-xprop"]
 
 [assets]
 # rel 6: /etc/pam.d/cinnamon-screensaver ships from assets. Upstream's file

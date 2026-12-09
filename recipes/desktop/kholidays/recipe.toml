@@ -1,0 +1,37 @@
+# KF6 Frameworks 6.32.0 — kholidays: holiday region calendar data.
+# Blocks plasma-workspace and plasma5support (KF6Holidays) and knighttime.
+# The holiday parsers are generated with flex/bison at build time.
+[package]
+name = "kholidays"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 holiday calendar data"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kholidays"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kholidays-%{version}.tar.xz"
+sha256 = "a6aeede0b1c5bba93f7e60d7c6fe84051cb32d90d3981202c4f90237b5fc17a7"
+strip_components = 1
+
+[depends]
+# flex/bison are BUILD-ONLY (parser generators); qtdeclarative is needed
+# for the QML plugin (Qt6Qml).
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "flex", "bison", "gettext"]
+run = ["qtbase", "qtdeclarative"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

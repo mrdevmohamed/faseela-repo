@@ -1,0 +1,39 @@
+# KF6 Frameworks 6.32.0 — prison: barcode generation/scanning library.
+# Blocks plasma-workspace (KF6Prison). QRencode is hard required in
+# practice (ECM feature summary is FATAL on missing REQUIRED packages), so
+# the qrencode recipe (this PR) is declared. DataMatrix (WITH_DMTX) and
+# ZXing barcode scanning/PDF417 (WITH_ZXING) are optional and disabled:
+# libdmtx and zxing-cpp are not in the tree. WITH_MULTIMEDIA stays on
+# (scanner support needs Qt6Multimedia, in the tree).
+[package]
+name = "prison"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 barcode generation and scanning"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "prison"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/prison-%{version}.tar.xz"
+sha256 = "13d904f7514ffe32e49fe09a2b5e10125f825d42c26ee52294c15ce1bfab3970"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtmultimedia", "qrencode", "gettext"]
+run = ["qtbase", "qtdeclarative", "qtmultimedia", "qrencode"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DWITH_DMTX=OFF -DWITH_ZXING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

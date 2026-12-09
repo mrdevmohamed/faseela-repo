@@ -1,0 +1,34 @@
+# KF6 Frameworks 6.32.0 — attica: Open Collaboration Services library.
+# Blocks knewstuff (KF6Attica, hard REQUIRED) and plasma-desktop (Attica).
+[package]
+name = "attica"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 Open Collaboration Services library"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "attica"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/attica-%{version}.tar.xz"
+sha256 = "4f2b525649c6a23924bdf2647e9cd6c591285d33d8d4f01db45b37622e3b839b"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "gettext"]
+run = ["qtbase"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

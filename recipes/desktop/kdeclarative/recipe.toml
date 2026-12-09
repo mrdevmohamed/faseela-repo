@@ -1,0 +1,34 @@
+# KF6 Frameworks 6.32.0 — kdeclarative: QML integration helpers.
+# Blocks kwin (with KCMs) and plasma-workspace (KF6Declarative).
+[package]
+name = "kdeclarative"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 QML integration library"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kdeclarative"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kdeclarative-%{version}.tar.xz"
+sha256 = "9e187056b3e1d49ecde29b30e4a4f5f2633639b622dd596369eac86c45c7f167"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "ki18n", "kconfig", "kguiaddons", "kglobalaccel", "kwidgetsaddons", "gettext"]
+run = ["qtbase", "qtdeclarative", "ki18n", "kconfig", "kguiaddons", "kglobalaccel", "kwidgetsaddons"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

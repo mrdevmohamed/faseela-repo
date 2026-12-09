@@ -1,0 +1,36 @@
+# KF6 Frameworks 6.32.0 — knewstuff: "Get Hot New Stuff" download/share library.
+# Blocks kwin (with KCMs), plasma-workspace and plasma-desktop (KF6NewStuff)
+# and libksysguard. KF6Syndication is optional and not in the tree; KF6Kirigami
+# is optional but present (this PR), so it is enabled and declared.
+[package]
+name = "knewstuff"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 download and sharing of hot new stuff"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "knewstuff"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/knewstuff-%{version}.tar.xz"
+sha256 = "91ee15856bb831d1f4022fb45c8b29b15be6e9330bbc8447fadeee9d6f16ab27"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "karchive", "kconfig", "kcoreaddons", "ki18n", "kpackage", "kwidgetsaddons", "attica", "kirigami", "gettext"]
+run = ["qtbase", "qtdeclarative", "karchive", "kconfig", "kcoreaddons", "ki18n", "kpackage", "kwidgetsaddons", "attica", "kirigami"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

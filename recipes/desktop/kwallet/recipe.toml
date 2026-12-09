@@ -1,0 +1,36 @@
+# KF6 Frameworks 6.32.0 — kwallet: secure password storage (kwalletd + ksecretd).
+# Blocks plasma-workspace (KF6Wallet). Gpgmepp is optional and not in the
+# tree; Qca-qt6 (ksecretd) and LibGcrypt (kwalletbackend) are hard required.
+# kwalletd links libsecret-1 (pkg-config, REQUIRED).
+[package]
+name = "kwallet"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 secure password storage"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kwallet"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kwallet-%{version}.tar.xz"
+sha256 = "d68f74617519d1ebc88f152c29d51333f600b9f0aa8757c0a4fe49a40a5107fa"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kconfig", "kwindowsystem", "kcoreaddons", "ki18n", "qca", "libgcrypt", "libsecret", "pkgconf", "gettext"]
+run = ["qtbase", "kconfig", "kwindowsystem", "kcoreaddons", "ki18n", "qca", "libgcrypt", "libsecret"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

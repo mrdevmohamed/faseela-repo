@@ -15,6 +15,7 @@
 #   iso-cinnamon common base + Cinnamon desktop on Xorg
 #   iso-mate    common base + MATE desktop on Xorg
 #   iso-cosmic  common base + COSMIC Wayland desktop
+#   iso-gnome   common base + GNOME Wayland desktop
 #
 # Optional applications (media players, editors, messaging, VPN clients,
 # peripherals, developer tools) are installed separately through Nawa.
@@ -169,3 +170,30 @@ include = ["@cosmic", "firefox", "mpv", "greetd", "cosmic-greeter", "ibus", "cal
 exclude = ["lightdm", "lightdm-gtk-greeter"]
 disable_services = ["getty@tty1", "lightdm"]
 enable_services = ["cosmic-greeter"]
+
+# GNOME desktop image. Select its own login manager and reserve VT 1 for it.
+# Do not ship LightDM in this flavor: GDM owns the login VT, and nothing in
+# this closure depends on LightDM (the exclude is defensive, cosmic precedent).
+[flavor.iso-gnome]
+summary = "Live system with GNOME on Wayland and GDM"
+extends = ["iso-nogui"]
+include = [
+    "gnome-desktop-session",
+    "gdm",
+    "nautilus",
+    "gnome-console",
+    "firefox",
+    "mpv",
+    "atril",
+    "eom",
+    "engrampa",
+    "mousepad",
+    "flatpak",
+    "ibus",
+    "calamares",
+    "faseela-calamares-config"
+]
+exclude = ["lightdm", "lightdm-gtk-greeter"]
+disable_services = ["getty@tty1", "lightdm"]
+enable_services = ["gdm"]
+closure = "build"

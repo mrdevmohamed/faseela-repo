@@ -36,8 +36,13 @@
 # - docs=false: gi-docgen reference (already the upstream default).
 # Kept on (upstream defaults): egl, gles2, xwayland, remote_desktop,
 # libwacom, sound_player, startup_notification, introspection.
-# bash-completion stays on (the recipe is in the tree); it only installs
-# a gdctl completion file.
+# - bash_completion=false: tools/meson.build calls
+#   find_program('register-python-argcomplete') unconditionally when on,
+#   and the argcomplete recipe (3.8.0) only unpacks the wheel into
+#   site-packages — it ships no console script, so the program is never
+#   in the build root (proven by CI run 48397388970). It only generates
+#   the gdctl bash completion file, a dev nicety the shell does not need.
+#   (The bash-completion recipe itself stays in the tree for other users.)
 # xwayland is a run dep: mutter spawns /usr/bin/Xwayland itself (same
 # pattern as cosmic-comp/wlroots). It must ALSO be a build dep: meson's
 # configure probes for the Xwayland program (meson.build:589) and fails
@@ -75,7 +80,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D profiler=false -D tests=disabled -D mutter_tests=false -D clutter_tests=false -D cogl_tests=false -D installed_tests=false -D devkit=disabled -D docs=false -D egl=true -D gles2=true -D xwayland=true -D remote_desktop=true -D libwacom=true -D sound_player=true -D startup_notification=true -D introspection=true"
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D profiler=false -D tests=disabled -D mutter_tests=false -D clutter_tests=false -D cogl_tests=false -D installed_tests=false -D devkit=disabled -D docs=false -D bash_completion=false -D egl=true -D gles2=true -D xwayland=true -D remote_desktop=true -D libwacom=true -D sound_player=true -D startup_notification=true -D introspection=true"
 compile = "ninja -C build"
 install = '''DESTDIR=%{pkgdir} meson install -C build
 # Build-time guards: the library + compositor the shell links must exist.

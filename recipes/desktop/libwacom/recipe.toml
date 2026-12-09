@@ -1,0 +1,58 @@
+# desktop recipe: libwacom — Wacom tablet identification library
+#
+# GNOME 51 platform stack (Wave 2, support lib). Version 2.20.1 is the
+# latest release; source is GitHub linuxwacom/libwacom — NOT
+# download.gnome.org, whose libwacom mirror only carries ancient 0.x.
+# No published .sha256sum exists for this release (only a .sig), so the
+# hash below was computed locally after downloading the release asset
+# over HTTPS (HTTP 200, 186932 bytes).
+#
+# Needed by mutter (hard dep: libwacom >= 0.13). Deps, all in the tree:
+# glib, libgudev, libevdev. The installed tools/libwacom-update-db.py
+# is a stdlib-only Python script (argparse/configparser/subprocess), so
+# the python run dep covers it; the udev hwdb is generated at build time
+# by the same script (meson custom_target 'hwdb').
+#
+# Disabled with reasons (minimal path):
+# - tests=disabled: the test suite needs pytest + pyudev + a udev dbus
+#   mock; nothing in this stack runs libwacom's own tests.
+# - documentation=disabled: doxygen API reference, not shipped (the
+#   option is a feature, default disabled already — stated explicitly).
+# No introspection: libwacom 2.x builds no .gir, so no setuptools /
+# glib-gir build dep is needed. No gettext: no i18n.merge_file in the
+# tree.
+[package]
+name = "libwacom"
+version = "2.20.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Wacom tablet identification library"
+license = ["HPND"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libwacom"
+url = "https://github.com/linuxwacom/libwacom/releases/download/libwacom-%{version}/libwacom-%{version}.tar.xz"
+sha256 = "1749b71f2df795ed4823ff42bb1c46bc98a67d82db6450030736e5a404d75c47"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "glib", "libgudev", "libevdev"]
+run = ["glib", "libgudev", "libevdev", "python"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D tests=disabled -D documentation=disabled"
+compile = "ninja -C build"
+install = '''DESTDIR=%{pkgdir} meson install -C build
+# Build-time guard: the udev hwdb must have been generated — without it
+# mutter cannot identify tablets at runtime.
+test -s %{pkgdir}/usr/lib/udev/hwdb.d/65-libwacom.hwdb
+'''

@@ -1,9 +1,16 @@
-# gui recipe: swayidle — built without logind (idle detection via the Wayland idle protocol).
-# sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r swayidle` pins it.
+# gui recipe: swayidle — logind ENABLED: gui-session's 30-session.conf runs
+# `swayidle -w timeout 300 '$lock' before-sleep '$lock'`, and the before-sleep
+# event needs the logind backend. Built without it, swayidle prints
+# "before-sleep not supported: swayidle was compiled with neither systemd
+# nor elogind support" and exits at session start — so neither the 5-minute
+# idle lock nor the before-suspend lock ever runs (proven live on ISO run
+# 48277874664: no swayidle process, no journal lines, manual swaylock only).
+# Faseela runs systemd, so build against libsystemd (logind-provider
+# defaults to systemd upstream).
 [package]
 name = "swayidle"
 version = "1.9.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Idle management daemon for Wayland (lock/suspend on timeout)"
 license = ["MIT"]
@@ -16,8 +23,8 @@ sha256 = "6e1655ecba30db14de3df1652ef9dd1db72784946fa65cb222404a87ac825d57"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "wayland", "wayland-protocols"]
-run = ["wayland"]
+build = ["meson", "ninja", "pkgconf", "wayland", "wayland-protocols", "systemd"]
+run = ["wayland", "systemd"]
 
 [capabilities]
 provides = []
@@ -30,10 +37,17 @@ replaces = []
 [build]
 configure = '''
 opts=
-for o in man-pages logind; do
+for o in man-pages; do
     if grep -qs "'$o'" meson_options.txt; then opts="$opts -D $o=disabled"; fi
 done
-meson setup build --prefix=/usr --libdir=lib --buildtype=release $opts
+meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dlogind=enabled $opts
 '''
 compile = "ninja -C build"
-install = "DESTDIR=%{pkgdir} meson install -C build"
+install = '''set -eu
+DESTDIR=%{pkgdir} meson install -C build
+
+# The before-sleep event (30-session.conf) needs the logind backend: prove
+# the binary actually links libsystemd, otherwise swayidle exits at session
+# start and the idle lock silently never runs.
+ldd "%{pkgdir}/usr/bin/swayidle" | grep -q libsystemd || { echo "swayidle: must link libsystemd (logind backend for before-sleep)" >&2; exit 1; }
+'''

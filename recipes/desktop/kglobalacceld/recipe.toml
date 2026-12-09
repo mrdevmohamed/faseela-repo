@@ -1,0 +1,35 @@
+# Plasma 6.8.4 — kglobalacceld: global shortcuts daemon (KGlobalAccelD).
+# Blocks kwin (KGlobalAccelD, hard REQUIRED when KWIN_BUILD_GLOBALSHORTCUTS
+# is on, the default). The daemon embeds the qdbus path at build time
+# (-DQDBUS=...), so qttools is a build dep as well as a run dep.
+[package]
+name = "kglobalacceld"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma global shortcuts daemon (KGlobalAccelD)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kglobalacceld"
+url = "https://download.kde.org/stable/plasma/6.8.4/kglobalacceld-%{version}.tar.xz"
+sha256 = "da2fe2a661c4e113ccdb9bdd322a9097f1827909f8fc79d8e879dea817846e57"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "kconfig", "kcoreaddons", "kglobalaccel", "kservice", "kio", "kjobwidgets", "gettext"]
+run = ["qtbase", "qttools", "kconfig", "kcoreaddons", "kglobalaccel", "kservice", "kio", "kjobwidgets"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

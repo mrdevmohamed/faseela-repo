@@ -1,0 +1,35 @@
+# Plasma 6.8.4 — layer-shell-qt: Qt API for the wlr-layer-shell protocol.
+# Blocks plasma-workspace (LayerShellQt, hard REQUIRED).
+[package]
+name = "layer-shell-qt"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt API for the Wayland layer-shell protocol"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "layer-shell-qt"
+url = "https://download.kde.org/stable/plasma/6.8.4/layer-shell-qt-%{version}.tar.xz"
+sha256 = "56a82dfa65ac139561bc27c68768746ba4ad521eb85112b3c41308bf301c9130"
+strip_components = 1
+
+[depends]
+# Qt6WaylandClientPrivate comes from qtwayland; wayland-protocols is
+# protocol XML (build-only); pkgconf is needed for the PkgConfig module.
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtwayland", "wayland", "wayland-protocols", "pkgconf", "gettext"]
+run = ["qtbase", "qtwayland", "wayland"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

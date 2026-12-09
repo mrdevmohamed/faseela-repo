@@ -1,0 +1,35 @@
+# Plasma 6.8.4 — plasma-activities-stats: activity usage statistics.
+# Blocks plasma-workspace and plasma-desktop (PlasmaActivitiesStats, hard
+# REQUIRED). Boost is optional and not in the tree. plasma-activities comes
+# from PR #354 (not yet merged — this recipe cannot build until it lands).
+[package]
+name = "plasma-activities-stats"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma activity usage statistics"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "plasma-activities-stats"
+url = "https://download.kde.org/stable/plasma/6.8.4/plasma-activities-stats-%{version}.tar.xz"
+sha256 = "3b5b8f8e2812bfb8144fcb4fc00a4180b24586760e8d58b619a9daf3a4bbb594"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kconfig", "plasma-activities", "kcoreaddons", "gettext"]
+run = ["qtbase", "kconfig", "plasma-activities", "kcoreaddons"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

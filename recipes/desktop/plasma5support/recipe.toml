@@ -1,0 +1,37 @@
+# Plasma 6.8.4 — plasma5support: support components for porting from
+# KF5/Qt5 to KF6/Qt6. Blocks plasma-desktop (Plasma5Support, hard REQUIRED).
+# The devicenotifications dataengine (KSysGuard) and the geolocation
+# dataengine (KF6NetworkManagerQt) are optional upstream but both deps are
+# in this PR, so they are enabled and declared. plasma-activities comes
+# from PR #354 (not yet merged — this recipe cannot build until it lands).
+[package]
+name = "plasma5support"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Support components for porting from KF5/Qt5 to KF6/Qt6"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "plasma5support"
+url = "https://download.kde.org/stable/plasma/6.8.4/plasma5support-%{version}.tar.xz"
+sha256 = "85004fe6883270e3ed319c64671f81f5cb96d6adee6b7ef94f9f5e528ad03a1b"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kguiaddons", "ki18n", "knotifications", "solid", "kservice", "kidletime", "kio", "kunitconversion", "kholidays", "plasma-activities", "libksysguard", "networkmanager-qt", "gettext"]
+run = ["qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kguiaddons", "ki18n", "knotifications", "solid", "kservice", "kidletime", "kio", "kunitconversion", "kholidays", "plasma-activities", "libksysguard", "networkmanager-qt"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

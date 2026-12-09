@@ -1,0 +1,48 @@
+# gnome recipe: tecla — keyboard layout previewer
+#
+# gnome-control-center's keyboard panel needs it: gcc does
+# dependency('tecla', required: false) but falls back to a wrap-only
+# subproject when it is absent, which would fail in the sandbox. This
+# recipe is the fix. Latest release 51.0 (GitLab GNOME/tecla, verified
+# via the GitLab releases API).
+#
+# Tecla is ONLY an application (no library): it builds /usr/bin/tecla
+# plus a data-only tecla.pc whose `app` variable points at the binary
+# (gcc reads that variable for the previewer path). Deps are gtk4,
+# libadwaita and xkbcommon; wayland-client is optional and comes in
+# via gtk4.
+[package]
+name = "tecla"
+version = "51.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Keyboard layout previewer (tecla)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "tecla"
+url = "https://gitlab.gnome.org/GNOME/tecla/-/archive/51.0/tecla-51.0.tar.gz"
+sha256 = "be7f71894e6fd30d9b9a3bcfb30de1d561d6b4669744ed85805f6c74e4f696a2"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "libadwaita", "libxkbcommon"]
+run = ["glib", "gtk4", "libadwaita", "libxkbcommon", "hicolor-icon-theme"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/bin/tecla
+test -e %{pkgdir}/usr/lib/pkgconfig/tecla.pc
+'''

@@ -1,0 +1,59 @@
+# gnome recipe: vte-gtk4 — Terminal widget library for GTK 4
+#
+# The tree's vte recipe (recipes/xfce/vte) builds GTK3 ONLY
+# (-Dgtk3=true -Dgtk4=false) and must NOT be changed: other consumers
+# (xfce4-terminal etc.) need the GTK3 lib. gnome-console (kgx) needs
+# vte-2.91-gtk4 >= 0.77.0, so this separate recipe builds the SAME
+# upstream tarball 0.84.1 with -Dgtk4=true -Dgtk3=false. It ships
+# libvte-2.91-gtk4.so + vte-2.91-gtk4.pc; the GTK4 headers land in
+# /usr/include/vte-2.91-gtk4/vte, so they never collide with the GTK3
+# package's /usr/include/vte-2.91/vte.
+#
+# Three files the GTK4 build would otherwise install are ALREADY owned
+# by the vte package (identical content): /etc/profile.d/vte.{sh,csh}
+# and /usr/libexec/vte-urlencode-cwd. The install step removes them
+# here (foot precedent) so no two packages own the same file. A system
+# with only vte-gtk4 loses the shell-integration scripts, but kgx does
+# not need them; vte remains the owner.
+#
+# The tarball vendors its meson subprojects (simdutf, fast_float, fmt),
+# so the build needs no network. Mirrors the vte recipe's options
+# otherwise (gnutls/icu/systemd/docs/gir/vapi/glade/app all off).
+[package]
+name = "vte-gtk4"
+version = "0.84.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Terminal widget library for GTK 4 (vte-2.91-gtk4 API)"
+license = ["LGPL-3.0-or-later", "GPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "vte"
+url = "https://download.gnome.org/sources/vte/0.84/vte-0.84.1.tar.xz"
+sha256 = "aca1caa8478aebcdbb1d67897fb3511eb7601debae6810e16a15b6fa25f31ac8"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "glib", "gtk4", "cairo", "pango", "fribidi", "pcre2", "lz4"]
+run = ["glib", "gtk4", "cairo", "pango", "fribidi", "pcre2", "lz4"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D gtk3=false -D gtk4=true -D gnutls=false -D icu=false -D _systemd=false -D docs=false -D gir=false -D vapi=false -D glade=false -D app=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+# Shell-integration scripts + urlencode helper are owned by the vte
+# (GTK3) package; drop this build's identical copies (see header).
+rm -f %{pkgdir}/etc/profile.d/vte.sh %{pkgdir}/etc/profile.d/vte.csh %{pkgdir}/usr/libexec/vte-urlencode-cwd
+test -e %{pkgdir}/usr/lib/libvte-2.91-gtk4.so
+test -e %{pkgdir}/usr/lib/pkgconfig/vte-2.91-gtk4.pc
+'''

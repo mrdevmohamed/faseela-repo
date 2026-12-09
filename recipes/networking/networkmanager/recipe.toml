@@ -1,0 +1,54 @@
+# networking recipe: NetworkManager 1.50.0 — network management daemon
+# and the libnm client library.
+#
+# networkmanager-qt 6.32.0 hard-requires libnm >= 1.4.0 (pkg-config,
+# REQUIRED), which only ships with the NetworkManager source tree, so the
+# whole daemon is packaged (libnm cannot be built alone). plasma-workspace
+# needs it for geolocation/timezone support.
+#
+# Feature set (meson options verified against 1.50.0's meson_options.txt):
+# off because their deps are not in the tree: modem_manager (ModemManager),
+# ovs (jansson), concheck + nm_cloud_setup (libcurl), ppp (pppd), nmtui
+# (libnewt), selinux, libaudit, ebpf (libbpf), introspection + vapi
+# (language bindings; networkmanager-qt uses the C API), tests, ifupdown,
+# firewalld_zone, qt (Qt examples). crypto=nss (nss is in the tree);
+# session_tracking=systemd (libsystemd); wifi/wext stay on (no extra build
+# deps); nmcli stays on (readline is in the tree).
+[package]
+name = "networkmanager"
+version = "1.50.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Network management daemon and libnm client library"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "networkmanager"
+url = "https://download.gnome.org/sources/NetworkManager/1.50/NetworkManager-%{version}.tar.xz"
+sha256 = "fc03e7388a656cebc454c5d89481626122b1975d7c26babc64dc7e488faa66e3"
+strip_components = 1
+
+[depends]
+# libudev + libsystemd come from systemd; libuuid from util-linux;
+# polkit-gobject-1 from polkit; readline is nmcli's line editor.
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "dbus", "systemd", "util-linux", "libndp", "libpsl", "nss", "polkit", "readline"]
+run = ["glib", "dbus", "systemd", "util-linux", "libndp", "libpsl", "nss", "polkit", "readline"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release -Dmodem_manager=false -Dovs=false -Dselinux=false -Dlibaudit=no -Debpf=false -Dppp=false -Dnmtui=false -Dintrospection=false -Dtests=no -Dvapi=false -Dconcheck=false -Dnm_cloud_setup=false -Difupdown=false -Dfirewalld_zone=false -Ddocs=false -Dcrypto=nss -Dsession_tracking=systemd -Dpolkit=true -Dlibpsl=true -Diwd=false -Dofono=false -Dteamdctl=false -Dbluez5_dun=false -Dqt=false"
+compile = "ninja -C build"
+install = """set -eu
+DESTDIR=%{pkgdir} meson install -C build
+for f in usr/lib/libnm.so usr/lib/pkgconfig/libnm.pc usr/bin/nmcli usr/sbin/NetworkManager; do
+    test -e "%{pkgdir}/$f" || { echo "NetworkManager: missing $f" >&2; exit 1; }
+done
+"""

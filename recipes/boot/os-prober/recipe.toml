@@ -1,0 +1,117 @@
+# boot recipe: os-prober — utility to detect other OSes on a set of drives
+# Upstream: Debian Install System Team (salsa.debian.org/installer-team/os-prober).
+# Calamares' bootloader module and grub-mkconfig's 30_os-prober call this to
+# build dual-boot GRUB entries; without the binary, Calamares logs
+# "os-prober cannot start" and other OSes are silently missed.
+# The recipe lives under recipes/boot/ so @boot carries it into iso-nogui
+# and every GUI flavor that extends it.
+[package]
+name = "os-prober"
+version = "1.85"
+rel = 2
+arch = ["x86_64"]
+summary = "Utility to detect other OSes on a set of drives"
+license = ["GPL-2.0"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "os-prober"
+url = "https://deb.debian.org/debian/pool/main/o/os-prober/os-prober_1.85.tar.xz"
+mirrors = ["https://mirrors.kernel.org/debian/pool/main/o/os-prober/os-prober_1.85.tar.xz"]
+sha256 = "f06094db841a214f975e79d66e2a79ea8c2b39b0f762e9d384b2feffd4ae7447"
+strip_components = 1
+
+[depends]
+build = ["gcc"]
+run = ["bash", "coreutils", "findutils", "grep", "grub", "sed", "systemd", "util-linux"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# nawa runs the build steps in the directory holding the extracted source
+# (the source root's parent), not in the source root itself (see PR #315).
+# Locate the source root with the same rglob technique, then build from
+# inside it.
+prepare = '''set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+hits = sorted(Path(".").rglob("newns.c"))
+if len(hits) != 1:
+    found = ", ".join(str(path) for path in hits) or "none"
+    sys.exit("os-prober: expected one newns.c; found: " + found)
+Path(".faseela-source-root").write_text(str(hits[0].parent.resolve()) + "\\n", encoding="utf-8")
+PY
+'''
+
+# Upstream's Makefile only builds the newns helper; the scripts need no build.
+compile = '''
+set -eu
+SOURCE_ROOT="$(cat .faseela-source-root)"
+(cd "$SOURCE_ROOT" && make -j%{jobs} CC=gcc)
+'''
+
+# The probe scripts must parse cleanly; check runs before install, and may
+# run in the source root or its parent, so resolve the root both ways.
+check = '''
+set -eu
+ROOT="$(pwd)"
+if [ -f .faseela-source-root ]; then ROOT="$(cat .faseela-source-root)"; fi
+bash -n "$ROOT/os-prober"
+bash -n "$ROOT/linux-boot-prober"
+bash -n "$ROOT/common.sh"
+for f in "$ROOT"/os-probes/common/* "$ROOT"/os-probes/mounted/common/* "$ROOT"/os-probes/mounted/x86/* "$ROOT"/os-probes/mounted/x86/efi/* "$ROOT"/os-probes/init/common/* "$ROOT"/linux-boot-probes/common/* "$ROOT"/linux-boot-probes/mounted/common/* "$ROOT"/linux-boot-probes/mounted/x86/*; do
+  [ -f "$f" ] || continue
+  bash -n "$f"
+done
+'''
+
+# Upstream has no install target; replicate Debian's layout (debian/rules +
+# debian/os-prober.install): the two probers in /usr/bin, the newns helper in
+# /usr/lib/os-prober, common.sh in /usr/share/os-prober, the probe scripts
+# under /usr/lib/os-probes and /usr/lib/linux-boot-probes, and the empty
+# /var/lib/os-prober state dir (common.sh reads/writes labels there).
+install = '''
+set -eu
+SOURCE_ROOT="$(cat .faseela-source-root)"
+install -Dm755 "$SOURCE_ROOT/os-prober" %{pkgdir}/usr/bin/os-prober
+install -Dm755 "$SOURCE_ROOT/linux-boot-prober" %{pkgdir}/usr/bin/linux-boot-prober
+install -Dm755 "$SOURCE_ROOT/newns" %{pkgdir}/usr/lib/os-prober/newns
+install -Dm644 "$SOURCE_ROOT/common.sh" %{pkgdir}/usr/share/os-prober/common.sh
+install -dm755 %{pkgdir}/var/lib/os-prober
+for d in os-probes os-probes/mounted os-probes/init linux-boot-probes linux-boot-probes/mounted; do
+  for f in "$SOURCE_ROOT/$d/common/"*; do
+    [ -f "$f" ] || continue
+    install -Dm755 "$f" "%{pkgdir}/usr/lib/$d/$(basename "$f")"
+  done
+done
+for f in "$SOURCE_ROOT/os-probes/x86/"*; do
+  [ -f "$f" ] || continue
+  install -Dm755 "$f" "%{pkgdir}/usr/lib/os-probes/$(basename "$f")"
+done
+for f in "$SOURCE_ROOT/os-probes/mounted/x86/"*; do
+  [ -f "$f" ] || continue
+  install -Dm755 "$f" "%{pkgdir}/usr/lib/os-probes/mounted/$(basename "$f")"
+done
+for f in "$SOURCE_ROOT/os-probes/mounted/x86/efi/"*; do
+  [ -f "$f" ] || continue
+  install -Dm755 "$f" "%{pkgdir}/usr/lib/os-probes/mounted/efi/$(basename "$f")"
+done
+for f in "$SOURCE_ROOT/linux-boot-probes/mounted/x86/"*; do
+  [ -f "$f" ] || continue
+  install -Dm755 "$f" "%{pkgdir}/usr/lib/linux-boot-probes/mounted/$(basename "$f")"
+done
+# Debian installs this one PowerPC probe on x86 too (debian/rules).
+install -Dm755 "$SOURCE_ROOT/os-probes/mounted/powerpc/20macosx" %{pkgdir}/usr/lib/os-probes/mounted/20macosx
+test -x %{pkgdir}/usr/bin/os-prober
+test -x %{pkgdir}/usr/bin/linux-boot-prober
+test -x %{pkgdir}/usr/lib/os-prober/newns
+test -f %{pkgdir}/usr/share/os-prober/common.sh
+test -f %{pkgdir}/usr/lib/os-probes/mounted/efi/20microsoft
+'''

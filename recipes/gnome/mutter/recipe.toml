@@ -48,6 +48,11 @@
 # configure probes for the Xwayland program (meson.build:589) and fails
 # with "Program 'Xwayland' not found" without it in the build root
 # (proven by CI run 48395889952).
+# python-docutils is a build dep: doc/man/meson.build calls
+# find_program('rst2man') unconditionally (no option gates the man-page
+# generation), and rst2man comes from docutils (proven by CI run
+# 48400175358). Only rst2man is needed; the recipe installs just that
+# one console script next to the unpacked wheel.
 [package]
 name = "mutter"
 version = "51.2"
@@ -68,7 +73,7 @@ strip_components = 1
 # the distutils-precedence.pth shim only activates if setuptools is
 # installed in this package's build root, so it must be a build dep
 # (PR #239: glib-gir failed with "No module named 'distutils'").
-build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "pango", "cairo", "harfbuzz", "fribidi", "pixman", "graphene", "gsettings-desktop-schemas", "libei", "libdisplay-info", "wayland", "wayland-protocols", "libinput", "libdrm", "pipewire", "colord", "lcms2", "libwacom", "libcanberra", "at-spi2-core", "libxkbcommon", "xkeyboard-config", "libX11", "libXcomposite", "libXcursor", "libXdamage", "libXext", "libXfixes", "libXi", "libXinerama", "libXrandr", "libXres", "libxcb", "libXau", "mesa", "systemd", "libgudev", "startup-notification", "gnome-desktop", "gobject-introspection", "glib-gir", "setuptools", "bash-completion", "xwayland"]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "pango", "cairo", "harfbuzz", "fribidi", "pixman", "graphene", "gsettings-desktop-schemas", "libei", "libdisplay-info", "wayland", "wayland-protocols", "libinput", "libdrm", "pipewire", "colord", "lcms2", "libwacom", "libcanberra", "at-spi2-core", "libxkbcommon", "xkeyboard-config", "libX11", "libXcomposite", "libXcursor", "libXdamage", "libXext", "libXfixes", "libXi", "libXinerama", "libXrandr", "libXres", "libxcb", "libXau", "mesa", "systemd", "libgudev", "startup-notification", "gnome-desktop", "gobject-introspection", "glib-gir", "setuptools", "bash-completion", "xwayland", "python-docutils"]
 run = ["glib", "glib-gir", "gtk4", "pango", "cairo", "harfbuzz", "fribidi", "pixman", "graphene", "gsettings-desktop-schemas", "libei", "libdisplay-info", "wayland", "wayland-protocols", "libinput", "libdrm", "pipewire", "colord", "lcms2", "libwacom", "libcanberra", "at-spi2-core", "libxkbcommon", "xkeyboard-config", "libX11", "libXcomposite", "libXcursor", "libXdamage", "libXext", "libXfixes", "libXi", "libXinerama", "libXrandr", "libXres", "libxcb", "libXau", "mesa", "systemd", "libgudev", "startup-notification", "gnome-desktop", "xwayland"]
 
 [capabilities]

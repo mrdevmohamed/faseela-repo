@@ -93,7 +93,11 @@ done
 # The driver gates on nullok in gdm-password (passwordless live user).
 grep -q "pam_unix.so nullok" %{pkgdir}/etc/pam.d/gdm-password || { echo "gdm: gdm-password must allow empty passwords (nullok)" >&2; exit 1; }
 # No shipped service may reference a distro auth stack Faseela lacks.
-if grep -rq "system-auth\|password-auth\|fingerprint-auth\|smartcard-auth\|postlogin" %{pkgdir}/etc/pam.d/; then echo "gdm: PAM service must not include a distro auth stack" >&2; exit 1; fi
+# (Comment lines are excluded: the file headers document the upstream
+# stacks that were deliberately NOT used, so a plain grep would match
+# the documentation and fail the build — all five shipped files name
+# the stacks in comments only.)
+if grep -rq "^[^#]*\(system-auth\|password-auth\|fingerprint-auth\|smartcard-auth\|postlogin\)" %{pkgdir}/etc/pam.d/; then echo "gdm: PAM service must not include a distro auth stack" >&2; exit 1; fi
 # Directories the daemon and greeter write into.
 install -d -m755 %{pkgdir}/var/lib/gdm
 install -d -m755 %{pkgdir}/var/log/gdm

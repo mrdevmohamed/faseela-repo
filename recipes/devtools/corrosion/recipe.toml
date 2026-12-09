@@ -1,0 +1,41 @@
+# devtools recipe: corrosion 0.6.1 — CMake helper that builds Rust crates from CMake.
+# kdeplasma-addons has an unconditional find_package(Corrosion REQUIRED) (root
+# CMakeLists.txt:114); it is only used by the kameleon QMK helper
+# (kdeds/kameleon/qmk/kameleon-qmk-helper/CMakeLists.txt: corrosion_import_crate),
+# and there is no CMake option to disable it. This package is CMake scripts only
+# (no compilation): -DCORROSION_INSTALL_ONLY=ON installs CorrosionConfig.cmake to
+# lib/cmake/Corrosion plus Corrosion.cmake/FindRust.cmake to share/cmake.
+# Consumers need rust (cargo + rustc) in THEIR build env at build time — Corrosion's
+# FindRust requires it when the crate is imported. kdeplasma-addons (PR #356) does
+# not list rust yet; that is Piece C's recipe to fix, flagged to the coordinator.
+[package]
+name = "corrosion"
+version = "0.6.1"
+rel = 2
+arch = ["x86_64"]
+summary = "CMake helper for building Rust crates from CMake"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "corrosion"
+url = "https://github.com/corrosion-rs/corrosion/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "e9e95b1ee2bad52681f347993fb1a5af5cce458c5ce8a2636c9e476e4babf8e3"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCORROSION_INSTALL_ONLY=ON -DCORROSION_BUILD_TESTS=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

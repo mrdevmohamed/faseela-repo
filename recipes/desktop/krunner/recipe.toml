@@ -1,9 +1,9 @@
 # KF6 Frameworks 6.32.0 — krunner: runner library
-# KF6ItemModels is optional and has no recipe in the tree; skipped.
+# Links KF6::ItemModels PRIVATE unconditionally, so kitemmodels is a build + run dep.
 [package]
 name = "krunner"
 version = "6.32.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "KDE Frameworks 6 runner library"
 license = ["LGPL-2.0-or-later"]
@@ -17,8 +17,8 @@ sha256 = "5f9729b5f160fdf17c676b8dd1c5edad861576d4793c1a20cd0cb23ff9d2052b"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kconfig", "kcoreaddons", "ki18n", "kwindowsystem", "gettext"]
-run = ["qtbase", "kconfig", "kcoreaddons", "ki18n", "kwindowsystem"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kconfig", "kcoreaddons", "ki18n", "kwindowsystem", "gettext", "kitemmodels"]
+run = ["qtbase", "kconfig", "kcoreaddons", "ki18n", "kwindowsystem", "kitemmodels"]
 
 [capabilities]
 provides = []

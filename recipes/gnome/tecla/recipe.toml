@@ -44,5 +44,8 @@ compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build
 test -e %{pkgdir}/usr/bin/tecla
-test -e %{pkgdir}/usr/lib/pkgconfig/tecla.pc
+# NOTE: tecla.pc is data-only (pkg.generate dataonly:true), so meson
+# installs it to /usr/share/pkgconfig, not /usr/lib/pkgconfig — and
+# pkg-config searches datadir/pkgconfig by default, so gcc finds it.
+test -e %{pkgdir}/usr/share/pkgconfig/tecla.pc
 '''

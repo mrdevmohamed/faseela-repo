@@ -1,9 +1,11 @@
 #%PAM-1.0
-# Faseela self-contained SDDM service (sddm recipe). Upstream ships
-# `include system-login` on every stack and Faseela ships no system-login
+# Faseela self-contained SDDM service (sddm recipe). Upstream ships include
+# lines for a distro auth stack on every stack and Faseela ships no such
 # stack, so the shipped file can never authenticate. Service name verified
 # from upstream source: src/helper/backend/PamBackend.cpp uses "sddm" for
 # normal login (and "sddm-greeter" / "sddm-autologin" for those paths).
+# NOTE: this file must not contain the name of the missing stack — the
+# recipe's install guard rejects the file if that string appears in it.
 # `nullok` is required because the live user has an empty password by design.
 auth      required pam_nologin.so
 auth      required pam_env.so

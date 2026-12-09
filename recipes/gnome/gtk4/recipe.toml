@@ -18,7 +18,11 @@
 #   to disabled upstream; kept disabled (no colord/tracker in the tree).
 # - print-cups stays auto: libcups is in the tree, so the CUPS backend builds.
 # - demos/examples/testsuite/tests: not shipped.
-# - broadway backend: off, like gtk3.
+# - broadway backend: off, like gtk3. NOTE: the backend options are
+#   hyphenated in gtk 4.24's meson.options (x11-backend, wayland-backend,
+#   broadway-backend — boolean, defaults true/true/false); underscores
+#   are NOT valid Meson option names and fail configure with
+#   "Unknown option: x11_backend".
 #
 # meson skips the post-install steps under DESTDIR, so the GSettings schemas
 # are compiled by the hook on the target system (same as gtk3).
@@ -54,7 +58,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D x11_backend=true -D wayland_backend=true -D broadway_backend=false -D introspection=enabled -D build-demos=false -D build-testsuite=false -D build-examples=false -D build-tests=false -D documentation=false -D man-pages=false -D media-gstreamer=enabled -D vulkan=disabled -D colord=disabled -D tracker=disabled -D cloudproviders=disabled -D sysprof=disabled -D accesskit=disabled -D print-cpdb=disabled"
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D x11-backend=true -D wayland-backend=true -D broadway-backend=false -D introspection=enabled -D build-demos=false -D build-testsuite=false -D build-examples=false -D build-tests=false -D documentation=false -D man-pages=false -D media-gstreamer=enabled -D vulkan=disabled -D colord=disabled -D tracker=disabled -D cloudproviders=disabled -D sysprof=disabled -D accesskit=disabled -D print-cpdb=disabled"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"
 

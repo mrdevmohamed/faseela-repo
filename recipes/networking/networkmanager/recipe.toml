@@ -32,7 +32,9 @@ strip_components = 1
 [depends]
 # libudev + libsystemd come from systemd; libuuid from util-linux;
 # polkit-gobject-1 from polkit; readline is nmcli's line editor.
-build = ["meson", "ninja", "pkgconf", "gettext", "glib", "dbus", "systemd", "util-linux", "libndp", "libpsl", "nss", "polkit", "readline"]
+# libxslt is BUILD-ONLY: meson configure calls find_program('xsltproc')
+# unconditionally (meson.build:93) for doc generation.
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "dbus", "systemd", "util-linux", "libndp", "libpsl", "libxslt", "nss", "polkit", "readline"]
 run = ["glib", "dbus", "systemd", "util-linux", "libndp", "libpsl", "nss", "polkit", "readline"]
 
 [capabilities]

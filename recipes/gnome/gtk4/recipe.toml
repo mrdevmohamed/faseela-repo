@@ -7,6 +7,9 @@
 # (gtk 4.24 requires pango >= 1.58) and fontconfig 2.15.0 -> 2.17.1
 # (pango 1.58 requires fontconfig >= 2.17.0). New dep in this PR: libtiff
 # (gtk hard-requires libtiff-4; there was no libtiff recipe in the tree).
+# New dep in this PR (round 3): libXinerama — the X11 backend hard-requires
+# xinerama (meson.build:657, unconditional dependency('xinerama'); there is
+# no meson option to disable it, unlike gtk3's -Dxinerama=no).
 #
 # Disabled with reasons (minimal path — patch out, don't add packages):
 # - vulkan: no glslc/shaderc in the tree (meson errors if the Vulkan dep is
@@ -52,8 +55,8 @@ strip_components = 1
 # the distutils-precedence.pth shim only activates if setuptools is
 # installed in this package's build root, so it must be a build dep
 # (PR #239: glib-gir failed with "No module named 'distutils'").
-build = ["meson", "ninja", "pkgconf", "gettext", "glib", "cairo", "pango", "fribidi", "fontconfig", "freetype", "gdk-pixbuf", "libepoxy", "at-spi2-core", "libxkbcommon", "wayland", "wayland-protocols", "mesa", "libdrm", "libX11", "libXext", "libXi", "libXrandr", "libXcursor", "libXfixes", "libXcomposite", "libXdamage", "libXrender", "gobject-introspection", "glib-gir", "setuptools", "gstreamer", "gst-plugins-bad", "gst-plugins-base", "libtiff", "libjpeg-turbo", "libpng", "graphene", "iso-codes", "libcups"]
-run = ["glib", "glib-gir", "cairo", "pango", "fribidi", "fontconfig", "freetype", "gdk-pixbuf", "libepoxy", "at-spi2-core", "libxkbcommon", "wayland", "mesa", "libdrm", "libX11", "libXext", "libXi", "libXrandr", "libXcursor", "libXfixes", "libXcomposite", "libXdamage", "libXrender", "gstreamer", "gst-plugins-bad", "gst-plugins-base", "libtiff", "libjpeg-turbo", "libpng", "graphene", "iso-codes", "libcups"]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "cairo", "pango", "fribidi", "fontconfig", "freetype", "gdk-pixbuf", "libepoxy", "at-spi2-core", "libxkbcommon", "wayland", "wayland-protocols", "mesa", "libdrm", "libX11", "libXext", "libXi", "libXrandr", "libXcursor", "libXfixes", "libXinerama", "libXcomposite", "libXdamage", "libXrender", "gobject-introspection", "glib-gir", "setuptools", "gstreamer", "gst-plugins-bad", "gst-plugins-base", "libtiff", "libjpeg-turbo", "libpng", "graphene", "iso-codes", "libcups"]
+run = ["glib", "glib-gir", "cairo", "pango", "fribidi", "fontconfig", "freetype", "gdk-pixbuf", "libepoxy", "at-spi2-core", "libxkbcommon", "wayland", "mesa", "libdrm", "libX11", "libXext", "libXi", "libXrandr", "libXcursor", "libXfixes", "libXinerama", "libXcomposite", "libXdamage", "libXrender", "gstreamer", "gst-plugins-bad", "gst-plugins-base", "libtiff", "libjpeg-turbo", "libpng", "graphene", "iso-codes", "libcups"]
 
 [capabilities]
 provides = []

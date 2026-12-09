@@ -1,0 +1,48 @@
+# gnome recipe: ministream — minimal stream library for libadwaita
+#
+# New in libadwaita 1.10: meson dependency('ministream') with a git-wrap
+# fallback. The wrap would need network at build time, so ministream is a
+# real recipe instead: with it installed in the build root, meson finds the
+# system ministream.pc and never touches the wrap. Latest release 0.99.1
+# (GitLab GNOME/ministream); no published checksum file, sha256 is the hash
+# of the tag archive downloaded from gitlab.gnome.org.
+# libadwaita passes install-profile=vendored-no-excludelibs +
+# default_library=static only when ministream is built as a subproject;
+# as a standalone system library the default profile (shared) is correct.
+[package]
+name = "ministream"
+version = "0.99.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Minimal stream library (libadwaita dependency)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "ministream"
+url = "https://gitlab.gnome.org/GNOME/ministream/-/archive/%{version}/ministream-%{version}.tar.gz"
+sha256 = "4cd263f5b8c1e7c56a461b00fecfedc84e1eb5911ec7bf8749a76fdee5792192"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "glib", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# as-compare needs libxml2 + appstream and is only a developer tool;
+# tests are not shipped.
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D introspection=enabled -D as-compare=disabled -D tests=false"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

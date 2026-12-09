@@ -1,0 +1,49 @@
+# gnome recipe: libical — iCalendar library + libical-glib
+#
+# GNOME 51 platform stack (Wave 1). Latest release 4.0.9 from GitHub
+# (libical/libical); no published checksum file, sha256 is the hash of the
+# release asset downloaded from github.com. EDS 3.62.2 accepts libical-glib
+# >= 3.0.7 and explicitly handles the 4.x API (HAVE_LIBICAL_GLIB_4X in its
+# CMakeLists), so 4.0.9 is the right line, not a 3.x pin.
+#
+# libical-glib is ON by default and is exactly what EDS needs
+# (libecal/libedataserver link libical-glib). Java bindings off (no JDK in
+# the tree); C++ bindings stay on (default); examples/docs off (docs need
+# gi-docgen, not in the tree). Perl is REQUIRED upstream (code generation).
+# ICU is optional upstream but present in the tree, so it is a dep and the
+# timezone support builds with it.
+[package]
+name = "libical"
+version = "4.0.9"
+rel = 2
+arch = ["x86_64"]
+summary = "iCalendar library + libical-glib"
+license = ["MPL-2.0", "LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libical"
+url = "https://github.com/libical/libical/releases/download/v%{version}/libical-%{version}.tar.gz"
+sha256 = "7f3769bc420694630b81bd0a49a7031efabaca78d6b797afd276ab8f045b1e58"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["cmake", "ninja", "pkgconf", "perl", "glib", "libxml2", "icu", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "libxml2", "icu"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DLIBICAL_JAVA_BINDINGS=OFF -DLIBICAL_BUILD_EXAMPLES=OFF -DLIBICAL_BUILD_DOCS=OFF -DLIBICAL_GLIB_BUILD_DOCS=OFF"
+compile = "cmake --build build -j %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

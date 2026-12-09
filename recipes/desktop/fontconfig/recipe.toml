@@ -1,7 +1,16 @@
 # gui recipe: fontconfig — Font configuration and lookup library
+#
+# rel 2 is a version bump (2.15.0 -> 2.17.1) required by pango 1.58.3,
+# which needs fontconfig >= 2.17.0 (same PR, recipes/gnome/gtk4 chain).
+# 2.17.1 is the minimal version satisfying that floor.
+# Release tarballs moved: freedesktop.org's release directory stops at
+# 2.16.0, and Debian has no 2.17.1 orig tarball, so the source is now the
+# official GitLab generic package (same host as the 2.17.1 tag); the sha256
+# below matches the published .sha256sum next to it. The tarball still
+# ships ./configure, so the autotools build is unchanged.
 [package]
 name = "fontconfig"
-version = "2.15.0"
+version = "2.17.1"
 rel = 2
 arch = ["x86_64"]
 summary = "Font configuration and lookup library"
@@ -10,11 +19,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "fontconfig"
-url = "https://www.freedesktop.org/software/fontconfig/release/fontconfig-%{version}.tar.xz"
-sha256 = "63a0658d0e06e0fa886106452b58ef04f21f58202ea02a94c39de0d3335d7c0e"
-# freedesktop.org returns 503 intermittently (Dec 2026 outage blocked the
-# main build); the Debian pool copy is byte-identical to the pinned sha.
-mirrors = ["https://deb.debian.org/debian/pool/main/f/fontconfig/fontconfig_%{version}.orig.tar.xz"]
+url = "https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/%{version}/fontconfig-%{version}.tar.xz"
+sha256 = "9f5cae93f4fffc1fbc05ae99cdfc708cd60dfd6612ffc0512827025c026fa541"
 strip_components = 1
 
 [depends]

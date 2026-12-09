@@ -1,0 +1,58 @@
+# qt recipe: Qt Declarative module (QML, QtQuick, QtQuickControls, QtQml).
+# The hard requirement for KDE Plasma 6.8.4, which is QML throughout, and
+# for qtwayland's compositor module and qtmultimedia's QtQuick bindings.
+# Built against the qtbase recipe in this same directory (version must match
+# qtbase exactly). No configure script in this tarball: plain CMake against
+# the installed Qt 6 (found via /usr/lib/cmake). qtshadertools is a hard
+# build dependency: Qt Quick compiles shaders through QShaderBaker.
+# GCC 16 note: Qt's tested Linux reference compilers for 6.12 top out at
+# GCC 15; GCC 16.2.0 is untested upstream. This is the biggest module of
+# the Wave 0 Qt set and the long pole of the wave; if it fails to build on
+# GCC 16, that is a project-level blocker, not something to work around by
+# pinning or changing the toolchain.
+[package]
+name = "qtdeclarative"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 QML and Qt Quick: QML engine, QtQuick, QtQuickControls"
+license = ["LGPL-3.0-only", "GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtdeclarative"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtdeclarative-everywhere-src-%{version}.tar.xz"
+sha256 = "91853e52d7ba958bfd85ea46b5efcf4a3b28b02e7bcd0e7c97a7b797ed6d1ecc"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase. qtshadertools
+# is a BUILD-ONLY dependency: Qt Quick compiles its scenegraph shaders
+# with the qsb host tool (qt_internal_add_shaders), but QtQuick does not
+# link libQt6ShaderTools (QShader lives in QtGui's RHI in 6.12), so there
+# is no run dependency on it. vulkan-headers is a hard build dependency:
+# QtGui was built with Vulkan (QT_FEATURE_vulkan=1), so Qt Quick's
+# qquickgraphicsconfiguration.cpp / qsgrhisupport.cpp use
+# QRhiVulkanInitParams — but that type is only declared in QtGui's
+# qrhi_platform.h when <vulkan/vulkan.h> is findable
+# (__has_include guard), so without the headers the build fails with
+# "'QRhiVulkanInitParams' has not been declared". Headers-only: no run dep.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtshadertools", "vulkan-headers"]
+run = ["qtbase", "gcc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# -DQT_GENERATE_SBOM=OFF: Qt 6.12 generates an SPDX SBOM by default and
+# installs it to usr/sbom/qtdeclarative-6.12.1.spdx; the file embeds the absolute
+# build path (/build/src), which nawa lint rejects (same as qtbase).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_GENERATE_SBOM=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

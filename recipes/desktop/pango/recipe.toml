@@ -1,8 +1,15 @@
 # gui recipe: pango — Text layout and rendering library
+#
+# rel 2 is a version bump (1.54.0 -> 1.58.3) required by gtk4 4.24.2, which
+# needs pango >= 1.58 (same PR, recipes/gnome/gtk4). pango 1.58 in turn
+# needs fontconfig >= 2.17.0, hence the fontconfig bump in the same PR.
+# 1.58.3 is the latest stable 1.58.x, verified against download.gnome.org
+# (sha256 matches the published .sha256sum). The meson options below are
+# unchanged: pango 1.58.3 keeps the same option names.
 [package]
 name = "pango"
-version = "1.54.0"
-rel = 4
+version = "1.58.3"
+rel = 2
 arch = ["x86_64"]
 summary = "Text layout and rendering library"
 license = ["LGPL-2.1-or-later"]
@@ -10,8 +17,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "pango"
-url = "https://download.gnome.org/sources/pango/1.54/pango-%{version}.tar.xz"
-sha256 = "8a9eed75021ee734d7fc0fdf3a65c3bba51dfefe4ae51a9b414a60c70b2d1ed8"
+url = "https://download.gnome.org/sources/pango/1.58/pango-%{version}.tar.xz"
+sha256 = "bab2411e28bfa926997be9846761ca67f6eb333f57d3bd6ef27fc576f9a38aac"
 strip_components = 1
 
 [depends]

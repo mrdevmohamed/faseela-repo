@@ -1,0 +1,58 @@
+# qt recipe: Qt Wayland module (QtWaylandClient, QtWaylandCompositor).
+# Provides the QtWayland client/compositor libraries, shell and decoration
+# integration, and the hardware-integration plugins (incl. wayland-egl).
+# Correction to an earlier claim: the Wayland QPA platform plugin itself
+# (libqwayland-generic / libqwayland-egl) ships in qtbase
+# (src/plugins/platforms/wayland/), NOT in this module. Plasma 6.8.4 is
+# Wayland-only, so this module is still a hard requirement for the KDE
+# flavor (KWin talks to Qt apps through QtWaylandClient).
+# Built against the qtbase recipe in this same directory (version must match
+# qtbase exactly). No configure script in this tarball: plain CMake against
+# the installed Qt 6 (found via /usr/lib/cmake). qtdeclarative is a hard
+# dependency: the compositor module (QtWaylandCompositor) is built on
+# QtQuick. wayland supplies the client/server/cursor/egl libraries; the
+# protocol XMLs the scanner runs over come from the installed qtbase
+# (usr/share/qt6/wayland/protocols), NOT from the wayland-protocols
+# recipe, so that recipe is not a dependency. libxkbcommon is needed for
+# keymap handling. mesa is a real dependency: without EGL the
+# wayland-egl compositor hardware integration is silently skipped
+# (QT_FEATURE_wayland_egl off); libwayland-egl itself comes from wayland.
+# GCC 16 note: Qt's tested Linux reference compilers for 6.12 top out at
+# GCC 15; GCC 16.2.0 is untested upstream. The first CI build of the Qt
+# modules in this wave is the real test.
+[package]
+name = "qtwayland"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 Wayland support: QtWaylandClient and QtWaylandCompositor libraries"
+license = ["LGPL-3.0-only", "GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtwayland"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtwayland-everywhere-src-%{version}.tar.xz"
+sha256 = "226cafcfd3b8c009f178d157d0772f902f6ee693ee39d219aba50eef0473c143"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtdeclarative", "wayland", "libxkbcommon", "mesa"]
+run = ["qtbase", "qtdeclarative", "wayland", "libxkbcommon", "mesa", "gcc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# -DQT_GENERATE_SBOM=OFF: Qt 6.12 generates an SPDX SBOM by default and
+# installs it to usr/sbom/qtwayland-6.12.1.spdx; the file embeds the absolute
+# build path (/build/src), which nawa lint rejects (same as qtbase).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_GENERATE_SBOM=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

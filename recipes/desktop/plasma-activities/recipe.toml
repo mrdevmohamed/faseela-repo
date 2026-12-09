@@ -1,0 +1,40 @@
+# Plasma 6.8.4 — plasma-activities: core components for KDE Activities
+# Successor of the KF6 kactivities framework (upstream moved kactivities into
+# the Plasma product bundle with Plasma versioning; there is no
+# kactivities-6.32.0.tar.xz in the Frameworks 6.32 release set).
+# Deps read from upstream CMakeLists.txt (6.8.4): the lib needs only Qt6
+# Core/DBus; the QML import (org.kde.activities, built by default) needs
+# Qt6 Gui/Qml/Quick/Sql plus KF6Config and KF6CoreAddons; the CLI needs Qt6
+# Core/Gui/Widgets. All in the tree. No ki18n_install, no po dir, so no
+# gettext. No optional deps.
+[package]
+name = "plasma-activities"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Core components for KDE Activities"
+license = ["LGPL-2.1-only", "LGPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "plasma-activities"
+url = "https://download.kde.org/stable/plasma/6.8.4/plasma-activities-%{version}.tar.xz"
+sha256 = "95b6b1c64b0d4f4d0af56bffacf65477620d1320bc6ff2af8c41af93e71e5c01"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kconfig", "kcoreaddons"]
+run = ["qtbase", "qtdeclarative", "kconfig", "kcoreaddons"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

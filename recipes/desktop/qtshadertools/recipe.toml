@@ -1,1 +1,46 @@
-@recipes/desktop/qtshadertools/recipe.toml
+# qt recipe: Qt Shader Tools module (QtShaderTools: QShader, QShaderBaker).
+# Build dependency of qtdeclarative: Qt Quick compiles shaders through it.
+# Part of the KDE Plasma Wave 0 Qt modules (Plasma 6.8.4 is QML throughout).
+# Built against the qtbase recipe in this same directory (version must match
+# qtbase exactly). No configure script in this tarball: plain CMake against
+# the installed Qt 6 (found via /usr/lib/cmake). SPIRV-Cross is bundled in
+# the tarball (src/3rdparty), so no third-party build dep is needed.
+# GCC 16 note: Qt's tested Linux reference compilers for 6.12 top out at
+# GCC 15; GCC 16.2.0 is untested upstream. The first CI build of the Qt
+# modules in this wave is the real test.
+[package]
+name = "qtshadertools"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 shader tools: QShader and QShaderBaker (QtQuick shader pipeline)"
+license = ["LGPL-3.0-only", "GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtshadertools"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtshadertools-everywhere-src-%{version}.tar.xz"
+sha256 = "f8c5b9c91eca0927198918c537d1b4d515f96dc9a3b178a88a1ff1d2f85c7877"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase"]
+run = ["qtbase", "gcc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# -DQT_GENERATE_SBOM=OFF: Qt 6.12 generates an SPDX SBOM by default and
+# installs it to usr/sbom/qtshadertools-6.12.1.spdx; the file embeds the absolute
+# build path (/build/src), which nawa lint rejects (same as qtbase).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_GENERATE_SBOM=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

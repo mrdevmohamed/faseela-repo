@@ -22,11 +22,14 @@
 # process environment, so CARGO_NET_OFFLINE survives too.
 #
 # Loaders (minimal path): only glycin-image-rs (pure-Rust JPEG/PNG/TIFF/
-# WebP) and glycin-svg (cairo-rs) are built. glycin-heif needs libheif,
-# glycin-jxl needs libjxl, glycin-raw needs libopenraw — none of the
-# three C libraries is in the tree. HEIF/JXL/RAW images will fail to
-# load until those libraries are packaged; plain formats cover the
-# shell + nautilus v1 needs.
+# WebP) and glycin-svg (librsvg + cairo) are built. glycin-heif needs
+# libheif, glycin-jxl needs libjxl, glycin-raw needs libopenraw — none
+# of the three C libraries is in the tree. HEIF/JXL/RAW images will
+# fail to load until those libraries are packaged; plain formats cover
+# the shell + nautilus v1 needs. (CI run 48377499607 wave 1: the svg
+# loader hard-requires librsvg-2.0 >= 2.52.0 + cairo >= 1.17.0 in
+# glycin-loaders/meson.build — both are deps here, build and run, since
+# the loader binary links them.)
 #
 # Other options: lto=false (cargo LTO over the whole workspace is heavy
 # in the build sandbox; upstream default is auto-on for x86_64 — revisit
@@ -54,8 +57,8 @@ strip_components = 1
 # the distutils-precedence.pth shim only activates if setuptools is
 # installed in this package's build root, so it must be a build dep
 # (PR #239: glib-gir failed with "No module named 'distutils'").
-build = ["meson", "ninja", "pkgconf", "gettext", "rust", "glib", "gtk4", "fontconfig", "libseccomp", "gobject-introspection", "glib-gir", "setuptools"]
-run = ["glib", "glib-gir", "gtk4", "fontconfig", "libseccomp", "bubblewrap"]
+build = ["meson", "ninja", "pkgconf", "gettext", "rust", "glib", "gtk4", "fontconfig", "libseccomp", "librsvg", "cairo", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "gtk4", "fontconfig", "libseccomp", "librsvg", "cairo", "bubblewrap"]
 
 [capabilities]
 provides = []

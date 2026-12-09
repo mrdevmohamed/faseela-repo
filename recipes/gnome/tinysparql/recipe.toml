@@ -1,0 +1,56 @@
+# gnome recipe: tinysparql — SPARQL triple store (Tracker successor)
+#
+# Hard dep of nautilus (tinysparql-3.0 >= 3.8). Latest stable 3.9.2,
+# verified against download.gnome.org (3.10/3.11/3.12 are pre-release
+# only). Ships the tinysparql CLI + daemon, libtinysparql-3.0 and its
+# gir/typelib.
+#
+# Disabled with reasons (minimal path):
+# - stemmer=disabled: libstemmer is not in the tree (auto would just
+#   disable it, but pin it so a later libstemmer never silently
+#   changes the index format).
+# - avahi=disabled: avahi is not in the tree (DNS-SD on HTTP
+#   endpoints only; auto would disable it anyway).
+# - docs/man off: gtk-doc and docbook are not in the tree.
+# - tests off. unicode_support=icu: icu 79.1 is in the tree.
+# - vapi stays on (vala is in the tree); introspection stays on
+#   (nautilus consumes the gir).
+[package]
+name = "tinysparql"
+version = "3.9.2"
+rel = 2
+arch = ["x86_64"]
+summary = "SPARQL triple store and metadata database (Tracker successor)"
+license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "tinysparql"
+url = "https://download.gnome.org/sources/tinysparql/3.9/tinysparql-3.9.2.tar.xz"
+sha256 = "14ce039024135e181022bcce4b1aad2e00377dd9c7d812b98391ccfc756dad8e"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "sqlite", "libxml2", "icu", "json-glib", "libsoup3", "dbus", "systemd", "bash-completion", "gobject-introspection", "glib-gir", "setuptools", "vala"]
+run = ["glib", "glib-gir", "sqlite", "libxml2", "icu", "json-glib", "libsoup3", "dbus", "systemd"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D docs=false -D man=false -D tests=false -D introspection=enabled -D vapi=enabled -D stemmer=disabled -D avahi=disabled -D unicode_support=icu -D systemd_user_services=true -D bash_completion=true"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/tinysparql-3.0.pc
+test -e %{pkgdir}/usr/bin/tinysparql
+'''

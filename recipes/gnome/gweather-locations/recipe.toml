@@ -1,0 +1,42 @@
+# gnome recipe: gweather-locations — locations database for libgweather
+#
+# libgweather 4.4+ split the locations database out of the library:
+# libgweather 4.6.0 hard-requires the gweather-locations pkg-config file
+# (dependency('gweather-locations') with no fallback in the tarball).
+# Data-only package: Locations.xml/dtd + the compiled Locations.bin that
+# libgweather reads at runtime (locations_db=${libdir}/gweather-locations).
+# Latest release 2026.2 from download.gnome.org; no published checksum file,
+# sha256 is the hash of the tarball downloaded from that site.
+# The build runs a Python generator (build-aux/gen_locations_variant.py)
+# that imports gi, hence the python + pygobject build deps.
+[package]
+name = "gweather-locations"
+version = "2026.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Locations database for libgweather"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gweather-locations"
+url = "https://download.gnome.org/sources/gweather-locations/2026/gweather-locations-%{version}.tar.xz"
+sha256 = "e7570a3661e0a752a06387b2032585cf588fc56770b1f9f39f1a55d17b2835fe"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "python", "pygobject"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

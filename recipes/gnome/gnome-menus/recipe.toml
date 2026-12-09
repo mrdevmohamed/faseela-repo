@@ -1,0 +1,41 @@
+# gnome recipe: gnome-menus — freedesktop menu specification library
+#
+# GNOME 51 platform stack (Wave 1). Version 3.38.1, verified against
+# download.gnome.org (sha256 matches the published .sha256sum). This is the
+# last gnome-menus release; gnome-shell's app menu uses it unchanged.
+# Autotools only (the tarball ships a prebuilt configure, no meson.build),
+# mirroring recipes/mate/mate-menus. The GObject-introspection check in
+# configure.ac is non-fatal, so no gobject-introspection dep (same call as
+# mate-menus). Installs the gnome-applications.menu file under /etc/xdg/menus
+# via --sysconfdir=/etc, as upstream intends (same as mate-menus).
+[package]
+name = "gnome-menus"
+version = "3.38.1"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME menu library (freedesktop menu specification)"
+license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-menus"
+url = "https://download.gnome.org/sources/gnome-menus/3.38/gnome-menus-%{version}.tar.xz"
+sha256 = "1198a91cdbdcfb232df94e71ef5427617d26029e327be3f860c3b0921c448118"
+strip_components = 1
+
+[depends]
+build = ["autoconf", "automake", "libtool", "pkgconf", "gettext", "glib"]
+run = ["glib"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static"
+compile = "make -j%{jobs}"
+install = "make DESTDIR=%{pkgdir} install"

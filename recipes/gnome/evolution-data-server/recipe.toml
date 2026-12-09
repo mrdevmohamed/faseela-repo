@@ -1,0 +1,76 @@
+# gnome recipe: evolution-data-server — calendar/address-book backend libs
+#
+# GNOME 51 platform stack (Wave 1). Latest stable 3.62.2, verified against
+# download.gnome.org (sha256 matches the published .sha256sum).
+#
+# VERIFIED NECESSARY (not speculative): gnome-shell 51.2 hard-requires
+# libecal-2.0 >= 3.33.1 and libedataserver-1.2 >= 3.33.1 in its meson.build,
+# with no option to disable. Those libraries only exist in
+# evolution-data-server, so EDS + its dep libical are required for the
+# shell stack. Only the backend libraries are built here (what the shell
+# links); the Evolution mail UI is not part of this stack.
+#
+# Disabled with reasons (minimal path — every one of these is an ON-by-
+# default option whose dep is absent or unneeded):
+# - ENABLE_GTK/ENABLE_GTK4=OFF: the gtk-dependent utilities; the shell
+#   needs only libecal/libedataserver. (The OAuth2-WebKitGTK options are
+#   gated behind these two, so they vanish with them.)
+# - ENABLE_GOA=OFF: no gnome-online-accounts recipe in the tree.
+# - ENABLE_WEATHER=OFF: weather calendar backend; needs libgweather at
+#   build time but no GNOME 51 consumer in this stack asks for it.
+# - ENABLE_CANBERRA=OFF: sound in evolution-alarm-notify; alarm-notify is
+#   not shipped.
+# - ENABLE_EXAMPLES/ENABLE_TESTS=OFF: not shipped.
+# - WITH_OPENLDAP=OFF: no OpenLDAP recipe in the tree (WITH_KRB5 stays on:
+#   system/krb5 is in the tree. WITH_PHONENUMBER defaults to OFF already.)
+# - WITH_LIBDB=OFF: libdb (Berkeley DB) is used ONLY by the local file
+#   address-book backend to migrate legacy pre-2015 BDB address books
+#   (addressbook.db) to the SQLite store (contacts.db) — see
+#   src/addressbook/backends/file/e-book-backend-file-migrate-bdb.c, the
+#   only HAVE_LIBDB consumer in the tree. The live store is SQLite, and a
+#   fresh Faseela system has no legacy addressbook.db to migrate; with
+#   OFF the migrate sources are simply not compiled (guarded by
+#   if(HAVE_LIBDB) in that backend's CMakeLists.txt). gnome-shell needs
+#   only libecal/libedataserver, not BDB migration. WITH_LIBDB defaults
+#   to ON upstream and FATAL_ERRORs without <db.h> (CMakeLists.txt:560),
+#   so it must be disabled explicitly — no libdb recipe in the tree.
+# - ENABLE_VALA_BINDINGS defaults OFF already.
+# Kept on: SMIME (nspr + nss are in the tree), IPv6, dot locking.
+# gperf and zlib are hard requirements upstream (configure FATAL_ERRORs
+# without them); introspection stays on (g-ir-scanner via
+# gobject-introspection + the distutils setuptools shim, per repo GIR rule).
+[package]
+name = "evolution-data-server"
+version = "3.62.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Calendar and address-book backend libraries (libecal/libedataserver)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "evolution-data-server"
+url = "https://download.gnome.org/sources/evolution-data-server/3.62/evolution-data-server-%{version}.tar.xz"
+sha256 = "7872fc206b682e8fd8899bb251ad8790704f7b84f3bade48700051333573253d"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["cmake", "ninja", "pkgconf", "gettext", "glib", "libsoup3", "libsecret", "libxml2", "json-glib", "sqlite", "util-linux", "icu", "nspr", "nss", "zlib", "gperf", "krb5", "libical", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "libsoup3", "libsecret", "libxml2", "json-glib", "sqlite", "util-linux", "icu", "nspr", "nss", "zlib", "krb5", "libical"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_LIBEXECDIR=libexec -DENABLE_TESTS=OFF -DENABLE_INSTALLED_TESTS=OFF -DENABLE_GTK=OFF -DENABLE_GTK4=OFF -DENABLE_EXAMPLES=OFF -DENABLE_GOA=OFF -DENABLE_WEATHER=OFF -DENABLE_CANBERRA=OFF -DENABLE_INTROSPECTION=ON -DWITH_OPENLDAP=OFF -DWITH_LIBDB=OFF"
+compile = "cmake --build build -j %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

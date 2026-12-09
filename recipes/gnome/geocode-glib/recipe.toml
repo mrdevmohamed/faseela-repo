@@ -1,0 +1,52 @@
+# gnome recipe: geocode-glib — geocoding helper library (libgweather needs it)
+#
+# GNOME 51 platform stack (Wave 1). Latest stable 3.26.4, verified against
+# download.gnome.org (sha256 matches the published .sha256sum).
+# libgweather 4.6.0 hard-requires geocode-glib-2.0 (its meson.build:116
+# dependency is unconditional, with no meson option to disable it), so this
+# recipe exists to satisfy it. soup2=false builds against libsoup3 (the
+# tree has libsoup3 3.8.1, no libsoup2) and produces the geocode-glib-2.0
+# .pc file libgweather's configure looks for.
+# -Denable-gtk-doc=false: no gtk-doc in the tree.
+# -Denable-installed-tests=false: test programs are not shipped.
+# -Denable-introspection=true (upstream default): libgweather builds with
+# introspection, so geocode-glib's GIR must exist too.
+[package]
+name = "geocode-glib"
+version = "3.26.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Geocoding helper library (geocode-glib)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "geocode-glib"
+url = "https://download.gnome.org/sources/geocode-glib/3.26/geocode-glib-%{version}.tar.xz"
+sha256 = "2d9a6826d158470449a173871221596da0f83ebdcff98b90c7049089056a37aa"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "json-glib", "libsoup3", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "json-glib", "libsoup3"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D soup2=false -D enable-introspection=true -D enable-gtk-doc=false -D enable-installed-tests=false"
+compile = "ninja -C build"
+install = '''DESTDIR=%{pkgdir} meson install -C build
+test -e "%{pkgdir}/usr/lib/pkgconfig/geocode-glib-2.0.pc" || {
+    echo "geocode-glib: geocode-glib-2.0.pc was not installed" >&2
+    exit 1
+}'''

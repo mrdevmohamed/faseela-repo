@@ -1,0 +1,57 @@
+# gnome recipe: libgweather — weather information library (libgweather4)
+#
+# GNOME 51 platform stack (Wave 1). Latest stable 4.6.0, verified against
+# download.gnome.org (sha256 matches the published .sha256sum).
+# Needs libsoup >= 2.99.2 (tree has libsoup3 3.8.1) and gweather-locations
+# (new recipe in this PR — libgweather 4.4+ hard-requires its pkg-config
+# file; there is no wrap fallback in the tarball). geocode-glib IS a hard
+# dep: libgweather/meson.build:116 has an unconditional
+# dependency('geocode-glib-2.0') and meson_options.txt offers no way to
+# disable it (new geocode-glib recipe in this PR; soup2=false builds it
+# against libsoup3, producing the geocode-glib-2.0 .pc file).
+# zoneinfo_dir stays at the default /usr/share/zoneinfo (system/tzdata
+# provides it; libgweather only bakes the path in, like libmateweather).
+# -Denable_vala=false: no Vala consumer in this stack (vapigen would
+# otherwise be needed for the vapi).
+#
+# meson skips the post-install steps under DESTDIR, so the GSettings schemas
+# are compiled by the hook on the target system.
+[package]
+name = "libgweather"
+version = "4.6.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Weather information library (libgweather4)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libgweather"
+url = "https://download.gnome.org/sources/libgweather/4.6/libgweather-%{version}.tar.xz"
+sha256 = "7f5d0e8c9685ef2ff46c2f3a57cae48d7bf3540b2d83921f889ef28e6a876788"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "libxml2", "libsoup3", "gweather-locations", "geocode-glib", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "libxml2", "libsoup3", "gweather-locations", "geocode-glib"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D introspection=true -D gtk_doc=false -D tests=false -D enable_vala=false"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"
+
+[hooks]
+post_install = '''glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+'''

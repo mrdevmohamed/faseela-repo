@@ -1,0 +1,42 @@
+# gnome recipe: libtiff — TIFF image format library
+#
+# New dep for gtk4 (gtk 4.24 hard-requires libtiff-4; there was no libtiff
+# recipe in the tree). Latest stable 4.7.2, from the project's primary
+# download site (download.osgeo.org); no published checksum file exists for
+# this release, so the sha256 below is the hash of the tarball downloaded
+# from that site, whose top level carries RELEASE-DATE/ChangeLog for 4.7.2.
+# JPEG/ZLIB/LZMA/ZSTD codecs are all optional in upstream CMake and are
+# enabled when the libraries are present: zlib + libjpeg-turbo are build
+# deps so the JPEG and Deflate codecs (the ones gdk-pixbuf/gtk users need)
+# are built. Tools stay on (tiffinfo etc.); tests/contrib/docs off.
+[package]
+name = "libtiff"
+version = "4.7.2"
+rel = 2
+arch = ["x86_64"]
+summary = "TIFF image format library"
+license = ["libtiff"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libtiff"
+url = "https://download.osgeo.org/libtiff/tiff-%{version}.tar.gz"
+sha256 = "672bd7d10aee4606171afb864f3570b83340f6a33e2c186dc0512f7145ffdf6a"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "zlib", "libjpeg-turbo"]
+run = ["zlib", "libjpeg-turbo"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON -Dtiff-tools=ON -Dtiff-tests=OFF -Dtiff-contrib=OFF -Dtiff-docs=OFF"
+compile = "cmake --build build -j %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

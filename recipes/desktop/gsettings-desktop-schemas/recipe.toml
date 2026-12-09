@@ -1,8 +1,17 @@
 # gui recipe: gsettings-desktop-schemas — shared GNOME desktop GSettings schemas.
+#
+# introspection stays ON (upstream default): gnome-desktop 51.0 needs the
+# GDesktopEnums-3.0.gir at build time (g-ir-scanner generates
+# GnomeDesktop-4.0.gir with --include=GDesktopEnums-3.0), and gnome-shell
+# 51.2 imports gi://GnomeDesktop from JS, so the gir/typelib must be
+# published. Building with -D introspection=false (as before) ships no
+# .gir at all and breaks gnome-desktop's configure (PR #348, round 5).
+# g-ir-scanner runs at build time, so setuptools is a build dep too
+# (distutils shim rule, cf. gnome-desktop).
 [package]
 name = "gsettings-desktop-schemas"
 version = "51.0"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Shared desktop-wide GSettings schemas"
 license = ["LGPL-2.1-or-later"]
@@ -15,8 +24,8 @@ sha256 = "1e2419a5f21d26c324b28ae1c00e29e9175e8b596fff385a04c2172b36652226"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "gettext", "glib"]
-run = ["glib"]
+build = ["meson", "ninja", "gettext", "glib", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir"]
 
 [capabilities]
 provides = []
@@ -29,11 +38,15 @@ replaces = []
 [build]
 configure = """
 sed -i -r 's:"(/system):"/org/gnome\\1:g' schemas/*.in &&
-meson setup build --prefix=/usr --libdir=lib --buildtype=release -D introspection=false
+meson setup build --prefix=/usr --libdir=lib --buildtype=release -D introspection=true
 """
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build
+test -e "%{pkgdir}/usr/share/gir-1.0/GDesktopEnums-3.0.gir" || {
+    echo "gsettings-desktop-schemas: GDesktopEnums-3.0.gir was not installed" >&2
+    exit 1
+}
 '''
 
 [hooks]

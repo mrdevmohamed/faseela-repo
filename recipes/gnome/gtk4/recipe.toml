@@ -1,0 +1,76 @@
+# gnome recipe: gtk4 — GTK 4 toolkit (Wayland + X11 backends)
+#
+# GNOME 51 platform stack (Wave 1). Latest stable 4.24.x, verified against
+# download.gnome.org (4.24.2, sha256 matches the published .sha256sum).
+#
+# Deps that had to be satisfied first (same PR): pango 1.54.0 -> 1.58.3
+# (gtk 4.24 requires pango >= 1.58) and fontconfig 2.15.0 -> 2.17.1
+# (pango 1.58 requires fontconfig >= 2.17.0). New dep in this PR: libtiff
+# (gtk hard-requires libtiff-4; there was no libtiff recipe in the tree).
+# New dep in this PR (round 3): libXinerama — the X11 backend hard-requires
+# xinerama (meson.build:657, unconditional dependency('xinerama'); there is
+# no meson option to disable it, unlike gtk3's -Dxinerama=no).
+#
+# Disabled with reasons (minimal path — patch out, don't add packages):
+# - vulkan: no glslc/shaderc in the tree (meson errors if the Vulkan dep is
+#   found but glslc is absent, because the option defaults to enabled).
+#   GTK falls back to the GL renderer; mutter does its own Vulkan.
+# - media-gstreamer stays ENABLED: gstreamer 1.28.9 + gst-plugins-base are
+#   already in the tree and gtk 4.24 requires gstreamer >= 1.28.0.
+#   gstreamer-play-1.0 (which media-gstreamer needs) lives in
+#   gst-plugins-bad: the play library is built unconditionally as part of
+#   gst-libs (gst-libs/gst/meson.build:21 subdir('play')), and the
+#   published gst-plugins-bad 1.28.9-2 archive ships libgstplay-1.0.so +
+#   gstreamer-play-1.0.pc — so gtk4 just declares the dep, no
+#   gst-plugins-bad recipe change needed.
+# - colord/tracker/cloudproviders/sysprof/accesskit/print-cpdb: all default
+#   to disabled upstream; kept disabled (no colord/tracker in the tree).
+# - print-cups stays auto: libcups is in the tree, so the CUPS backend builds.
+# - demos/examples/testsuite/tests: not shipped.
+# - broadway backend: off, like gtk3. NOTE: the backend options are
+#   hyphenated in gtk 4.24's meson.options (x11-backend, wayland-backend,
+#   broadway-backend — boolean, defaults true/true/false); underscores
+#   are NOT valid Meson option names and fail configure with
+#   "Unknown option: x11_backend".
+#
+# meson skips the post-install steps under DESTDIR, so the GSettings schemas
+# are compiled by the hook on the target system (same as gtk3).
+[package]
+name = "gtk4"
+version = "4.24.2"
+rel = 2
+arch = ["x86_64"]
+summary = "GTK 4 toolkit (Wayland + X11 backends)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gtk4"
+url = "https://download.gnome.org/sources/gtk/4.24/gtk-%{version}.tar.xz"
+sha256 = "05561abc25d1b1400136bf79ab68830cb4b053d1922ae97e551b3f19755bf3cb"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "cairo", "pango", "fribidi", "fontconfig", "freetype", "gdk-pixbuf", "libepoxy", "at-spi2-core", "libxkbcommon", "wayland", "wayland-protocols", "mesa", "libdrm", "libX11", "libXext", "libXi", "libXrandr", "libXcursor", "libXfixes", "libXinerama", "libXcomposite", "libXdamage", "libXrender", "gobject-introspection", "glib-gir", "setuptools", "gstreamer", "gst-plugins-bad", "gst-plugins-base", "libtiff", "libjpeg-turbo", "libpng", "graphene", "iso-codes", "libcups"]
+run = ["glib", "glib-gir", "cairo", "pango", "fribidi", "fontconfig", "freetype", "gdk-pixbuf", "libepoxy", "at-spi2-core", "libxkbcommon", "wayland", "mesa", "libdrm", "libX11", "libXext", "libXi", "libXrandr", "libXcursor", "libXfixes", "libXinerama", "libXcomposite", "libXdamage", "libXrender", "gstreamer", "gst-plugins-bad", "gst-plugins-base", "libtiff", "libjpeg-turbo", "libpng", "graphene", "iso-codes", "libcups"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D x11-backend=true -D wayland-backend=true -D broadway-backend=false -D introspection=enabled -D build-demos=false -D build-testsuite=false -D build-examples=false -D build-tests=false -D documentation=false -D man-pages=false -D media-gstreamer=enabled -D vulkan=disabled -D colord=disabled -D tracker=disabled -D cloudproviders=disabled -D sysprof=disabled -D accesskit=disabled -D print-cpdb=disabled"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"
+
+[hooks]
+post_install = '''glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+'''

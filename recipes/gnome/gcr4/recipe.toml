@@ -1,0 +1,54 @@
+# gnome recipe: gcr4 — GCR/GCK crypto libraries, API version 4
+#
+# GNOME 51 platform stack (Wave 1). Separate recipe from the existing gcr
+# 3.41.2: GNOME 51 apps link gcr-4, not gcr-3. Latest stable 4.4.1,
+# verified against download.gnome.org (sha256 matches the published
+# .sha256sum).
+#
+# VERIFIED NECESSARY (not speculative): gnome-shell 51.2 hard-requires
+# gcr-4 >= 3.90.0 and gnome-control-center 51.2.1 hard-requires gcr-4 >=
+# 4.1.0 (both meson.build files, no option to disable). The tree only had
+# gcr 3.41.2, which provides gcr-3, so a gcr4 recipe is required.
+#
+# -Dssh_agent=false mirrors the gcr 3 recipe: the ssh-agent binary needs
+# ssh-add/ssh-agent at configure time and libsecret; gnome-keyring already
+# provides the SSH agent in this stack. -Dgtk4=true keeps the GTK4 UI
+# library (libgcr-ui-4) that the shell/control-center link. gtk_doc off
+# (needs gi-docgen, not in the tree); vapi on (vala is in the tree).
+# systemd stays auto (systemd is in the tree). gpg is autodetected from
+# the gnupg build dep.
+[package]
+name = "gcr4"
+version = "4.4.1"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME crypto libraries, API version 4 (gcr-4/gck-2)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gcr4"
+url = "https://download.gnome.org/sources/gcr/4.4/gcr-%{version}.tar.xz"
+sha256 = "c4442c15d4330f17a1f5194df08c576877af68412ab2521446a93bd5e24c931b"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "libgcrypt", "p11-kit", "systemd", "gtk4", "gnupg", "vala", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "libgcrypt", "p11-kit", "systemd", "gtk4"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D introspection=true -D vapi=true -D gtk4=true -D gtk_doc=false -D ssh_agent=false -D crypto=libgcrypt"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

@@ -1,0 +1,42 @@
+# Plasma 6.8.4 — kpipewire: PipeWire integration library for KDE
+# (screencast / screen recording backend used by xdg-desktop-portal-kde).
+# New in this PR; no draft existed.
+# Verified 2026-12-10 from the 6.8.4 tarball: sha256 matches the
+# download.kde.org tarball and a mirrorservice.org copy; 6.8.4 is the
+# latest 6.8.x. Deps read from the tarball's CMakeLists.txt: Qt6 DBus /
+# OpenGL / Quick, Qt6GuiPrivate (from qtbase), KF6 I18n / CoreAddons, EGL +
+# GBM (mesa), PipeWire libpipewire-0.3, ffmpeg libavcodec / libavutil /
+# libavformat / libavfilter / libswscale (recording), epoxy, Libdrm, libva +
+# libva-drm. PlasmaWaylandProtocols + Qt6 Test/QuickTest are only needed
+# when BUILD_TESTING is on (off here).
+[package]
+name = "kpipewire"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "PipeWire integration library for KDE (screencast backend)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kpipewire"
+url = "https://download.kde.org/stable/plasma/6.8.4/kpipewire-%{version}.tar.xz"
+sha256 = "46ac2f7ddb4e2b4ea7580174cc52341b0702904a4e40edfc6e3aad5d859f52ce"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "ki18n", "kcoreaddons", "mesa", "pipewire", "ffmpeg", "libepoxy", "libdrm", "libva", "gettext"]
+run = ["qtbase", "qtdeclarative", "ki18n", "kcoreaddons", "mesa", "pipewire", "ffmpeg", "libepoxy", "libdrm", "libva"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,60 @@
+# Plasma 6.8.4 — kwin: KDE Plasma Wayland/X11 window manager and compositor.
+# Verified 2026-12-10 from the 6.8.4 tarball (sha256 matches the
+# download.kde.org tarball; 6.8.4 is the latest 6.8.x).
+# Draft corrections vs kde-wave2-plasma-core/drafts/kwin.recipe.toml:
+# - KCMs ON (was OFF): kdeclarative/kcmutils/knewstuff are published now,
+#   so the kwin KCMs build; with KCMs on, tabbox needs kwidgetsaddons.
+# - GLOBALSHORTCUTS ON (was OFF): kglobalacceld 6.8.4-2 is published.
+# - SCREENLOCKER ON (was OFF): kscreenlocker is in this PR; kwin_wayland
+#   needs it for the lock-screen integration.
+# - KDecoration3 is hard REQUIRED (unconditional) — kdecoration in tree.
+# - Breeze/Aurorae are RUNTIME lookups for the default decoration: Aurorae
+#   is built from this source; breeze is in this PR (run dep).
+# - libplasma + kirigami are RUNTIME QML lookups (org.kde.plasma.* effects)
+#   — run deps, not build deps.
+# - XCB components need the xcb-util-* recipes, not just libxcb
+#   (CURSOR -> xcb-util-cursor, ICCCM -> xcb-util-wm,
+#   KEYSYMS -> xcb-util-keysyms).
+# - libei is linked by src/plugins/eis (KWIN_BUILD_EIS, on when found).
+# - vulkan-loader is a BUILD dep as well as a run dep: CMakeLists.txt:215
+#   does find_package(Vulkan REQUIRED) and src/CMakeLists.txt links
+#   Vulkan::Vulkan; headers alone (vulkan-headers) leave Vulkan_LIBRARY
+#   missing and configure fails (packages run 48455151455).
+# - Needs vulkan-headers >= 1.4.x: kwin's Vulkan code structured-binds the
+#   RAII ResultValue API; against 1.3.296 (C++23 + VULKAN_HPP_NO_EXCEPTIONS)
+#   those calls return std::expected / bare vectors and compile fails
+#   (packages run 48458235648). Headers + loader bumped to SDK 1.4.363
+#   in this PR.
+# - KPipeWire is only probed when BUILD_TESTING is on (off here).
+# - QAccessibilityClient6 / KF6DocTools are optional and have no recipe.
+[package]
+name = "kwin"
+version = "6.8.4"
+rel = 3
+arch = ["x86_64"]
+summary = "KDE Plasma Wayland/X11 window manager and compositor"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kwin"
+url = "https://download.kde.org/stable/plasma/6.8.4/kwin-%{version}.tar.xz"
+sha256 = "f5aab060c861f0961b747585da631d7bd781052d5096335af2afbec535daad2b"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qt5compat", "qtwayland", "qtsvg", "qttools", "kauth", "kcolorscheme", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "kguiaddons", "ki18n", "kidletime", "kpackage", "kservice", "ksvg", "kwidgetsaddons", "kwindowsystem", "knotifications", "krunner", "kdeclarative", "kcmutils", "knewstuff", "knighttime", "kwayland", "kdecoration", "kglobalacceld", "kscreenlocker", "plasma-activities", "libcap", "libepoxy", "libei", "vulkan-headers", "vulkan-loader", "wayland", "wayland-protocols", "plasma-wayland-protocols", "libxkbcommon", "libcanberra", "libxcb", "xcb-util-cursor", "xcb-util-wm", "xcb-util-keysyms", "xwayland", "libX11", "libinput", "systemd", "libdrm", "mesa", "lcms2", "hwdata", "libdisplay-info", "libevdev", "pipewire", "gettext"]
+run = ["qtbase", "qtdeclarative", "qt5compat", "qtwayland", "qtsvg", "kauth", "kcolorscheme", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "kguiaddons", "ki18n", "kidletime", "kpackage", "kservice", "ksvg", "kwidgetsaddons", "kwindowsystem", "knotifications", "krunner", "kdeclarative", "kcmutils", "knewstuff", "knighttime", "kwayland", "kdecoration", "kglobalacceld", "kscreenlocker", "plasma-activities", "kirigami", "libplasma", "breeze", "libcap", "libepoxy", "libei", "vulkan-loader", "wayland", "libxkbcommon", "libcanberra", "libxcb", "xcb-util-cursor", "xcb-util-wm", "xcb-util-keysyms", "xwayland", "libX11", "libinput", "systemd", "libdrm", "mesa", "lcms2", "hwdata", "libdisplay-info", "libevdev", "pipewire"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKWIN_BUILD_KCMS=ON -DKWIN_BUILD_GLOBALSHORTCUTS=ON -DKWIN_BUILD_SCREENLOCKER=ON -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

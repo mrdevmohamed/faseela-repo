@@ -1,0 +1,36 @@
+# pulseaudio-qt 1.9.0 — Qt bindings for PulseAudio.
+# plasma-pa: find_package(KF6PulseAudioQt 1.6.0 REQUIRED). pkg_check_modules for
+# libpulse AND libpulse-mainloop-glib are both REQUIRED; the tree's libpulse builds
+# the client with glib=enabled, which ships both .pc files. Qt6 Qml/Quick are
+# test-only, so no qtdeclarative dep (BUILD_TESTING=OFF).
+[package]
+name = "pulseaudio-qt"
+version = "1.9.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt bindings for PulseAudio"
+license = ["LGPL-2.1-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "pulseaudio-qt"
+url = "https://download.kde.org/stable/pulseaudio-qt/pulseaudio-qt-%{version}.tar.xz"
+sha256 = "c2aace3ac1a9c8c9b9c57ba0ffc99a3d310737cc004db0491802e03536e27c69"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "libpulse", "pkgconf", "gettext"]
+run = ["qtbase", "libpulse"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

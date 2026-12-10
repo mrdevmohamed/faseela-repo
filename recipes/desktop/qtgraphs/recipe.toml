@@ -1,0 +1,40 @@
+# qt recipe: Qt Graphs module (2D charts), matching qtbase 6.12.1.
+# kinfocenter lists Qt6 Graphs as a REQUIRED component. 3D graphs are off: they
+# need Qt6::Quick3D (no qtquick3d recipe in the tree) and kinfocenter only imports
+# QtGraphs 2D (kcms/energy/ui/Graph.qml). 2D needs QuickShapes (qtdeclarative) and
+# ShaderTools (qtshadertools). Same shape as qttools (plain CMake against the
+# installed Qt 6; perl for syncqt; -DQT_GENERATE_SBOM=OFF because the SPDX SBOM
+# embeds the absolute build path, which nawa lint rejects).
+[package]
+name = "qtgraphs"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 Graphs: 2D charts (bar, line, pie, scatter, spline)"
+license = ["GPL-3.0-only", "LGPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtgraphs"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtgraphs-everywhere-src-%{version}.tar.xz"
+sha256 = "41bf52c13ab64e69037604187ba8d20463b9d1db292d8e2ad89e1be04a14298d"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase.
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtdeclarative", "qtshadertools"]
+run = ["qtbase", "qtdeclarative"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_GENERATE_SBOM=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

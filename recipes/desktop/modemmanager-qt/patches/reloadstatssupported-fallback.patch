@@ -1,0 +1,130 @@
+diff -ruN modemmanager-qt-6.32.0/src/bearer.cpp modemmanager-qt-6.32.0-patched/src/bearer.cpp
+--- modemmanager-qt-6.32.0/src/bearer.cpp	2026-11-07 15:28:35.000000000 +0000
++++ modemmanager-qt-6.32.0-patched/src/bearer.cpp	2026-12-10 02:43:19.704525624 +0000
+@@ -13,6 +13,14 @@
+ #include "dbus/dbus.h"
+ #endif
+ 
++// ModemManager < 1.20 (tree: 1.18.12) has no MM_BEARER_PROPERTY_RELOADSTATSSUPPORTED
++// (upstream added it in MM 1.20 for the "ReloadStatsSupported" bearer property).
++// Define it from the upstream string so this file compiles; on an old daemon
++// the property simply never arrives and reloadStatsSupported stays false.
++#ifndef MM_BEARER_PROPERTY_RELOADSTATSSUPPORTED
++#define MM_BEARER_PROPERTY_RELOADSTATSSUPPORTED "ReloadStatsSupported"
++#endif
++
+ // logging category for this framework, default: log stuff >= warning
+ Q_LOGGING_CATEGORY(MMQT, "kf.modemmanagerqt", QtWarningMsg)
+ 
+diff -ruN modemmanager-qt-6.32.0/src/cbm.cpp modemmanager-qt-6.32.0-patched/src/cbm.cpp
+--- modemmanager-qt-6.32.0/src/cbm.cpp	2026-11-07 15:28:35.000000000 +0000
++++ modemmanager-qt-6.32.0-patched/src/cbm.cpp	2026-12-10 03:13:37.856599615 +0000
+@@ -16,6 +16,25 @@
+ 
+ #include <ModemManager/ModemManager.h>
+ 
++// ModemManager < 1.20 (tree: 1.18.12) lacks these property-name constants
++// (upstream added them in MM 1.20). Define them from the upstream strings;
++// on an old daemon the properties simply never arrive.
++#ifndef MM_CBM_PROPERTY_CHANNEL
++#define MM_CBM_PROPERTY_CHANNEL "Channel"
++#endif
++#ifndef MM_CBM_PROPERTY_MESSAGECODE
++#define MM_CBM_PROPERTY_MESSAGECODE "MessageCode"
++#endif
++#ifndef MM_CBM_PROPERTY_STATE
++#define MM_CBM_PROPERTY_STATE "State"
++#endif
++#ifndef MM_CBM_PROPERTY_TEXT
++#define MM_CBM_PROPERTY_TEXT "Text"
++#endif
++#ifndef MM_CBM_PROPERTY_UPDATE
++#define MM_CBM_PROPERTY_UPDATE "Update"
++#endif
++
+ ModemManager::CbmPrivate::CbmPrivate(const QString &path, Cbm *q)
+ #ifdef MMQT_STATIC
+     : cbmIface(QLatin1String(MMQT_DBUS_SERVICE), path, QDBusConnection::sessionBus())
+diff -ruN modemmanager-qt-6.32.0/src/modem.cpp modemmanager-qt-6.32.0-patched/src/modem.cpp
+--- modemmanager-qt-6.32.0/src/modem.cpp	2026-11-07 15:28:35.000000000 +0000
++++ modemmanager-qt-6.32.0-patched/src/modem.cpp	2026-12-10 03:13:37.863599615 +0000
+@@ -19,6 +19,13 @@
+ #include "generictypes_p.h"
+ #include "mmdebug_p.h"
+ 
++// ModemManager < 1.20 (tree: 1.18.12) lacks this property-name constant
++// (upstream added it in MM 1.20). Define it from the upstream string;
++// on an old daemon the property simply never arrives.
++#ifndef MM_MODEM_PROPERTY_PHYSDEV
++#define MM_MODEM_PROPERTY_PHYSDEV "Physdev"
++#endif
++
+ #include <QTimer>
+ 
+ namespace ModemManager
+diff -ruN modemmanager-qt-6.32.0/src/modemcellbroadcast.cpp modemmanager-qt-6.32.0-patched/src/modemcellbroadcast.cpp
+--- modemmanager-qt-6.32.0/src/modemcellbroadcast.cpp	2026-11-07 15:28:35.000000000 +0000
++++ modemmanager-qt-6.32.0-patched/src/modemcellbroadcast.cpp	2026-12-10 03:13:37.859599615 +0000
+@@ -16,6 +16,13 @@
+ 
+ #include <ModemManager/ModemManager.h>
+ 
++// ModemManager < 1.20 (tree: 1.18.12) lacks this property-name constant
++// (upstream added it in MM 1.20). Define it from the upstream string;
++// on an old daemon the property simply never arrives.
++#ifndef MM_MODEM_CELLBROADCAST_PROPERTY_CHANNELS
++#define MM_MODEM_CELLBROADCAST_PROPERTY_CHANNELS "Channels"
++#endif
++
+ ModemManager::ModemCellBroadcastPrivate::ModemCellBroadcastPrivate(const QString &path, ModemCellBroadcast *q)
+     : InterfacePrivate(path, q)
+ #ifdef MMQT_STATIC
+diff -ruN modemmanager-qt-6.32.0/src/modemsignal.cpp modemmanager-qt-6.32.0-patched/src/modemsignal.cpp
+--- modemmanager-qt-6.32.0/src/modemsignal.cpp	2026-11-07 15:28:35.000000000 +0000
++++ modemmanager-qt-6.32.0-patched/src/modemsignal.cpp	2026-12-10 03:13:37.850599615 +0000
+@@ -14,6 +14,16 @@
+ #include "dbus/dbus.h"
+ #endif
+ 
++// ModemManager < 1.20 (tree: 1.18.12) lacks these property-name constants
++// (upstream added them in MM 1.20). Define them from the upstream strings;
++// on an old daemon the properties simply never arrive.
++#ifndef MM_MODEM_SIGNAL_PROPERTY_RSSITHRESHOLD
++#define MM_MODEM_SIGNAL_PROPERTY_RSSITHRESHOLD "RssiThreshold"
++#endif
++#ifndef MM_MODEM_SIGNAL_PROPERTY_ERRORRATETHRESHOLD
++#define MM_MODEM_SIGNAL_PROPERTY_ERRORRATETHRESHOLD "ErrorRateThreshold"
++#endif
++
+ ModemManager::ModemSignalPrivate::ModemSignalPrivate(const QString &path, ModemSignal *q)
+     : InterfacePrivate(path, q)
+ #ifdef MMQT_STATIC
+diff -ruN modemmanager-qt-6.32.0/src/sim.cpp modemmanager-qt-6.32.0-patched/src/sim.cpp
+--- modemmanager-qt-6.32.0/src/sim.cpp	2026-11-07 15:28:35.000000000 +0000
++++ modemmanager-qt-6.32.0-patched/src/sim.cpp	2026-12-10 03:13:37.856599615 +0000
+@@ -16,6 +16,25 @@
+ #include "dbus/dbus.h"
+ #endif
+ 
++// ModemManager < 1.20 (tree: 1.18.12) lacks these property-name constants
++// (upstream added them in MM 1.20). Define them from the upstream strings;
++// on an old daemon the properties simply never arrive.
++#ifndef MM_SIM_PROPERTY_ESIMSTATUS
++#define MM_SIM_PROPERTY_ESIMSTATUS "EsimStatus"
++#endif
++#ifndef MM_SIM_PROPERTY_GID1
++#define MM_SIM_PROPERTY_GID1 "Gid1"
++#endif
++#ifndef MM_SIM_PROPERTY_GID2
++#define MM_SIM_PROPERTY_GID2 "Gid2"
++#endif
++#ifndef MM_SIM_PROPERTY_REMOVABILITY
++#define MM_SIM_PROPERTY_REMOVABILITY "Removability"
++#endif
++#ifndef MM_SIM_PROPERTY_SIMTYPE
++#define MM_SIM_PROPERTY_SIMTYPE "SimType"
++#endif
++
+ ModemManager::SimPrivate::SimPrivate(const QString &path, Sim *q)
+ #ifdef MMQT_STATIC
+     : simIface(QLatin1String(MMQT_DBUS_SERVICE), path, QDBusConnection::sessionBus())

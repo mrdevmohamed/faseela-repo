@@ -2,16 +2,21 @@
 # plasma-nm lists KF6 ModemManagerQt REQUIRED. The library links Qt6::Core/DBus
 # only — mm-glib headers are used for enums, so modemmanager is a build dep (its
 # mm-glib.pc must be present for ECM's FindModemManager), not a run dep.
-# Patch: modemmanager-qt 6.32.0 uses MM_BEARER_PROPERTY_RELOADSTATSSUPPORTED in
-# src/bearer.cpp, but the tree's ModemManager is 1.18.12 and upstream only added
-# that constant in 1.20 (packages run 48454893292: bearer.cpp:365 error: not
-# declared in this scope). The patch defines it from the upstream string
-# ("ReloadStatsSupported") when the header lacks it; on an old daemon the
-# property simply never arrives and reloadStatsSupported stays false.
+# Patch: modemmanager-qt 6.32.0 uses 15 MM_*_PROPERTY_* constants that the
+# tree's ModemManager 1.18.12 lacks — upstream added them in 1.20 (verified
+# against the upstream 1.24.2 introspection XML property names). Run
+# 48454893292 failed on MM_BEARER_PROPERTY_RELOADSTATSSUPPORTED in
+# bearer.cpp:365; run 48458945139 then failed on RSSITHRESHOLD /
+# ERRORRATETHRESHOLD in modemsignal.cpp (ninja stops at the first error,
+# so each run only revealed the next file). A scan of every MM_*_PROPERTY_*
+# define used by modemmanager-qt against the 1.18.12 headers found 12 more
+# missing in cbm.cpp, sim.cpp, modem.cpp and modemcellbroadcast.cpp. The
+# patch defines all 15 from their upstream strings when the header lacks
+# them; on an old daemon the properties simply never arrive.
 [package]
 name = "modemmanager-qt"
 version = "6.32.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "KDE Frameworks 6 Qt wrapper for ModemManager"
 license = ["LGPL-2.1-only"]
@@ -55,7 +60,13 @@ Path(".faseela-source-root").write_text(str(roots[0].resolve()), encoding="utf-8
 PY
 SOURCE_ROOT="$(cat .faseela-source-root)"
 (cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/reloadstatssupported-fallback.patch")
+for f in bearer modemsignal cbm sim modem modemcellbroadcast; do grep -qF '#ifndef MM_' "$SOURCE_ROOT/src/$f.cpp"; done
 grep -qF 'MM_BEARER_PROPERTY_RELOADSTATSSUPPORTED "ReloadStatsSupported"' "$SOURCE_ROOT/src/bearer.cpp"
+grep -qF 'MM_MODEM_SIGNAL_PROPERTY_RSSITHRESHOLD "RssiThreshold"' "$SOURCE_ROOT/src/modemsignal.cpp"
+grep -qF 'MM_CBM_PROPERTY_CHANNEL "Channel"' "$SOURCE_ROOT/src/cbm.cpp"
+grep -qF 'MM_SIM_PROPERTY_GID1 "Gid1"' "$SOURCE_ROOT/src/sim.cpp"
+grep -qF 'MM_MODEM_PROPERTY_PHYSDEV "Physdev"' "$SOURCE_ROOT/src/modem.cpp"
+grep -qF 'MM_MODEM_CELLBROADCAST_PROPERTY_CHANNELS "Channels"' "$SOURCE_ROOT/src/modemcellbroadcast.cpp"
 '''
 configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
 compile = "cmake --build build --parallel %{jobs}"

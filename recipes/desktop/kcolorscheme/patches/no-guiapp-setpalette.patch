@@ -1,21 +1,21 @@
 diff -ruN a/src/kcolorschememanager.cpp b/src/kcolorschememanager.cpp
---- a/src/kcolorschememanager.cpp	2026-12-10 11:27:34.394050101 +0000
-+++ b/src/kcolorschememanager.cpp	2026-12-10 11:27:34.395792437 +0000
+--- a/src/kcolorschememanager.cpp	2026-12-10 12:49:50.423633144 +0000
++++ b/src/kcolorschememanager.cpp	2026-12-10 12:49:57.849701026 +0000
 @@ -58,6 +58,19 @@
      // The property needs to be set before the palette change because is is checked upon the
      // ApplicationPaletteChange event.
      qApp->setProperty("KDE_COLOR_SCHEME_PATH", colorSchemePath);
-+    if (!QGuiApplication::instance()) {
++    if (!qobject_cast<QGuiApplication *>(QCoreApplication::instance())) {
 +        // No QGuiApplication in this process (e.g. startplasma-wayland is a
 +        // QCoreApplication): there is no application palette to update, and
 +        // QGuiApplication::setPalette() assumes a QGuiApplication exists.
-+        // Calling it here segfaults inside QPalette::setResolveMask
-+        // (QGuiApplicationPrivate::setPalette builds its base palette from
-+        // the platform theme when qGuiApp exists, else from Qt::gray, but the
-+        // devirtualized basePalette() call misfires without a QGuiApplication
-+        // and leaves the base palette uninitialized). Note qGuiApp itself is
-+        // a static_cast and is non-null even for a QCoreApplication, so the
-+        // check must use QGuiApplication::instance() (qobject_cast).
++        // Calling it here segfaults inside QPalette::setResolveMask.
++        // NOTE: QGuiApplication::instance() must NOT be used for this test:
++        // in Qt 6 it is qGuiApp, a static_cast of QCoreApplication::instance(),
++        // so it is non-null for a plain QCoreApplication and the guard never
++        // triggers (this is exactly why the previous fix using
++        // QGuiApplication::instance() did not stop the crash). qobject_cast
++        // does a real runtime type check and returns null here.
 +        return;
 +    }
      if (colorSchemePath.isEmpty()) {

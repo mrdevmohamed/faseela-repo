@@ -2,20 +2,27 @@
 # Not in the original tier-1 list, but REQUIRED by kconfigwidgets, kiconthemes and kio, so it is
 # added here as a tier-1 prerequisite. Qt6GuiPrivate is required (Qt >= 6.10) and comes with
 # qtbase.
-# Patch: KColorSchemeManager::init() -> activateSchemeInternal() calls qApp->setPalette()
-# unconditionally, which assumes a QGuiApplication exists. startplasma-wayland is a
-# QCoreApplication, so the call segfaults in QPalette::setResolveMask (GUI test run
-# 48523908401: sddm-helper exited with 11; backtrace proves the crash is in
-# KColorSchemeManager::instance() during syncDBusEnvironment()'s event loop).
-# The patch returns early from activateSchemeInternal() when there is no QGuiApplication
-# (QGuiApplication::instance() is null then; qGuiApp itself is a static_cast and is
-# non-null even for a QCoreApplication, so the check must use instance()).
-# GUI applications are unaffected (instance() non-null there, palette applied as before).
+# Patch (v2): KColorSchemeManager::init() -> activateSchemeInternal() calls
+# qApp->setPalette() unconditionally, which assumes a QGuiApplication exists.
+# startplasma-wayland is a QCoreApplication, so the call segfaults in
+# QPalette::setResolveMask (GUI test run 48523908401: sddm-helper exited with
+# 11; backtrace proves the crash is in KColorSchemeManager::instance()
+# during syncDBusEnvironment()'s event loop).
+# The patch returns early from activateSchemeInternal() when there is no
+# QGuiApplication, tested with qobject_cast<QGuiApplication*>(
+# QCoreApplication::instance()) — a real runtime type check.
+# v1 used QGuiApplication::instance() for this test, but in Qt 6 that is
+# qGuiApp, a static_cast of QCoreApplication::instance(), so it is non-null
+# for a plain QCoreApplication and the guard never triggered: the v1 package
+# (rel 3) still crashed identically (GUI test run 48544817217), proven by
+# disassembling the shipped rel-3 library — the guard compiled to a plain
+# null check on QCoreApplication::instance(). GUI applications are unaffected
+# (qobject_cast non-null there, palette applied as before).
 # The KDE_COLOR_SCHEME_PATH property is still set before the early return.
 [package]
 name = "kcolorscheme"
 version = "6.32.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "KDE Frameworks 6 color scheme library"
 license = ["LGPL-2.0-or-later"]
@@ -59,7 +66,7 @@ Path(".faseela-source-root").write_text(str(roots[0].resolve()), encoding="utf-8
 PY
 SOURCE_ROOT="$(cat .faseela-source-root)"
 (cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/no-guiapp-setpalette.patch")
-grep -qF 'if (!QGuiApplication::instance())' "$SOURCE_ROOT/src/kcolorschememanager.cpp"
+grep -qF 'if (!qobject_cast<QGuiApplication *>(QCoreApplication::instance()))' "$SOURCE_ROOT/src/kcolorschememanager.cpp"
 '''
 configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
 compile = "cmake --build build --parallel %{jobs}"

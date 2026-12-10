@@ -33,7 +33,7 @@
 [package]
 name = "gnome-desktop-session"
 version = "0.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "GNOME 51 Wayland session integration for Faseela (GDM + gnome-shell)"
@@ -51,7 +51,10 @@ build = []
 # default browser and media player always resolve inside this
 # package's own closure.
 # base-files: post_install calls ensure-system-account (shipped there).
-run = ["gnome-shell", "gnome-session", "gdm", "gnome-settings-daemon", "gnome-control-center", "nautilus", "gnome-console", "gnome-backgrounds", "firefox", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "audio-session", "network-manager", "bluez", "polkit", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "mesa", "libdrm", "upower", "ibus", "flatpak", "mpv", "base-files"]
+# Fonts: cantarell-fonts is the GNOME UI face (set in the override below)
+# and noto-mono the terminal face; noto-fonts-arabic already ships Noto
+# Sans Arabic for Arabic UI text (with a fontconfig preference for it).
+run = ["gnome-shell", "gnome-session", "gdm", "gnome-settings-daemon", "gnome-control-center", "nautilus", "gnome-console", "gnome-backgrounds", "firefox", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "audio-session", "network-manager", "bluez", "polkit", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "cantarell-fonts", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-mono", "noto-naskh-arabic", "noto-color-emoji", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "mesa", "libdrm", "upower", "ibus", "flatpak", "mpv", "base-files"]
 
 [capabilities]
 provides = []
@@ -113,7 +116,13 @@ chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-audio-session-gnome.desktop
 # schemas. Keys verified against the gsettings-desktop-schemas 51.0
 # source: interface gtk-theme/icon-theme/cursor-theme, background
 # picture-uri/picture-uri-dark, input-sources sources (a(ss)) and
-# xkb-options (as). The gui-test driver reads gtk-theme/icon-theme
+# xkb-options (as). The font keys are font-name (NOT interface-font-name:
+# that key does not exist in 51.0), document-font-name and
+# monospace-font-name, all under org.gnome.desktop.interface; 51.0's own
+# defaults are Adwaita Sans/Adwaita Mono, but Faseela sets Cantarell for
+# the UI (classic GNOME face, shipped by cantarell-fonts) and Noto Sans
+# Mono for the terminal (already in tree, pairs with the Noto UI family).
+# The gui-test driver reads gtk-theme/icon-theme
 # from org.gnome.desktop.interface and expects Faseela-Dark / Faseela.
 install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
 cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override <<'GSCHEMA'
@@ -121,6 +130,9 @@ cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override <<'
 gtk-theme='Faseela-Dark'
 icon-theme='Faseela'
 cursor-theme='Adwaita'
+font-name='Cantarell 11'
+document-font-name='Cantarell 12'
+monospace-font-name='Noto Sans Mono 11'
 [org.gnome.desktop.background]
 picture-uri='file:///usr/share/backgrounds/faseela/default.png'
 picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'
@@ -131,6 +143,9 @@ GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "icon-theme='Faseela'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+grep -Fqx "font-name='Cantarell 11'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+grep -Fqx "document-font-name='Cantarell 12'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+grep -Fqx "monospace-font-name='Noto Sans Mono 11'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "picture-uri='file:///usr/share/backgrounds/faseela/default.png'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "sources=[('xkb', 'us'), ('xkb', 'ara')]" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "xkb-options=['grp:alt_shift_toggle']" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override

@@ -1,10 +1,13 @@
 # gui recipe: noto-fonts-arabic — Noto Sans Arabic hinted TTFs.
 # Keep the recipe fully offline after source staging: Noto Naskh Arabic is
 # provided by the separate noto-naskh-arabic package.
+# The recipe also ships a fontconfig preference (assets/fonts/): upstream
+# fontconfig has no Arabic preference, so sans-serif Arabic could resolve
+# to the Naskh reading face instead of this Sans UI face.
 [package]
 name = "noto-fonts-arabic"
 version = "2.013"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Noto Sans Arabic hinted TrueType fonts"
@@ -20,6 +23,9 @@ unpack = false
 [depends]
 build = ["unzip"]
 run = ["fontconfig", "noto-fonts"]
+
+[assets]
+include = ["assets/fonts/69-noto-sans-arabic.conf"]
 
 [capabilities]
 provides = []
@@ -37,6 +43,11 @@ install -m644 NotoSansArabic/hinted/ttf/*.ttf %{pkgdir}/usr/share/fonts/noto/
 install -d %{pkgdir}/usr/share/licenses/noto-fonts-arabic
 unzip -q -o NotoSansArabic-v%{version}.zip 'NotoSansArabic/LICENSE' 2>/dev/null || true
 [ -f NotoSansArabic/LICENSE ] && install -m644 NotoSansArabic/LICENSE %{pkgdir}/usr/share/licenses/noto-fonts-arabic/OFL.txt || true
+# Prefer this Sans face for Arabic sans-serif UI text (see the conf):
+# without it Arabic could resolve to the Naskh reading face.
+install -d %{pkgdir}/etc/fonts/conf.d
+install -Dm644 %{assetsdir}/assets/fonts/69-noto-sans-arabic.conf %{pkgdir}/etc/fonts/conf.d/69-noto-sans-arabic.conf
+test -s %{pkgdir}/etc/fonts/conf.d/69-noto-sans-arabic.conf
 '''
 
 [hooks]

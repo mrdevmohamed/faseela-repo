@@ -1,10 +1,17 @@
 # KF6 Frameworks 6.32.0 — kiconthemes: icon themes library
-# KICONTHEMES_USE_QTQUICK=OFF: the QML plugin needs qtdeclarative. USE_BreezeIcons=OFF: the Breeze
-# icon theme is not a tier-1 recipe. Requires KF6ColorScheme (added in this same PR).
+# KICONTHEMES_USE_QTQUICK=ON: the QML plugin (org.kde.iconthemes) is
+# REQUIRED — kickoff/kicker config dialogs (ConfigGeneral, ConfigIcons,
+# PageDialog), the webbrowser ConfigAppearance and the ActivityEditor
+# import org.kde.iconthemes, and with QML=OFF they fail to load
+# ("module org.kde.iconthemes is not installed"). The old OFF was
+# written when nothing in the stack used the plugin. The plugin links
+# Qt6::Qml + Qt6::Quick, so qtdeclarative is a build dep AND a run dep.
+# USE_BreezeIcons=OFF: the Breeze icon theme is not a tier-1 recipe.
+# Requires KF6ColorScheme (added in this same PR).
 [package]
 name = "kiconthemes"
 version = "6.32.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "KDE Frameworks 6 icon themes library"
 license = ["LGPL-2.0-only"]
@@ -18,8 +25,15 @@ sha256 = "1bd4fe3246af5527c136afc650703e5231b8b2de32ca1eac48fa310adece8db8"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtsvg", "karchive", "kcolorscheme", "ki18n", "kwidgetsaddons", "gettext"]
-run = ["qtbase", "qtsvg", "karchive", "kcolorscheme", "ki18n", "kwidgetsaddons"]
+# qttools: Qt6UiPlugin CMake config — the Qt Designer plugin
+# (BUILD_DESIGNERPLUGIN defaults ON; rel 2 ships
+# usr/plugins/designer/kiconthemes6widgets.so) requires it. Rel 2 only
+# built because its wave-mates incidentally provided qttools; a
+# single-package wave (this PR) exposes the missing dep — packages run
+# 48668229610 failed configure on exactly this. Build dep only: the
+# designer plugin links no libQt6UiPlugin at runtime.
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "qtdeclarative", "qtsvg", "karchive", "kcolorscheme", "ki18n", "kwidgetsaddons", "gettext"]
+run = ["qtbase", "qtdeclarative", "qtsvg", "karchive", "kcolorscheme", "ki18n", "kwidgetsaddons"]
 
 [capabilities]
 provides = []
@@ -30,6 +44,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKICONTHEMES_USE_QTQUICK=OFF -DUSE_BreezeIcons=OFF -DBUILD_TESTING=OFF"
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKICONTHEMES_USE_QTQUICK=ON -DUSE_BreezeIcons=OFF -DBUILD_TESTING=OFF"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

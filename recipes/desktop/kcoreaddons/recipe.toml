@@ -3,7 +3,7 @@
 [package]
 name = "kcoreaddons"
 version = "6.32.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "KDE Frameworks 6 Core Addons library"
 license = ["LGPL-2.1-or-later"]
@@ -20,8 +20,8 @@ strip_components = 1
 # qtbase: pending from the parallel Qt6 agent; KF6 6.32 needs Qt >= 6.10.0.
 # util-linux: LibMount is REQUIRED on Linux. gettext: msgfmt for the .po
 # translations (ECMPoQmTools). pkgconf: ECM FindLibMount uses pkg-config.
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "util-linux", "gettext", "pkgconf"]
-run = ["qtbase", "util-linux"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "util-linux", "gettext", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "util-linux"]
 
 [capabilities]
 provides = []
@@ -32,11 +32,18 @@ conflicts = []
 replaces = []
 
 [build]
-# KCOREADDONS_USE_QML=OFF: Calamares builds with QML OFF, nothing in this
-# stack needs the KCoreAddons QML plugin (avoids Qt6 Qml/Network).
+# KCOREADDONS_USE_QML=ON: the QML plugin (org.kde.coreaddons) is
+# REQUIRED — Plasma's kickoff Application Launcher (Header.qml:18) and
+# the battery applet (main.qml:15) import org.kde.coreaddons, and with
+# QML=OFF both fail to load (Jana's live test 2026-12-11: "module
+# org.kde.coreaddons is not installed"). The old OFF was written when
+# only Calamares/KPMCore used this library. The plugin needs
+# qtdeclarative (Qt6Qml), which IS in the tree now
+# (recipes/desktop/qtdeclarative, 6.12.1) — the QML plugin links
+# libQt6Qml, so qtdeclarative is a run dep too.
 # BUILD_PYTHON_BINDINGS=OFF: no PySide6/Shiboken6 in the tree, and Calamares
 # builds with Python OFF. USE_DBUS stays ON (default on Linux): KPMCore
 # needs Qt6DBus anyway.
-configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKCOREADDONS_USE_QML=OFF -DBUILD_PYTHON_BINDINGS=OFF -DBUILD_TESTING=OFF"
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKCOREADDONS_USE_QML=ON -DBUILD_PYTHON_BINDINGS=OFF -DBUILD_TESTING=OFF"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

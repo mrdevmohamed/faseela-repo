@@ -23,8 +23,8 @@ sha256 = "56b541a68fac34f218453178dba08dc604da32daaa77caf978f16819f8ac86cb"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kauth", "kio", "kcmutils", "knotifications", "krunner", "kservice", "sonnet", "kunitconversion", "kxmlgui", "knewstuff", "kjobwidgets", "ksvg", "kitemmodels", "icu", "corrosion", "plasma-framework", "gettext"]
-run = ["qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kauth", "kio", "kcmutils", "knotifications", "krunner", "kservice", "sonnet", "kunitconversion", "kxmlgui", "knewstuff", "kjobwidgets", "ksvg", "kitemmodels", "icu", "plasma-framework"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kauth", "kio", "kcmutils", "knotifications", "krunner", "kservice", "sonnet", "kunitconversion", "kxmlgui", "knewstuff", "kjobwidgets", "ksvg", "kitemmodels", "icu", "corrosion", "libplasma", "gettext"]
+run = ["qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kauth", "kio", "kcmutils", "knotifications", "krunner", "kservice", "sonnet", "kunitconversion", "kxmlgui", "knewstuff", "kjobwidgets", "ksvg", "kitemmodels", "icu", "libplasma"]
 
 [capabilities]
 provides = []

@@ -23,8 +23,8 @@ sha256 = "cef2bde2578c11c77fddeab47adb9c1328329aefda5c0974f0aeaab36d5a4ba5"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdeclarative", "kglobalaccel", "kstatusnotifieritem", "ki18n", "kcmutils", "ksvg", "kdbusaddons", "plasma-framework", "libcanberra", "pulseaudio-qt", "libpulse", "glib", "gettext", "pkgconf"]
-run = ["qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdeclarative", "kglobalaccel", "kstatusnotifieritem", "ki18n", "kcmutils", "ksvg", "kdbusaddons", "plasma-framework", "libcanberra", "pulseaudio-qt", "libpulse", "glib"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdeclarative", "kglobalaccel", "kstatusnotifieritem", "ki18n", "kcmutils", "ksvg", "kdbusaddons", "libplasma", "libcanberra", "pulseaudio-qt", "libpulse", "glib", "gettext", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdeclarative", "kglobalaccel", "kstatusnotifieritem", "ki18n", "kcmutils", "ksvg", "kdbusaddons", "libplasma", "libcanberra", "pulseaudio-qt", "libpulse", "glib"]
 
 [capabilities]
 provides = []

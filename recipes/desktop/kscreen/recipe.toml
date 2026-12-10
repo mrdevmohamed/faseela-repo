@@ -21,8 +21,8 @@ sha256 = "faf7c05ad5bcdb74413bd2a5d9918fb9ca3398bf79aea39a10880994d4406bec"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtwayland", "kconfig", "kdbusaddons", "ki18n", "kcmutils", "ksvg", "kxmlgui", "kcrash", "libkscreen", "plasma-framework", "layer-shell-qt", "wayland-protocols", "wayland", "gettext", "pkgconf"]
-run = ["qtbase", "qtdeclarative", "qtwayland", "kconfig", "kdbusaddons", "ki18n", "kcmutils", "ksvg", "kxmlgui", "kcrash", "libkscreen", "plasma-framework", "layer-shell-qt", "wayland-protocols", "wayland"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtwayland", "kconfig", "kdbusaddons", "ki18n", "kcmutils", "ksvg", "kxmlgui", "kcrash", "libkscreen", "libplasma", "layer-shell-qt", "wayland-protocols", "wayland", "gettext", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "qtwayland", "kconfig", "kdbusaddons", "ki18n", "kcmutils", "ksvg", "kxmlgui", "kcrash", "libkscreen", "libplasma", "layer-shell-qt", "wayland-protocols", "wayland"]
 
 [capabilities]
 provides = []

@@ -24,8 +24,8 @@ sha256 = "74111ea898fa1fc5f72c895f22a261d1c8c2a4990ba6b4991be7458258570ced"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kcolorscheme", "kcompletion", "kcoreaddons", "kdbusaddons", "kio", "ki18n", "kjobwidgets", "knotifications", "kservice", "solid", "kwidgetsaddons", "kwindowsystem", "kcmutils", "networkmanager-qt", "modemmanager-qt", "plasma-framework", "qt6keychain", "qcoro", "kirigami", "prison", "kirigami-addons", "openssl", "network-manager", "gettext", "pkgconf"]
-run = ["qtbase", "qtdeclarative", "kcolorscheme", "kcompletion", "kcoreaddons", "kdbusaddons", "kio", "ki18n", "kjobwidgets", "knotifications", "kservice", "solid", "kwidgetsaddons", "kwindowsystem", "kcmutils", "networkmanager-qt", "modemmanager-qt", "plasma-framework", "qt6keychain", "qcoro", "kirigami", "prison", "kquickcharts", "kirigami-addons", "openssl", "network-manager"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kcolorscheme", "kcompletion", "kcoreaddons", "kdbusaddons", "kio", "ki18n", "kjobwidgets", "knotifications", "kservice", "solid", "kwidgetsaddons", "kwindowsystem", "kcmutils", "networkmanager-qt", "modemmanager-qt", "libplasma", "qt6keychain", "qcoro", "kirigami", "prison", "kirigami-addons", "openssl", "network-manager", "gettext", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "kcolorscheme", "kcompletion", "kcoreaddons", "kdbusaddons", "kio", "ki18n", "kjobwidgets", "knotifications", "kservice", "solid", "kwidgetsaddons", "kwindowsystem", "kcmutils", "networkmanager-qt", "modemmanager-qt", "libplasma", "qt6keychain", "qcoro", "kirigami", "prison", "kquickcharts", "kirigami-addons", "openssl", "network-manager"]
 
 [capabilities]
 provides = []

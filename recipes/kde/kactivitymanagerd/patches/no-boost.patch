@@ -81,3 +81,17 @@
  }
  
  } // namespace utils
+--- a/src/service/plugins/sqlite/StatsPlugin.cpp
++++ b/src/service/plugins/sqlite/StatsPlugin.cpp
+@@ -361,7 +361,10 @@
+         return;
+     }
+ 
+-    const auto &eventsToProcess = events | transformed(&StatsPlugin::validateEvent, this) | filtered(&StatsPlugin::acceptedEvent, this);
++    // std::ranges views (unlike boost::adaptors) are not const-iterable
++    // here: a const view has no usable begin()/end(). Keep the view a
++    // non-const local; views are cheap to move.
++    auto eventsToProcess = events | transformed(&StatsPlugin::validateEvent, this) | filtered(&StatsPlugin::acceptedEvent, this);
+ 
+     if (eventsToProcess.begin() == eventsToProcess.end())
+         return;

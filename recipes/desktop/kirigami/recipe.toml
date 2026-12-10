@@ -1,0 +1,37 @@
+# KF6 Frameworks 6.32.0 — kirigami: QML components set for Plasma/mobile UIs.
+# Blocks ksvg (KF6KirigamiPlatform) and libplasma (KF6KirigamiPlatform +
+# QML module org.kde.kirigami). OpenMP is optional and not in the tree.
+[package]
+name = "kirigami"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 QML components (Kirigami)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kirigami"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kirigami-%{version}.tar.xz"
+sha256 = "1cb13ef3ad1885726c383bcd1a35c494db3e9c2cf87b49398ea34d63129cf6d7"
+strip_components = 1
+
+[depends]
+# Qt6QuickControls2/Qt6ShaderTools/Qt6Svg come from qtdeclarative,
+# qtshadertools and qtsvg; qtshadertools is BUILD-ONLY (qsb host tool).
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtshadertools", "qtsvg", "gettext"]
+run = ["qtbase", "qtdeclarative", "qtsvg"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

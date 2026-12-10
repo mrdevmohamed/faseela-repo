@@ -1,0 +1,35 @@
+# KF6 Frameworks 6.32.0 — ksvg: SVG rendering library.
+# Blocks kwin, plasma-workspace and plasma-desktop (KF6Svg) and libplasma.
+# Needs KF6KirigamiPlatform (kirigami recipe, this PR).
+[package]
+name = "ksvg"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 SVG rendering library"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "ksvg"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/ksvg-%{version}.tar.xz"
+sha256 = "8299498d46373a84811d29415f9e5a115f491bd7b5fa11c1648fc36ca9374ad6"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtsvg", "karchive", "kconfig", "kcolorscheme", "kcoreaddons", "kguiaddons", "kirigami", "gettext"]
+run = ["qtbase", "qtdeclarative", "qtsvg", "karchive", "kconfig", "kcolorscheme", "kcoreaddons", "kguiaddons", "kirigami"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

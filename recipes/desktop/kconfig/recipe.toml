@@ -1,10 +1,14 @@
 # KF6 Frameworks 6.32.0 — kconfig: configuration system
-# KCONFIG_USE_QML=OFF: the QML plugin needs Qt6Qml/Qt6Quick (qtdeclarative, a later tier); the C++
-# config system builds without it.
+# rel 3 turns the QML plugin on (-DKCONFIG_USE_QML=ON): libplasma 6.8.4
+# hard-requires the org.kde.config QML module at configure time, and
+# kcmutils' org.kde.kcmutils module depends on it at runtime. The plugin
+# needs Qt6Qml/Qt6Quick (qtdeclarative, now in the tree). This only ADDS
+# the src/qml plugin; the C++ config library is unchanged, so tier-1
+# consumers are unaffected.
 [package]
 name = "kconfig"
 version = "6.32.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "KDE Frameworks 6 configuration system"
 license = ["LGPL-2.0-or-later"]
@@ -18,8 +22,8 @@ sha256 = "5ec91eeb6b02db8a8c2e31e3ffdd85165bfa815729a45ca11922369098fd3fcf"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "gettext"]
-run = ["qtbase"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "qtdeclarative", "gettext"]
+run = ["qtbase", "qtdeclarative"]
 
 [capabilities]
 provides = []
@@ -30,6 +34,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKCONFIG_USE_QML=OFF -DBUILD_TESTING=OFF"
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKCONFIG_USE_QML=ON -DBUILD_TESTING=OFF"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

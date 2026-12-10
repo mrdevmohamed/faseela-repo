@@ -1,0 +1,47 @@
+# libqrencode 4.1.1 — QR Code encoding library.
+# prison 6.32.0 hard-requires QRencode in practice (ECM feature summary is
+# FATAL on missing REQUIRED packages), so this is a hard dep of the gap
+# layer even though prison's find_package call has no REQUIRED keyword.
+# Only the library is built (WITH_TOOLS=OFF: the qrencode CLI needs libpng).
+# Upstream publishes no release assets, so the source is the GitHub tag
+# archive (same codeload form the systemd recipe uses).
+# -DCMAKE_POLICY_VERSION_MINIMUM=3.5: CMakeLists sets
+# cmake_minimum_required(VERSION 3.1.0), and compatibility with CMake
+# < 3.5 was removed in CMake 4.5 (configure fails without the flag).
+# -DCMAKE_POSITION_INDEPENDENT_CODE=ON: upstream builds only a static
+# lib by default, and prison 6.32.0 links that static lib into its
+# shared libKF6Prison.so — without -fPIC the link fails with
+# "relocation R_X86_64_PC32 ... recompile with -fPIC" (CI run
+# 48425547020). PIC costs nothing here and keeps the static-only
+# install (no .so added).
+[package]
+name = "qrencode"
+version = "4.1.1"
+rel = 3
+arch = ["x86_64"]
+summary = "QR Code encoding library"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qrencode"
+url = "https://codeload.github.com/fukuchi/libqrencode/tar.gz/refs/tags/v%{version}"
+sha256 = "5385bc1b8c2f20f3b91d258bf8ccc8cf62023935df2d2676b5b67049f31a049c"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_TESTING=OFF -DWITH_TOOLS=OFF -DWITHOUT_PNG=ON"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

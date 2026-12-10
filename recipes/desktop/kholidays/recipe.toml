@@ -1,0 +1,61 @@
+# KF6 Frameworks 6.32.0 — kholidays: holiday region calendar data.
+# Blocks plasma-workspace and plasma5support (KF6Holidays) and knighttime.
+# The holiday parsers are generated with flex/bison at build time.
+# The bundled src/parsers/plan2/FlexLexer.h predates flex 2.7 (it has no
+# yyread(char*, size_t) and no yy_hold_ptr), so the scanner flex 2.7.14
+# generates fails to compile against it ("FlexLexer.h version mismatch",
+# PR #359 packages run 48401778749). The prepare step overwrites the
+# bundled header with the flex package's own header, which always matches
+# the flex that generates the scanner (verified: published flex-2.7.14-3
+# installs /usr/include/FlexLexer.h).
+[package]
+name = "kholidays"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 holiday calendar data"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kholidays"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kholidays-%{version}.tar.xz"
+sha256 = "a6aeede0b1c5bba93f7e60d7c6fe84051cb32d90d3981202c4f90237b5fc17a7"
+strip_components = 1
+
+[depends]
+# flex/bison are BUILD-ONLY (parser generators); qtdeclarative is needed
+# for the QML plugin (Qt6Qml).
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "flex", "bison", "gettext"]
+run = ["qtbase", "qtdeclarative"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# nawa runs build steps in the directory HOLDING the extracted source, so
+# locate the source root with the same rglob technique as wlroots/sway,
+# then overwrite the stale bundled header from inside it and guard it.
+prepare = '''set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+hits = sorted(Path(".").rglob("src/parsers/plan2/FlexLexer.h"))
+if len(hits) != 1:
+    found = ", ".join(str(path) for path in hits) or "none"
+    sys.exit("kholidays: expected one src/parsers/plan2/FlexLexer.h; found: " + found)
+Path(".faseela-source-root").write_text(str(hits[0].parents[3].resolve()), encoding="utf-8")
+PY
+SOURCE_ROOT="$(cat .faseela-source-root)"
+cp /usr/include/FlexLexer.h "$SOURCE_ROOT/src/parsers/plan2/FlexLexer.h"
+grep -qF 'yyread(char *buf, size_t)' "$SOURCE_ROOT/src/parsers/plan2/FlexLexer.h"
+'''
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

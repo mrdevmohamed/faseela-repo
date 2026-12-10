@@ -1,0 +1,83 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -10,7 +10,6 @@
+ set (QT_MIN_VERSION "6.11.0")
+ set (KF6_MIN_VERSION "6.30.0")
+ set (KDE_COMPILERSETTINGS_LEVEL "5.82")
+-set (Boost_MINIMUM_VERSION "1.58")
+ 
+ # We don't build in-source
+ if ("${CMAKE_SOURCE_DIR}" STREQUAL "${CMAKE_BINARY_DIR}")
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1,15 +1,5 @@
+ # vim:set softtabstop=3 shiftwidth=3 tabstop=3 expandtab:
+ 
+-# Boosting us a bit
+-
+-find_package(Boost ${Boost_MINIMUM_VERSION} MODULE REQUIRED)
+-set_package_properties(Boost PROPERTIES
+-    DESCRIPTION "Boost C++ Libraries"
+-    URL "https://www.boost.org"
+-    TYPE REQUIRED
+-)
+-include_directories (${Boost_INCLUDE_DIRS})
+-
+ # =======================================================
+ # Starting the actual project definition
+ 
+--- a/src/utils/range.h
++++ b/src/utils/range.h
+@@ -6,9 +6,9 @@
+ 
+ #pragma once
+ 
+-#include <boost/range/adaptor/filtered.hpp>
+-#include <boost/range/adaptor/transformed.hpp>
+-#include <boost/range/algorithm/copy.hpp>
++#include <algorithm>
++#include <functional>
++#include <ranges>
+ 
+ /********************************************************************
+  *  Syntactic sugar for converting ranges to collections            *
+@@ -19,31 +19,31 @@
+ namespace utils
+ {
+ template<typename Collection, typename Range>
+-__inline Collection as_collection(Range range)
++inline Collection as_collection(Range range)
+ {
+     Collection result;
+ 
+-    boost::copy(range, std::back_inserter(result));
++    std::ranges::copy(range, std::back_inserter(result));
+ 
+     return result;
+ }
+ 
+ template<typename Member, typename... Args>
+-__inline auto transformed(Member member, Args... args) -> decltype(boost::adaptors::transformed(std::bind(member, args..., std::placeholders::_1)))
++inline auto transformed(Member member, Args... args)
+ {
+-    return boost::adaptors::transformed(std::bind(member, args..., std::placeholders::_1));
++    return std::views::transform(std::bind(member, args..., std::placeholders::_1));
+ }
+ 
+ template<typename Member, typename... Args>
+-__inline auto filtered(Member member, Args... args) -> decltype(boost::adaptors::filtered(std::bind(member, args..., std::placeholders::_1)))
++inline auto filtered(Member member, Args... args)
+ {
+-    return boost::adaptors::filtered(std::bind(member, args..., std::placeholders::_1));
++    return std::views::filter(std::bind(member, args..., std::placeholders::_1));
+ }
+ 
+ template<typename Class, typename Member>
+-__inline auto filtered(Class *const self, Member member) -> decltype(boost::adaptors::filtered(std::bind(member, self, std::placeholders::_1)))
++inline auto filtered(Class *const self, Member member)
+ {
+-    return boost::adaptors::filtered(std::bind(member, self, std::placeholders::_1));
++    return std::views::filter(std::bind(member, self, std::placeholders::_1));
+ }
+ 
+ } // namespace utils

@@ -28,7 +28,7 @@
 [package]
 name = "kde-session"
 version = "0.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "KDE Plasma 6 Wayland desktop session integration for Faseela (systemd + dbus + SDDM)"
@@ -37,7 +37,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [depends]
 build = []
-run = ["plasma-desktop", "plasma-workspace", "plasma-integration", "kwin", "breeze", "sddm", "kscreenlocker", "polkit-kde-agent-1", "xdg-desktop-portal-kde", "plasma-nm", "plasma-pa", "powerdevil", "kscreen", "plasma-systemmonitor", "kinfocenter", "kdeplasma-addons", "dolphin", "konsole", "kate", "gwenview", "okular", "ark", "mesa", "dbus", "dbus-system", "systemd", "polkit", "pipewire", "wireplumber", "network-manager", "bluez", "upower", "seatd-systemd", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "coreutils", "audio-session", "alsa-utils", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "ibus", "xkeyboard-config"]
+run = ["plasma-desktop", "plasma-workspace", "plasma-integration", "kactivitymanagerd", "kwin", "breeze", "sddm", "kscreenlocker", "polkit-kde-agent-1", "xdg-desktop-portal-kde", "plasma-nm", "plasma-pa", "powerdevil", "kscreen", "plasma-systemmonitor", "kinfocenter", "kdeplasma-addons", "dolphin", "konsole", "kate", "gwenview", "okular", "ark", "mesa", "dbus", "dbus-system", "systemd", "polkit", "pipewire", "wireplumber", "network-manager", "bluez", "upower", "seatd-systemd", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "coreutils", "audio-session", "alsa-utils", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "ibus", "xkeyboard-config"]
 
 [capabilities]
 provides = []

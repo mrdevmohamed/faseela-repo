@@ -1,0 +1,51 @@
+# Pure-Python wheel recipe: docutils — reStructuredText processing.
+# mutter needs the rst2man console script at build time: doc/man/meson.build
+# calls find_program('rst2man') unconditionally (no meson option gates it).
+# The wheel's entry_points.txt defines rst2man=docutils.core:rst2man, so the
+# install step writes a small launcher for it next to the unpacked wheel.
+# NOTE: the argcomplete recipe only unpacks its wheel and ships no console
+# script — that pattern would NOT satisfy find_program here.
+[package]
+name = "python-docutils"
+version = "0.23.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "reStructuredText processing utilities (rst2man)"
+license = ["BSD-2-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "python-docutils"
+url = "https://files.pythonhosted.org/packages/be/fd/feddc9e9b09e73ae49bca0e684b3ac24527e8d14b19acdebb5d9ca25599d/docutils-0.23.1-py3-none-any.whl"
+sha256 = "08633ce67a7bf227823a363043f0b0e7b6d731e473276349f3a44f5cba39b0e4"
+unpack = false
+
+[depends]
+build = ["python"]
+run = ["python"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = """
+site=%{pkgdir}/usr/lib/python3.13/site-packages
+install -d "$site" %{pkgdir}/usr/bin
+python3 -m zipfile -e %{srcdir}/docutils-0.23.1-py3-none-any.whl "$site"
+cat > %{pkgdir}/usr/bin/rst2man <<'EOF'
+#!/usr/bin/env python3
+from docutils.core import rst2man
+rst2man()
+EOF
+chmod +x %{pkgdir}/usr/bin/rst2man
+# Install guard: the program mutter's configure probes for must exist and run.
+# (PYTHONPATH is needed: the staged site-packages is not on sys.path yet.)
+test -x %{pkgdir}/usr/bin/rst2man
+PYTHONPATH="$site" %{pkgdir}/usr/bin/rst2man --help >/dev/null
+"""

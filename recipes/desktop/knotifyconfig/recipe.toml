@@ -1,0 +1,36 @@
+# KF6 Frameworks 6.32.0 — knotifyconfig: notification configuration widgets.
+# Blocks plasma-desktop (KF6NotifyConfig). Notification-sound preview uses
+# libcanberra when present (it is in the tree); Qt6Multimedia is only the
+# fallback when Canberra is missing, so it is not declared.
+[package]
+name = "knotifyconfig"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 notification configuration widgets"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "knotifyconfig"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/knotifyconfig-%{version}.tar.xz"
+sha256 = "708e19857b4ac7ccf82541319d2a3bac30c1b451e79e4b0c71e6f58bc1b5307a"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kcompletion", "kconfig", "ki18n", "kio", "libcanberra", "gettext"]
+run = ["qtbase", "kcompletion", "kconfig", "ki18n", "kio", "libcanberra"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

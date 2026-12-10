@@ -2,6 +2,12 @@
 # ENABLE_BOOST=OFF: no boost recipe in the tree; configure hard-errors
 # without it ("Boost recommended for Splash. Use ENABLE_BOOST=OFF to
 # skip.", PR #237 wave 2, run 46113938187).
+# ENABLE_QT6=ON (rel 5, KDE Wave 2 tier-2b): okular needs Poppler-Qt6
+# (find_package(Poppler COMPONENTS Qt6)) and the wrapper links Qt6::Core/Gui,
+# so qtbase is a build+run dep. Qt6Widgets/Qt6Test are only needed for
+# BUILD_QT6_TESTS, which stays OFF. Existing consumers are unaffected: atril
+# uses poppler-glib only, and the Qt6 wrapper is purely additive (no change to
+# libpoppler, libpoppler-glib, or their SONAMEs).
 # harfbuzz is a real build+run dep: poppler's CMakeLists finds harfbuzz
 # (soft-mandatory — configure hard-errors "Could not find the version of
 # harfbuzz" without it) and libpoppler.so links it. It was missing from
@@ -11,7 +17,7 @@
 [package]
 name = "poppler"
 version = "26.11.0"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "PDF rendering library"
 license = ["GPL-2.0-only"]
@@ -24,8 +30,8 @@ sha256 = "41c32680160addf5a8dd7a830e4869c01e9f6bee1abb91e44fabd1ba9d7828fb"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "pkgconf", "glib", "cairo", "freetype", "fontconfig", "harfbuzz", "libjpeg-turbo", "libpng", "zlib", "curl", "nss", "lcms2"]
-run = ["glib", "cairo", "freetype", "fontconfig", "harfbuzz", "libjpeg-turbo", "libpng", "zlib", "curl", "nss", "lcms2"]
+build = ["cmake", "ninja", "pkgconf", "glib", "cairo", "freetype", "fontconfig", "harfbuzz", "libjpeg-turbo", "libpng", "zlib", "curl", "nss", "lcms2", "qtbase"]
+run = ["glib", "cairo", "freetype", "fontconfig", "harfbuzz", "libjpeg-turbo", "libpng", "zlib", "curl", "nss", "lcms2", "qtbase"]
 
 [capabilities]
 provides = []
@@ -36,6 +42,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DENABLE_GLIB=ON -DENABLE_QT5=OFF -DENABLE_QT6=OFF -DENABLE_LIBTIFF=OFF -DENABLE_GPGME=OFF -DENABLE_GOBJECT_INTROSPECTION=OFF -DENABLE_NSS3=ON -DENABLE_CPP=ON -DENABLE_UTILS=ON -DENABLE_UNSTABLE_API_ABI_HEADERS=OFF -DBUILD_GTK_TESTS=OFF -DBUILD_CPP_TESTS=OFF -DBUILD_QT5_TESTS=OFF -DBUILD_QT6_TESTS=OFF -DENABLE_ZLIB=ON -DENABLE_LIBCURL=ON -DENABLE_LIBOPENJPEG=OFF -DENABLE_CMS=ON -DENABLE_DCTDECODER=OFF -DENABLE_RELOCATABLE=OFF -DUSE_FIXEDPOINT=OFF -DUSE_FLOAT=ON -DENABLE_BOOST=OFF"
+configure = "cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DENABLE_GLIB=ON -DENABLE_QT5=OFF -DENABLE_QT6=ON -DENABLE_LIBTIFF=OFF -DENABLE_GPGME=OFF -DENABLE_GOBJECT_INTROSPECTION=OFF -DENABLE_NSS3=ON -DENABLE_CPP=ON -DENABLE_UTILS=ON -DENABLE_UNSTABLE_API_ABI_HEADERS=OFF -DBUILD_GTK_TESTS=OFF -DBUILD_CPP_TESTS=OFF -DBUILD_QT5_TESTS=OFF -DBUILD_QT6_TESTS=OFF -DENABLE_ZLIB=ON -DENABLE_LIBCURL=ON -DENABLE_LIBOPENJPEG=OFF -DENABLE_CMS=ON -DENABLE_DCTDECODER=OFF -DENABLE_RELOCATABLE=OFF -DUSE_FIXEDPOINT=OFF -DUSE_FLOAT=ON -DENABLE_BOOST=OFF"
 compile = "cmake --build build -j%{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

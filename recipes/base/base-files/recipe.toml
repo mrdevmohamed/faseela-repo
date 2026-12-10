@@ -5,7 +5,7 @@
 [package]
 name = "base-files"
 version = "0.4"
-rel = 16
+rel = 17
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "FHS skeleton, merged-usr symlinks and core /etc files"
@@ -93,11 +93,20 @@ root:*::
 nogroup:*::
 EOF
 
+# nsswitch: passwd/group/shadow consult systemd's user database after files.
+# systemd-userdbd + libnss_systemd are installed, but without the `systemd`
+# module here glibc never asks them — so systemd DynamicUser accounts are
+# invisible to getpwnam/getspnam. GDM 51 allocates its greeter as a dynamic
+# user (gdm-greeter-N) and its session worker fails with "Unable to lookup
+# account info", and user@.service fails the same way in unix_chkpwd, so the
+# greeter never spawns. The `systemd` entry on all three lines makes dynamic
+# users resolvable (verified live: getent passwd/shadow resolve, user@
+# starts, greeter session opens).
 cat > %{pkgdir}/etc/nsswitch.conf <<'EOF'
 # /etc/nsswitch.conf — name service switch
-passwd: files
-group: files
-shadow: files
+passwd: files systemd
+group: files systemd
+shadow: files systemd
 hosts: files dns
 networks: files
 protocols: files

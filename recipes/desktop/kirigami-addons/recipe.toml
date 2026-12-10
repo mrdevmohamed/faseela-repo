@@ -1,0 +1,37 @@
+# kirigami-addons 1.16.2 — extra Kirigami QML components.
+# plasma-systemmonitor: find_package(KF6KirigamiAddons 1.1.0 REQUIRED); plasma-nm:
+# ecm_find_qmlmodule(org.kde.kirigamiaddons.formcard REQUIRED). NOT the same as
+# kirigami (Piece A2) — this is the separate addons project, latest 1.16.2.
+# Blocked on A2: KF6 Kirigami is REQUIRED, so this cannot configure until A2's
+# kirigami lands. Qt6 QuickEffects comes from qtdeclarative (src/effects, Qt 6.12.1).
+[package]
+name = "kirigami-addons"
+version = "1.16.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Extra QML components for Kirigami applications"
+license = ["LGPL-2.0-or-later", "LGPL-2.1-or-later", "BSD-2-Clause", "GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kirigami-addons"
+url = "https://download.kde.org/stable/kirigami-addons/kirigami-addons-%{version}.tar.xz"
+sha256 = "71e5c4dcadfb73547450bae0f8bfe3688832045aa7a84e5b9027fe9d810a9673"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kirigami", "ki18n", "kconfig", "kcoreaddons", "kguiaddons", "kcolorscheme", "kcrash", "kiconthemes", "kglobalaccel", "gettext", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "kirigami", "ki18n", "kconfig", "kcoreaddons", "kguiaddons", "kcolorscheme", "kcrash", "kiconthemes", "kglobalaccel"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,73 @@
+# KF6 Frameworks 6.32.0 — modemmanager-qt: Qt wrapper for ModemManager's D-Bus API.
+# plasma-nm lists KF6 ModemManagerQt REQUIRED. The library links Qt6::Core/DBus
+# only — mm-glib headers are used for enums, so modemmanager is a build dep (its
+# mm-glib.pc must be present for ECM's FindModemManager), not a run dep.
+# Patch: modemmanager-qt 6.32.0 uses 15 MM_*_PROPERTY_* constants that the
+# tree's ModemManager 1.18.12 lacks — upstream added them in 1.20 (verified
+# against the upstream 1.24.2 introspection XML property names). Run
+# 48454893292 failed on MM_BEARER_PROPERTY_RELOADSTATSSUPPORTED in
+# bearer.cpp:365; run 48458945139 then failed on RSSITHRESHOLD /
+# ERRORRATETHRESHOLD in modemsignal.cpp (ninja stops at the first error,
+# so each run only revealed the next file). A scan of every MM_*_PROPERTY_*
+# define used by modemmanager-qt against the 1.18.12 headers found 12 more
+# missing in cbm.cpp, sim.cpp, modem.cpp and modemcellbroadcast.cpp. The
+# patch defines all 15 from their upstream strings when the header lacks
+# them; on an old daemon the properties simply never arrive.
+[package]
+name = "modemmanager-qt"
+version = "6.32.0"
+rel = 4
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 Qt wrapper for ModemManager"
+license = ["LGPL-2.1-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "modemmanager-qt"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/modemmanager-qt-%{version}.tar.xz"
+sha256 = "b2be9d84fb6035d79c642c1f6b8196d3f04e673ea61e11deea8bf04213b0fe87"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "modemmanager", "pkgconf"]
+run = ["qtbase"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = ["patches/reloadstatssupported-fallback.patch"]
+
+[build]
+# nawa runs build steps in the directory HOLDING the extracted source, so
+# locate the source root with the same rglob technique as wlroots/sway and
+# kholidays, then apply the patch from inside it and guard it.
+prepare = '''set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+roots = sorted({p.parent for p in Path(".").rglob("CMakeLists.txt") if (p.parent / "src" / "bearer.cpp").is_file()})
+if len(roots) != 1:
+    found = ", ".join(str(r) for r in roots) or "none"
+    sys.exit("modemmanager-qt: expected one source root with src/bearer.cpp; found: " + found)
+Path(".faseela-source-root").write_text(str(roots[0].resolve()), encoding="utf-8")
+PY
+SOURCE_ROOT="$(cat .faseela-source-root)"
+(cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/reloadstatssupported-fallback.patch")
+for f in bearer modemsignal cbm sim modem modemcellbroadcast; do grep -qF '#ifndef MM_' "$SOURCE_ROOT/src/$f.cpp"; done
+grep -qF 'MM_BEARER_PROPERTY_RELOADSTATSSUPPORTED "ReloadStatsSupported"' "$SOURCE_ROOT/src/bearer.cpp"
+grep -qF 'MM_MODEM_SIGNAL_PROPERTY_RSSITHRESHOLD "RssiThreshold"' "$SOURCE_ROOT/src/modemsignal.cpp"
+grep -qF 'MM_CBM_PROPERTY_CHANNEL "Channel"' "$SOURCE_ROOT/src/cbm.cpp"
+grep -qF 'MM_SIM_PROPERTY_GID1 "Gid1"' "$SOURCE_ROOT/src/sim.cpp"
+grep -qF 'MM_MODEM_PROPERTY_PHYSDEV "Physdev"' "$SOURCE_ROOT/src/modem.cpp"
+grep -qF 'MM_MODEM_CELLBROADCAST_PROPERTY_CHANNELS "Channels"' "$SOURCE_ROOT/src/modemcellbroadcast.cpp"
+'''
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

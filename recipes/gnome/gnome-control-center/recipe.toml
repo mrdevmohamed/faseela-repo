@@ -1,0 +1,71 @@
+# gnome recipe: gnome-control-center — GNOME Settings
+#
+# Latest stable 51.2, verified against download.gnome.org (sha256
+# matches the published .sha256sum; 51.2 is still the latest 51.x).
+#
+# Hard deps (all verified in meson.build): gtk4, libadwaita,
+# accountsservice >= 26.27.3, colord >= 0.1.34, gnome-desktop-4
+# >= 51.alpha, gnome-bg-4, gnome-qr-gtk-4 (both from gnome-desktop;
+# the qr bump in PR #352 supplies the second),
+# gnome-settings-daemon >= 48.rc, goa-1.0, tecla (the wrap-only
+# fallback is avoided by the recipe), pwquality >= 1.2.2, ibus
+# >= 1.5.2, upower-glib >= 1.90.6, gudev >= 232, epoxy, gcr-4
+# >= 4.1.0, libpulse, libsoup-3.0 (snap panel), libxml2, json-glib,
+# polkit-gobject-1 >= 0.103, gsettings-desktop-schemas >= 51.beta,
+# cups (optional, found), and on Linux (unconditional, no meson option
+# to disable): mm-glib >= 0.7, libnm >= 1.52.0, libnma-gtk4 >= 1.10.2,
+# gnome-bluetooth-ui-3.0, libwacom >= 1.4.
+# Panel deps verified from panels/*/meson.build (all hard, no
+# required:false): cairo-gobject (background), fontconfig (common),
+# gnutls + libsecret-1 + libgtop-2.0 + udisks2 (system), gsound
+# (sound), gdk-pixbuf-2.0 (top level), colord-gtk4 >= 0.1.24 (color;
+# new colord-gtk recipe in this PR — no recipe existed in the tree).
+# krb5 and smbclient are required:false, so no deps for them.
+# gmobile: required:false, no fallback — skipped. malcontent off.
+# blueprint-compiler >= 0.19 is a HARD build-time requirement
+# (find_program at meson.build:32, used by several panels).
+# location-services: enabled — verified that NO meson file in the
+# 51.2 tree references libgeoclue, so the flag is config-only and
+# needs no build dep.
+[package]
+name = "gnome-control-center"
+version = "51.2"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME Settings (gnome-control-center)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-control-center"
+url = "https://download.gnome.org/sources/gnome-control-center/51/gnome-control-center-51.2.tar.xz"
+sha256 = "30d43eea308d01534097e04c5032cc0d04be7322888228c2bb6f00981af854c9"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+# Panel deps (verified from panels/*/meson.build, all hard): cairo,
+# fontconfig, gnutls, gsound, libgtop, libsecret, udisks2,
+# gdk-pixbuf, colord-gtk (new recipe in this PR).
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "libadwaita", "accountsservice", "colord", "gnome-desktop", "gnome-settings-daemon", "gnome-online-accounts", "tecla", "pwquality", "ibus", "upower", "libgudev", "libepoxy", "gcr4", "libpulse", "libsoup3", "libxml2", "json-glib", "polkit", "libcups", "gsettings-desktop-schemas", "modemmanager", "network-manager", "libnma", "gnome-bluetooth", "libwacom", "gobject-introspection", "glib-gir", "setuptools", "blueprint-compiler", "cairo", "fontconfig", "gnutls", "gsound", "libgtop", "libsecret", "udisks2", "gdk-pixbuf", "colord-gtk"]
+run = ["glib", "glib-gir", "gtk4", "libadwaita", "accountsservice", "colord", "gnome-desktop", "gnome-settings-daemon", "gnome-online-accounts", "tecla", "pwquality", "ibus", "upower", "libgudev", "libepoxy", "gcr4", "libpulse", "libsoup3", "libxml2", "json-glib", "polkit", "libcups", "gsettings-desktop-schemas", "modemmanager", "network-manager", "libnma", "gnome-bluetooth", "libwacom", "hicolor-icon-theme", "cairo", "fontconfig", "gnutls", "gsound", "libgtop", "libsecret", "udisks2", "gdk-pixbuf", "colord-gtk"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D tests=false -D snap=true -D ibus=true -D location-services=enabled -D malcontent=false -D documentation=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/bin/gnome-control-center
+test -e %{pkgdir}/usr/share/applications/org.gnome.Settings.desktop
+'''

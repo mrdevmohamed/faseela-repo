@@ -1,0 +1,35 @@
+# KF6 Frameworks 6.32.0 — kquickcharts: QtQuick charts library.
+# plasma-systemmonitor and plasma-nm need the QML module at runtime (TYPE RUNTIME
+# in their CMakeLists). No translations, no optional deps beyond the Qt modules.
+[package]
+name = "kquickcharts"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 QtQuick charts library"
+license = ["LGPL-2.1-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kquickcharts"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kquickcharts-%{version}.tar.xz"
+sha256 = "9f676e504f73fa43e394833e514522baac3f3ca2b8c63908eef7f6bdf1053046"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtshadertools"]
+run = ["qtbase", "qtdeclarative"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

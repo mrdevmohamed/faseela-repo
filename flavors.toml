@@ -15,6 +15,7 @@
 #   iso-cinnamon common base + Cinnamon desktop on Xorg
 #   iso-mate    common base + MATE desktop on Xorg
 #   iso-cosmic  common base + COSMIC Wayland desktop
+#   iso-gnome   common base + GNOME Wayland desktop
 #   iso-kde     common base + KDE Plasma 6 Wayland desktop (SDDM login)
 #
 # Optional applications (media players, editors, messaging, VPN clients,
@@ -177,7 +178,7 @@ enable_services = ["cosmic-greeter"]
 # session. kde-session pulls the Plasma stack, its services and the KDE
 # apps; sddm + kscreenlocker + polkit-kde-agent-1 + xdg-desktop-portal-kde
 # come from Piece B (kde/sddm-lock-portal) and the tier-2 frameworks from
-# a later wave — the flavor resolves only once those land.
+# the gap/tier-2b waves — all published on main now.
 [flavor.iso-kde]
 summary = "Live system with KDE Plasma 6 on Wayland and SDDM"
 extends = ["iso-nogui"]
@@ -201,3 +202,30 @@ include = [
 exclude = ["lightdm", "lightdm-gtk-greeter"]
 disable_services = ["getty@tty1", "lightdm"]
 enable_services = ["sddm"]
+
+# GNOME desktop image. Select its own login manager and reserve VT 1 for it.
+# Do not ship LightDM in this flavor: GDM owns the login VT, and nothing in
+# this closure depends on LightDM (the exclude is defensive, cosmic precedent).
+[flavor.iso-gnome]
+summary = "Live system with GNOME on Wayland and GDM"
+extends = ["iso-nogui"]
+include = [
+    "gnome-desktop-session",
+    "gdm",
+    "nautilus",
+    "gnome-console",
+    "firefox",
+    "mpv",
+    "atril",
+    "eom",
+    "engrampa",
+    "mousepad",
+    "flatpak",
+    "ibus",
+    "calamares",
+    "faseela-calamares-config"
+]
+exclude = ["lightdm", "lightdm-gtk-greeter"]
+disable_services = ["getty@tty1", "lightdm"]
+enable_services = ["gdm"]
+closure = "build"

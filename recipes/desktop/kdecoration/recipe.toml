@@ -1,0 +1,33 @@
+# Plasma 6.8.4 — kdecoration: window decoration library (KDecoration3).
+# Blocks kwin (KDecoration3, hard REQUIRED).
+[package]
+name = "kdecoration"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma window decoration library (KDecoration3)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kdecoration"
+url = "https://download.kde.org/stable/plasma/6.8.4/kdecoration-%{version}.tar.xz"
+sha256 = "1130a11becef73675e45e63896519e09c55519db724dc38134398ce0f149927a"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "ki18n", "gettext"]
+run = ["qtbase", "ki18n"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

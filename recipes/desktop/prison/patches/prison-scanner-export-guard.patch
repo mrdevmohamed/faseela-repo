@@ -1,0 +1,22 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -114,7 +114,7 @@
+   NAMESPACE KF6::
+ )
+ 
+-if (WITH_MULTIMEDIA)
++if (WITH_MULTIMEDIA AND TARGET KF6PrisonScanner)
+     set(CMAKECONFIG_INSTALL_DIR "${KDE_INSTALL_CMAKEPACKAGEDIR}/KF6PrisonScanner")
+ 
+     configure_package_config_file(
+--- a/KF6PrisonConfig.cmake.in
++++ b/KF6PrisonConfig.cmake.in
+@@ -4,7 +4,7 @@
+ find_dependency(Qt6Gui @REQUIRED_QT_VERSION@)
+ 
+ # backward compat for KF6::PrisonScanner target provided by this config
+-if(@WITH_MULTIMEDIA@ AND KF6Prison_FIND_VERSION VERSION_LESS 6.31.0)
++if(@WITH_MULTIMEDIA@ AND KF6Prison_FIND_VERSION VERSION_LESS 6.31.0 AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/../KF6PrisonScanner/KF6PrisonScannerConfig.cmake")
+     set(_KF6PRISON_BACKWARDCOMPAT_FIND TRUE)
+     find_dependency(KF6PrisonScanner @PRISON_VERSION@)
+     set(_KF6PRISON_BACKWARDCOMPAT_FIND)

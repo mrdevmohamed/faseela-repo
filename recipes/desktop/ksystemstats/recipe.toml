@@ -1,0 +1,40 @@
+# Plasma 6.8.4 — ksystemstats: system statistics daemon.
+# plasma-systemmonitor needs it at runtime (TYPE RUNTIME in its CMakeLists).
+# Blocked on Piece A2: KSysGuard (libksysguard) and KF6NetworkManagerQt
+# (networkmanager-qt) are both REQUIRED, so this cannot configure until A2 lands.
+# Sensors (lm-sensors) and NL (libnl) are TYPE REQUIRED on Linux; Libcap is
+# optional (setcap for the Intel GPU helper at install time); UDev (systemd) is
+# RECOMMENDED and linked by the GPU plugin; libdrm headers are probed for the Xe
+# GPU helper (build-only). Plugins link KF6::I18n, so ki18n is a build+run dep
+# even though the root CMakeLists only gets it transitively.
+[package]
+name = "ksystemstats"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma system statistics daemon"
+license = ["GPL-2.0-only", "BSD-2-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "ksystemstats"
+url = "https://download.kde.org/stable/plasma/%{version}/ksystemstats-%{version}.tar.xz"
+sha256 = "393a014fc24f6d9093e4ff1170f9d4de3667fd1ee367f9ac17ff2d55b9fdb1f0"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kcoreaddons", "solid", "kio", "kcrash", "ki18n", "libksysguard", "networkmanager-qt", "lm-sensors", "libnl", "libcap", "libdrm", "systemd", "gettext", "pkgconf"]
+run = ["qtbase", "kcoreaddons", "solid", "kio", "kcrash", "ki18n", "libksysguard", "networkmanager-qt", "lm-sensors", "libnl", "systemd"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

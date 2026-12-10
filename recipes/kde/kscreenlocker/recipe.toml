@@ -1,0 +1,56 @@
+# Plasma 6.8.4 — kscreenlocker: KDE screen locker (ksld daemon, greeter,
+# screen-locking KCM). New in this PR; no draft existed.
+# Verified 2026-12-10 from the 6.8.4 tarball: sha256 matches the
+# download.kde.org tarball and a mirrorservice.org copy; 6.8.4 is the
+# latest 6.8.x. Deps read from the tarball's CMakeLists.txt: Qt6 DBus /
+# Widgets / Quick (+ Test for tests, off here), KF6 Crash / KCMUtils / KIO /
+# GlobalAccel / I18n / IdleTime / Notifications / Solid / WindowSystem /
+# XmlGui / Svg, PlasmaQuick (libplasma), LayerShellQt, KF6Screen; PAM is
+# REQUIRED (linux-pam ships the headers); loginctl comes from systemd.
+# The greeter links KF6::I18nQml, so ki18n must ship QML (rel 3 does).
+# PAM: upstream uses the "kde" service by default (KSCREENLOCKER_PAM_SERVICE
+# cache var) but ships NO /etc/pam.d/kde file — distros provide it. This
+# recipe ships a self-contained one (same lesson as cinnamon #341 and
+# sddm #355: never `include system-auth`); `nullok` is required because
+# the live user has an empty password by design.
+[package]
+name = "kscreenlocker"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE screen locker (ksld daemon, greeter, locking KCM)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kscreenlocker"
+url = "https://download.kde.org/stable/plasma/6.8.4/kscreenlocker-%{version}.tar.xz"
+sha256 = "e8fac565c4d97a2805ebb89991f8fc67329bad74f4999cb3c722fe5848875393"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kcoreaddons", "kconfig", "kcrash", "kcmutils", "kio", "kglobalaccel", "ki18n", "kidletime", "knotifications", "solid", "kwindowsystem", "kxmlgui", "ksvg", "kpackage", "libplasma", "layer-shell-qt", "libkscreen", "linux-pam", "gettext"]
+run = ["qtbase", "qtdeclarative", "kcoreaddons", "kconfig", "kcrash", "kcmutils", "kio", "kglobalaccel", "ki18n", "kidletime", "knotifications", "solid", "kwindowsystem", "kxmlgui", "ksvg", "kpackage", "libplasma", "layer-shell-qt", "libkscreen", "linux-pam", "systemd"]
+
+[assets]
+include = ["assets/pam.d/kde"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = '''set -eu
+DESTDIR=%{pkgdir} cmake --install build
+install -d -m755 %{pkgdir}/etc/pam.d
+install -Dm644 %{assetsdir}/assets/pam.d/kde %{pkgdir}/etc/pam.d/kde
+test -s %{pkgdir}/etc/pam.d/kde || { echo "kscreenlocker: missing PAM service kde" >&2; exit 1; }
+if grep -Eq '^[[:space:]]*(auth|account|password|session)[[:space:]]+(include|@include)[[:space:]]+system-(login|local-login)' %{pkgdir}/etc/pam.d/kde; then echo "kscreenlocker: PAM service kde must not include a distro auth stack" >&2; exit 1; fi
+grep -q "pam_unix.so nullok" %{pkgdir}/etc/pam.d/kde || { echo "kscreenlocker: kde PAM service must allow empty passwords (nullok)" >&2; exit 1; }
+'''

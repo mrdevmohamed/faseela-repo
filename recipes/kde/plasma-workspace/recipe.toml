@@ -17,13 +17,20 @@
 #   Xfixes, Xft, Xrender, Xtst — all declared; libXft is new in this PR.
 # - XCB components AUX/XCB/CURSOR/RANDR/IMAGE need xcb-util, xcb-util-cursor
 #   and xcb-util-image on top of libxcb.
+# - union: find_package(Union CONFIG REQUIRED) at CMakeLists.txt:362 and
+#   kcms/style links Union::Union — build AND run dep (packages run
+#   48466271918 failed configure without it; the draft predates the
+#   union recipe, which landed via #359).
+# - knighttime: find_package(KNightTime CONFIG REQUIRED) and several KCMs
+#   + startkde link it — build AND run dep. It was only present
+#   transitively via kwin before; declared explicitly now.
 # Skipped on purpose (optional/runtime, no recipe): kirigami-addons (User KCM
 # extras), quickcharts, baloo (File Search runner), userfeedback, AppStreamQt,
 # KExiv2Qt6, KIOExtras, KIOFuse, PackageKitQt6.
 [package]
 name = "plasma-workspace"
 version = "6.8.4"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "KDE Plasma workspace (plasmashell, kded, runners, KCMs)"
 license = ["LGPL-2.0-or-later"]
@@ -36,8 +43,8 @@ sha256 = "3e2038802b7317ffdd11d43282e92447dd8586bb564561b95e3273879d27f918"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtshadertools", "qtsvg", "qtlocation", "qtpositioning", "qtwayland", "qcoro", "karchive", "kauth", "kcoreaddons", "kcrash", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kidletime", "kitemmodels", "kcmutils", "kded", "kio", "knewstuff", "knotifications", "kpackage", "kparts", "prison", "krunner", "kstatusnotifieritem", "ksvg", "ktexteditor", "ktextwidgets", "kwallet", "kcolorscheme", "libplasma", "kwayland", "plasma-activities", "plasma-activities-stats", "libksysguard", "libkscreen", "layer-shell-qt", "networkmanager-qt", "libqalculate", "kwin", "kscreenlocker", "flatpak", "accountsservice", "pipewire", "libcanberra", "zlib", "libevdev", "plasma-wayland-protocols", "wayland", "dbus", "systemd", "icu", "polkit-qt-1", "fontconfig", "freetype", "libXft", "libICE", "libSM", "libXau", "libXcursor", "libXfixes", "libXrender", "libXtst", "libX11", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-image", "gettext"]
-run = ["qtbase", "qtdeclarative", "qtshadertools", "qtsvg", "qtlocation", "qtpositioning", "qtwayland", "qcoro", "karchive", "kauth", "kcoreaddons", "kcrash", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kidletime", "kitemmodels", "kcmutils", "kded", "kio", "knewstuff", "knotifications", "kpackage", "kparts", "prison", "krunner", "kstatusnotifieritem", "ksvg", "ktexteditor", "ktextwidgets", "kwallet", "kcolorscheme", "libplasma", "kwayland", "plasma-activities", "plasma-activities-stats", "libksysguard", "libkscreen", "layer-shell-qt", "networkmanager-qt", "libqalculate", "kwin", "kscreenlocker", "flatpak", "accountsservice", "pipewire", "libcanberra", "zlib", "libevdev", "wayland", "dbus", "systemd", "icu", "polkit-qt-1", "fontconfig", "freetype", "libXft", "libICE", "libSM", "libXau", "libXcursor", "libXfixes", "libXrender", "libXtst", "libX11", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-image", "kirigami"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtshadertools", "qtsvg", "qtlocation", "qtpositioning", "qtwayland", "qcoro", "karchive", "kauth", "kcoreaddons", "kcrash", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kidletime", "kitemmodels", "knighttime", "kcmutils", "kded", "kio", "knewstuff", "knotifications", "kpackage", "kparts", "prison", "krunner", "kstatusnotifieritem", "ksvg", "ktexteditor", "ktextwidgets", "kwallet", "kcolorscheme", "libplasma", "kwayland", "plasma-activities", "plasma-activities-stats", "libksysguard", "libkscreen", "union", "layer-shell-qt", "networkmanager-qt", "libqalculate", "kwin", "kscreenlocker", "flatpak", "accountsservice", "pipewire", "libcanberra", "zlib", "libevdev", "plasma-wayland-protocols", "wayland", "dbus", "systemd", "icu", "polkit-qt-1", "fontconfig", "freetype", "libXft", "libICE", "libSM", "libXau", "libXcursor", "libXfixes", "libXrender", "libXtst", "libX11", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-image", "gettext"]
+run = ["qtbase", "qtdeclarative", "qtshadertools", "qtsvg", "qtlocation", "qtpositioning", "qtwayland", "qcoro", "karchive", "kauth", "kcoreaddons", "kcrash", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kidletime", "kitemmodels", "knighttime", "kcmutils", "kded", "kio", "knewstuff", "knotifications", "kpackage", "kparts", "prison", "krunner", "kstatusnotifieritem", "ksvg", "ktexteditor", "ktextwidgets", "kwallet", "kcolorscheme", "libplasma", "kwayland", "plasma-activities", "plasma-activities-stats", "libksysguard", "libkscreen", "union", "layer-shell-qt", "networkmanager-qt", "libqalculate", "kwin", "kscreenlocker", "flatpak", "accountsservice", "pipewire", "libcanberra", "zlib", "libevdev", "wayland", "dbus", "systemd", "icu", "polkit-qt-1", "fontconfig", "freetype", "libXft", "libICE", "libSM", "libXau", "libXcursor", "libXfixes", "libXrender", "libXtst", "libX11", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-image", "kirigami"]
 
 [capabilities]
 provides = []

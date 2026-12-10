@@ -1,4 +1,9 @@
 # Plasma 6.8.4 — kdeplasma-addons: extra Plasma applets, runners and wallpapers.
+# QMK helper skipped (run 48491012690, wave 1): the kameleon QMK helper is
+# a Rust binary built by Corrosion/cargo, and cargo needs the crates.io
+# registry at build time — the package-build shard is offline, so the
+# fetch fails. The helper only serves QMK keyboards via D-Bus; the kded
+# module still builds without it. See patches/skip-qmk-helper.patch.
 # Corrosion (Rust/CMake bridge — find_package(Corrosion REQUIRED) is
 # unconditional at the top level; only used by the kdeds/kameleon QMK
 # keyboard helper, but there is no CMake option to disable it), so the
@@ -10,7 +15,7 @@
 [package]
 name = "kdeplasma-addons"
 version = "6.8.4"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Extra Plasma applets, runners, wallpapers and data engines"
 license = ["GPL-2.0-or-later"]
@@ -34,7 +39,27 @@ schema = 1
 conflicts = []
 replaces = []
 
+[assets]
+include = ["patches/skip-qmk-helper.patch"]
+
 [build]
+# nawa runs build steps in the directory HOLDING the extracted source, so
+# locate the source root with the same rglob technique as wlroots/sway and
+# modemmanager-qt, then apply the patch from inside it and guard it.
+prepare = '''set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+roots = sorted({p.parent for p in Path(".").rglob("CMakeLists.txt") if (p.parent / "kdeds" / "kameleon" / "CMakeLists.txt").is_file()})
+if len(roots) != 1:
+    found = ", ".join(str(r) for r in roots) or "none"
+    sys.exit("kdeplasma-addons: expected one source root with kdeds/kameleon/CMakeLists.txt; found: " + found)
+Path(".faseela-source-root").write_text(str(roots[0].resolve()), encoding="utf-8")
+PY
+SOURCE_ROOT="$(cat .faseela-source-root)"
+(cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/skip-qmk-helper.patch")
+grep -qF '#     add_subdirectory(qmk/kameleon-qmk-helper)' "$SOURCE_ROOT/kdeds/kameleon/CMakeLists.txt"
+'''
 configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

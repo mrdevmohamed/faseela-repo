@@ -1,0 +1,39 @@
+# Plasma 6.8.4 — kwayland: Qt-style API for the Wayland protocols.
+# Blocks plasma-workspace (KWayland, hard REQUIRED). EGL is effectively
+# required (ECM feature summary is FATAL on missing REQUIRED packages),
+# hence the mesa dep; PlasmaWaylandProtocols and WaylandProtocols are
+# likewise effectively required (protocol XML, build-only).
+[package]
+name = "kwayland"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma Wayland client library (KWayland)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kwayland"
+url = "https://download.kde.org/stable/plasma/6.8.4/kwayland-%{version}.tar.xz"
+sha256 = "fa2a755774a1682bfb7f3ace23fbfe277b1295518d6c02a90aca75da2382abab"
+strip_components = 1
+
+[depends]
+# Qt6GuiPrivate/Qt6WaylandClientPrivate come from qtbase/qtwayland;
+# wayland-protocols and plasma-wayland-protocols are protocol XML
+# (build-only); mesa provides EGL; wayland is linked at runtime.
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtwayland", "plasma-wayland-protocols", "wayland", "wayland-protocols", "mesa", "gettext"]
+run = ["qtbase", "qtwayland", "wayland", "mesa"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

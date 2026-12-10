@@ -1,0 +1,53 @@
+# gnome recipe: nautilus — GNOME file manager
+#
+# Latest stable 51.2, verified against download.gnome.org (sha256
+# matches the published .sha256sum; 51.2 is still the latest 51.x).
+#
+# Hard deps: glycin-2 + glycin-gtk4-2 >= 2, gnome-autoar-0 >= 0.4.4,
+# tinysparql-3.0 >= 3.8, libgxdp (VENDORED subproject in the tarball —
+# no recipe), libportal >= 0.7 + libportal-gtk4 >= 0.5, icu >= 56,
+# gtk4 >= 4.24.0, libadwaita >= 1.8.alpha, gnome-desktop-4 >= 43.
+# Extensions on: gexiv2-0.16 >= 0.16.0, gdk-pixbuf-2.0,
+# gstreamer-tag-1.0 + gstreamer-pbutils-1.0 (gst-plugins-base).
+# blueprint-compiler >= 0.19.0 is a HARD build-time requirement
+# (find_program required:true). Introspection on (setuptools build
+# dep). selinux/cloudproviders disabled; tests none.
+[package]
+name = "nautilus"
+version = "51.2"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME file manager (Nautilus)"
+license = ["GPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "nautilus"
+url = "https://download.gnome.org/sources/nautilus/51/nautilus-51.2.tar.xz"
+sha256 = "11e3784441cd59a4696b47ed458dddaacf5b1b616f71686d6738fdbaa4809db1"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "libadwaita", "gnome-desktop", "gnome-autoar", "tinysparql", "glycin", "libportal", "icu", "gexiv2", "gdk-pixbuf", "gst-plugins-base", "gobject-introspection", "glib-gir", "setuptools", "blueprint-compiler"]
+run = ["glib", "glib-gir", "gtk4", "libadwaita", "gnome-desktop", "gnome-autoar", "tinysparql", "glycin", "libportal", "icu", "gexiv2", "gdk-pixbuf", "gst-plugins-base", "hicolor-icon-theme"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D selinux=disabled -D cloudproviders=disabled -D tests=none -D extensions=true -D introspection=true -D docs=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/bin/nautilus
+test -e %{pkgdir}/usr/share/applications/org.gnome.Nautilus.desktop
+'''

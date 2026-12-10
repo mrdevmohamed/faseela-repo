@@ -1,0 +1,37 @@
+# libqalculate 5.13.2 — library for Qalculate! (multi-precision calculator).
+# plasma-workspace 6.8.4 hard-requires libqalculate (pkg-config
+# libqalculate>2.0, TYPE REQUIRED — the calculator runner). Autotools
+# upstream (Qalculate/libqalculate); --without-libcurl disables the
+# exchange-rate retrieval (libcurl is not in the tree). icu and readline
+# are optional upstream but present in the tree, so they stay enabled.
+[package]
+name = "libqalculate"
+version = "5.13.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Multi-precision calculator library (Qalculate!)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libqalculate"
+url = "https://github.com/Qalculate/libqalculate/releases/download/v%{version}/libqalculate-%{version}.tar.gz"
+sha256 = "81af6c54018d5cbc9ce4df5a82c3ffb7b195193d72dcabb904f522b69936f3e6"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "gettext", "gmp", "mpfr", "libxml2", "icu", "readline"]
+run = ["gmp", "mpfr", "libxml2", "icu", "readline"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "./configure --prefix=/usr --disable-static --without-libcurl"
+compile = "make -j%{jobs}"
+install = "make DESTDIR=%{pkgdir} install"

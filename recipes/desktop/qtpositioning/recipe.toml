@@ -1,0 +1,44 @@
+# qt recipe: Qt Positioning module (QtPositioning, QtPositioningQuick).
+# plasma-workspace 6.8.4 hard-requires Qt6Positioning; knighttime 6.8.4
+# needs it too. Built against the qtbase recipe in this same directory
+# (version must match qtbase exactly). No configure script in this tarball:
+# plain CMake against the installed Qt 6 (found via /usr/lib/cmake).
+# The NMEA plugin needs Qt6SerialPort (qtserialport, not in the tree) and
+# is skipped; the Gypsy/WinRT backends are not Linux targets.
+[package]
+name = "qtpositioning"
+version = "6.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt 6 Positioning: satellite and cellular position sources"
+license = ["LGPL-3.0-only", "GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtpositioning"
+url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtpositioning-everywhere-src-%{version}.tar.xz"
+sha256 = "8d8a27660c52c45ad71ab552968c1b073912cd09a4eb864ef67b7d6133e74fef"
+strip_components = 1
+
+[depends]
+# qtbase must be the same version (6.12.1); perl is needed for syncqt,
+# which the module build runs from the installed qtbase. qtdeclarative is
+# needed for the PositioningQuick QML module (Qt6Quick).
+build = ["cmake", "ninja", "pkgconf", "perl", "qtbase", "qtdeclarative"]
+run = ["qtbase", "qtdeclarative"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# -DQT_GENERATE_SBOM=OFF: Qt 6.12 generates an SPDX SBOM by default and
+# installs it to usr/sbom/qtpositioning-6.12.1.spdx; the file embeds the absolute
+# build path (/build/src), which nawa lint rejects (same as qtbase).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DQT_GENERATE_SBOM=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

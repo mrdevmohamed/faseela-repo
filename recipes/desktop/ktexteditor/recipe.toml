@@ -1,0 +1,37 @@
+# KF6 Frameworks 6.32.0 — ktexteditor: text editor component.
+# Blocks plasma-workspace (KF6TextEditor). Qt6 TextToSpeech is hard
+# REQUIRED (qtspeech recipe, this PR); kparts comes from PR #354 (not yet
+# merged — this recipe cannot build until kparts is in the tree).
+# EditorConfig is optional and not in the tree.
+[package]
+name = "ktexteditor"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 text editor component"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "ktexteditor"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/ktexteditor-%{version}.tar.xz"
+sha256 = "13d906ecac31158eb68a6d6315a64948a3e79282d6c9316e82fc38c86640d084"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtspeech", "karchive", "kconfig", "kguiaddons", "ki18n", "kio", "kparts", "sonnet", "syntax-highlighting", "kcolorscheme", "kauth", "gettext"]
+run = ["qtbase", "qtdeclarative", "qtspeech", "karchive", "kconfig", "kguiaddons", "ki18n", "kio", "kparts", "sonnet", "syntax-highlighting", "kcolorscheme", "kauth"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

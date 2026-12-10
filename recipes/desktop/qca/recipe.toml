@@ -1,0 +1,40 @@
+# QCA 2.3.12 — Qt Cryptographic Architecture (Qca-qt6).
+# kwallet 6.32.0 hard-requires Qca-qt6 2.3.1 (ksecretd daemon). KDE project,
+# released outside the Frameworks set (download.kde.org/stable/qca/).
+# Plugins build in "auto" mode: ossl (OpenSSL), gcrypt (libgcrypt) and nss
+# build because their deps are in the tree; botan, cyrus-sasl and pkcs11
+# are skipped (botan, cyrus-sasl, pkcs11-helper not in the tree). The gnupg
+# plugin shells out to the gpg binary at runtime, hence the gnupg run dep.
+[package]
+name = "qca"
+version = "2.3.12"
+rel = 2
+arch = ["x86_64"]
+summary = "Qt Cryptographic Architecture (QCA) for Qt 6"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qca"
+url = "https://download.kde.org/stable/qca/%{version}/qca-%{version}.tar.xz"
+sha256 = "d4a2b3aa0272d73ea0c4cd2140960177fa34ddc2030e59a48ecfb80c757572c3"
+strip_components = 1
+
+[depends]
+# Qt6Core5Compat comes from qt5compat; pkgconf is needed by the plugin
+# CMakeLists (botan/gcrypt/nss detection).
+build = ["cmake", "ninja", "pkgconf", "qtbase", "qt5compat", "openssl", "libgcrypt", "nss"]
+run = ["qtbase", "qt5compat", "openssl", "libgcrypt", "nss", "gnupg"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_WITH_QT6=ON -DBUILD_TESTS=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

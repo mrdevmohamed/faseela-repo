@@ -1,0 +1,53 @@
+# desktop recipe: colord-gtk — GTK color-management widgets (colord-gtk4)
+#
+# Latest stable 0.3.1, verified against the freedesktop.org tarball.
+# freedesktop.org publishes no .sha256sum for colord-gtk; the sha256
+# below was computed from the canonical tarball, and the tarball bytes
+# were cross-checked against Fedora's published SHA512
+# (d8ac4e6f32a0672cd4e87585a03e82ecfc359ae4b99a4a6529ad81025f9beec5a3b4
+# 79e94dff9a7e49db03e99671099b7f8370f6f87791e5a9fc008da859b238).
+#
+# Needed by gnome-control-center 51.2: the color panel hard-requires
+# colord-gtk4 >= 0.1.24 (panels/color/meson.build:57, no disable
+# option, no panel toggle). Only the gtk4 library is built
+# (-Dgtk3=false -Dgtk2=false); gtk3 has no consumer in the tree.
+# Deps: glib, colord, gtk4. Introspection on (setuptools build dep).
+[package]
+name = "colord-gtk"
+version = "0.3.1"
+rel = 2
+arch = ["x86_64"]
+summary = "GTK color-management widgets (colord-gtk4)"
+license = ["LGPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "colord-gtk"
+url = "https://www.freedesktop.org/software/colord/releases/colord-gtk-%{version}.tar.xz"
+sha256 = "c176b889b75630a17f4e3d7ef24c09a3e12368e633496087459c8b53ac3a122d"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "colord", "gtk4", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "colord", "gtk4"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dgtk4=true -Dgtk3=false -Dgtk2=false -Dintrospection=true -Dvapi=false -Dtests=false -Dman=false -Ddocs=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/colord-gtk4.pc
+test -s %{pkgdir}/usr/lib/libcolord-gtk4.so.1
+'''

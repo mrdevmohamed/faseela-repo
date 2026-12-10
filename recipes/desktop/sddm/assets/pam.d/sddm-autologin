@@ -1,0 +1,14 @@
+#%PAM-1.0
+# Faseela self-contained SDDM autologin service (sddm recipe). Upstream ships
+# `include system-local-login` (plus pam_faillock, which Faseela does not
+# build) and Faseela ships no system-local-login stack. Modelled on the
+# lightdm-autologin service: the shell check + pam_permit admit the live
+# user without a password prompt.
+auth      required pam_succeed_if.so shell notin /sbin/nologin:/usr/sbin/nologin:/bin/false:/usr/bin/false
+auth      required pam_nologin.so
+auth      required pam_env.so
+auth      required pam_permit.so
+account   required pam_unix.so
+password  required pam_deny.so
+session   required pam_unix.so
+session   optional pam_systemd.so class=user type=wayland

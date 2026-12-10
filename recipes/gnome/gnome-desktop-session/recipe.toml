@@ -1,0 +1,197 @@
+# gnome recipe: gnome-desktop-session — GNOME 51 Wayland session
+# integration for Faseela (meta package in the xfce-session /
+# cinnamon-desktop-session / cosmic-desktop style: no upstream source,
+# only configuration and service wiring on top of the real packages).
+#
+# What it wires into the Faseela stack:
+#   * GDM is the display manager (gdm.service); the greeter is
+#     gnome-shell in greeter mode on Wayland, running as user `gdm`
+#     (created by the gdm recipe's post_install). The session leader
+#     is gnome-session, the compositor/shell is gnome-shell (mutter
+#     is a library inside it), gnome-settings-daemon runs one
+#     libexec binary per plugin (gsd-*).
+#   * PAM: do NOT ship any PAM file here — the gdm recipe already
+#     ships self-contained /etc/pam.d/gdm-password (nullok, no
+#     `include system-auth`) plus gdm-autologin,
+#     gdm-launch-environment, gdm-fingerprint and gdm-smartcard.
+#     gnome-shell authenticates against the `gdm-password` service
+#     for both login AND unlock (there is no separate
+#     gnome-screensaver service), and the gui-test driver gates on
+#     gdm-password existing with nullok (cinnamon #341 lesson).
+#   * PipeWire/WirePlumber start per session through
+#     faseela-audio-session (XDG autostart entry below,
+#     OnlyShowIn=GNOME); audio-session is idempotent, so it coexists
+#     with the other desktops.
+#   * The polkit auth agent is built into gnome-shell itself, so the
+#     session needs plain `polkit` only — no mate-polkit (that one is
+#     for MATE/COSMIC, which have no shell agent).
+#   * No seatd: GNOME uses logind directly (the session gets its DRM
+#     devices through the logind seat, not a seatd daemon).
+#   * No LightDM anywhere in this flavor: GDM owns the login VT, so
+#     the flavor disables getty@tty1 and excludes lightdm (cosmic
+#     precedent) — nothing in this closure depends on it.
+[package]
+name = "gnome-desktop-session"
+version = "0.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "GNOME 51 Wayland session integration for Faseela (GDM + gnome-shell)"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[depends]
+build = []
+# gnome-shell / gnome-session / gdm / gnome-settings-daemon: the
+# session itself (shell, leader, display manager, settings daemon).
+# gnome-control-center / nautilus / gnome-console: the settings app,
+# the file manager (org.gnome.Nautilus.desktop) and the terminal
+# (kgx) the gui-test driver launches.
+# firefox / mpv: the defaults wired by mimeapps.list below, so the
+# default browser and media player always resolve inside this
+# package's own closure.
+# base-files: post_install calls ensure-system-account (shipped there).
+run = ["gnome-shell", "gnome-session", "gdm", "gnome-settings-daemon", "gnome-control-center", "nautilus", "gnome-console", "gnome-backgrounds", "firefox", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "audio-session", "network-manager", "bluez", "polkit", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "mesa", "libdrm", "upower", "ibus", "flatpak", "mpv", "base-files"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+# --- Xorg keyboard layout: US + Arabic, Alt+Shift toggles --------------------
+# XWayland reads /etc/X11/xorg.conf.d/*.conf at server start, so X11 apps
+# under GNOME get the same dual layout as the Wayland session (which gets
+# it from the gschema override below). Same file the Xfce/Cinnamon
+# sessions ship (identical content, one file per flavor — ownership is
+# per flavor). The file is 01-, not 00-: Xorg applies matching InputClass
+# sections in lexical order and the LAST value wins per option, and the
+# Calamares installer writes /etc/X11/xorg.conf.d/00-keyboard.conf
+# (single layout, us only) into the installed system. At 01- the Faseela
+# dual layout wins; options this file does not set (e.g. the installer's
+# model) still apply. Live systems have no 00-keyboard.conf, so the
+# rename changes nothing there.
+install -d -m755 %{pkgdir}/etc/X11/xorg.conf.d
+cat > %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf <<'KBD'
+Section "InputClass"
+    Identifier "faseela-keyboard"
+    MatchIsKeyboard "on"
+    Option "XkbLayout" "us,ara"
+    Option "XkbOptions" "grp:alt_shift_toggle"
+EndSection
+KBD
+chmod 644 %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+
+# --- per-session audio: PipeWire/WirePlumber via the shared helper -----------
+# Same autostart entry the Sway/Xfce/Cinnamon/COSMIC sessions use; the
+# filename is per-session (file-ownership rule) and audio-session is
+# idempotent, so it coexists with the other desktops.
+install -d -m755 %{pkgdir}/etc/xdg/autostart
+cat > %{pkgdir}/etc/xdg/autostart/faseela-audio-session-gnome.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Faseela Audio Session
+Comment=Start PipeWire audio services for this desktop session
+Exec=/usr/bin/faseela-audio-session
+TryExec=/usr/bin/faseela-audio-session
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-audio-session-gnome.desktop
+
+# --- Faseela defaults: theme, icons, cursor, wallpaper, keyboard ------------
+# GNOME reads all of these from org.gnome.desktop.* in dconf, so the
+# override is the only thing that makes the defaults apply out of the
+# box (gnome-settings-daemon never writes them on its own). The
+# filename is per-package so no two packages own the same override
+# file (file-ownership rule). The post_install hook compiles the
+# schemas. Keys verified against the gsettings-desktop-schemas 51.0
+# source: interface gtk-theme/icon-theme/cursor-theme, background
+# picture-uri/picture-uri-dark, input-sources sources (a(ss)) and
+# xkb-options (as). The gui-test driver reads gtk-theme/icon-theme
+# from org.gnome.desktop.interface and expects Faseela-Dark / Faseela.
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override <<'GSCHEMA'
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Faseela'
+cursor-theme='Adwaita'
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/faseela/default.png'
+picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'
+[org.gnome.desktop.input-sources]
+sources=[('xkb', 'us'), ('xkb', 'ara')]
+xkb-options=['grp:alt_shift_toggle']
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+grep -Fqx "icon-theme='Faseela'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+grep -Fqx "picture-uri='file:///usr/share/backgrounds/faseela/default.png'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+grep -Fqx "sources=[('xkb', 'us'), ('xkb', 'ara')]" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+grep -Fqx "xkb-options=['grp:alt_shift_toggle']" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+
+# --- Default applications: wire the flavor's apps as the system defaults --
+# Without mimeapps.list / defaults.list, file-open, link-open and
+# "default browser/editor" fall back to upstream guesses. One data file
+# per session (same file in both XDG spots). GNOME ships no text editor
+# in v1, so text/plain stays mousepad (the Sway/Xfce editor); images go
+# to eom, PDFs to atril, audio/video to mpv, web to firefox, folders to
+# nautilus (org.gnome.Nautilus.desktop — the id the nautilus recipe
+# installs; a bare `nautilus.desktop` does not exist).
+install -d -m755 %{pkgdir}/etc/xdg
+install -d -m755 %{pkgdir}/usr/share/applications
+cat > %{pkgdir}/etc/xdg/mimeapps.list <<'MIMEAPPS'
+[Default Applications]
+inode/directory=org.gnome.Nautilus.desktop
+text/plain=org.xfce.mousepad.desktop
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+image/png=eom.desktop
+image/jpeg=eom.desktop
+image/gif=eom.desktop
+image/svg+xml=eom.desktop
+image/webp=eom.desktop
+image/bmp=eom.desktop
+image/tiff=eom.desktop
+image/*=eom.desktop
+application/pdf=atril.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/*=mpv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/*=mpv.desktop
+MIMEAPPS
+chmod 644 %{pkgdir}/etc/xdg/mimeapps.list
+cp %{pkgdir}/etc/xdg/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+chmod 644 %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=org.gnome.Nautilus.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'text/plain=org.xfce.mousepad.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'inode/directory=org.gnome.Nautilus.desktop' %{pkgdir}/usr/share/applications/defaults.list
+'''
+
+[hooks]
+post_install = '''
+for group in video render input audio; do
+    /usr/libexec/faseela/ensure-system-account group "$group"
+done
+
+# The Faseela gschema override above only takes effect once the schemas are
+# compiled (same hook the gtk3 recipe runs); never fail the install on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+
+echo "gnome-desktop-session: add your user to video,render,input,audio for DRM device access."
+echo "gnome-desktop-session: GDM is the login greeter (systemctl enable gdm); no LightDM in this flavor."
+echo "gnome-desktop-session: start the session from the GDM greeter (Wayland)."
+'''

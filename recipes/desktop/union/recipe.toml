@@ -1,0 +1,43 @@
+# Plasma 6.8.4 — union: unified style engine (QtQuick / QtWidgets outputs).
+# Blocks plasma-workspace (Union, hard REQUIRED — the Style KCM links it).
+# The CSS input plugin is DISABLED (-DBUILD_INPUT_CSS=OFF): it needs
+# cxx-rust-cssparser 1.1.0, which needs Corrosion plus crates.io access at
+# build time (its build fetches Rust crates; offline build hosts fail).
+# That is a separate follow-up piece; without it Union still builds its
+# core library, QtQuick/Kirigami/QtWidgets outputs and the Plasma platform
+# plugin, and the Style KCM works — only CSS-defined Union styles cannot
+# load yet. The PlasmaSVG input is off by default upstream.
+[package]
+name = "union"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma unified style engine (Union)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "union"
+url = "https://download.kde.org/stable/plasma/6.8.4/union-%{version}.tar.xz"
+sha256 = "4a6df78894c1d6b6591316e291a69bf2451d6d3059e632a52e99921c1ba2f615"
+strip_components = 1
+
+[depends]
+# Qt6QuickControls2 comes from qtdeclarative; qtshadertools is BUILD-ONLY
+# (qsb host tool for the QtQuick output); kirigami provides
+# KF6KirigamiPlatform for the Kirigami output.
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtshadertools", "kcoreaddons", "kguiaddons", "kconfig", "kiconthemes", "kcolorscheme", "kirigami", "gettext"]
+run = ["qtbase", "qtdeclarative", "kcoreaddons", "kguiaddons", "kconfig", "kiconthemes", "kcolorscheme", "kirigami"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DBUILD_INPUT_CSS=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

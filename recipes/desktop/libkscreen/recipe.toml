@@ -1,0 +1,35 @@
+# Plasma 6.8.4 — libkscreen: screen management library (KF6Screen).
+# Blocks plasma-workspace (KF6Screen, hard REQUIRED).
+[package]
+name = "libkscreen"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma screen management library (KF6Screen)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libkscreen"
+url = "https://download.kde.org/stable/plasma/6.8.4/libkscreen-%{version}.tar.xz"
+sha256 = "e30322e2260f2d261aac6e52ed2178a6d252e193aa644f94d68819e3ba46e613"
+strip_components = 1
+
+[depends]
+# plasma-wayland-protocols is protocol XML (build-only); qtwayland
+# provides Qt6WaylandClient; Qt6GuiPrivate comes from qtbase.
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtwayland", "plasma-wayland-protocols", "wayland", "gettext"]
+run = ["qtbase", "qtwayland", "wayland"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

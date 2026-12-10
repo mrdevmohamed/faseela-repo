@@ -1,0 +1,37 @@
+# KF6 Frameworks 6.32.0 — kidletime: user idle time monitoring (X11 + Wayland).
+# Blocks kwin, plasma-workspace and plasma5support (KF6IdleTime).
+[package]
+name = "kidletime"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 user idle time monitoring"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kidletime"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/kidletime-%{version}.tar.xz"
+sha256 = "a7b53ff5a5f80bf8b8869b377de11594c9e5bccf84064c96efd6bab16974c1be"
+strip_components = 1
+
+[depends]
+# Qt6GuiPrivate comes from qtbase; the Wayland backend needs qtwayland +
+# plasma-wayland-protocols (protocol XML, build-only) and wayland-protocols
+# (build-only); the X11 backend links libX11/libxcb.
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtwayland", "plasma-wayland-protocols", "wayland", "wayland-protocols", "libX11", "libxcb", "gettext"]
+run = ["qtbase", "qtwayland", "wayland", "libX11", "libxcb"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

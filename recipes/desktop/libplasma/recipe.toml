@@ -1,0 +1,41 @@
+# Plasma 6.8.4 — libplasma: the Plasma library and runtime components.
+# This is the Plasma-bundle successor of the old plasma-framework (there is
+# no plasma-framework tarball in Frameworks 6.32 or Plasma 6.8.4).
+# Configure time hard-requires the QML modules org.kde.config (kconfig
+# rel 3, this PR), org.kde.kirigami (kirigami, this PR), org.kde.ksvg
+# (ksvg, this PR) and Qt5Compat.GraphicalEffects (qt5compat, in tree).
+# plasma-activities comes from PR #354 (not yet merged — this recipe
+# cannot build until plasma-activities is in the tree).
+[package]
+name = "libplasma"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma library and runtime components (libplasma)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libplasma"
+url = "https://download.kde.org/stable/plasma/6.8.4/libplasma-%{version}.tar.xz"
+sha256 = "2d935997e8475a825b7e47f48dfe47eee82e097c56f28e970951d46eb3e96254"
+strip_components = 1
+
+[depends]
+# plasma-wayland-protocols and wayland-protocols are protocol XML
+# (build-only); qt5compat provides Qt5Compat.GraphicalEffects.
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtsvg", "qt5compat", "qtwayland", "plasma-wayland-protocols", "wayland", "wayland-protocols", "kconfig", "kcoreaddons", "kglobalaccel", "kguiaddons", "ki18n", "kiconthemes", "kio", "kwindowsystem", "knotifications", "kpackage", "kirigami", "ksvg", "kcolorscheme", "plasma-activities", "gettext"]
+run = ["qtbase", "qtdeclarative", "qtsvg", "qt5compat", "qtwayland", "wayland", "kconfig", "kcoreaddons", "kglobalaccel", "kguiaddons", "ki18n", "kiconthemes", "kio", "kwindowsystem", "knotifications", "kpackage", "kirigami", "ksvg", "kcolorscheme", "plasma-activities"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

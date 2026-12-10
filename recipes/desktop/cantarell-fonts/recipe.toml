@@ -1,0 +1,53 @@
+# gui recipe: cantarell-fonts — Cantarell, GNOME's humanist sans UI face
+#
+# GNOME 51's schema defaults ask for Adwaita Sans, but Faseela's GNOME
+# session sets Cantarell explicitly (see gnome-desktop-session): it is the
+# classic GNOME interface face and the one the Faseela GNOME look is tuned
+# for. Without this package the desktop fell back to DejaVu Sans, which is
+# why the GNOME ISO's fonts looked rough (Jana, 2026-12-10).
+#
+# Upstream ships a prebuilt variable font (prebuilt/Cantarell-VF.otf,
+# Regular..ExtraBold in one file); building from source needs psautohint +
+# fontforge, so the recipe installs the prebuilt VF directly, the same
+# plain-copy idiom as dejavu-fonts. No meson build, no build deps.
+# 0.303.1 is the latest 0.303.x on download.gnome.org (2026-12-10); the
+# sha256 below matches the published .sha256sum next to the tarball.
+[package]
+name = "cantarell-fonts"
+version = "0.303.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Cantarell variable TrueType font (GNOME interface face)"
+license = ["OFL-1.1"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "cantarell-fonts"
+url = "https://download.gnome.org/sources/cantarell-fonts/0.303/cantarell-fonts-%{version}.tar.xz"
+sha256 = "f9463a0659c63e57e381fdd753cf1929225395c5b49135989424761830530411"
+strip_components = 1
+
+[depends]
+build = []
+run = ["fontconfig"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+install -d %{pkgdir}/usr/share/fonts/cantarell
+install -m644 prebuilt/Cantarell-VF.otf %{pkgdir}/usr/share/fonts/cantarell/
+install -d %{pkgdir}/usr/share/licenses/cantarell-fonts
+install -m644 COPYING %{pkgdir}/usr/share/licenses/cantarell-fonts/OFL.txt
+test -f %{pkgdir}/usr/share/fonts/cantarell/Cantarell-VF.otf
+'''
+
+[hooks]
+post_install = '''fc-cache -f 2>/dev/null || true
+'''

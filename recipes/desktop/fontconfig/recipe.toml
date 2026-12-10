@@ -8,10 +8,16 @@
 # official GitLab generic package (same host as the 2.17.1 tag); the sha256
 # below matches the published .sha256sum next to it. The tarball still
 # ships ./configure, so the autotools build is unchanged.
+# rel 3: upstream `make install` enables 10-sub-pixel-none.conf (verified
+# in the published 2.17.1-2 archive), so subpixel rendering was OFF even
+# though antialiasing (10-yes-antialias), slight hinting
+# (10-hinting-slight) and the LCD filter (11-lcdfilter-default) were all
+# on — text looked soft on LCDs. Swap the preset to rgb (standard for LCD
+# panels); the guard proves rgb is enabled and none is gone.
 [package]
 name = "fontconfig"
 version = "2.17.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Font configuration and lookup library"
 license = ["MIT"]
@@ -38,7 +44,14 @@ replaces = []
 [build]
 configure = "./configure --prefix=/usr --disable-static --sysconfdir=/etc --localstatedir=/var --disable-docs"
 compile = "make -j%{jobs}"
-install = "make DESTDIR=%{pkgdir} install"
+install = '''
+make DESTDIR=%{pkgdir} install
+# Upstream enables subpixel-none; Faseela wants subpixel-rgb on LCDs.
+rm -f %{pkgdir}/etc/fonts/conf.d/10-sub-pixel-none.conf
+ln -s ../../../usr/share/fontconfig/conf.avail/10-sub-pixel-rgb.conf %{pkgdir}/etc/fonts/conf.d/10-sub-pixel-rgb.conf
+test -L %{pkgdir}/etc/fonts/conf.d/10-sub-pixel-rgb.conf
+test ! -e %{pkgdir}/etc/fonts/conf.d/10-sub-pixel-none.conf
+'''
 
 [hooks]
 post_install = '''fc-cache -f 2>/dev/null || true

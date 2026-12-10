@@ -1,0 +1,23 @@
+diff -ruN a/src/kcolorschememanager.cpp b/src/kcolorschememanager.cpp
+--- a/src/kcolorschememanager.cpp	2026-12-10 11:27:34.394050101 +0000
++++ b/src/kcolorschememanager.cpp	2026-12-10 11:27:34.395792437 +0000
+@@ -58,6 +58,19 @@
+     // The property needs to be set before the palette change because is is checked upon the
+     // ApplicationPaletteChange event.
+     qApp->setProperty("KDE_COLOR_SCHEME_PATH", colorSchemePath);
++    if (!QGuiApplication::instance()) {
++        // No QGuiApplication in this process (e.g. startplasma-wayland is a
++        // QCoreApplication): there is no application palette to update, and
++        // QGuiApplication::setPalette() assumes a QGuiApplication exists.
++        // Calling it here segfaults inside QPalette::setResolveMask
++        // (QGuiApplicationPrivate::setPalette builds its base palette from
++        // the platform theme when qGuiApp exists, else from Qt::gray, but the
++        // devirtualized basePalette() call misfires without a QGuiApplication
++        // and leaves the base palette uninitialized). Note qGuiApp itself is
++        // a static_cast and is non-null even for a QCoreApplication, so the
++        // check must use QGuiApplication::instance() (qobject_cast).
++        return;
++    }
+     if (colorSchemePath.isEmpty()) {
+         qApp->setPalette(QPalette());
+     } else {

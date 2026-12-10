@@ -20,7 +20,12 @@ strip_components = 1
 # qtbase: pending from the parallel Qt6 agent; KF6 6.32 needs Qt >= 6.10.0.
 # util-linux: LibMount is REQUIRED on Linux. gettext: msgfmt for the .po
 # translations (ECMPoQmTools). pkgconf: ECM FindLibMount uses pkg-config.
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "util-linux", "gettext", "pkgconf"]
+# qttools: Qt6LinguistTools (lrelease) — ecm_install_po_files_as_qm(poqm)
+# at CMakeLists.txt:145 requires it unconditionally. Rel 2 only built
+# because its wave-mates incidentally provided qttools; a single-package
+# wave (this PR) exposes the missing dep — packages run 48664297469
+# failed configure on exactly this (see PR #375).
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "qtdeclarative", "util-linux", "gettext", "pkgconf"]
 run = ["qtbase", "qtdeclarative", "util-linux"]
 
 [capabilities]

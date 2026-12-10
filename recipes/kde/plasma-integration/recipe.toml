@@ -1,0 +1,51 @@
+# Plasma 6.8.4 — plasma-integration: the KDE platform theme plugin
+# (Qt platform theme "kde": file dialogs, fonts, icons, colour scheme)
+# for Plasma 6, plus the Plasma shell integration bits.
+#
+# WHY THIS PACKAGE IS REQUIRED (not optional): without it, a Plasma
+# session has no "kde" platform theme plugin, so Qt falls back to the
+# built-in QKdeTheme — and QKdeTheme's constructor posts a ThemeChange
+# event, which KWin's QPA plugin delivers SYNCHRONOUSLY during
+# QGuiApplication construction, before Qt has assigned the platform
+# theme. That calls QStyleHintsPrivate::update(nullptr), segfaulting
+# kwin_wayland at libQt6Gui+0x26b5f3 on every start; the wrapper
+# restarts it 10x, then the session dies and SDDM shows the greeter
+# again (GUI test 48563325529, 11/16). With this plugin installed,
+# QPlatformThemeFactory::create("kde") succeeds first try, QKdeTheme
+# is never constructed during kwin startup, and the session stays up.
+# Full diagnosis: ~/workspace/kde-session-death-2/DIAGNOSIS-3.md
+#
+# Qt6 only (BUILD_QT5=OFF): the tree has no Qt5. BUILD_TESTING=OFF
+# (no test deps in the tree). WITH_X11 stays ON: the platform theme
+# needs XCB + Xcursor for the X11/XWayland side.
+[package]
+name = "plasma-integration"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Plasma integration: Qt platform theme, file dialogs and shell integration for Plasma 6"
+license = ["LGPL-2.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "plasma-integration"
+url = "https://download.kde.org/stable/plasma/%{version}/plasma-integration-%{version}.tar.xz"
+sha256 = "5e276ef81c74d4dc3202e6b36f9080d8a2eb44408ec5a7f8f77fc116ca6c8c67"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtwayland", "kcolorscheme", "kconfig", "kguiaddons", "ki18n", "kiconthemes", "kio", "knotifications", "kstatusnotifieritem", "kwindowsystem", "plasma-wayland-protocols", "wayland", "libXcursor", "libxcb", "gettext", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "qtwayland", "kcolorscheme", "kconfig", "kguiaddons", "ki18n", "kiconthemes", "kio", "knotifications", "kstatusnotifieritem", "kwindowsystem", "plasma-wayland-protocols", "wayland", "libXcursor", "libxcb"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DBUILD_QT5=OFF -DBUILD_QT6=ON"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -2,14 +2,21 @@
 # Poppler Qt6 bindings are on: poppler rel 5 (KDE tier-2b PR #358) builds
 # with -DENABLE_QT6=ON, so find_package(Poppler COMPONENTS Qt6) resolves.
 # kparts is published on main now.
-# Optional, skipped (not in tree): KF6Wallet, KF6DocTools, KF6Purpose,
+# FORCE_NOT_REQUIRED_DEPENDENCIES (run 48491012690, wave 1): okular treats
+# KF6DocTools, KF6Purpose, Phonon4Qt6, LibSpectre, KExiv2Qt6, DjVuLibre,
+# EPub and Discount as REQUIRED at configure, but none of them is in the
+# tree — the configure line downgrades exactly those eight to optional
+# (the features they gate — docs, share menu, audio/video, PS/DjVu/EPub/
+# Markdown support, exif rotation — stay off). KF6Wallet IS in the tree
+# and stays enabled.
+# Optional, skipped (not in tree): KF6DocTools, KF6Purpose,
 # Phonon4Qt6, Qt6TextToSpeech, DjVuLibre, LibSpectre, KExiv2Qt6, EPub,
 # QMobipocket6, Discount. TIFF is optional upstream but in the tree, so it
 # stays enabled. BUILD_MOBILE stays OFF (desktop default).
 [package]
 name = "okular"
 version = "26.08.3"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "KDE document viewer (PDF, EPUB, images)"
 license = ["GPL-2.0-or-later"]
@@ -34,6 +41,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DFORCE_NOT_REQUIRED_DEPENDENCIES=\"KF6DocTools;KF6Purpose;Phonon4Qt6;LibSpectre;KExiv2Qt6;DjVuLibre;EPub;Discount\""
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

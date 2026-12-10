@@ -25,7 +25,14 @@ sha256 = "1bd4fe3246af5527c136afc650703e5231b8b2de32ca1eac48fa310adece8db8"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtsvg", "karchive", "kcolorscheme", "ki18n", "kwidgetsaddons", "gettext"]
+# qttools: Qt6UiPlugin CMake config — the Qt Designer plugin
+# (BUILD_DESIGNERPLUGIN defaults ON; rel 2 ships
+# usr/plugins/designer/kiconthemes6widgets.so) requires it. Rel 2 only
+# built because its wave-mates incidentally provided qttools; a
+# single-package wave (this PR) exposes the missing dep — packages run
+# 48668229610 failed configure on exactly this. Build dep only: the
+# designer plugin links no libQt6UiPlugin at runtime.
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "qtdeclarative", "qtsvg", "karchive", "kcolorscheme", "ki18n", "kwidgetsaddons", "gettext"]
 run = ["qtbase", "qtdeclarative", "qtsvg", "karchive", "kcolorscheme", "ki18n", "kwidgetsaddons"]
 
 [capabilities]

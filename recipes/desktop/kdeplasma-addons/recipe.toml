@@ -1,10 +1,10 @@
 # Plasma 6.8.4 — kdeplasma-addons: extra Plasma applets, runners and wallpapers.
-# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
-#   kdeclarative, kcmutils, kholidays, knewstuff (KF6 6.32.0 frameworks),
-#   corrosion (Rust/CMake bridge — find_package(Corrosion REQUIRED) is
-#   unconditional at the top level; only used by the kdeds/kameleon QMK
-#   keyboard helper, but there is no CMake option to disable it).
-# Blocked on Piece A: plasma-framework (Plasma + PlasmaQuick), ksvg (KF6::Svg).
+# Corrosion (Rust/CMake bridge — find_package(Corrosion REQUIRED) is
+# unconditional at the top level; only used by the kdeds/kameleon QMK
+# keyboard helper, but there is no CMake option to disable it), so the
+# build also needs `rust`: Corrosion's FindRust requires rustc at
+# configure time. All other deps (kdeclarative, kcmutils, kholidays,
+# knewstuff, libplasma, ksvg) are published on main now.
 # Optional, skipped (not in tree): Qt6Quick3D, KF6Purpose, KF6KirigamiAddons.
 # KF6ItemModels is runtime-only (dictionary / profile applets) and in the tree.
 [package]
@@ -23,7 +23,7 @@ sha256 = "56b541a68fac34f218453178dba08dc604da32daaa77caf978f16819f8ac86cb"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kauth", "kio", "kcmutils", "knotifications", "krunner", "kservice", "sonnet", "kunitconversion", "kxmlgui", "knewstuff", "kjobwidgets", "ksvg", "kitemmodels", "icu", "corrosion", "libplasma", "gettext"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kauth", "kio", "kcmutils", "knotifications", "krunner", "kservice", "sonnet", "kunitconversion", "kxmlgui", "knewstuff", "kjobwidgets", "ksvg", "kitemmodels", "icu", "corrosion", "rust", "libplasma", "gettext"]
 run = ["qtbase", "qtdeclarative", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kauth", "kio", "kcmutils", "knotifications", "krunner", "kservice", "sonnet", "kunitconversion", "kxmlgui", "knewstuff", "kjobwidgets", "ksvg", "kitemmodels", "icu", "libplasma"]
 
 [capabilities]

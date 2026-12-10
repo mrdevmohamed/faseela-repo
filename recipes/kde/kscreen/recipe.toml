@@ -1,11 +1,13 @@
 # Plasma 6.8.4 — kscreen: screen management KCM + daemon for Plasma.
 # All deps are published on main now (kcmutils, libkscreen, layer-shell-qt,
-# libplasma, ksvg).
+# libplasma, ksvg). plasma5support is a build AND run dep (run 48491012690,
+# wave 1): configure does ecm_find_qmlmodule(org.kde.plasma.plasma5support
+# REQUIRED) and the QML imports it at runtime.
 # KF6ImageFormats is runtime-only (HDR test image) and not in the tree; skipped.
 [package]
 name = "kscreen"
 version = "6.8.4"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Plasma screen management configuration module and daemon"
 license = ["GPL-2.0-or-later"]
@@ -18,8 +20,8 @@ sha256 = "faf7c05ad5bcdb74413bd2a5d9918fb9ca3398bf79aea39a10880994d4406bec"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtwayland", "kconfig", "kdbusaddons", "ki18n", "kcmutils", "ksvg", "kxmlgui", "kcrash", "libkscreen", "libplasma", "layer-shell-qt", "wayland-protocols", "wayland", "gettext", "pkgconf"]
-run = ["qtbase", "qtdeclarative", "qtwayland", "kconfig", "kdbusaddons", "ki18n", "kcmutils", "ksvg", "kxmlgui", "kcrash", "libkscreen", "libplasma", "layer-shell-qt", "wayland-protocols", "wayland"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtwayland", "kconfig", "kdbusaddons", "ki18n", "kcmutils", "ksvg", "kxmlgui", "kcrash", "libkscreen", "libplasma", "plasma5support", "layer-shell-qt", "wayland-protocols", "wayland", "gettext", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "qtwayland", "kconfig", "kdbusaddons", "ki18n", "kcmutils", "ksvg", "kxmlgui", "kcrash", "libkscreen", "libplasma", "plasma5support", "layer-shell-qt", "wayland-protocols", "wayland"]
 
 [capabilities]
 provides = []

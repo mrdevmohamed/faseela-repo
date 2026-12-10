@@ -7,20 +7,18 @@
 # with the system D-Bus and logind, so this package wires Plasma into that
 # stack the same way cosmic-desktop does for COSMIC.
 #
-# Blocked deps (not in the tree yet — the PR cannot build until they land):
-#   Piece A (branch kde/plasma-core, not created yet at PR time):
-#     plasma-desktop, plasma-workspace, kwin, breeze,
-#     plasma-framework, ksvg, kparts, ktexteditor, kactivities
-#   Piece B (branch kde/sddm-lock-portal): sddm, kscreenlocker,
-#     polkit-kde-agent-1, xdg-desktop-portal-kde
-#   This piece (same PR): plasma-nm, plasma-pa, powerdevil, kscreen,
-#     plasma-systemmonitor, kinfocenter, kdeplasma-addons, dolphin, konsole,
-#     kate, gwenview, okular, ark
+# All session deps are published on main now: plasma-desktop,
+# plasma-workspace, kwin, breeze, libplasma, ksvg, kparts, ktexteditor,
+# plasma-activities; sddm, kscreenlocker, polkit-kde-agent-1,
+# xdg-desktop-portal-kde; plasma-nm, plasma-pa, powerdevil, kscreen,
+# plasma-systemmonitor, kinfocenter, kdeplasma-addons, dolphin, konsole,
+# kate, gwenview, okular, ark.
 #
 # Implementation choices (NOT Jana-approved decisions — see PR body):
-#   * gnome-keyring is the Secret portal backend until kwallet lands
-#     (kwallet is a KF6 framework with no recipe yet); Plasma itself
-#     stores nothing in it, it only backs xdg-desktop-portal's Secret API.
+#   * gnome-keyring is the Secret portal backend (kwallet has since landed
+#     in the tree; switching the Secret backend to it is a follow-up,
+#     not here); Plasma itself stores nothing in it, it only backs
+#     xdg-desktop-portal's Secret API.
 #   * Default apps: Dolphin (files), Kate (text), Gwenview (images),
 #     Okular (PDF), Firefox (web), mpv (audio/video).
 #   * Breeze Dark + Faseela icons as the system defaults; a custom Plasma

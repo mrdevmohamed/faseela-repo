@@ -1,9 +1,6 @@
 # Plasma 6.8.4 — plasma-pa: PulseAudio volume applet + KCM for Plasma.
-# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
-#   kdeclarative, kcmutils (KF6 6.32.0 frameworks),
-#   pulseaudio-qt (KF6PulseAudioQt >= 1.6.0; latest 1.9.0 at
-#   https://download.kde.org/stable/pulseaudio-qt/).
-# Blocked on Piece A: plasma-framework (Plasma), ksvg (KF6::Svg).
+# All deps are published on main now (kdeclarative, kcmutils,
+# pulseaudio-qt 1.9.0, libplasma, ksvg).
 # Runtime-only, skipped (not in tree): KF6Kirigami / KirigamiAddons (KCM QML),
 # CanberraPulse + SoundThemeFreedesktop (volume feedback sounds),
 # KF6DocTools (docs). libpulse is the PipeWire-compatible client lib.

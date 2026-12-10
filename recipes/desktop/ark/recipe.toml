@@ -1,7 +1,5 @@
 # KDE Gear 26.08.3 — ark: KDE archive manager.
-# BLOCKED (missing dep, not in tree / Piece A / Piece B — needs a tier-2 wave):
-#   kfilemetadata (KF6 6.32.0 framework, REQUIRED).
-# Blocked on Piece A: kparts (KF6::Parts).
+# kfilemetadata and kparts are published on main now.
 # LibZip is optional and not in the tree; skipped (zip support still works
 # via libarchive). KF6DocTools is optional; docs off.
 [package]

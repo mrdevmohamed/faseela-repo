@@ -1,9 +1,7 @@
 # KDE Gear 26.08.3 — okular: KDE document viewer.
-# BLOCKED (tree gap, not a new recipe): the tree's poppler is built with
-# -DENABLE_QT6=OFF, so find_package(Poppler COMPONENTS Qt6) fails at
-# configure. Okular needs the poppler recipe to enable its Qt6 bindings
-# (or a poppler-qt6 split) — out of scope for this piece.
-# Blocked on Piece A: kparts (KF6::Parts).
+# Poppler Qt6 bindings are on: poppler rel 5 (KDE tier-2b PR #358) builds
+# with -DENABLE_QT6=ON, so find_package(Poppler COMPONENTS Qt6) resolves.
+# kparts is published on main now.
 # Optional, skipped (not in tree): KF6Wallet, KF6DocTools, KF6Purpose,
 # Phonon4Qt6, Qt6TextToSpeech, DjVuLibre, LibSpectre, KExiv2Qt6, EPub,
 # QMobipocket6, Discount. TIFF is optional upstream but in the tree, so it

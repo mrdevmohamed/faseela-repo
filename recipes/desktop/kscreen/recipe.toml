@@ -1,9 +1,6 @@
 # Plasma 6.8.4 — kscreen: screen management KCM + daemon for Plasma.
-# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
-#   kcmutils (KF6 6.32.0 framework), libkscreen (KF6Screen, Plasma 6.8.4
-#   tarball), layer-shell-qt (Plasma 6.8.4 tarball, TYPE REQUIRED for the
-#   screen-selection OSD).
-# Blocked on Piece A: plasma-framework (Plasma + PlasmaQuick), ksvg (KF6::Svg).
+# All deps are published on main now (kcmutils, libkscreen, layer-shell-qt,
+# libplasma, ksvg).
 # KF6ImageFormats is runtime-only (HDR test image) and not in the tree; skipped.
 [package]
 name = "kscreen"

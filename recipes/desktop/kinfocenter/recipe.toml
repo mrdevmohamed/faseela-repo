@@ -1,8 +1,5 @@
 # Plasma 6.8.4 — kinfocenter: system information center for Plasma.
-# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
-#   kcmutils (KF6 6.32.0 framework), qtgraphs (Qt6 Graphs module — Wave 0
-#   did not include it), kirigami (KF6 6.32.0, QML module checked by
-#   ecm_find_qmlmodule, not REQUIRED at configure but needed at runtime).
+# kcmutils, qtgraphs and kirigami are published on main now.
 # No Piece A dep. UDev comes from the systemd recipe (same as solid);
 # egl comes from mesa; SystemSettings is optional and not in the tree; skipped.
 # KF6DocTools is optional; skipped.

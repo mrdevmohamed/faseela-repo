@@ -1,8 +1,6 @@
 # KDE Gear 26.08.3 — dolphin: KDE file manager.
-# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
-#   kcmutils, knewstuff, kfilemetadata (KF6 6.32.0 frameworks; FileMetaData
-#   is TYPE REQUIRED for metadata labels).
-# Blocked on Piece A: kparts (KF6::Parts).
+# kcmutils, knewstuff and kfilemetadata are published on main now;
+# kparts is published too.
 # Optional, skipped (not in tree): KF6UserFeedback, PackageKitQt6 (service-menu
 # software installer), KF6Baloo + BalooWidgets (semantic info; the backend
 # falls back when Baloo is absent), KF6DocTools.

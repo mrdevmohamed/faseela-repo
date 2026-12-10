@@ -1,9 +1,6 @@
 # Plasma 6.8.4 — powerdevil: power management daemon + KCM for Plasma.
-# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
-#   kidletime, kcmutils, kirigami (KF6 6.32.0 frameworks),
-#   qcoro (QCoro6 Core+DBus), libkscreen (KF6Screen, Plasma 6.8.4 tarball).
-# Blocked on Piece A: plasma-framework (Plasma), kactivities
-# (PlasmaActivities), plasma-workspace (LibKWorkspace).
+# All deps are published on main now (kidletime, kcmutils, kirigami,
+# qcoro, libkscreen, libplasma, plasma-activities, plasma-workspace).
 # UDev comes from the systemd recipe (same as solid). DDCUtil is optional
 # and not in the tree; skipped. KF6DocTools is optional; skipped.
 [package]

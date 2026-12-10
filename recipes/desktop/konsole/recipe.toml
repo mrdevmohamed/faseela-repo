@@ -1,7 +1,5 @@
 # KDE Gear 26.08.3 — konsole: KDE terminal emulator.
-# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
-#   knewstuff, knotifyconfig (KF6 6.32.0 frameworks).
-# Blocked on Piece A: kparts (KF6::Parts).
+# knewstuff and knotifyconfig are published on main now; kparts too.
 # WITH_LIBSSH=OFF + ENABLE_PLUGIN_SSHMANAGER=OFF: libssh is not in the tree.
 # WITH_X11=OFF: Wayland-only flavor, no X11 integration. WITH_KAPSULE stays
 # OFF (upstream default). KF6DocTools is optional; skipped. QCoro6 is

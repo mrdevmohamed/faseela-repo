@@ -1,9 +1,6 @@
 # Plasma 6.8.4 — plasma-systemmonitor: system monitor app for Plasma.
-# BLOCKED (missing deps, none in tree / Piece A / Piece B — needs a tier-2 wave):
-#   knewstuff (KF6 6.32.0 framework), kirigami-addons (KF6KirigamiAddons
-#   >= 1.1.0, REQUIRED at configure), libksysguard (KSysGuard, Plasma 6.8.4
-#   tarball, TYPE REQUIRED), ksystemstats (Plasma 6.8.4 tarball, runtime),
-#   kirigami + kquickcharts (KF6 6.32.0, runtime QML modules).
+# All deps are published on main now (knewstuff, kirigami-addons,
+# libksysguard, ksystemstats, kirigami, kquickcharts).
 # No Piece A dep: everything else it needs is already in the tree.
 [package]
 name = "plasma-systemmonitor"

@@ -1,0 +1,61 @@
+# Plasma 6.8.4 — kinfocenter: system information center for Plasma.
+# kcmutils, qtgraphs and kirigami are published on main now.
+# Vulkan include patch (run 48491012690, wave 1): GPUEntry::Device uses
+# VkPhysicalDeviceType, but <QVulkanInstance> does not declare the Vulkan
+# C types in this tree's Qt build — GPUEntry.h includes <vulkan/vulkan.h>
+# directly, so vulkan-headers is a build dep. See
+# patches/vulkan-include.patch.
+# No Piece A dep. UDev comes from the systemd recipe (same as solid);
+# egl comes from mesa; SystemSettings is optional and not in the tree; skipped.
+# KF6DocTools is optional; skipped.
+[package]
+name = "kinfocenter"
+version = "6.8.4"
+rel = 3
+arch = ["x86_64"]
+summary = "Plasma system information center"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kinfocenter"
+url = "https://download.kde.org/stable/plasma/%{version}/kinfocenter-%{version}.tar.xz"
+sha256 = "42a806cf7c70a0c8c205d9a77664596f554c4003027a2718d2939057b51198a0"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtgraphs", "kconfig", "kcoreaddons", "ki18n", "kcmutils", "kio", "kservice", "solid", "kauth", "kirigami", "libdrm", "mesa", "vulkan-headers", "systemd", "gettext", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "qtgraphs", "kconfig", "kcoreaddons", "ki18n", "kcmutils", "kio", "kservice", "solid", "kauth", "kirigami", "libdrm", "mesa", "systemd"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = ["patches/vulkan-include.patch"]
+
+[build]
+# nawa runs build steps in the directory HOLDING the extracted source, so
+# locate the source root with the same rglob technique as wlroots/sway and
+# modemmanager-qt, then apply the patch from inside it and guard it.
+prepare = '''set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+roots = sorted({p.parent for p in Path(".").rglob("CMakeLists.txt") if (p.parent / "kcms" / "about-distro" / "src" / "GPUEntry.h").is_file()})
+if len(roots) != 1:
+    found = ", ".join(str(r) for r in roots) or "none"
+    sys.exit("kinfocenter: expected one source root with kcms/about-distro/src/GPUEntry.h; found: " + found)
+Path(".faseela-source-root").write_text(str(roots[0].resolve()), encoding="utf-8")
+PY
+SOURCE_ROOT="$(cat .faseela-source-root)"
+(cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/vulkan-include.patch")
+grep -qF '#include <vulkan/vulkan.h>' "$SOURCE_ROOT/kcms/about-distro/src/GPUEntry.h"
+'''
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DBUILD_DOC=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

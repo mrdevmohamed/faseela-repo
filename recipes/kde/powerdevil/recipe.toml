@@ -1,0 +1,36 @@
+# Plasma 6.8.4 — powerdevil: power management daemon + KCM for Plasma.
+# All deps are published on main now (kidletime, kcmutils, kirigami,
+# qcoro, libkscreen, libplasma, plasma-activities, plasma-workspace).
+# UDev comes from the systemd recipe (same as solid). DDCUtil is optional
+# and not in the tree; skipped. KF6DocTools is optional; skipped.
+[package]
+name = "powerdevil"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma power management daemon and configuration module"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "powerdevil"
+url = "https://download.kde.org/stable/plasma/%{version}/powerdevil-%{version}.tar.xz"
+sha256 = "a36bac1adc9819a93b8a5dcdb89e9b377c89af95be52012c4c4345a80addb224"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtwayland", "qcoro", "kauth", "kconfig", "kcrash", "kdbusaddons", "ki18n", "kidletime", "kitemmodels", "kglobalaccel", "kio", "kirigami", "kcmutils", "knotifications", "krunner", "solid", "kwindowsystem", "kxmlgui", "libplasma", "plasma-activities", "libkscreen", "plasma-workspace", "systemd", "wayland", "plasma-wayland-protocols", "gettext", "pkgconf"]
+run = ["qtbase", "qtwayland", "qcoro", "kauth", "kconfig", "kcrash", "kdbusaddons", "ki18n", "kidletime", "kitemmodels", "kglobalaccel", "kio", "kirigami", "kcmutils", "knotifications", "krunner", "solid", "kwindowsystem", "kxmlgui", "libplasma", "plasma-activities", "libkscreen", "plasma-workspace", "systemd", "wayland", "plasma-wayland-protocols"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

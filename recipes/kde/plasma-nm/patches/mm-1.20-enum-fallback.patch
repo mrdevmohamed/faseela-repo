@@ -1,0 +1,24 @@
+--- a/libs/cellular/cellularmodemdetails.cpp
++++ b/libs/cellular/cellularmodemdetails.cpp
+@@ -11,6 +11,21 @@
+ #include <KLocalizedString>
+ #include <QDBusPendingCallWatcher>
+ 
++#include <ModemManager/ModemManager-version.h>
++
++// ModemManager 1.20 added these enum values; the tree ships 1.18.12.
++// On 1.20+ the real enum members are used; on older releases these
++// fallback defines carry the same upstream values (verified against
++// ModemManager 1.24.2: FAILED_REASON 4/5, access-technology bits 16/17,
++// free in 1.18 where the enum tops out at SIM_ERROR=3 / 5GNR=1<<15).
++// On an old daemon the values never arrive, so the new cases stay dead.
++#if !MM_CHECK_VERSION(1, 20, 0)
++#define MM_MODEM_STATE_FAILED_REASON_UNKNOWN_CAPABILITIES 4
++#define MM_MODEM_STATE_FAILED_REASON_ESIM_WITHOUT_PROFILES 5
++#define MM_MODEM_ACCESS_TECHNOLOGY_LTE_CAT_M (1 << 16)
++#define MM_MODEM_ACCESS_TECHNOLOGY_LTE_NB_IOT (1 << 17)
++#endif
++
+ using namespace Qt::Literals::StringLiterals;
+ 
+ CellularModemDetails::CellularModemDetails(QObject *parent, CellularModem *modem)

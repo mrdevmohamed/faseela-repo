@@ -1,0 +1,35 @@
+# KDE Gear 26.08.3 — ark: KDE archive manager.
+# kfilemetadata and kparts are published on main now.
+# LibZip is optional and not in the tree; skipped (zip support still works
+# via libarchive). KF6DocTools is optional; docs off.
+[package]
+name = "ark"
+version = "26.08.3"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE archive manager"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "ark"
+url = "https://download.kde.org/stable/release-service/%{version}/src/ark-%{version}.tar.xz"
+sha256 = "97063f4f714ceb76ce02b9ed806c3177216b3a39f6ddd05980d2dbb3f8c7ca7a"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kconfig", "kcrash", "kdbusaddons", "kfilemetadata", "ki18n", "kio", "kservice", "kparts", "kwidgetsaddons", "kwindowsystem", "kiconthemes", "kpty", "libarchive", "gettext"]
+run = ["qtbase", "kconfig", "kcrash", "kdbusaddons", "kfilemetadata", "ki18n", "kio", "kservice", "kparts", "kwidgetsaddons", "kwindowsystem", "kiconthemes", "kpty", "libarchive"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DBUILD_DOC=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

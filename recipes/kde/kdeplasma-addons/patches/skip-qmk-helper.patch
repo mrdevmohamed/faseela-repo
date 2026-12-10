@@ -1,0 +1,20 @@
+--- a/kdeds/kameleon/CMakeLists.txt
++++ b/kdeds/kameleon/CMakeLists.txt
+@@ -51,7 +51,14 @@
+                       EXPORT KDEPLASMAADDONS
+                   )
+ 
++# The QMK helper is a Rust binary built by Corrosion/cargo, and cargo
++# needs the crates.io registry at build time — but the package-build
++# shard is offline, so the fetch fails (Could not resolve host:
++# index.crates.io). The helper only serves QMK keyboards via D-Bus
++# (qmk.cpp calls org.kde.kameleon.qmk.helper); without it the kded
++# module still builds and the QMK path just reports no helper at
++# runtime. Skipped on Faseela until the crates can be vendored.
+ # FreeBSD is missing dependencies to CI.
+-if(NOT CMAKE_SYSTEM_NAME MATCHES FreeBSD)
+-    add_subdirectory(qmk/kameleon-qmk-helper)
+-endif()
++# if(NOT CMAKE_SYSTEM_NAME MATCHES FreeBSD)
++#     add_subdirectory(qmk/kameleon-qmk-helper)
++# endif()

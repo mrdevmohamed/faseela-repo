@@ -1,0 +1,70 @@
+# Plasma 6.8.4 — plasma-nm: NetworkManager applet + KCM for Plasma.
+# ModemManager 1.20 enum fallback (run 48491012690, wave 1): the tree
+# ships ModemManager 1.18.12, but cellularmodemdetails.cpp uses the 1.20
+# values MM_MODEM_STATE_FAILED_REASON_UNKNOWN_CAPABILITIES /
+# ESIM_WITHOUT_PROFILES and MM_MODEM_ACCESS_TECHNOLOGY_LTE_CAT_M /
+# LTE_NB_IOT — see patches/mm-1.20-enum-fallback.patch.
+# All tier-2 deps are published on main now (kcmutils, networkmanager-qt,
+# modemmanager-qt, qt6keychain, qcoro, kirigami, prison, kquickcharts,
+# kirigami-addons). Plain `modemmanager` is a build dep too: the
+# ModemManagerQt CMake config exports the mm-glib include dir, but
+# modemmanager is only a build dep of modemmanager-qt, so its headers
+# are not in this package's shard without the direct dep.
+# OpenConnect VPN plugin is OFF (openconnect is not in the tree);
+# Qt6WebEngineWidgets is only needed for that plugin, so no qtwebengine
+# dep. network-manager provides libnm.
+# KF6_MIN_VERSION 6.30.0 / Qt 6.11.0 — tree has KF6 6.32.0 / Qt 6.12.1.
+[package]
+name = "plasma-nm"
+version = "6.8.4"
+rel = 3
+arch = ["x86_64"]
+summary = "Plasma applet and configuration module for NetworkManager"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "plasma-nm"
+url = "https://download.kde.org/stable/plasma/%{version}/plasma-nm-%{version}.tar.xz"
+sha256 = "74111ea898fa1fc5f72c895f22a261d1c8c2a4990ba6b4991be7458258570ced"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "kcolorscheme", "kcompletion", "kcoreaddons", "kdbusaddons", "kio", "ki18n", "kjobwidgets", "knotifications", "kservice", "solid", "kwidgetsaddons", "kwindowsystem", "kcmutils", "networkmanager-qt", "modemmanager-qt", "modemmanager", "libplasma", "qt6keychain", "qcoro", "kirigami", "prison", "kirigami-addons", "openssl", "network-manager", "gettext", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "kcolorscheme", "kcompletion", "kcoreaddons", "kdbusaddons", "kio", "ki18n", "kjobwidgets", "knotifications", "kservice", "solid", "kwidgetsaddons", "kwindowsystem", "kcmutils", "networkmanager-qt", "modemmanager-qt", "libplasma", "qt6keychain", "qcoro", "kirigami", "prison", "kquickcharts", "kirigami-addons", "openssl", "network-manager"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = ["patches/mm-1.20-enum-fallback.patch"]
+
+[build]
+# nawa runs build steps in the directory HOLDING the extracted source, so
+# locate the source root with the same rglob technique as wlroots/sway and
+# modemmanager-qt, then apply the patch from inside it and guard it.
+prepare = '''set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+roots = sorted({p.parent for p in Path(".").rglob("CMakeLists.txt") if (p.parent / "libs" / "cellular" / "cellularmodemdetails.cpp").is_file()})
+if len(roots) != 1:
+    found = ", ".join(str(r) for r in roots) or "none"
+    sys.exit("plasma-nm: expected one source root with libs/cellular/cellularmodemdetails.cpp; found: " + found)
+Path(".faseela-source-root").write_text(str(roots[0].resolve()), encoding="utf-8")
+PY
+SOURCE_ROOT="$(cat .faseela-source-root)"
+(cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/mm-1.20-enum-fallback.patch")
+grep -qF '#define MM_MODEM_STATE_FAILED_REASON_ESIM_WITHOUT_PROFILES 5' "$SOURCE_ROOT/libs/cellular/cellularmodemdetails.cpp"
+grep -qF '#define MM_MODEM_ACCESS_TECHNOLOGY_LTE_CAT_M (1 << 16)' "$SOURCE_ROOT/libs/cellular/cellularmodemdetails.cpp"
+'''
+# BUILD_OPENCONNECT=OFF: openconnect is not in the tree (and would pull in
+# Qt6WebEngineWidgets). Tests off (standard for this tree).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DBUILD_OPENCONNECT=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

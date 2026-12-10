@@ -1,0 +1,77 @@
+# Plasma 6.8.4 — kactivitymanagerd: the KDE Activities daemon
+# (org.kde.ActivityManager service: manages user activities and tracks
+# usage patterns for Plasma 6).
+#
+# WHY THIS PACKAGE IS REQUIRED (not optional): plasmashell aborts its
+# shell load ("Aborting shell load: The activity manager daemon
+# (kactivitymanagerd) is not running") when the daemon cannot be D-Bus
+# activated, so the Plasma session stays alive but the desktop never
+# paints — black screen, no panels, no wallpaper (GUI test 48602965375,
+# 11/16). Upstream split the daemon out of plasma-activities into its
+# own repository (KDE/kactivitymanagerd) in Plasma 6, so building
+# plasma-activities alone never produces it, and Faseela had no recipe
+# for it at all: the ISO ships no kactivitymanagerd binary and no
+# org.kde.ActivityManager.service file. Full diagnosis:
+# ~/workspace/kde-black-desktop/DIAGNOSIS-4.md
+#
+# Boost: upstream requires Boost (header-only Boost.Range in
+# src/utils/range.h, used in exactly two places), but Boost is not in
+# the tree (same stance as plasma-activities-stats: "Boost is optional
+# and not in the tree"). The bundled patch replaces the three
+# Boost.Range helpers with C++20 std::ranges equivalents and drops the
+# find_package(Boost) block, so the daemon builds with no Boost at all.
+# The replacement was compile-checked locally against both call-site
+# patterns (Activities.cpp:374, StatsPlugin.cpp:364).
+[package]
+name = "kactivitymanagerd"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Activities daemon: manages user activities and usage tracking for Plasma 6"
+license = ["GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "LGPL-2.1-only", "LGPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "kactivitymanagerd"
+url = "https://download.kde.org/stable/plasma/%{version}/kactivitymanagerd-%{version}.tar.xz"
+sha256 = "42c4a8da0068870c16a06cfc4396e3162859317815d7129df98fd4efd35ed88c"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "kdbusaddons", "ki18n", "kcrash", "kio", "kconfig", "kcoreaddons", "kglobalaccel", "kxmlgui", "kservice", "gettext"]
+run = ["qtbase", "kdbusaddons", "ki18n", "kcrash", "kio", "kconfig", "kcoreaddons", "kglobalaccel", "kxmlgui", "kservice"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = ["patches/no-boost.patch"]
+
+[build]
+# nawa runs build steps in the directory HOLDING the extracted source, so
+# locate the source root with the same rglob technique as modemmanager-qt,
+# then apply the patch from inside it and guard it.
+prepare = '''set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+roots = sorted({p.parent for p in Path(".").rglob("CMakeLists.txt") if (p.parent / "src" / "utils" / "range.h").is_file()})
+if len(roots) != 1:
+    found = ", ".join(str(r) for r in roots) or "none"
+    sys.exit("kactivitymanagerd: expected one source root with src/utils/range.h; found: " + found)
+Path(".faseela-source-root").write_text(str(roots[0].resolve()), encoding="utf-8")
+PY
+SOURCE_ROOT="$(cat .faseela-source-root)"
+(cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/no-boost.patch")
+grep -qF '#include <ranges>' "$SOURCE_ROOT/src/utils/range.h"
+grep -qF 'std::views::transform' "$SOURCE_ROOT/src/utils/range.h"
+if grep -rq 'boost\|Boost' "$SOURCE_ROOT/CMakeLists.txt" "$SOURCE_ROOT/src/CMakeLists.txt" "$SOURCE_ROOT/src/utils/range.h"; then echo "kactivitymanagerd: Boost references remain after patch" >&2; exit 1; fi
+'''
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

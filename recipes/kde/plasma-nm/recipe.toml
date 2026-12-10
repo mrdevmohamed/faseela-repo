@@ -17,7 +17,7 @@
 [package]
 name = "plasma-nm"
 version = "6.8.4"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Plasma applet and configuration module for NetworkManager"
 license = ["GPL-2.0-or-later"]
@@ -65,6 +65,13 @@ grep -qF '#define MM_MODEM_ACCESS_TECHNOLOGY_LTE_CAT_M (1 << 16)' "$SOURCE_ROOT/
 '''
 # BUILD_OPENCONNECT=OFF: openconnect is not in the tree (and would pull in
 # Qt6WebEngineWidgets). Tests off (standard for this tree).
-configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DBUILD_OPENCONNECT=OFF"
+# BUILD_EDITORQML=ON: upstream gates the org.kde.plasma.networkmanagement
+# .editorqml QML module (libs/editorqml, 38 QML files: the connection
+# editor used by the network applet/KCM) behind this flag, which upstream
+# never defines — it defaults OFF unless the packager passes it. Without
+# it the module is never built and the editor fails to load. All of its
+# deps (qcoro, qt6keychain, kio, modemmanager-qt, kcmutils) are already
+# in build deps. Enabling it also builds kcm_connections_qml.
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DBUILD_OPENCONNECT=OFF -DBUILD_EDITORQML=ON"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

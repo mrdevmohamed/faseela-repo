@@ -1,0 +1,15 @@
+--- a/kcms/about-distro/src/GPUEntry.h
++++ b/kcms/about-distro/src/GPUEntry.h
+@@ -9,6 +9,12 @@
+ 
+ #include <QVulkanInstance>
+ 
++// The Vulkan C types (VkPhysicalDeviceType, VK_PHYSICAL_DEVICE_TYPE_*)
++// are used for GPUEntry::Device below, but <QVulkanInstance> does not
++// declare them in this tree's Qt build — include the Vulkan header
++// directly (vulkan-headers is a build dep of this recipe).
++#include <vulkan/vulkan.h>
++
+ #include "Entry.h"
+ 
+ class GPUEntry : public Entry

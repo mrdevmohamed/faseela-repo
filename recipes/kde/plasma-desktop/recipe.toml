@@ -1,0 +1,45 @@
+# Plasma 6.8.4 — plasma-desktop: KDE Plasma desktop shell (Kickoff, KCMs,
+# applets). Verified 2026-12-10 from the 6.8.4 tarball (sha256 matches the
+# download.kde.org tarball; 6.8.4 is the latest 6.8.x).
+# Draft corrections vs kde-wave2-plasma-core/drafts/plasma-desktop.recipe.toml:
+# - kscreenlocker: find_package(ScreenSaverDBusInterface CONFIG REQUIRED)
+#   — build dep (the config comes from kscreenlocker, in this PR).
+# - kpipewire: ecm_find_qmlmodule(org.kde.pipewire 0.1) — build dep so the
+#   module is found at configure; run dep for the KCMs that use it.
+# - kirigami: find_package RUNTIME (many KCMs) — run dep.
+# - xdg-user-dirs: find_package RUNTIME (kcm_desktoppath) — run dep.
+# Skipped on purpose (optional/runtime, no recipe): kirigami-addons (Kickoff
+# extras), qqc2-desktop-style (KCMs), baloo (File Search KCM), sdl2 (Game
+# Controller KCM), AccountsQt6/KAccounts6 (OpenDesktop plugin), glib2
+# (kimpanel), PackageKitQt6 (KRunner plugin installer), FontNotoColorEmoji.
+[package]
+name = "plasma-desktop"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Plasma desktop shell (Kickoff, KCMs, applets)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "plasma-desktop"
+url = "https://download.kde.org/stable/plasma/6.8.4/plasma-desktop-%{version}.tar.xz"
+sha256 = "b97fd9e0d7dc188b3f1f52bc09ac2896d07c0f69dfe445789fae29ffce83b910"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qt5compat", "qtshadertools", "qtsvg", "qtwayland", "kauth", "kcrash", "kconfig", "ki18n", "kcmutils", "knewstuff", "kio", "knotifications", "knotifyconfig", "attica", "krunner", "kglobalaccel", "kcoreaddons", "kguiaddons", "kdbusaddons", "kwidgetsaddons", "kcodecs", "sonnet", "kpackage", "kiconthemes", "kxmlgui", "ksvg", "plasma5support", "libplasma", "plasma-activities", "plasma-activities-stats", "polkit-qt-1", "plasma-workspace", "kwin", "kscreenlocker", "kpipewire", "libksysguard", "libxkbcommon", "libX11", "libxcb", "libwacom", "libcanberra", "wayland", "wayland-protocols", "systemd", "gettext"]
+run = ["qtbase", "qtdeclarative", "qt5compat", "qtshadertools", "qtsvg", "qtwayland", "kauth", "kcrash", "kconfig", "ki18n", "kcmutils", "knewstuff", "kio", "knotifications", "knotifyconfig", "attica", "krunner", "kglobalaccel", "kcoreaddons", "kguiaddons", "kdbusaddons", "kwidgetsaddons", "kcodecs", "sonnet", "kpackage", "kiconthemes", "kxmlgui", "ksvg", "plasma5support", "libplasma", "plasma-activities", "plasma-activities-stats", "polkit-qt-1", "plasma-workspace", "kwin", "kpipewire", "libksysguard", "libxkbcommon", "libX11", "libxcb", "libwacom", "libcanberra", "wayland", "systemd", "kirigami", "xdg-user-dirs"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_DOC=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

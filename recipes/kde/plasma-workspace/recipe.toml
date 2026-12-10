@@ -1,0 +1,53 @@
+# Plasma 6.8.4 — plasma-workspace: KDE Plasma workspace (plasmashell,
+# kded, runners, KCMs). Verified 2026-12-10 from the 6.8.4 tarball
+# (sha256 matches the download.kde.org tarball; 6.8.4 is the latest 6.8.x).
+# Draft corrections vs kde-wave2-plasma-core/drafts/plasma-workspace.recipe.toml:
+# - dbus: pkg_check_modules(DBus dbus-1 REQUIRED); components/dbus links
+#   PkgConfig::DBus — build AND run dep, the draft had neither.
+# - kscreenlocker: find_package(ScreenSaverDBusInterface CONFIG REQUIRED)
+#   — build dep (and run dep: the lock flow talks to ksld over D-Bus).
+# - kirigami: find_package RUNTIME (QML at runtime) — run dep.
+# - systemd: UDev is REQUIRED (notification sounds on device plug).
+# - icu: find_package(ICU i18n uc) TYPE REQUIRED (Kicker groups, timezone).
+# - polkit-qt-1: REQUIRED for the Region & Language KCM — GLIBC_LOCALE_GEN
+#   defaults ON on non-Ubuntu, so REGION_LANG_GENERATE_LOCALE_HELPER is on.
+# - fontconfig + freetype: OPTIONAL at configure, but they enable kfontinst
+#   (font installation KCMs) — both in tree, declared so they build.
+# - X11 libs: check_X11_lib SEND_ERRORs on ICE, SM, X11, Xau, Xcursor,
+#   Xfixes, Xft, Xrender, Xtst — all declared; libXft is new in this PR.
+# - XCB components AUX/XCB/CURSOR/RANDR/IMAGE need xcb-util, xcb-util-cursor
+#   and xcb-util-image on top of libxcb.
+# Skipped on purpose (optional/runtime, no recipe): kirigami-addons (User KCM
+# extras), quickcharts, baloo (File Search runner), userfeedback, AppStreamQt,
+# KExiv2Qt6, KIOExtras, KIOFuse, PackageKitQt6.
+[package]
+name = "plasma-workspace"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Plasma workspace (plasmashell, kded, runners, KCMs)"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "plasma-workspace"
+url = "https://download.kde.org/stable/plasma/6.8.4/plasma-workspace-%{version}.tar.xz"
+sha256 = "3e2038802b7317ffdd11d43282e92447dd8586bb564561b95e3273879d27f918"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtshadertools", "qtsvg", "qtlocation", "qtpositioning", "qtwayland", "qcoro", "karchive", "kauth", "kcoreaddons", "kcrash", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kidletime", "kitemmodels", "kcmutils", "kded", "kio", "knewstuff", "knotifications", "kpackage", "kparts", "prison", "krunner", "kstatusnotifieritem", "ksvg", "ktexteditor", "ktextwidgets", "kwallet", "kcolorscheme", "libplasma", "kwayland", "plasma-activities", "plasma-activities-stats", "libksysguard", "libkscreen", "layer-shell-qt", "networkmanager-qt", "libqalculate", "kwin", "kscreenlocker", "flatpak", "accountsservice", "pipewire", "libcanberra", "zlib", "libevdev", "plasma-wayland-protocols", "wayland", "dbus", "systemd", "icu", "polkit-qt-1", "fontconfig", "freetype", "libXft", "libICE", "libSM", "libXau", "libXcursor", "libXfixes", "libXrender", "libXtst", "libX11", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-image", "gettext"]
+run = ["qtbase", "qtdeclarative", "qtshadertools", "qtsvg", "qtlocation", "qtpositioning", "qtwayland", "qcoro", "karchive", "kauth", "kcoreaddons", "kcrash", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kidletime", "kitemmodels", "kcmutils", "kded", "kio", "knewstuff", "knotifications", "kpackage", "kparts", "prison", "krunner", "kstatusnotifieritem", "ksvg", "ktexteditor", "ktextwidgets", "kwallet", "kcolorscheme", "libplasma", "kwayland", "plasma-activities", "plasma-activities-stats", "libksysguard", "libkscreen", "layer-shell-qt", "networkmanager-qt", "libqalculate", "kwin", "kscreenlocker", "flatpak", "accountsservice", "pipewire", "libcanberra", "zlib", "libevdev", "wayland", "dbus", "systemd", "icu", "polkit-qt-1", "fontconfig", "freetype", "libXft", "libICE", "libSM", "libXau", "libXcursor", "libXfixes", "libXrender", "libXtst", "libX11", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-image", "kirigami"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

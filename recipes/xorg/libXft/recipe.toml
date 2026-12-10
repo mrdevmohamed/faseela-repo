@@ -1,0 +1,40 @@
+# xorg recipe: libXft — X FreeType interface library (font rendering
+# for X11 clients). New in this PR: plasma-workspace's X11 check
+# (check_X11_lib) SEND_ERRORs when X11::Xft is missing, and no libXft
+# recipe existed in the tree.
+# Verified 2026-12-10: 2.3.9 is the latest on xorg.freedesktop.org;
+# sha256 matches both xorg.freedesktop.org and www.x.org downloads, and
+# the sha512 matches Arch Linux's published PKGBUILD sha512sums.
+# Deps read from configure.ac: xrender >= 0.8.2, x11, xproto, freetype2,
+# fontconfig. Configure flags mirror the libXrender recipe.
+[package]
+name = "libXft"
+version = "2.3.9"
+rel = 2
+arch = ["x86_64"]
+summary = "X FreeType interface library"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libxft"
+url = "https://xorg.freedesktop.org/archive/individual/lib/libXft-%{version}.tar.xz"
+sha256 = "60a25b78945ed6932635b3bb1899a517d31df7456e69867ffba27f89ff3976f5"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "xorgproto", "libX11", "libXrender", "fontconfig", "freetype"]
+run = ["libX11", "libXrender", "fontconfig", "freetype", "xorgproto"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "./configure --prefix=/usr --disable-static --disable-specs --without-xmlto --without-fop --without-xsltproc"
+compile = "make -j%{jobs}"
+install = "make DESTDIR=%{pkgdir} install"

@@ -1,0 +1,40 @@
+# Plasma 6.8.4 — breeze: Breeze Qt style, window decoration theme and
+# color schemes. Verified 2026-12-10 from the 6.8.4 tarball (sha256 matches
+# the download.kde.org tarball; 6.8.4 is the latest 6.8.x).
+# Draft correction vs kde-wave2-plasma-core/drafts/breeze.recipe.toml:
+# WITH_DECORATIONS is ON (was OFF): kdecoration 6.8.4-2 is published now,
+# and the KDE flavor needs a window decoration — without it kwin has no
+# Breeze decoration to use. kcmutils is a RUN dep too: the kstyle config
+# module links KF6::KCMUtils.
+# KF6FrameworkIntegration is optional and has no recipe — skipped.
+[package]
+name = "breeze"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Breeze Qt style, window decoration theme and color schemes"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "breeze"
+url = "https://download.kde.org/stable/plasma/6.8.4/breeze-%{version}.tar.xz"
+sha256 = "ebda867fc134719273291839ae05ea1e678989b5c822d724549d59612be907c5"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "qtsvg", "kcoreaddons", "kcolorscheme", "kconfig", "kguiaddons", "ki18n", "kiconthemes", "kwindowsystem", "kcmutils", "kdecoration", "gettext"]
+run = ["qtbase", "qtdeclarative", "qtsvg", "kcoreaddons", "kcolorscheme", "kconfig", "kguiaddons", "ki18n", "kiconthemes", "kwindowsystem", "kcmutils", "kdecoration"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_QT5=OFF -DWITH_DECORATIONS=ON -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -14,10 +14,18 @@
 # config/export install block on TARGET KF6PrisonScanner, so with ZXing
 # off no scanner config ships; if ZXing is ever added, the scanner
 # builds and the block installs as upstream intended.
+# Second hunk: KF6PrisonConfig.cmake.in's backward-compat branch does
+# find_dependency(KF6PrisonScanner) whenever a consumer requests KF6
+# < 6.31.0 — plasma-workspace requests 6.30.0, so its configure failed
+# (packages run 48461891337) demanding a scanner config the package
+# deliberately does not ship. The patch additionally requires the
+# scanner config file to exist, so the compat branch only fires when
+# the scanner actually ships (i.e. once ZXing exists); otherwise the
+# installed config loads cleanly and KF6::Prison works standalone.
 [package]
 name = "prison"
 version = "6.32.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "KDE Frameworks 6 barcode generation and scanning"
 license = ["LGPL-2.0-or-later"]
@@ -62,6 +70,7 @@ PY
 SOURCE_ROOT="$(cat .faseela-source-root)"
 (cd "$SOURCE_ROOT" && patch -p1 < "%{assetsdir}/patches/prison-scanner-export-guard.patch")
 grep -qF 'if (WITH_MULTIMEDIA AND TARGET KF6PrisonScanner)' "$SOURCE_ROOT/CMakeLists.txt"
+grep -qF 'AND EXISTS "${CMAKE_CURRENT_LIST_DIR}/../KF6PrisonScanner/KF6PrisonScannerConfig.cmake"' "$SOURCE_ROOT/KF6PrisonConfig.cmake.in"
 '''
 configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DWITH_DMTX=OFF -DWITH_ZXING=OFF"
 compile = "cmake --build build --parallel %{jobs}"

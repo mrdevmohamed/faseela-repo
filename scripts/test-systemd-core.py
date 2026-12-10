@@ -315,6 +315,18 @@ for marker in (
 ):
     require(marker in base_install, f"base-files must ship the Nawa system profile: {marker}")
 
+# nsswitch must consult systemd's user database: GDM allocates its greeter
+# as a systemd DynamicUser (gdm-greeter-N) and the session worker resolves
+# it via getpwnam/getspnam — with `files` only the lookup fails and the
+# greeter never spawns (and user@.service fails the same way in unix_chkpwd).
+require(base_files["package"]["rel"] >= 17, "base-files rel must include the systemd nsswitch entries")
+for nss_line in (
+    "passwd: files systemd",
+    "group: files systemd",
+    "shadow: files systemd",
+):
+    require(nss_line in base_install, f"base-files must ship nsswitch line: {nss_line}")
+
 units = recipe("system", "systemd-units")
 units_run = set(units["depends"]["run"])
 require(

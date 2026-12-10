@@ -1647,6 +1647,23 @@ assert "gdk-pixbuf-query-loaders --update-cache" in librsvg.get("hooks", {}).get
     "librsvg must register its loader in the gdk-pixbuf cache at install time"
 )
 
+# Rsvg typelib: gnome-shell requires it to start. With librsvg built
+# -Dintrospection=disabled the shell dies on launch (GJS cannot find the
+# Rsvg-2.0 typelib), so the GDM greeter session exits and no GNOME session
+# can start at all.
+assert librsvg["package"]["rel"] >= 4, "Bump librsvg rel when enabling introspection"
+assert "-Dintrospection=enabled" in librsvg["build"]["configure"]
+assert "-Dintrospection=disabled" not in librsvg["build"]["configure"]
+assert "Rsvg-2.0.typelib" in librsvg_install, (
+    "librsvg must guard that the Rsvg typelib was built and installed"
+)
+assert {"gobject-introspection", "glib-gir", "setuptools"} <= set(librsvg["depends"]["build"]), (
+    "librsvg needs g-ir-scanner, the Gio .gir files and setuptools to build introspection"
+)
+assert "glib-gir" in librsvg["depends"]["run"], (
+    "librsvg must carry glib-gir at runtime: the Rsvg typelib references Gio"
+)
+
 papirus = recipe("desktop", "papirus-icon-theme")
 assert papirus["package"]["version"] == "20260801"
 assert papirus["package"]["rel"] >= 2, "New recipes must start at rel >= 2"

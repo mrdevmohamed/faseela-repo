@@ -2,7 +2,7 @@
 [package]
 name = "librsvg"
 version = "2.63.4"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "SVG rendering library"
 license = ["LGPL-2.1-only"]
@@ -15,8 +15,8 @@ sha256 = "31f07d9350dad3f8964fd613c31309ac160fdef13dfac59df6fd082de78d6e8f"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "rust", "cargo-cbuild", "cairo", "glib", "gdk-pixbuf", "pango", "libxml2", "freetype", "fontconfig"]
-run = ["cairo", "glib", "gdk-pixbuf", "pango", "libxml2", "freetype", "fontconfig"]
+build = ["meson", "ninja", "pkgconf", "rust", "cargo-cbuild", "cairo", "glib", "gdk-pixbuf", "pango", "libxml2", "freetype", "fontconfig", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["cairo", "glib", "gdk-pixbuf", "pango", "libxml2", "freetype", "fontconfig", "glib-gir"]
 
 [capabilities]
 provides = []
@@ -37,12 +37,24 @@ dir = "."
 # is a small diff with a wide blast radius (every GTK app can now load
 # SVGs), so the post_install hook registers it and the install guard
 # proves the loader .so was built.
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dintrospection=disabled -Dvala=disabled -Ddocs=disabled -Dtests=false -Davif=disabled -Dpixbuf-loader=enabled -Drsvg-convert=enabled"
+# -Dintrospection=enabled: build Rsvg-2.0.gir/.typelib. gnome-shell
+# requires the Rsvg typelib at startup (GJS `imports.gi.Rsvg` in main.js),
+# so with introspection disabled the shell dies on launch — the GDM greeter
+# session exits and GDM gives up, and a user GNOME session would die the
+# same way. gobject-introspection provides g-ir-scanner, glib-gir provides
+# the Gio/GLib .gir files the scan reads, and setuptools is needed because
+# g-ir-scanner imports distutils (removed in Python 3.13; same reason as
+# PR #239). glib-gir is also a run dep because the Rsvg typelib references
+# the Gio typelib at runtime.
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dintrospection=enabled -Dvala=disabled -Ddocs=disabled -Dtests=false -Davif=disabled -Dpixbuf-loader=enabled -Drsvg-convert=enabled"
 compile = "ninja -C build"
 install = '''DESTDIR=%{pkgdir} meson install -C build
 # Build-time guard: the pixbuf loader must have been built and installed —
 # without it Papirus SVGs render nothing in GTK apps.
 test -n "$(find %{pkgdir}/usr/lib/gdk-pixbuf-2.0 -name 'libpixbufloader_svg.so' -print -quit)"
+# Build-time guard: the Rsvg typelib must have been built and installed —
+# without it gnome-shell cannot start at all (GDM greeter and user session).
+test -f %{pkgdir}/usr/lib/girepository-1.0/Rsvg-2.0.typelib
 '''
 
 [hooks]

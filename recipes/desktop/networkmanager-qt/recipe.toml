@@ -1,12 +1,15 @@
 # KF6 Frameworks 6.32.0 — networkmanager-qt: Qt wrapper for libnm.
 # Blocks plasma-workspace (KF6NetworkManagerQt, required when
 # BUILD_GEOTIMEZONED is on, the Linux default) and plasma5support's
-# geolocation dataengine. Needs libnm >= 1.4.0 (NetworkManager recipe,
-# this PR) and gio-2.0 (glib).
+# geolocation dataengine. Needs libnm >= 1.4.0 (network-manager recipe,
+# 1.58.1 — the duplicate networkmanager 1.50.0 recipe was deleted in the
+# kde/networkmanager-dedup PR: it shipped the same files as network-manager
+# and broke the stable-v5 publish with 197 file conflicts) and gio-2.0 (glib).
+# rel 3: repoint networkmanager -> network-manager.
 [package]
 name = "networkmanager-qt"
 version = "6.32.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "KDE Frameworks 6 Qt wrapper for NetworkManager (libnm)"
 license = ["LGPL-2.0-or-later"]
@@ -20,8 +23,8 @@ sha256 = "028134ebcb8aba0394377775a15741c8dc3fc33af9651508a6d819ac1e7f31a0"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "networkmanager", "glib", "pkgconf", "gettext"]
-run = ["qtbase", "qtdeclarative", "networkmanager", "glib"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "network-manager", "glib", "pkgconf", "gettext"]
+run = ["qtbase", "qtdeclarative", "network-manager", "glib"]
 
 [capabilities]
 provides = []

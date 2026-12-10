@@ -1,0 +1,18 @@
+diff -ruN modemmanager-qt-6.32.0/src/bearer.cpp modemmanager-qt-6.32.0-patched/src/bearer.cpp
+--- modemmanager-qt-6.32.0/src/bearer.cpp	2026-11-07 15:28:35.000000000 +0000
++++ modemmanager-qt-6.32.0-patched/src/bearer.cpp	2026-12-10 02:43:19.704525624 +0000
+@@ -13,6 +13,14 @@
+ #include "dbus/dbus.h"
+ #endif
+ 
++// ModemManager < 1.20 (tree: 1.18.12) has no MM_BEARER_PROPERTY_RELOADSTATSSUPPORTED
++// (upstream added it in MM 1.20 for the "ReloadStatsSupported" bearer property).
++// Define it from the upstream string so this file compiles; on an old daemon
++// the property simply never arrives and reloadStatsSupported stays false.
++#ifndef MM_BEARER_PROPERTY_RELOADSTATSSUPPORTED
++#define MM_BEARER_PROPERTY_RELOADSTATSSUPPORTED "ReloadStatsSupported"
++#endif
++
+ // logging category for this framework, default: log stuff >= warning
+ Q_LOGGING_CATEGORY(MMQT, "kf.modemmanagerqt", QtWarningMsg)
+ 

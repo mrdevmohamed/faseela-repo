@@ -1,5 +1,13 @@
 # KF6 Frameworks 6.32.0 — kwindowsystem: window system library
-# KWINDOWSYSTEM_QML=OFF: QML bindings need qtdeclarative. KWINDOWSYSTEM_WAYLAND=ON:
+# KWINDOWSYSTEM_QML=ON: the QML bindings (org.kde.kwindowsystem) are
+# REQUIRED — Plasma's Panel.qml imports org.kde.kwindowsystem, and
+# with QML=OFF the panel fails to load ("Error Starting Plasma",
+# gui-test 48636351052 passed 16/16 with no panel at all; journal:
+# Panel.qml:15:1: module "org.kde.kwindowsystem" is not installed).
+# The bindings need qtdeclarative (Qt6Qml), which IS in the tree now
+# (recipes/desktop/qtdeclarative, 6.12.1) — the old OFF was from before
+# qtdeclarative landed. The QML plugin links libQt6Qml, so
+# qtdeclarative is a run dep too. KWINDOWSYSTEM_WAYLAND=ON:
 # Wayland support needs Qt6WaylandClient (qtwayland, published by PR #346) +
 # PlasmaWaylandProtocols + wayland-protocols >= 1.46 (tree has 1.50); the Wayland
 # platform plugin generates client code from those XMLs and links Wayland::Client
@@ -10,7 +18,7 @@
 [package]
 name = "kwindowsystem"
 version = "6.32.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "KDE Frameworks 6 window system library"
 license = ["LGPL-2.1-only", "LGPL-3.0-only"]
@@ -24,8 +32,8 @@ sha256 = "43a32eb940c740f5acc917ce24c4939ba08b9e08c26091dbb5577ad0ef74f3a0"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "libX11", "libXfixes", "libxcb", "xcb-util-keysyms", "xcb-util-wm", "gettext", "qtwayland", "wayland", "wayland-protocols", "plasma-wayland-protocols", "libxkbcommon", "pkgconf"]
-run = ["qtbase", "libX11", "libXfixes", "libxcb", "xcb-util-keysyms", "qtwayland", "wayland", "libxkbcommon"]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qttools", "qtdeclarative", "libX11", "libXfixes", "libxcb", "xcb-util-keysyms", "xcb-util-wm", "gettext", "qtwayland", "wayland", "wayland-protocols", "plasma-wayland-protocols", "libxkbcommon", "pkgconf"]
+run = ["qtbase", "qtdeclarative", "libX11", "libXfixes", "libxcb", "xcb-util-keysyms", "qtwayland", "wayland", "libxkbcommon"]
 
 [capabilities]
 provides = []
@@ -36,6 +44,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKWINDOWSYSTEM_QML=OFF -DKWINDOWSYSTEM_WAYLAND=ON -DBUILD_TESTING=OFF"
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKWINDOWSYSTEM_QML=ON -DKWINDOWSYSTEM_WAYLAND=ON -DBUILD_TESTING=OFF"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

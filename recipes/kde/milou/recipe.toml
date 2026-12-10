@@ -1,0 +1,50 @@
+# Plasma 6.8.4 — milou: KDE search/runner widget (org.kde.milou)
+# (the QML search results model + plasmoid used by KWin's overview
+# and by the Plasma search field).
+#
+# WHY THIS PACKAGE IS REQUIRED (not optional): KWin's overview effect
+# fails to load without it — journal, live repro run14 (TCG, ISO
+# 48627261687): `kwin_wayland_wrapper: Failed to load overview:
+# "qrc:/qt/qml/org/kde/kwin/overview/Main.qml:15:1: module
+# "org.kde.milou" is not installed"`. The ISO ships no milou package
+# and no org.kde.milou QML module (only a Papirus icon), and Faseela
+# had no recipe for it at all. Upstream milou is its own repository
+# (KDE/milou), released per-Plasma-version. Full diagnosis:
+# ~/workspace/kde-panel-error/DIAGNOSIS-5.md
+#
+# Deps (from the 6.8.4 CMakeLists): Qt6 Qml/Quick/Widgets (qtbase +
+# qtdeclarative), KF6 I18n/Runner/Svg/Config (ki18n, krunner, ksvg,
+# kconfig), Plasma (libplasma). The QML files also import
+# org.kde.kirigami and use i18n()/i18nd(), so kirigami + ki18n are run
+# deps too. gettext for ki18n_install(po).
+[package]
+name = "milou"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE search/runner widget: QML search results model for the KWin overview and Plasma search"
+license = ["LGPL-2.1-only", "LGPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "milou"
+url = "https://download.kde.org/stable/plasma/%{version}/milou-%{version}.tar.xz"
+sha256 = "92234f562f60a3020689ed23304efd9946fa0e44de5606c83051b5f5b76e0f17"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "ki18n", "krunner", "ksvg", "kconfig", "libplasma", "gettext"]
+run = ["qtbase", "qtdeclarative", "ki18n", "krunner", "ksvg", "kconfig", "libplasma", "kirigami"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

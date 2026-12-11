@@ -22,6 +22,25 @@
 #     (no Terms of Use dialog). Live-proven 2026-12-07: on a fresh profile
 #     the "Welcome to Firefox" modal eats all input until dismissed, so a
 #     fresh live session blocks on it.
+#   * the same policies.json also forces the dark UI: Preferences locks
+#     ui.systemUsesDarkTheme to 1. Firefox 153 reads its dark signal from
+#     the xdg-desktop-portal color-scheme (bug 1968664, landed in 141):
+#     portal value 0 ("no preference") is treated as Light, and the dark
+#     GTK theme name is NOT consulted - ConfigureFinalEffectiveTheme
+#     switches to the light alt theme. Faseela sets gtk-theme='Faseela-Dark'
+#     but never sets org.gnome.desktop.interface color-scheme, so the
+#     portal reports 0 and Firefox renders light (GUI tests 48497037879 /
+#     48504101791: white toolbar, address bar and new-tab page on a dark
+#     desktop). nsLookAndFeel::ComputeColorSchemeSetting() checks the
+#     ui.systemUsesDarkTheme pref FIRST, before the portal value
+#     (widget/gtk/nsLookAndFeel.cpp, ESR 153), so locking it to 1 makes
+#     Firefox use the dark system theme - toolbar and about: pages
+#     (content follows the toolbar theme by default). The old
+#     browser.theme.toolbar-theme / content-theme prefs are NOT used:
+#     toolbar-theme stopped working in Firefox 146 (bug 2005887,
+#     WONTFIX) and both reset on restart (bug 1739558). The session-level
+#     fix (color-scheme='prefer-dark' in the GNOME gschema override) is
+#     a separate follow-up; this policy fixes Firefox on every flavor.
 #   * /usr/bin/firefox, a desktop entry and the hicolor icons
 # A guard in `install` runs ldd on every shipped ELF file and fails the build if a
 # library is missing, so a dependency this recipe forgot shows up in the build log
@@ -34,7 +53,7 @@
 [package]
 name = "firefox"
 version = "153.8.0"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Mozilla Firefox web browser (ESR, official binary)"
 license = ["MPL-2.0"]
@@ -89,6 +108,15 @@ fi
 # skips the Terms of Use dialog, OverridePostUpdatePage "" does the
 # same for the post-update page (Mozilla enterprise policies,
 # firefox-admin-docs.mozilla.org).
+#
+# Dark UI (2026-12-11): Preferences locks ui.systemUsesDarkTheme to 1.
+# Firefox 153 takes its dark signal from the portal color-scheme and
+# treats 0 ("no preference") as Light, ignoring the dark GTK theme
+# (bug 1968664); Faseela never sets color-scheme, so the portal
+# reports 0 and Firefox renders light. ComputeColorSchemeSetting()
+# checks this pref before the portal value, so locking it forces the
+# dark system theme. "locked" (not "default") so the widget code
+# cannot overwrite it from the OS value on startup.
 install -d "$d/distribution"
 cat > "$d/distribution/policies.json" <<'EOF'
 {
@@ -96,10 +124,18 @@ cat > "$d/distribution/policies.json" <<'EOF'
     "DisableAppUpdate": true,
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
-    "SkipTermsOfUse": true
+    "SkipTermsOfUse": true,
+    "Preferences": {
+      "ui.systemUsesDarkTheme": {
+        "Value": 1,
+        "Status": "locked"
+      }
+    }
   }
 }
 EOF
+# the dark-theme preference must be present in the shipped policy file
+grep -Fq '"ui.systemUsesDarkTheme"' "$d/distribution/policies.json"
 
 ln -s ../lib/firefox/firefox %{pkgdir}/usr/bin/firefox
 

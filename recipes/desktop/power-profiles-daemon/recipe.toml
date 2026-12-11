@@ -67,11 +67,14 @@ test -x %{pkgdir}/usr/bin/powerprofilesctl
 for svc in %{pkgdir}/usr/share/dbus-1/system-services/org.freedesktop.UPower.PowerProfiles.service %{pkgdir}/usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service; do
     test -s "$svc"
     grep -Fq 'Exec=/bin/false' "$svc"
-    grep -Fq '^SystemdService=power-profiles-daemon.service' "$svc"
+    # NB: -F is fixed-string mode, so no ^ anchor here (^ would be
+    # literal and the guard would always fail — that was the
+    # packages-run failure on 48732122279/48732699961).
+    grep -Fq 'SystemdService=power-profiles-daemon.service' "$svc"
     sed -i 's|^Exec=/bin/false|Exec=/usr/libexec/power-profiles-daemon|' "$svc"
     sed -i '/^SystemdService=/d' "$svc"
     grep -Fq 'Exec=/usr/libexec/power-profiles-daemon' "$svc"
-    if grep -Fq '^SystemdService=' "$svc"; then
+    if grep -q '^SystemdService=' "$svc"; then
         echo "power-profiles-daemon: SystemdService line survived the strip in $svc" >&2
         exit 1
     fi

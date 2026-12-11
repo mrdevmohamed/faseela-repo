@@ -1830,6 +1830,7 @@ _expected_icons = [
     "scalable/places/folder-trash.svg",
     "scalable/places/folder-videos.svg",
     "scalable/places/folder.svg",
+    "scalable/places/start-here-kde-symbolic.svg",
     "scalable/places/user-desktop.svg",
     "scalable/places/user-documents.svg",
     "scalable/places/user-download.svg",
@@ -1850,7 +1851,10 @@ with _tf.TemporaryDirectory() as _tmp:
         assert _et2.parse(_svg).getroot().tag == "{http://www.w3.org/2000/svg}svg", (
             f"{_svg.name}: not a well-formed SVG"
         )
-        if "places" in str(_svg):
+        # The folders must carry no gold (macOS folders are light, not the
+        # Papirus gold) — except start-here-kde-symbolic, which is the gold
+        # brand palm for the kickoff button by design.
+        if "places" in str(_svg) and _svg.name != "start-here-kde-symbolic.svg":
             assert "#EBC156" not in _svg.read_text(encoding="utf-8"), (
                 f"{_svg.name}: gold leaked into the macOS folders"
             )

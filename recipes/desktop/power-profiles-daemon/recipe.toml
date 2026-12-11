@@ -59,6 +59,10 @@ rm -rf %{pkgdir}/usr/no
 # the daemon and drop SystemdService so D-Bus spawns it directly.
 DAEMON="%{pkgdir}/usr/libexec/power-profiles-daemon"
 test -x "$DAEMON"
+# powerprofilesctl is installed by meson configure_file, which does
+# not preserve the executable bit — it lands 0644, so make it
+# executable (and keep the guard: the tool must run after install).
+chmod 755 %{pkgdir}/usr/bin/powerprofilesctl
 test -x %{pkgdir}/usr/bin/powerprofilesctl
 for svc in %{pkgdir}/usr/share/dbus-1/system-services/org.freedesktop.UPower.PowerProfiles.service %{pkgdir}/usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service; do
     test -s "$svc"

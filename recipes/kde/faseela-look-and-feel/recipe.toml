@@ -10,8 +10,11 @@
 # symptom by installing breeze-icons). This package fixes the cause: the
 # session now applies Faseela's own look-and-feel, whose defaults pin
 # [Icons] Theme=Faseela, ColorScheme=FaseelaDark, Breeze widget style and
-# window decoration, breeze_cursors, and the Faseela default wallpaper
-# (via the desktop layout). kde-session selects it in /etc/xdg/kdeglobals
+# window decoration, breeze_cursors, and the Faseela default wallpaper:
+# the desktop layout pins the file, and the [Wallpaper] default below
+# names the Faseela wallpaper package — that is also what the lock screen
+# falls back to, since it never sees the layout's setting.
+# kde-session selects it in /etc/xdg/kdeglobals
 # ([KDE] LookAndFeelPackage + DefaultLight/DarkLookAndFeel).
 #
 # Contents (all local files, [assets] — a look-and-feel has no upstream
@@ -31,7 +34,7 @@
 [package]
 name = "faseela-look-and-feel"
 version = "1.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Faseela Plasma look-and-feel (org.faseela.desktop) and Faseela Dark color scheme"
@@ -81,6 +84,7 @@ grep -Fq 'Plasma/LookAndFeel' "$lnf/metadata.json"
 grep -Fq 'org.faseela.desktop' "$lnf/metadata.json"
 grep -Fq 'ColorScheme=FaseelaDark' "$lnf/contents/defaults"
 grep -Fq 'Theme=Faseela' "$lnf/contents/defaults"
+grep -Fq 'Image=Faseela' "$lnf/contents/defaults"
 grep -Fq 'widgetStyle=Breeze' "$lnf/contents/defaults"
 grep -Fq 'library=org.kde.breeze' "$lnf/contents/defaults"
 grep -Fq 'cursorTheme=breeze_cursors' "$lnf/contents/defaults"

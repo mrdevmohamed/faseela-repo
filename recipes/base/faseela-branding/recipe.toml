@@ -5,7 +5,7 @@
 [package]
 name = "faseela-branding"
 version = "2.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Faseela visual identity: icon theme entry, logo marks, default wallpaper and GRUB theme"
@@ -30,6 +30,7 @@ include = [
   "assets/mark/mark-mono.svg",
   "assets/wallpaper-1920x1080.png",
   "assets/wallpaper-2560x1440.png",
+  "assets/wallpaper/metadata.json",
   "assets/grub/theme.txt",
   "assets/grub/background.png",
   "assets/grub/logo.png",
@@ -74,6 +75,28 @@ install -Dm644 "%{assetsdir}/assets/wallpaper-1920x1080.png" \
     "%{pkgdir}/usr/share/backgrounds/faseela/faseela-1920x1080.png"
 install -Dm644 "%{assetsdir}/assets/wallpaper-2560x1440.png" \
     "%{pkgdir}/usr/share/backgrounds/faseela/faseela-2560x1440.png"
+
+# --- KDE wallpaper package: Plasma's default-wallpaper fallback ---------
+# When the image wallpaper (desktop or lock screen) has no Image set, it
+# resolves the default through DefaultWallpaper, which reads the
+# look-and-feel defaults' [Wallpaper] Image= as a package NAME under
+# /usr/share/wallpapers/. Without a Faseela package here the fallback is
+# "Next" (the KDE fireworks). The art is the Faseela default (already
+# dark), so the same PNGs serve both the light and dark image sets.
+wp=%{pkgdir}/usr/share/wallpapers/Faseela
+install -Dm644 "%{assetsdir}/assets/wallpaper/metadata.json" "$wp/metadata.json"
+for s in 1920x1080 2560x1440; do
+    install -Dm644 "%{assetsdir}/assets/wallpaper-$s.png" "$wp/contents/images/$s.png"
+    install -Dm644 "%{assetsdir}/assets/wallpaper-$s.png" "$wp/contents/images_dark/$s.png"
+done
+# Guards: the wallpaper package must be complete, or the Plasma fallback
+# silently shows the KDE fireworks again.
+test -f "$wp/metadata.json"
+test -f "$wp/contents/images/2560x1440.png"
+test -f "$wp/contents/images/1920x1080.png"
+test -f "$wp/contents/images_dark/2560x1440.png"
+test -f "$wp/contents/images_dark/1920x1080.png"
+grep -Fq '"Id":"Faseela"' "$wp/metadata.json"
 
 # --- GRUB theme: bootstrap/mkiso.sh and install.sh copy this tree to <boot>/grub/themes
 for f in theme.txt background.png logo.png select_c.png; do

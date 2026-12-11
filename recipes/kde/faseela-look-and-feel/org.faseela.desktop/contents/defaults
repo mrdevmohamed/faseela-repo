@@ -15,6 +15,17 @@ Theme=Faseela
 [plasmarc][Theme]
 name=default
 
+# [Wallpaper] is NOT a [configfile][group] section: KLookAndFeelManager
+# never applies it. It is read by Plasma's DefaultWallpaper when the
+# image wallpaper has no Image set — the fallback for the desktop's
+# first frame (before the layout writes the Image) and for the lock
+# screen, which reads kscreenlockerrc and never sees the layout's
+# setting. The value is a wallpaper PACKAGE name (see
+# /usr/share/wallpapers/Faseela, shipped by faseela-branding), not a
+# file:// URL. Without it the fallback is "Next" (KDE fireworks).
+[Wallpaper]
+Image=Faseela
+
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors
 

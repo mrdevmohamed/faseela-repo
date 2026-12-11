@@ -33,7 +33,7 @@
 [package]
 name = "gnome-desktop-session"
 version = "0.1"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "GNOME 51 Wayland session integration for Faseela (GDM + gnome-shell)"
@@ -114,7 +114,13 @@ chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-audio-session-gnome.desktop
 # filename is per-package so no two packages own the same override
 # file (file-ownership rule). The post_install hook compiles the
 # schemas. Keys verified against the gsettings-desktop-schemas 51.0
-# source: interface gtk-theme/icon-theme/cursor-theme, background
+# source: interface gtk-theme/icon-theme/cursor-theme, color-scheme
+# (org.gnome.desktop.GDesktopColorScheme: 'default' / 'prefer-dark' /
+# 'prefer-light' — prefer-dark is what xdg-desktop-portal reports to
+# portal-aware apps like Firefox, which read the portal value, not
+# the GTK theme name; without it the portal reports 0 "no
+# preference" and Firefox renders light despite Faseela-Dark),
+# background
 # picture-uri/picture-uri-dark, input-sources sources (a(ss)) and
 # xkb-options (as); favorite-apps is an org.gnome.shell key (gnome-shell's own schema, type as) listing the dash favorites. The font keys are font-name (NOT interface-font-name:
 # that key does not exist in 51.0), document-font-name and
@@ -128,6 +134,7 @@ install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
 cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override <<'GSCHEMA'
 [org.gnome.desktop.interface]
 gtk-theme='Faseela-Dark'
+color-scheme='prefer-dark'
 icon-theme='Faseela'
 cursor-theme='Adwaita'
 font-name='Cantarell 11'
@@ -144,6 +151,7 @@ favorite-apps=['org.gnome.Nautilus.desktop', 'firefox.desktop', 'org.gnome.Conso
 GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+grep -Fqx "color-scheme='prefer-dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "icon-theme='Faseela'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "font-name='Cantarell 11'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "document-font-name='Cantarell 12'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override

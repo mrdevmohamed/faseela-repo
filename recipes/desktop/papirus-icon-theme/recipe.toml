@@ -40,7 +40,7 @@
 [package]
 name = "papirus-icon-theme"
 version = "20260801"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Papirus icon theme (base + Dark + Light) with gold folders"
 license = ["GPL-3.0-only"]
@@ -56,9 +56,16 @@ strip_components = 1
 # librsvg: Papirus is all SVG — without the librsvg pixbuf loader the
 # icons render nothing in GTK apps (the loader is enabled in the
 # librsvg recipe). gtk3: gtk-update-icon-cache for the post_install
-# hook below.
+# hook below. breeze-icons: Papirus declares Inherits=breeze,hicolor
+# in its index.theme, so its chain is incomplete without the Breeze
+# theme — and the KDE session itself runs with Theme=breeze (pinned by
+# the look-and-feel defaults in ~/.config/kdedefaults, which shadow
+# /etc/xdg/kdeglobals), so the session needs breeze-icons installed or
+# every Papirus-only panel/tray icon renders blank. Carried here
+# (not in kde-session) so this PR does not touch kde-session's rel,
+# which PR #379 already bumps 5 -> 6.
 build = []
-run = ["librsvg", "gtk3"]
+run = ["librsvg", "gtk3", "breeze-icons"]
 
 [capabilities]
 provides = []

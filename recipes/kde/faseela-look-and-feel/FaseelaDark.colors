@@ -8,7 +8,7 @@
 # SPDX-License-Identifier: LGPL-2.0-or-later
 #
 # Faseela Dark — derived from Breeze Dark (breeze 6.8.4). Same neutral
-# dark backgrounds; the blue accent 61,174,233 is replaced throughout by
+# dark backgrounds; the Breeze blue accent is replaced throughout by
 # Faseela gold 235,193,86 (#EBC156), selections are gold with dark text,
 # and the active window titlebar is deep lapis 26,35,80. Brand palette:
 # lapis #0F196C, gold #EBC156, cream #F4EBD3, sand #EADFC8.

@@ -89,7 +89,9 @@ grep -Fq 'ColorScheme=FaseelaDark' %{pkgdir}/usr/share/color-schemes/FaseelaDark
 grep -Fq 'Name=Faseela Dark' %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors
 grep -Fq '235,193,86' %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors
 # The old blue accent must be gone: no Breeze blue may survive the recolor.
-if grep -Fq '61,174,233' %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors; then
+# The '=' pins the match to color-value lines, so the derivation note in
+# the header comment cannot trip this guard.
+if grep -q '=61,174,233' %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors; then
     echo "faseela-look-and-feel: Breeze blue 61,174,233 survived in FaseelaDark.colors" >&2
     exit 1
 fi

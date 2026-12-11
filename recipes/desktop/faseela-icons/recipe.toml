@@ -11,7 +11,7 @@
 # scratch by gen-icons.py (no WhiteSur file is vendored), so no
 # third-party license applies to these icons.
 #
-# Scope is deliberate, not a 100k-file vendor: 74 hand-made icons for
+# Scope is deliberate, not a 100k-file vendor: 75 hand-made icons for
 # what the user actually sees — the default apps of the four GTK flavors
 # (Firefox, caja/nemo/thunar/pcmanfm, mate-terminal/xfce4-terminal/foot,
 # pluma/mousepad, atril, eom/ristretto, engrampa/xarchiver, the system
@@ -27,7 +27,7 @@
 [package]
 name = "faseela-icons"
 version = "1.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Faseela macOS-style icon theme (Big Sur look), Papirus-Dark fallback"
@@ -60,7 +60,7 @@ include = [
 compile = "true"
 install = '''set -eu
 # Draw the icons straight into the theme dir (the generator is
-# deterministic: same input, same 74 SVGs).
+# deterministic: same input, same 75 SVGs).
 theme=%{pkgdir}/usr/share/icons/Faseela
 install -d -m755 "$theme"
 python3 "%{assetsdir}/gen-icons.py" --out "$theme"
@@ -90,14 +90,17 @@ for f in \
     "$theme/scalable/places/folder.svg" \
     "$theme/scalable/places/folder-download.svg" \
     "$theme/scalable/places/user-home.svg" \
+    "$theme/scalable/places/start-here-kde-symbolic.svg" \
     "$theme/scalable/mimetypes/text-x-generic.svg" \
     "$theme/scalable/mimetypes/application-pdf.svg" \
 ; do
     test -f "$f" || { echo "faseela-icons: missing icon $f" >&2; exit 1; }
 done
 # The folders must be macOS-style light, NOT the gold of the Papirus
-# fallback: no Faseela icon may carry the gold folder hex.
-if grep -rq '#EBC156' "$theme/scalable/places/" ; then
+# fallback: no Faseela folder icon may carry the gold hex. The kickoff
+# button icon (start-here-kde-symbolic) is the gold brand palm by design,
+# so it is exempt from this check.
+if grep -rq '#EBC156' "$theme/scalable/places/" --exclude='start-here-kde-symbolic.svg' ; then
     echo "faseela-icons: gold #EBC156 leaked into the macOS folders" >&2
     exit 1
 fi

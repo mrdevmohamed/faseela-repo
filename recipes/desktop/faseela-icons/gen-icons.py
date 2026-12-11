@@ -315,8 +315,33 @@ _GLOBE_BADGE = _badge(
 )
 
 
+def _palm() -> str:
+    # Faseela's own brand mark (faseela-branding assets/mark/mark-light.svg,
+    # approved 2026-11-28): six smooth gold leaves, tapered trunk, solid sun
+    # disc — single colour gold #EBC156, for dark backgrounds. The path data
+    # is the mark's own (same project, same artwork), scaled from its
+    # 120x120 viewBox into this file's 48x48 grid. Fixed fill, no
+    # currentColor: the kickoff button asks for "start-here-kde-symbolic",
+    # and a symbolic icon with currentColor would be recoloured dark like
+    # Papirus's — this one stays gold on the dark panel.
+    leaf = "M0 0 C-6 -14 -7 -30 0 -42 C7 -30 6 -14 0 0Z"
+    leaves = "".join(
+        f'<path transform="rotate({a})" d="{leaf}"/>'
+        for a in (-68, -40, -14, 14, 40, 68)
+    )
+    return _svg(
+        '<g fill="#EBC156" transform="translate(24 24) scale(0.42) '
+        'translate(-60 -60.5)">'
+        '<circle cx="60" cy="15" r="6"/>'
+        f"<g transform=\"translate(60 66)\">{leaves}</g>"
+        '<path d="M56 66 C57 84 56 98 50 112 L70 112 C64 98 63 84 64 66Z"/>'
+        "</g>"
+    )
+
+
 def _places() -> dict[str, str]:
     base = {
+        "start-here-kde-symbolic": _palm(),
         "folder": _folder(),
         "folder-open": _folder_open(),
         "folder-documents": _folder(_PAGE_BADGE),

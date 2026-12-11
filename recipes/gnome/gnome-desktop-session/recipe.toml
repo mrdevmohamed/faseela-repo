@@ -33,7 +33,7 @@
 [package]
 name = "gnome-desktop-session"
 version = "0.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "GNOME 51 Wayland session integration for Faseela (GDM + gnome-shell)"
@@ -122,7 +122,10 @@ chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-audio-session-gnome.desktop
 # preference" and Firefox renders light despite Faseela-Dark),
 # background
 # picture-uri/picture-uri-dark, input-sources sources (a(ss)) and
-# xkb-options (as); favorite-apps is an org.gnome.shell key (gnome-shell's own schema, type as) listing the dash favorites. The font keys are font-name (NOT interface-font-name:
+# xkb-options (as), wm.preferences button-layout (type s; upstream
+# default is 'appmenu:close' — close only, no minimize/maximize, the
+# GNOME default Jana reported 2026-12-12; ':minimize,maximize,close'
+# puts all three on the right, Windows-familiar); favorite-apps is an org.gnome.shell key (gnome-shell's own schema, type as) listing the dash favorites. The font keys are font-name (NOT interface-font-name:
 # that key does not exist in 51.0), document-font-name and
 # monospace-font-name, all under org.gnome.desktop.interface; 51.0's own
 # defaults are Adwaita Sans/Adwaita Mono, but Faseela sets Cantarell for
@@ -146,6 +149,8 @@ picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'
 [org.gnome.desktop.input-sources]
 sources=[('xkb', 'us'), ('xkb', 'ara')]
 xkb-options=['grp:alt_shift_toggle']
+[org.gnome.desktop.wm.preferences]
+button-layout=':minimize,maximize,close'
 [org.gnome.shell]
 favorite-apps=['org.gnome.Nautilus.desktop', 'firefox.desktop', 'org.gnome.Console.desktop', 'org.gnome.Settings.desktop']
 GSCHEMA
@@ -159,6 +164,7 @@ grep -Fqx "monospace-font-name='Noto Sans Mono 11'" %{pkgdir}/usr/share/glib-2.0
 grep -Fqx "picture-uri='file:///usr/share/backgrounds/faseela/default.png'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "sources=[('xkb', 'us'), ('xkb', 'ara')]" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "xkb-options=['grp:alt_shift_toggle']" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+grep -Fqx "button-layout=':minimize,maximize,close'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "favorite-apps=['org.gnome.Nautilus.desktop', 'firefox.desktop', 'org.gnome.Console.desktop', 'org.gnome.Settings.desktop']" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 
 # --- Default applications: wire the flavor's apps as the system defaults --

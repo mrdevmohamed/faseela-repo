@@ -96,7 +96,7 @@ test -f "$wp/contents/images/2560x1440.png"
 test -f "$wp/contents/images/1920x1080.png"
 test -f "$wp/contents/images_dark/2560x1440.png"
 test -f "$wp/contents/images_dark/1920x1080.png"
-grep -Fq '"Id": "Faseela"' "$wp/metadata.json"
+grep -Fq '"Id":"Faseela"' "$wp/metadata.json"
 
 # --- GRUB theme: bootstrap/mkiso.sh and install.sh copy this tree to <boot>/grub/themes
 for f in theme.txt background.png logo.png select_c.png; do

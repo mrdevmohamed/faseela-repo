@@ -29,12 +29,15 @@
 [package]
 name = "kde-session"
 version = "0.1"
-rel = 7
+rel = 8
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "KDE Plasma 6 Wayland desktop session integration for Faseela (systemd + dbus + SDDM)"
 license = ["MIT"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[assets]
+include = ["assets/faseela-qt-platformtheme.sh"]
 
 [depends]
 build = []
@@ -80,6 +83,21 @@ fi
 export LIBSEAT_BACKEND=seatd
 EOF
 chmod 644 %{pkgdir}/etc/profile.d/kde-session.sh
+
+# --- Qt platform theme: KDE, so QtWidgets apps use the KDE theme -----------
+# startplasma sources /etc/xdg/plasma-workspace/env/*.sh at session start
+# (plasma-workspace 6.8.4 startkde/startplasma.cpp: runEnvironmentScripts,
+# first in main()), before plasmashell/kwin and every session app, so the
+# export reaches Dolphin, Konsole, and everything launched from the
+# session. Without QT_QPA_PLATFORMTHEME=kde Qt never loads the KDE
+# platform theme (KDEPlasmaPlatformTheme6.so, key "kde") and QtWidgets
+# apps fall back light with the wrong icons despite FaseelaDark being the
+# session theme (GUI test 48826684780: Dolphin lum 255, 0 icon cells).
+install -d -m755 %{pkgdir}/etc/xdg/plasma-workspace/env
+install -m644 "%{assetsdir}/assets/faseela-qt-platformtheme.sh" \
+    "%{pkgdir}/etc/xdg/plasma-workspace/env/faseela-qt-platformtheme.sh"
+sh -n %{pkgdir}/etc/xdg/plasma-workspace/env/faseela-qt-platformtheme.sh
+grep -Fqx 'export QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-kde}"' %{pkgdir}/etc/xdg/plasma-workspace/env/faseela-qt-platformtheme.sh
 
 # --- per-session audio: PipeWire/WirePlumber via the shared helper -----------
 # Same autostart entry the Sway, Xfce and COSMIC sessions use; audio-session

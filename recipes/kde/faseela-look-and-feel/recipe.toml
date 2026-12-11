@@ -33,6 +33,7 @@ name = "faseela-look-and-feel"
 version = "1.0"
 rel = 2
 arch = ["x86_64"]
+source_date_epoch = 1767225600
 summary = "Faseela Plasma look-and-feel (org.faseela.desktop) and Faseela Dark color scheme"
 license = ["GPL-2.0-or-later"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"

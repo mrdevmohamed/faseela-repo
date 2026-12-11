@@ -23,7 +23,10 @@
 #   org.faseela.desktop/contents/defaults — the settings startplasma writes
 #     into kdedefaults (modelled on plasma-workspace's org.kde.breezedark).
 #   org.faseela.desktop/contents/layouts/org.kde.plasma.desktop-layout.js —
-#     the standard Plasma panel (breezedark's layout) + Faseela wallpaper.
+#     the standard Plasma panel (breezedark's layout) + Faseela wallpaper
+#     + taskmanager pins (file manager + browser; the stock default also
+#     pins System Settings and Discover, which the KDE flavor does not
+#     ship — they rendered as "?" placeholders).
 #   FaseelaDark.colors — Breeze Dark 6.8.4 with Faseela accents: gold
 #     #EBC156 (235,193,86) focus/hover/selection, gold selections with dark
 #     text, deep-lapis active titlebar 26,35,80. Installed to
@@ -34,7 +37,7 @@
 [package]
 name = "faseela-look-and-feel"
 version = "1.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Faseela Plasma look-and-feel (org.faseela.desktop) and Faseela Dark color scheme"
@@ -90,6 +93,8 @@ grep -Fq 'library=org.kde.breeze' "$lnf/contents/defaults"
 grep -Fq 'cursorTheme=breeze_cursors' "$lnf/contents/defaults"
 grep -Fq 'loadTemplate("org.kde.plasma.desktop.defaultPanel")' "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
 grep -Fq 'file:///usr/share/backgrounds/faseela/default.png' "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
+grep -Fq 'preferred://filemanager' "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
+grep -Fq 'preferred://browser' "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
 grep -Fq 'ColorScheme=FaseelaDark' %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors
 grep -Fq 'Name=Faseela Dark' %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors
 grep -Fq '235,193,86' %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors

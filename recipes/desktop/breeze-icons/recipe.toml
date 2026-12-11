@@ -1,0 +1,81 @@
+# KF6 Frameworks 6.32.0 — breeze-icons: Breeze + Breeze Dark icon themes
+# and the KF6BreezeIcons library.
+# Why this package exists: the KDE session's effective icon theme is
+# "breeze" — the look-and-feel defaults written to ~/.config/kdedefaults
+# at session start pin [Icons] Theme=breeze, which shadows the
+# Theme=Faseela in /etc/xdg/kdeglobals (kdedefaults comes first in the
+# session's XDG_CONFIG_DIRS). Breeze was not installed, so plasmashell
+# logged 'Icon theme "breeze" not found' and fell back to hicolor only:
+# the panel showed just the hicolor app icons (Firefox, Dolphin) while
+# the kickoff button and every tray icon (battery, network, volume —
+# all Papirus-only names) rendered blank. Papirus itself declares
+# Inherits=breeze,hicolor, so its chain was incomplete too. Installing
+# breeze-icons makes the session's configured theme resolvable, and the
+# panel icons render again. (The longer-term fix — making the session
+# use the Faseela/Papirus look instead of Breeze — needs a Faseela
+# look-and-feel package; this package is required either way, since
+# both breeze and breeze-dark live here.)
+# WITH_ICON_GENERATION=OFF: generating the 24px icons needs python lxml
+# (no recipe in tree); lookups scale from 22/32 instead.
+# The vendored GtkUpdateIconCache.cmake is DESTDIR-aware (it skips the
+# cache under DESTDIR), so the post_install hook generates the caches
+# on the target (gtk3 run dep), same pattern as papirus-icon-theme.
+[package]
+name = "breeze-icons"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Breeze icon theme (breeze + breeze-dark) and KF6BreezeIcons library"
+license = ["LGPL-2.0-or-later", "LGPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "breeze-icons"
+url = "https://download.kde.org/stable/frameworks/6.32/breeze-icons-%{version}.tar.xz"
+sha256 = "3e14087f180ece104dbf9cb23f2c7140759b9dd7c35d8d9defdfcfdee538628f"
+strip_components = 1
+
+[depends]
+# python: the build looks for a Python 3 interpreter (only required
+# when WITH_ICON_GENERATION is ON, but listed so configure always
+# finds one). gtk3: gtk-update-icon-cache for the post_install hook.
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "python"]
+run = ["qtbase", "gtk3"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DWITH_ICON_GENERATION=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = '''DESTDIR=%{pkgdir} cmake --install build
+# Guards: both themes + their indexes, the panel's kickoff icon, the
+# battery popup's suspend icon, and the KF6BreezeIcons library.
+test -d %{pkgdir}/usr/share/icons/breeze
+test -f %{pkgdir}/usr/share/icons/breeze/index.theme
+test -f %{pkgdir}/usr/share/icons/breeze-dark/index.theme
+test -f %{pkgdir}/usr/share/icons/breeze/places/22/start-here-kde.svg
+test -f %{pkgdir}/usr/share/icons/breeze/status/22/system-suspend-uninhibited.svg
+test -L %{pkgdir}/usr/share/icons/breeze/actions/22/speedometer.svg
+test -f %{pkgdir}/usr/lib/libKF6BreezeIcons.so.6
+test -f %{pkgdir}/usr/lib/cmake/KF6BreezeIcons/KF6BreezeIconsConfig.cmake
+'''
+
+[hooks]
+post_install = '''
+set -eu
+# Refresh the icon caches so the themes resolve without a full
+# directory scan on first use. Only an optimization — KIconTheme falls
+# back to scanning without a cache — so never fail the install on it.
+# gtk-update-icon-cache comes from gtk3 (a run dep of this package).
+for theme_dir in /usr/share/icons/breeze /usr/share/icons/breeze-dark; do
+    if [ -s "$theme_dir/index.theme" ]; then
+        gtk-update-icon-cache --force "$theme_dir" 2>/dev/null || true
+    fi
+done
+'''

@@ -33,7 +33,7 @@
 [package]
 name = "gnome-desktop-session"
 version = "0.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "GNOME 51 Wayland session integration for Faseela (GDM + gnome-shell)"
@@ -116,7 +116,7 @@ chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-audio-session-gnome.desktop
 # schemas. Keys verified against the gsettings-desktop-schemas 51.0
 # source: interface gtk-theme/icon-theme/cursor-theme, background
 # picture-uri/picture-uri-dark, input-sources sources (a(ss)) and
-# xkb-options (as). The font keys are font-name (NOT interface-font-name:
+# xkb-options (as); favorite-apps is an org.gnome.shell key (gnome-shell's own schema, type as) listing the dash favorites. The font keys are font-name (NOT interface-font-name:
 # that key does not exist in 51.0), document-font-name and
 # monospace-font-name, all under org.gnome.desktop.interface; 51.0's own
 # defaults are Adwaita Sans/Adwaita Mono, but Faseela sets Cantarell for
@@ -139,6 +139,8 @@ picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'
 [org.gnome.desktop.input-sources]
 sources=[('xkb', 'us'), ('xkb', 'ara')]
 xkb-options=['grp:alt_shift_toggle']
+[org.gnome.shell]
+favorite-apps=['org.gnome.Nautilus.desktop', 'firefox.desktop', 'org.gnome.Console.desktop', 'org.gnome.Settings.desktop']
 GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
@@ -149,6 +151,7 @@ grep -Fqx "monospace-font-name='Noto Sans Mono 11'" %{pkgdir}/usr/share/glib-2.0
 grep -Fqx "picture-uri='file:///usr/share/backgrounds/faseela/default.png'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "sources=[('xkb', 'us'), ('xkb', 'ara')]" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 grep -Fqx "xkb-options=['grp:alt_shift_toggle']" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
+grep -Fqx "favorite-apps=['org.gnome.Nautilus.desktop', 'firefox.desktop', 'org.gnome.Console.desktop', 'org.gnome.Settings.desktop']" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-gnome.gschema.override
 
 # --- Default applications: wire the flavor's apps as the system defaults --
 # Without mimeapps.list / defaults.list, file-open, link-open and

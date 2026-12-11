@@ -1,0 +1,85 @@
+# desktop recipe: power-profiles-daemon — power profiles over D-Bus.
+# Upstream: https://gitlab.freedesktop.org/upower/power-profiles-daemon
+# 0.30 (2025-02-18, latest release). Plasma's power management
+# (powerdevil) talks to org.freedesktop.UPower.PowerProfiles; without
+# the daemon the battery applet's Power Profile reads "Not available"
+# (KDE ISO GUI test 48726982113, 2026-12-11). Meson build; the daemon
+# is D-Bus activated, no systemd unit — same pattern as upower
+# (systemdsystemunitdir=no, and the D-Bus service files' Exec=/bin/false
+# + SystemdService lines are fixed up at install so the system bus
+# spawns the daemon directly).
+[package]
+name = "power-profiles-daemon"
+version = "0.30"
+rel = 2
+arch = ["x86_64"]
+summary = "Power profiles handling over D-Bus"
+license = ["GPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "power-profiles-daemon"
+url = "https://gitlab.freedesktop.org/upower/power-profiles-daemon/-/archive/0.30/power-profiles-daemon-0.30.tar.gz"
+sha256 = "90f2c95024861d9f4062abedd514084939224e7a49edd468f001af7260ec8e6c"
+strip_components = 1
+
+[depends]
+# meson/ninja/pkgconf: standard Meson build. glib: glib-2.0/gio plus
+# glib-compile-resources + glib-mkenums (gnome module). libgudev:
+# gudev-1.0. upower: upower-glib. polkit: polkit-gobject-1 (the policy
+# dir comes from its .pc file). python: python3 for Meson's
+# find_installation and for the powerprofilesctl script (also a run
+# dep so the tool works after install).
+build = ["meson", "ninja", "pkgconf", "glib", "libgudev", "upower", "polkit", "python"]
+run = ["dbus-system", "glib", "libgudev", "upower", "polkit", "python"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=release -Dsystemdsystemunitdir=no -Dgtk_doc=false -Dpylint=disabled -Dtests=false -Dmanpage=disabled -Dbashcomp=disabled"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+# Meson installs the systemd unit under a literal 'no' dir when
+# systemdsystemunitdir=no — the daemon is D-Bus activated, never
+# started by systemd here, so drop the stray file.
+rm -rf %{pkgdir}/usr/no
+# D-Bus activation: upstream ships Exec=/bin/false plus
+# SystemdService=power-profiles-daemon.service in both service files
+# (org.freedesktop.UPower.PowerProfiles + net.hadess.PowerProfiles),
+# but no unit is installed — with the lines as-is the system bus
+# would route activation to a missing unit (the same trap the upower
+# recipe documents: "Unit upower.service not found"). Point Exec at
+# the daemon and drop SystemdService so D-Bus spawns it directly.
+DAEMON="%{pkgdir}/usr/libexec/power-profiles-daemon"
+test -x "$DAEMON"
+# powerprofilesctl is installed by meson configure_file, which does
+# not preserve the executable bit — it lands 0644, so make it
+# executable (and keep the guard: the tool must run after install).
+chmod 755 %{pkgdir}/usr/bin/powerprofilesctl
+test -x %{pkgdir}/usr/bin/powerprofilesctl
+for svc in %{pkgdir}/usr/share/dbus-1/system-services/org.freedesktop.UPower.PowerProfiles.service %{pkgdir}/usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service; do
+    test -s "$svc"
+    grep -Fq 'Exec=/bin/false' "$svc"
+    # NB: -F is fixed-string mode, so no ^ anchor here (^ would be
+    # literal and the guard would always fail — that was the
+    # packages-run failure on 48732122279/48732699961).
+    grep -Fq 'SystemdService=power-profiles-daemon.service' "$svc"
+    sed -i 's|^Exec=/bin/false|Exec=/usr/libexec/power-profiles-daemon|' "$svc"
+    sed -i '/^SystemdService=/d' "$svc"
+    grep -Fq 'Exec=/usr/libexec/power-profiles-daemon' "$svc"
+    if grep -q '^SystemdService=' "$svc"; then
+        echo "power-profiles-daemon: SystemdService line survived the strip in $svc" >&2
+        exit 1
+    fi
+done
+test -s %{pkgdir}/usr/share/dbus-1/system.d/org.freedesktop.UPower.PowerProfiles.conf
+test -s %{pkgdir}/usr/share/dbus-1/system.d/net.hadess.PowerProfiles.conf
+test -s %{pkgdir}/usr/share/polkit-1/actions/power-profiles-daemon.policy
+'''

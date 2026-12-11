@@ -1,0 +1,99 @@
+# kde recipe: faseela-look-and-feel — Faseela's Plasma look-and-feel
+# (org.faseela.desktop) + the Faseela Dark color scheme.
+#
+# Why this package exists: the KDE session's effective icon theme was
+# "breeze" — startplasma (plasma-workspace's setupPlasmaEnvironment)
+# applies the look-and-feel named by kdeglobals [KDE] LookAndFeelPackage
+# (compiled-in default org.kde.breeze.desktop) into ~/.config/kdedefaults/
+# at first login, and that directory shadows /etc/xdg/kdeglobals. Breeze
+# was not installed, so the panel icons rendered blank (PR #380 fixed the
+# symptom by installing breeze-icons). This package fixes the cause: the
+# session now applies Faseela's own look-and-feel, whose defaults pin
+# [Icons] Theme=Faseela, ColorScheme=FaseelaDark, Breeze widget style and
+# window decoration, breeze_cursors, and the Faseela default wallpaper
+# (via the desktop layout). kde-session selects it in /etc/xdg/kdeglobals
+# ([KDE] LookAndFeelPackage + DefaultLight/DarkLookAndFeel).
+#
+# Contents (all local files, [assets] — a look-and-feel has no upstream
+# tarball):
+#   org.faseela.desktop/metadata.json — KPackage Plasma/LookAndFeel metadata.
+#   org.faseela.desktop/contents/defaults — the settings startplasma writes
+#     into kdedefaults (modelled on plasma-workspace's org.kde.breezedark).
+#   org.faseela.desktop/contents/layouts/org.kde.plasma.desktop-layout.js —
+#     the standard Plasma panel (breezedark's layout) + Faseela wallpaper.
+#   FaseelaDark.colors — Breeze Dark 6.8.4 with Faseela accents: gold
+#     #EBC156 (235,193,86) focus/hover/selection, gold selections with dark
+#     text, deep-lapis active titlebar 26,35,80. Installed to
+#     /usr/share/color-schemes/ so the ColorScheme name resolves.
+# No splash: the KSplash theme stays org.kde.breeze.desktop (Faseela's boot
+# splash is plymouth/GRUB, owned by faseela-branding). No previews: the
+# System Settings list shows the package without a preview image.
+[package]
+name = "faseela-look-and-feel"
+version = "1.0"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "Faseela Plasma look-and-feel (org.faseela.desktop) and Faseela Dark color scheme"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[depends]
+# breeze: Breeze widget style, window decoration, breeze_cursors and the
+# color-scheme machinery the defaults reference. faseela-icons: the
+# [Icons] Theme=Faseela the defaults pin. faseela-branding: the default
+# wallpaper the layout pins (usr/share/backgrounds/faseela/default.png).
+build = []
+run = ["breeze", "faseela-icons", "faseela-branding"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = [
+  "org.faseela.desktop/metadata.json",
+  "org.faseela.desktop/contents/defaults",
+  "org.faseela.desktop/contents/layouts/org.kde.plasma.desktop-layout.js",
+  "FaseelaDark.colors",
+]
+
+[build]
+compile = "true"
+install = '''
+set -eu
+lnf=%{pkgdir}/usr/share/plasma/look-and-feel/org.faseela.desktop
+install -Dm644 "%{assetsdir}/org.faseela.desktop/metadata.json" "$lnf/metadata.json"
+install -Dm644 "%{assetsdir}/org.faseela.desktop/contents/defaults" "$lnf/contents/defaults"
+install -Dm644 "%{assetsdir}/org.faseela.desktop/contents/layouts/org.kde.plasma.desktop-layout.js" "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
+install -Dm644 "%{assetsdir}/FaseelaDark.colors" %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors
+# Guards: every file the session needs must be there, with the right names.
+test -f "$lnf/metadata.json"
+test -f "$lnf/contents/defaults"
+test -f "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
+test -f %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors
+grep -Fq 'KPackageStructure' "$lnf/metadata.json"
+grep -Fq 'Plasma/LookAndFeel' "$lnf/metadata.json"
+grep -Fq 'org.faseela.desktop' "$lnf/metadata.json"
+grep -Fq 'ColorScheme=FaseelaDark' "$lnf/contents/defaults"
+grep -Fq 'Theme=Faseela' "$lnf/contents/defaults"
+grep -Fq 'widgetStyle=Breeze' "$lnf/contents/defaults"
+grep -Fq 'library=org.kde.breeze' "$lnf/contents/defaults"
+grep -Fq 'cursorTheme=breeze_cursors' "$lnf/contents/defaults"
+grep -Fq 'loadTemplate("org.kde.plasma.desktop.defaultPanel")' "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
+grep -Fq 'file:///usr/share/backgrounds/faseela/default.png' "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
+grep -Fq 'ColorScheme=FaseelaDark' %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors
+grep -Fq 'Name=Faseela Dark' %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors
+grep -Fq '235,193,86' %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors
+# The old blue accent must be gone: no Breeze blue may survive the recolor.
+# The '=' pins the match to color-value lines, so the derivation note in
+# the header comment cannot trip this guard.
+if grep -q '=61,174,233' %{pkgdir}/usr/share/color-schemes/FaseelaDark.colors; then
+    echo "faseela-look-and-feel: Breeze blue 61,174,233 survived in FaseelaDark.colors" >&2
+    exit 1
+fi
+'''

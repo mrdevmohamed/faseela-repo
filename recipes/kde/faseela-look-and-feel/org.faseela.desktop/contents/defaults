@@ -1,0 +1,26 @@
+# Faseela look-and-feel defaults — applied by startplasma into
+# ~/.config/kdedefaults/ at first login (see KLookAndFeelManager::save
+# in plasma-workspace). Format: [configfile][group] sections, one
+# setting per line; only the settings named here are written.
+# Modelled on plasma-workspace's org.kde.breezedark defaults.
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[kdeglobals][General]
+ColorScheme=FaseelaDark
+
+[kdeglobals][Icons]
+Theme=Faseela
+
+[plasmarc][Theme]
+name=default
+
+[kcminputrc][Mouse]
+cursorTheme=breeze_cursors
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+
+[ksplashrc][KSplash]
+Theme=org.kde.breeze.desktop

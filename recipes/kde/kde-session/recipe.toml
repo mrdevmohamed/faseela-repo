@@ -13,7 +13,7 @@
 # xdg-desktop-portal-kde, plasma-integration; plasma-nm, plasma-pa,
 # powerdevil, power-profiles-daemon, kscreen,
 # plasma-systemmonitor, kinfocenter, kdeplasma-addons, dolphin, konsole,
-# kate, gwenview, okular, ark, milou.
+# kate, gwenview, okular, ark, milou, faseela-look-and-feel.
 #
 # Implementation choices (NOT Jana-approved decisions — see PR body):
 #   * gnome-keyring is the Secret portal backend (kwallet has since landed
@@ -22,13 +22,14 @@
 #     xdg-desktop-portal's Secret API.
 #   * Default apps: Dolphin (files), Kate (text), Gwenview (images),
 #     Okular (PDF), Firefox (web), mpv (audio/video).
-#   * Breeze Dark + Faseela icons as the system defaults; a custom Plasma
-#     color scheme and the Faseela wallpaper hookup are follow-ups, not here.
+#   * Breeze Dark + Faseela icons as the system defaults; the Faseela
+#     look-and-feel (faseela-look-and-feel: org.faseela.desktop, Faseela
+#     Dark color scheme, Faseela wallpaper) is selected below.
 #   * SDDM autologin / session config lives in Piece B's sddm recipe, not here.
 [package]
 name = "kde-session"
 version = "0.1"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "KDE Plasma 6 Wayland desktop session integration for Faseela (systemd + dbus + SDDM)"
@@ -37,7 +38,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [depends]
 build = []
-run = ["plasma-desktop", "plasma-workspace", "plasma-integration", "kactivitymanagerd", "milou", "kwin", "breeze", "sddm", "kscreenlocker", "polkit-kde-agent-1", "xdg-desktop-portal-kde", "plasma-nm", "plasma-pa", "powerdevil", "power-profiles-daemon", "kscreen", "plasma-systemmonitor", "kinfocenter", "kdeplasma-addons", "dolphin", "konsole", "kate", "gwenview", "okular", "ark", "mesa", "dbus", "dbus-system", "systemd", "polkit", "pipewire", "wireplumber", "network-manager", "bluez", "upower", "seatd-systemd", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "coreutils", "audio-session", "alsa-utils", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "ibus", "xkeyboard-config"]
+run = ["plasma-desktop", "plasma-workspace", "plasma-integration", "kactivitymanagerd", "milou", "kwin", "breeze", "sddm", "kscreenlocker", "polkit-kde-agent-1", "xdg-desktop-portal-kde", "plasma-nm", "plasma-pa", "powerdevil", "power-profiles-daemon", "kscreen", "plasma-systemmonitor", "kinfocenter", "kdeplasma-addons", "dolphin", "konsole", "kate", "gwenview", "okular", "ark", "mesa", "dbus", "dbus-system", "systemd", "polkit", "pipewire", "wireplumber", "network-manager", "bluez", "upower", "seatd-systemd", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "faseela-look-and-feel", "papirus-icon-theme", "coreutils", "audio-session", "alsa-utils", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "ibus", "xkeyboard-config"]
 
 [capabilities]
 provides = []
@@ -122,19 +123,33 @@ Use=true
 KXKBRC
 chmod 644 %{pkgdir}/etc/xdg/kxkbrc
 
-# --- Faseela defaults: Breeze Dark color scheme + Faseela icons --------------
+# --- Faseela defaults: Faseela look-and-feel + Faseela Dark + Faseela icons
 # Plasma does not read gsettings. These are the system defaults a user
-# overrides in System Settings; a custom Faseela Plasma color scheme is a
-# follow-up, this PR stays on Breeze Dark + Faseela icons (minimal path).
+# overrides in System Settings. [KDE] LookAndFeelPackage selects the
+# look-and-feel startplasma applies into ~/.config/kdedefaults/ at first
+# login (plasma-workspace's setupPlasmaEnvironment reads this key, falling
+# back to org.kde.breeze.desktop); the light/dark alternates keep the
+# automatic day/night switcher on Faseela too. The look-and-feel's own
+# defaults then pin the icon theme, color scheme, widget style and
+# decoration — the [General] Name / [Icons] Theme here are the fallback
+# layer underneath kdedefaults.
 cat > %{pkgdir}/etc/xdg/kdeglobals <<'KDEGLOBALS'
+[KDE]
+LookAndFeelPackage=org.faseela.desktop
+DefaultLightLookAndFeel=org.faseela.desktop
+DefaultDarkLookAndFeel=org.faseela.desktop
+
 [General]
-Name=BreezeDark
+Name=FaseelaDark
 
 [Icons]
 Theme=Faseela
 KDEGLOBALS
 chmod 644 %{pkgdir}/etc/xdg/kdeglobals
-grep -Fqx 'Name=BreezeDark' %{pkgdir}/etc/xdg/kdeglobals
+grep -Fqx 'LookAndFeelPackage=org.faseela.desktop' %{pkgdir}/etc/xdg/kdeglobals
+grep -Fqx 'DefaultLightLookAndFeel=org.faseela.desktop' %{pkgdir}/etc/xdg/kdeglobals
+grep -Fqx 'DefaultDarkLookAndFeel=org.faseela.desktop' %{pkgdir}/etc/xdg/kdeglobals
+grep -Fqx 'Name=FaseelaDark' %{pkgdir}/etc/xdg/kdeglobals
 grep -Fqx 'Theme=Faseela' %{pkgdir}/etc/xdg/kdeglobals
 
 # --- Faseela defaults for GTK apps: theme, icons, cursor --------------------

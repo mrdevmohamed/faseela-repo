@@ -18,7 +18,10 @@ sha256 = "639d03cd7821b4086deba50485a1b8041acbb0d1d3c33c20ebd4708e0eeb9bc7"
 strip_components = 1
 
 [depends]
-build = ["libxcrypt", "linux-pam"]
+# systemd is a build dep too: configure probes libsystemd for logind
+# integration and passwd/chpasswd link libsystemd.so.0; without it in the
+# build root configure fails with "libsystemd not found".
+build = ["libxcrypt", "linux-pam", "systemd"]
 run = ["libxcrypt", "linux-pam", "systemd"]
 
 [assets]

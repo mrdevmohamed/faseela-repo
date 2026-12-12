@@ -1,0 +1,50 @@
+# gnome recipe: gtkmm-4.0 — C++ bindings for GTK 4
+#
+# gnome-system-monitor 51.1 needs gtkmm-4.0 >= 4.17.5. The tree's
+# gtkmm recipe is 3.24.11 (gtkmm-3.0 API) and must not be changed;
+# this separate recipe builds 4.24.0, matching the tree's gtk4
+# 4.24.2 (upstream requires gtk4 >= 4.23.4, glibmm-2.68 >= 2.89.0,
+# pangomm-2.48 >= 2.50.0, cairomm-1.16 >= 1.15.4), and installs
+# only API-versioned paths, so it coexists with gtkmm 3.24.
+# Demos/tests/docs off — demos are the only consumer of the epoxy
+# dependency, so libepoxy is not needed. maintainer-mode=false: a
+# release tarball ships the generated sources.
+#
+# This stack lives in recipes/gnome/, not recipes/desktop/ with the
+# GTK3-era mm recipes: iso-sway includes @desktop wholesale, so a
+# desktop/ gtkmm-4.0 would drag gtk4 (and its gstreamer closure)
+# into the Sway ISO (test-webkitgtk.py guards exactly that).
+[package]
+name = "gtkmm-4.0"
+version = "4.24.0"
+rel = 2
+arch = ["x86_64"]
+summary = "gtkmm — C++ bindings for GTK 4 (gtkmm-4.0 API)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gtkmm"
+url = "https://download.gnome.org/sources/gtkmm/4.24/gtkmm-%{version}.tar.xz"
+sha256 = "7fd9cea356e7d3b74bf7d2a51d7e0e6763f3f9f1cddc5e77c8b0b5b7fa9d5e5a"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gtk4", "glib", "glibmm-2.68", "cairomm-1.16", "pangomm-2.48", "gdk-pixbuf"]
+run = ["gtk4", "glibmm-2.68", "cairomm-1.16", "pangomm-2.48", "gdk-pixbuf", "gcc", "glibc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D maintainer-mode=false -D build-demos=false -D build-tests=false -D build-documentation=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/gtkmm-4.0.pc
+'''

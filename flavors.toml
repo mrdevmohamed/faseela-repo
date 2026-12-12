@@ -214,6 +214,7 @@ include = [
     "gdm",
     "nautilus",
     "gnome-console",
+    "gnome-system-monitor",
     "firefox",
     "mpv",
     "atril",

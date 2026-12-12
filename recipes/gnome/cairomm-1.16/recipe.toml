@@ -1,0 +1,43 @@
+# gnome recipe: cairomm-1.16 — C++ bindings for cairo (1.16 API)
+#
+# The cairomm-1.16 API that pangomm-2.48 and gtkmm-4.0 build
+# against. The tree's cairomm recipe is 1.14.6 (cairomm-1.0 API for
+# gtkmm 3.24) and must not be changed; this separate recipe builds
+# 1.18.1 and installs only API-versioned paths, so the two coexist.
+# maintainer-mode=false: a release tarball ships the generated
+# sources; docs, examples and tests are off (tests would also pull
+# in Boost, which nothing here needs).
+[package]
+name = "cairomm-1.16"
+version = "1.18.1"
+rel = 2
+arch = ["x86_64"]
+summary = "cairomm — C++ bindings for cairo (cairomm-1.16 API)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "cairomm"
+url = "https://www.cairographics.org/releases/cairomm-%{version}.tar.xz"
+sha256 = "e0e996a979ee52c840dca3ee74f5d005e3259b94ddce58f255d3b6f47c8cb41d"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "cairo", "libsigc++-3.0"]
+run = ["cairo", "libsigc++-3.0", "gcc", "glibc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D maintainer-mode=false -D build-examples=false -D build-tests=false -D build-documentation=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/cairomm-1.16.pc
+'''

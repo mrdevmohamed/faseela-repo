@@ -1,0 +1,60 @@
+# gnome recipe: gnome-system-monitor — GNOME process and resource monitor
+#
+# Latest stable 51.1, verified against download.gnome.org (sha256
+# matches the published .sha256sum), matching the GNOME 51 stack.
+#
+# Hard deps from meson.build: giomm-2.68 >= 2.80, glib-2.0 >= 2.80,
+# gio-unix-2.0 >= 2.84, glibmm-2.68 >= 2.68, gtk4 >= 4.17.5,
+# gtkmm-4.0 >= 4.17.5, libgtop-2.0 >= 2.41.2 (the tree's libgtop
+# 2.41.3; introspection is off there and not needed — the app uses
+# the C API directly), libadwaita-1 >= 1.8.alpha, librsvg-2.0
+# >= 2.46. The GTK4-era C++ stack (libsigc++-3.0, glibmm-2.68,
+# cairomm-1.16, pangomm-2.48, gtkmm-4.0) is new in this PR: the
+# tree's existing mm recipes are the GTK3-era APIs for gtkmm 3.24.
+#
+# systemd is a boolean option (default true): enabled, since
+# Faseela runs systemd and libsystemd comes from the existing
+# systemd recipe — it gives the process list its systemd/cgroup
+# information. help/ does find_program('itstool', required: true),
+# and i18n.merge_file needs gettext, so both are build deps.
+# polkit is a run dep: the app ships a polkit policy and runs its
+# gsm-kill/gsm-renice/gsm-taskset libexec helpers through pkexec
+# for other users' processes (auth_admin_keep; the helpers are
+# plain executables, not setuid).
+[package]
+name = "gnome-system-monitor"
+version = "51.1"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME process and resource monitor"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-system-monitor"
+url = "https://download.gnome.org/sources/gnome-system-monitor/51/gnome-system-monitor-%{version}.tar.xz"
+sha256 = "acf0a61b02b18d20e29cc36cd275ed48fe5e2beeaac99140b299e659cb6493c6"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "itstool", "glib", "gtk4", "libadwaita", "libgtop", "librsvg", "systemd", "glibmm-2.68", "gtkmm-4.0"]
+run = ["glib", "gtk4", "libadwaita", "libgtop", "librsvg", "systemd", "glibmm-2.68", "gtkmm-4.0", "polkit", "hicolor-icon-theme"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D systemd=true"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/bin/gnome-system-monitor
+test -e %{pkgdir}/usr/share/applications/org.gnome.SystemMonitor.desktop
+test -e %{pkgdir}/usr/libexec/gnome-system-monitor/gsm-kill
+test -e %{pkgdir}/usr/share/polkit-1/actions/org.gnome.gnome-system-monitor.policy
+'''

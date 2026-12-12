@@ -8,9 +8,11 @@
 # those roots provides, so the ISO final-root check fails
 # (iso-mate run 48905230520, 2026-12-12). Same split as vte/vte-gtk4:
 # this recipe builds the same upstream tarball and ships only the GTK4
-# library, its headers, pkgconfig file and the NMA4 gir/typelib; the
-# GTK3 library, NMA typelib, translations and schema stay owned by
-# libnma / network-manager-applet. It lives under recipes/gnome/ so
+# library, its pkgconfig file and the NMA4 gir/typelib; the GTK3
+# library, NMA typelib, shared headers (usr/include/libnma),
+# translations and schema stay owned by libnma /
+# network-manager-applet, so this package run-depends on libnma for
+# the shared headers/translations (Debian's libnma-common role). It lives under recipes/gnome/ so
 # @desktop (iso-sway) never pulls it, and it run-depends on gtk4.
 #
 # Upstream builds both libraries in one meson configure (there is no
@@ -33,7 +35,7 @@ strip_components = 1
 
 [depends]
 build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gcr", "gtk3", "gtk4", "iso-codes", "network-manager", "gobject-introspection", "glib-gir", "setuptools"]
-run = ["glib", "gcr", "gtk4", "iso-codes", "network-manager", "glib-gir"]
+run = ["glib", "gcr", "gtk4", "iso-codes", "network-manager", "glib-gir", "libnma"]
 
 [capabilities]
 provides = []
@@ -57,14 +59,12 @@ find . \( -type f -o -type l \) \
     ! -path './usr/lib/pkgconfig/libnma-gtk4.pc' \
     ! -path './usr/share/gir-1.0/NMA4-1.0.gir' \
     ! -path './usr/lib/girepository-1.0/NMA4-1.0.typelib' \
-    ! -path './usr/include/libnma-gtk4/*' \
     -delete
 find . -mindepth 1 -depth -type d -empty -delete
 test -e usr/lib/libnma-gtk4.so
 test -e usr/lib/pkgconfig/libnma-gtk4.pc
 test -e usr/share/gir-1.0/NMA4-1.0.gir
 test -e usr/lib/girepository-1.0/NMA4-1.0.typelib
-test -d usr/include/libnma-gtk4
 # The GTK3 library must not leak into this package.
 if ls usr/lib/libnma.so* >/dev/null 2>&1; then
     echo "libnma-gtk4: must not ship the GTK3 libnma" >&2

@@ -11,7 +11,7 @@
 [package]
 name = "nawa"
 version = "1.0.0"
-rel = 46
+rel = 47
 arch = ["x86_64"]
 summary = "nawa — this distribution's source-based package manager (self-hosting build)"
 license = ["GPL-3.0"]
@@ -44,8 +44,8 @@ conflicts = []
 replaces = []
 [[package.sources]]
 name = "nawa"
-url = "https://github.com/mrdevmohamed/nawa/archive/fe951364b3179d99047843e13073e3a45cfcdc54.tar.gz"
-sha256 = "5218259c5e36c4fd174d688a49c2eca9f9696c4a7b2a04a09178304089248717"
+url = "https://github.com/mrdevmohamed/nawa/archive/626a07e3e11c6f1bd0ca1b54f3a5a341de85aa1c.tar.gz"
+sha256 = "98d85bec40e1eaea840aa4172cdab83d42b914ab8a4df1c7ebe454d60a9b01c5"
 strip_components = 1
 
 [fetch.cargo]
@@ -61,4 +61,13 @@ install -Dm644 dist/nawa.toml %{pkgdir}/etc/nawa/nawa.toml
 # Faseela's active package endpoint uses the signed schema-v3 index.
 # Keep the old stable endpoint available for already-installed schema-v1 clients.
 sed -i 's|releases/download/stable"|releases/download/stable-v3"|' %{pkgdir}/etc/nawa/nawa.toml
+# polkit actions so a GUI store can run privileged nawa verbs via pkexec
+# with a proper auth prompt. The policy's exec.path annotations name
+# /usr/bin/nawa, which is exactly where this recipe installs the binary.
+install -Dm644 dist/polkit/org.faseela.nawa.policy %{pkgdir}/usr/share/polkit-1/actions/org.faseela.nawa.policy
+# Guards: binary and polkit policy must both be installed, and the policy
+# must point pkexec at the binary path this recipe actually ships.
+test -x %{pkgdir}/usr/bin/nawa
+test -e %{pkgdir}/usr/share/polkit-1/actions/org.faseela.nawa.policy
+grep -Fq 'org.freedesktop.policykit.exec.path">/usr/bin/nawa<' %{pkgdir}/usr/share/polkit-1/actions/org.faseela.nawa.policy
 """

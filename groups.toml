@@ -75,7 +75,7 @@ id = "gnome"
 name = "GNOME Desktop"
 description = "The GNOME 51 Wayland desktop, its session applications, and GDM login greeter."
 mandatory = ["gnome-desktop-session"]
-default = ["gdm", "nautilus", "gnome-console", "gnome-control-center", "gnome-calculator", "gnome-system-monitor", "gnome-software", "gnome-disk-utility", "firefox", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak", "ibus", "calamares", "faseela-calamares-config"]
+default = ["gdm", "nautilus", "gnome-console", "gnome-control-center", "gnome-calculator", "gnome-system-monitor", "gnome-software", "gnome-disk-utility", "xdg-desktop-portal-gnome", "firefox", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak", "ibus", "calamares", "faseela-calamares-config"]
 # No optional GNOME packages yet: every GNOME component in the repository
 # is already in gnome-desktop-session's run closure (shell, session,
 # display manager, settings daemon, file manager, control center) or in

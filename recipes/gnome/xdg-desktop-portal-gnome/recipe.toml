@@ -1,0 +1,77 @@
+# gnome recipe: xdg-desktop-portal-gnome — GNOME backend for
+# xdg-desktop-portal (file chooser, screenshot/screencast, settings,
+# wallpaper, notification, account, print, remote desktop, ...).
+#
+# Session-completeness gap proven 2026-12-12 (gnome-nautilus-diag
+# REPORT.md): the GNOME session shipped the portal frontend
+# (recipes/desktop/xdg-desktop-portal, already a gnome-desktop-session
+# run dep) and the GTK backend, but no GNOME backend, so portal
+# Settings queries timed out ~25 s at first GtkApplication startup and
+# GNOME-specific interfaces (Screenshot, ScreenCast, Wallpaper,
+# GlobalShortcuts, InputCapture, Usb) had no implementation at all.
+#
+# Latest stable 51.0, matching the tree's GNOME 51 stack; sha256
+# verified against the published .sha256sum on download.gnome.org.
+# Deps read from the 51.0 tarball: src/meson.build requires
+# xdg-desktop-portal >= 1.21.1 (tree has 1.22.1, interfaces_dir used
+# for gdbus-codegen), libadwaita-1 >= 1.7.alpha (tree 1.10.0),
+# gtk4 >= 4.0 (tree 4.24.2; the vendored libgxdp subproject needs
+# gtk4 >= 4.22.0 and links wayland-client + x11 because the tree's
+# gtk4 enables both backends), gnome-desktop-4/gnome-bg-4
+# (gnome-desktop), gsettings-desktop-schemas >= 47.alpha, fontconfig,
+# glib >= 2.76. gettext: data/meson.build i18n.merge_file for the
+# desktop file. systemd: user unit (xdg-desktop-portal-gnome.service)
+# enabled explicitly so the unit always installs.
+#
+# Placement: recipes/gnome/ so only the GNOME flavor pulls the
+# backend in (iso-sway includes @desktop wholesale; the portal core
+# and GTK backend already live in recipes/desktop/ and are shared).
+# gnome-portals.conf ships from assets (sway/cosmic precedent):
+# without it the frontend has no stated preference between the GNOME
+# and GTK backends on this desktop; Secret stays on gnome-keyring,
+# which the session already ships.
+[package]
+name = "xdg-desktop-portal-gnome"
+version = "51.0"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME backend for xdg-desktop-portal"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "xdg-desktop-portal-gnome"
+url = "https://download.gnome.org/sources/xdg-desktop-portal-gnome/51/xdg-desktop-portal-gnome-%{version}.tar.xz"
+sha256 = "ec228b305091b649c16c690e102aa1d66fc10e9834888d51e411913c82c1430d"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "libadwaita", "gnome-desktop", "gsettings-desktop-schemas", "fontconfig", "xdg-desktop-portal", "systemd", "wayland", "libX11"]
+run = ["glib", "gtk4", "libadwaita", "gnome-desktop", "gsettings-desktop-schemas", "fontconfig", "xdg-desktop-portal", "systemd", "wayland", "libX11"]
+
+[assets]
+include = ["assets/gnome-portals.conf"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --libexecdir=libexec --buildtype=release -D systemd=enabled"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+install -Dm644 %{assetsdir}/assets/gnome-portals.conf %{pkgdir}/usr/share/xdg-desktop-portal/gnome-portals.conf
+# Guards: backend binary, D-Bus service, backend .portal descriptor,
+# systemd user unit and the preference config must all be installed.
+test -x %{pkgdir}/usr/libexec/xdg-desktop-portal-gnome
+test -e %{pkgdir}/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.gnome.service
+test -e %{pkgdir}/usr/share/xdg-desktop-portal/portals/gnome.portal
+test -e %{pkgdir}/usr/lib/systemd/user/xdg-desktop-portal-gnome.service
+grep -Fqx 'UseIn=gnome' %{pkgdir}/usr/share/xdg-desktop-portal/portals/gnome.portal
+grep -Fqx 'default=gnome;gtk' %{pkgdir}/usr/share/xdg-desktop-portal/gnome-portals.conf
+'''

@@ -218,6 +218,7 @@ include = [
     "gnome-system-monitor",
     "gnome-software",
     "gnome-disk-utility",
+    "xdg-desktop-portal-gnome",
     "firefox",
     "mpv",
     "atril",

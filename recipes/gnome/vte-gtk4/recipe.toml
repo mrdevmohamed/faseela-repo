@@ -18,11 +18,18 @@
 #
 # The tarball vendors its meson subprojects (simdutf, fast_float, fmt),
 # so the build needs no network. Mirrors the vte recipe's options
-# otherwise (gnutls/icu/systemd/docs/gir/vapi/glade/app all off).
+# otherwise (icu/systemd/docs/gir/vapi/glade/app all off), EXCEPT
+# gnutls: left at upstream's default (true; the option is deprecated
+# and building without it goes away in VTE 0.86). With gnutls off,
+# every new terminal prints a red "GnuTLS not enabled; data will be
+# written to disk unencrypted!" warning (src/vte.cc) and scrollback
+# spill files are only compressed, not encrypted — seen in kgx on
+# first boot. gnutls is already in the GNOME closure, so declaring
+# it here adds no package to the ISO.
 [package]
 name = "vte-gtk4"
 version = "0.84.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Terminal widget library for GTK 4 (vte-2.91-gtk4 API)"
 license = ["LGPL-3.0-or-later", "GPL-3.0-or-later"]
@@ -35,8 +42,8 @@ sha256 = "aca1caa8478aebcdbb1d67897fb3511eb7601debae6810e16a15b6fa25f31ac8"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "glib", "gtk4", "cairo", "pango", "fribidi", "pcre2", "lz4"]
-run = ["glib", "gtk4", "cairo", "pango", "fribidi", "pcre2", "lz4"]
+build = ["meson", "ninja", "pkgconf", "glib", "gtk4", "cairo", "pango", "fribidi", "pcre2", "lz4", "gnutls"]
+run = ["glib", "gtk4", "cairo", "pango", "fribidi", "pcre2", "lz4", "gnutls"]
 
 [capabilities]
 provides = []
@@ -47,7 +54,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D gtk3=false -D gtk4=true -D gnutls=false -D icu=false -D _systemd=false -D docs=false -D gir=false -D vapi=false -D glade=false -D app=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D gtk3=false -D gtk4=true -D icu=false -D _systemd=false -D docs=false -D gir=false -D vapi=false -D glade=false -D app=false"
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build
@@ -56,4 +63,7 @@ DESTDIR=%{pkgdir} meson install -C build
 rm -f %{pkgdir}/etc/profile.d/vte.sh %{pkgdir}/etc/profile.d/vte.csh %{pkgdir}/usr/libexec/vte-urlencode-cwd
 test -e %{pkgdir}/usr/lib/libvte-2.91-gtk4.so
 test -e %{pkgdir}/usr/lib/pkgconfig/vte-2.91-gtk4.pc
+# GnuTLS must actually be linked in, otherwise every terminal warns
+# that scrollback is written to disk unencrypted (see header).
+ldd "%{pkgdir}/usr/lib/libvte-2.91-gtk4.so" | grep -q libgnutls.so.30 || { echo "vte-gtk4: must link libgnutls (encrypted scrollback)" >&2; exit 1; }
 '''

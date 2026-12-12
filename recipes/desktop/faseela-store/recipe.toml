@@ -1,0 +1,66 @@
+# desktop recipe: faseela-store — the shared Faseela app store for every
+# flavor (Jana, 2026-12-12: one store for every flavor, Microsoft Store
+# look). Arabic-first egui frontend on faseela-ui; all package operations go
+# through nawa's machine API (`nawa --json`), privileged verbs via pkexec
+# using the org.faseela.nawa polkit actions shipped by the nawa recipe.
+#
+# Placement: recipes/desktop/ on purpose. iso-sway includes @desktop
+# wholesale, so the store ships there with no flavor edit; the other flavors
+# name it explicitly in flavors.toml/groups.toml. Its dependency closure is
+# deliberately desktop-generic (wayland/libxkbcommon/mesa/libX11/polkit) —
+# no GTK/Qt toolkit — so it cannot break a non-GTK flavor's closure the way
+# libnma-gtk4 did.
+#
+# faseela-ui needs no recipe of its own: it is a pinned git dependency in
+# the store's Cargo.toml/Cargo.lock, fetched by Nawa's cargo fetch phase
+# exactly like crates.io dependencies (nawa recipe precedent), then linked
+# statically into the binary.
+[package]
+name = "faseela-store"
+version = "0.1.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Faseela Store — Arabic-first app store powered by nawa"
+license = ["MIT", "Apache-2.0"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "faseela-store"
+url = "https://github.com/mrdevmohamed/faseela-store/archive/84ba8f7869184b37da5a691ad2af3137abdf8768.tar.gz"
+sha256 = "5f79a0d3eae3106b0878faad4ca52bd43ae1d0a143ea5a9dc2aa6f6325863ddf"
+strip_components = 1
+
+[depends]
+# git: cargo's fetch of the faseela-ui git dependency shells out to it
+# (pop-launcher precedent). wayland/libxkbcommon/mesa/libX11: headers and
+# link libraries for eframe's glow backend on both Wayland and X11.
+build = ["rust", "pkgconf", "git", "wayland", "libxkbcommon", "mesa", "libX11"]
+# nawa + polkit: the store's only backend and its pkexec privilege path.
+# Fonts are embedded (IBM Plex via faseela-ui), so no font run dep.
+run = ["nawa", "polkit", "wayland", "libxkbcommon", "mesa", "libX11", "hicolor-icon-theme", "glibc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[fetch.cargo]
+dir = "."
+
+[build]
+compile = "cargo build --release --offline --locked"
+install = """
+install -Dm755 target/release/faseela-store %{pkgdir}/usr/bin/faseela-store
+install -Dm644 data/org.faseela.Store.desktop %{pkgdir}/usr/share/applications/org.faseela.Store.desktop
+install -Dm644 data/icons/org.faseela.Store.svg %{pkgdir}/usr/share/icons/hicolor/scalable/apps/org.faseela.Store.svg
+# Guards: binary, desktop entry and icon must all be installed, and the
+# desktop entry must launch the binary this recipe ships.
+test -x %{pkgdir}/usr/bin/faseela-store
+test -e %{pkgdir}/usr/share/applications/org.faseela.Store.desktop
+test -e %{pkgdir}/usr/share/icons/hicolor/scalable/apps/org.faseela.Store.svg
+grep -Fq 'Exec=faseela-store' %{pkgdir}/usr/share/applications/org.faseela.Store.desktop
+grep -Fq 'Icon=org.faseela.Store' %{pkgdir}/usr/share/applications/org.faseela.Store.desktop
+"""

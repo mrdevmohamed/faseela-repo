@@ -110,6 +110,7 @@ include = [
     "flatpak",
     "firefox",
     "ibus",
+    "faseela-store",
     "calamares",
     "faseela-calamares-config"
 ]
@@ -137,6 +138,7 @@ include = [
     "xfce4-screenshooter",
     "flatpak",
     "firefox",
+    "faseela-store",
     "calamares",
     "faseela-calamares-config"
 ]
@@ -158,6 +160,7 @@ include = [
     "flatpak",
     "firefox",
     "ibus",
+    "faseela-store",
     "calamares",
     "faseela-calamares-config"
 ]
@@ -167,7 +170,7 @@ include = [
 [flavor.iso-cosmic]
 summary = "Live system with COSMIC, COSMIC Greeter, PipeWire, Firefox and networking"
 extends = ["iso-nogui"]
-include = ["@cosmic", "firefox", "mpv", "greetd", "cosmic-greeter", "ibus", "calamares", "faseela-calamares-config"]
+include = ["@cosmic", "faseela-store", "firefox", "mpv", "greetd", "cosmic-greeter", "ibus", "calamares", "faseela-calamares-config"]
 exclude = ["lightdm", "lightdm-gtk-greeter"]
 disable_services = ["getty@tty1", "lightdm"]
 enable_services = ["cosmic-greeter"]
@@ -196,6 +199,7 @@ include = [
     "pavucontrol",
     "ibus",
     "flatpak",
+    "faseela-store",
     "calamares",
     "faseela-calamares-config"
 ]
@@ -227,6 +231,7 @@ include = [
     "mousepad",
     "flatpak",
     "ibus",
+    "faseela-store",
     "calamares",
     "faseela-calamares-config"
 ]

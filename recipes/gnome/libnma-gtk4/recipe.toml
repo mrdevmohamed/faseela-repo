@@ -1,0 +1,75 @@
+# gnome recipe: libnma-gtk4 — GTK4 user-interface library for NetworkManager
+#
+# Split out of recipes/desktop/libnma (rel 7 there): gnome-control-center
+# 51.2 hard-depends on libnma-gtk4 >= 1.10.2, but shipping the GTK4
+# library inside the shared libnma package broke every gtk4-less flavor
+# that ships libnma (MATE/XFCE/Cinnamon via network-manager-applet, Sway
+# via @desktop): libnma-gtk4.so needs libgtk-4.so.1, which nothing in
+# those roots provides, so the ISO final-root check fails
+# (iso-mate run 48905230520, 2026-12-12). Same split as vte/vte-gtk4:
+# this recipe builds the same upstream tarball and ships only the GTK4
+# library, its pkgconfig file and the NMA4 gir/typelib; the GTK3
+# library, NMA typelib, shared headers (usr/include/libnma),
+# translations and schema stay owned by libnma /
+# network-manager-applet, so this package run-depends on libnma for
+# the shared headers/translations (Debian's libnma-common role). It lives under recipes/gnome/ so
+# @desktop (iso-sway) never pulls it, and it run-depends on gtk4.
+#
+# Upstream builds both libraries in one meson configure (there is no
+# option to skip the GTK3 one), so gtk3 is a build dep only; the
+# install step prunes everything except the GTK4 files listed above.
+[package]
+name = "libnma-gtk4"
+version = "1.10.6"
+rel = 2
+arch = ["x86_64"]
+summary = "GTK4 library for NetworkManager connection dialogs"
+license = ["GPL-2.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libnma"
+url = "https://download.gnome.org/sources/libnma/1.10/libnma-1.10.6.tar.xz"
+sha256 = "53a6fb2b190ad37c5986caed3e98bede7c3c602399ee4f93c8fc054303d76dab"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gcr", "gtk3", "gtk4", "iso-codes", "network-manager", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "gcr", "gtk4", "iso-codes", "network-manager", "glib-gir", "libnma"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dgtk_doc=false -Dintrospection=true -Dvapi=false -Dlibnma_gtk4=true -Dmobile_broadband_provider_info=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+# Ship only the GTK4 library + headers + pkgconfig + NMA4 gir/typelib;
+# everything else this build installs is owned by libnma (GTK3 library,
+# NMA typelib, translations) or network-manager-applet (the schema).
+cd %{pkgdir}
+find . \( -type f -o -type l \) \
+    ! -path './usr/lib/libnma-gtk4.so*' \
+    ! -path './usr/lib/pkgconfig/libnma-gtk4.pc' \
+    ! -path './usr/share/gir-1.0/NMA4-1.0.gir' \
+    ! -path './usr/lib/girepository-1.0/NMA4-1.0.typelib' \
+    -delete
+find . -mindepth 1 -depth -type d -empty -delete
+test -e usr/lib/libnma-gtk4.so
+test -e usr/lib/pkgconfig/libnma-gtk4.pc
+test -e usr/share/gir-1.0/NMA4-1.0.gir
+test -e usr/lib/girepository-1.0/NMA4-1.0.typelib
+# The GTK3 library must not leak into this package.
+if ls usr/lib/libnma.so* >/dev/null 2>&1; then
+    echo "libnma-gtk4: must not ship the GTK3 libnma" >&2
+    exit 1
+fi
+# gtk4 is a declared run dep; the library must actually link it.
+readelf -d usr/lib/libnma-gtk4.so.0 | grep -q 'libgtk-4.so.1' || { echo "libnma-gtk4: must link libgtk-4" >&2; exit 1; }
+'''

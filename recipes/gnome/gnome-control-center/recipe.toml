@@ -30,7 +30,7 @@
 [package]
 name = "gnome-control-center"
 version = "51.2"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "GNOME Settings (gnome-control-center)"
 license = ["GPL-2.0-or-later"]
@@ -50,8 +50,8 @@ strip_components = 1
 # Panel deps (verified from panels/*/meson.build, all hard): cairo,
 # fontconfig, gnutls, gsound, libgtop, libsecret, udisks2,
 # gdk-pixbuf, colord-gtk (new recipe in this PR).
-build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "libadwaita", "accountsservice", "colord", "gnome-desktop", "gnome-settings-daemon", "gnome-online-accounts", "tecla", "pwquality", "ibus", "upower", "libgudev", "libepoxy", "gcr4", "libpulse", "libsoup3", "libxml2", "json-glib", "polkit", "libcups", "gsettings-desktop-schemas", "modemmanager", "network-manager", "libnma", "gnome-bluetooth", "libwacom", "gobject-introspection", "glib-gir", "setuptools", "blueprint-compiler", "cairo", "fontconfig", "gnutls", "gsound", "libgtop", "libsecret", "udisks2", "gdk-pixbuf", "colord-gtk"]
-run = ["glib", "glib-gir", "gtk4", "libadwaita", "accountsservice", "colord", "gnome-desktop", "gnome-settings-daemon", "gnome-online-accounts", "tecla", "pwquality", "ibus", "upower", "libgudev", "libepoxy", "gcr4", "libpulse", "libsoup3", "libxml2", "json-glib", "polkit", "libcups", "gsettings-desktop-schemas", "modemmanager", "network-manager", "libnma", "gnome-bluetooth", "libwacom", "hicolor-icon-theme", "cairo", "fontconfig", "gnutls", "gsound", "libgtop", "libsecret", "udisks2", "gdk-pixbuf", "colord-gtk"]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "libadwaita", "accountsservice", "colord", "gnome-desktop", "gnome-settings-daemon", "gnome-online-accounts", "tecla", "pwquality", "ibus", "upower", "libgudev", "libepoxy", "gcr4", "libpulse", "libsoup3", "libxml2", "json-glib", "polkit", "libcups", "gsettings-desktop-schemas", "modemmanager", "network-manager", "libnma-gtk4", "gnome-bluetooth", "libwacom", "gobject-introspection", "glib-gir", "setuptools", "blueprint-compiler", "cairo", "fontconfig", "gnutls", "gsound", "libgtop", "libsecret", "udisks2", "gdk-pixbuf", "colord-gtk"]
+run = ["glib", "glib-gir", "gtk4", "libadwaita", "accountsservice", "colord", "gnome-desktop", "gnome-settings-daemon", "gnome-online-accounts", "tecla", "pwquality", "ibus", "upower", "libgudev", "libepoxy", "gcr4", "libpulse", "libsoup3", "libxml2", "json-glib", "polkit", "libcups", "gsettings-desktop-schemas", "modemmanager", "network-manager", "libnma-gtk4", "gnome-bluetooth", "libwacom", "hicolor-icon-theme", "cairo", "fontconfig", "gnutls", "gsound", "libgtop", "libsecret", "udisks2", "gdk-pixbuf", "colord-gtk"]
 
 [capabilities]
 provides = []

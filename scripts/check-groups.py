@@ -50,6 +50,13 @@ def main() -> None:
             fail(f"group {group_id}: name must be a non-empty string")
         if not isinstance(group.get("description", ""), str):
             fail(f"group {group_id}: description must be a string")
+        # Localized display strings (Faseela Store UI language). Optional for
+        # backward compatibility, but must be non-empty when present.
+        for field in ("name_en", "description_en", "name_ar", "description_ar"):
+            if field in group:
+                value = group[field]
+                if not isinstance(value, str) or not value.strip():
+                    fail(f"group {group_id}: {field} must be a non-empty string")
 
         member_count = 0
         for category in ("mandatory", "default", "optional"):

@@ -18,9 +18,9 @@ def recipe(path: str) -> dict:
 
 
 shadow = recipe("recipes/system/shadow/recipe.toml")
-# rel 8 ships /etc/pam.d/other (deny-all PAM fallback); keep the pin in step
-# with the recipe (PR #312).
-assert shadow["package"]["rel"] == 8
+# rel 8 ships /etc/pam.d/other (deny-all PAM fallback); rel 9 drops
+# use_authtok from chpasswd/newusers. Keep the pin in step with the recipe.
+assert shadow["package"]["rel"] == 9
 assert "--enable-subids" in shadow["build"]["configure"]
 shadow_install = shadow["build"]["install"]
 for helper in ("newuidmap", "newgidmap"):

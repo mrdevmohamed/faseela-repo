@@ -5,7 +5,7 @@
 [package]
 name = "shadow"
 version = "4.20.4"
-rel = 8
+rel = 9
 arch = ["x86_64"]
 summary = "Shadow password suite (useradd, passwd, ...)"
 license = ["BSD-3-Clause"]
@@ -18,7 +18,10 @@ sha256 = "639d03cd7821b4086deba50485a1b8041acbb0d1d3c33c20ebd4708e0eeb9bc7"
 strip_components = 1
 
 [depends]
-build = ["libxcrypt", "linux-pam"]
+# systemd is a build dep too: configure probes libsystemd for logind
+# integration and passwd/chpasswd link libsystemd.so.0; without it in the
+# build root configure fails with "libsystemd not found".
+build = ["libxcrypt", "linux-pam", "systemd"]
 run = ["libxcrypt", "linux-pam", "systemd"]
 
 [assets]
@@ -86,13 +89,19 @@ account   required   pam_unix.so
 session   required   pam_unix.so
 PAM
 done
+# chpasswd/newusers feed the new password through the PAM conversation.
+# No `use_authtok` here: that option makes pam_get_authtok refuse to prompt
+# and demand a PAM_AUTHTOK item set by an earlier password module (the
+# pam_pwquality pattern) -- with pam_unix alone nothing sets it, so every
+# chpasswd failed with "Authentication token manipulation error" (proven
+# live and in a chroot of the GNOME ISO rootfs, 2026-12-12).
 for svc in chpasswd newusers; do
 cat > %{pkgdir}/etc/pam.d/$svc <<'PAM'
 #%PAM-1.0
 auth      sufficient pam_rootok.so
 auth      required   pam_deny.so
 account   required   pam_permit.so
-password  required   pam_unix.so sha512 shadow use_authtok
+password  required   pam_unix.so sha512 shadow
 PAM
 done
 chmod 644 %{pkgdir}/etc/pam.d/*
@@ -105,6 +114,12 @@ install -Dm644 %{assetsdir}/assets/pam.d/other %{pkgdir}/etc/pam.d/other
 for svc in login su su-l passwd chfn chsh chpasswd newusers other; do
     test -s %{pkgdir}/etc/pam.d/$svc || { echo "shadow: missing PAM service $svc" >&2; exit 1; }
 done
+# Regression guard for the chpasswd/newusers bug above: no shipped service
+# may demand a pre-set PAM_AUTHTOK that no earlier module provides.
+if grep -q use_authtok %{pkgdir}/etc/pam.d/*; then
+    echo "shadow: a PAM service uses use_authtok with no token-setting module before pam_unix" >&2
+    exit 1
+fi
 """
 
 [hooks]

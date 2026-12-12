@@ -406,6 +406,13 @@ for svc in ("login", "su", "su-l", "passwd", "chfn", "chsh", "chpasswd", "newuse
     require(f"etc/pam.d/{svc}" in shadow_install or svc in shadow_install, f"shadow does not ship PAM service {svc}")
 require("pam_systemd.so" in shadow_install, "shadow login must register console sessions with pam_systemd")
 require("nullok" in shadow_install, "shadow login must accept the live session's empty password (nullok)")
+# use_authtok demands a PAM_AUTHTOK set by an earlier password module
+# (pam_pwquality pattern); pam_unix is alone in these stacks, so it made
+# every chpasswd/newusers fail with "Authentication token manipulation
+# error" (proven live + chroot, 2026-12-12). The conversation supplies
+# the new password instead.
+require("pam_unix.so sha512 shadow use_authtok" not in shadow_install,
+        "shadow chpasswd/newusers must not use use_authtok with no token-setting module before pam_unix")
 require("chmod 4755" in shadow["hooks"]["post_install"], "shadow must restore SUID on su/passwd")
 
 

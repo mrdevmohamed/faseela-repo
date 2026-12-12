@@ -1,0 +1,78 @@
+# gnome recipe: gnome-software — GNOME Software store (stage 1: flatpak)
+#
+# Latest stable 51.1 matching the GNOME 51 stack, verified against
+# download.gnome.org (sha256 matches the published .sha256sum; 51.1 is
+# the latest 51.x).
+#
+# Stage 1 of the store plan (Jana, 2026-12-12): the store opens and
+# manages flatpaks now; a nawa backend plugin (patch in [assets], its
+# own follow-up PR) will make it manage Faseela packages through nawa.
+# PackageKit is NOT used and never will be the backend:
+# - packagekit=false: no packagekit recipe exists and none is wanted.
+#   (Upstream still installs an org.freedesktop.PackageKit D-Bus
+#   service file unconditionally; that is gnome-software's own
+#   "Modify" compatibility interface other apps call to ask the store
+#   to install something, not the PackageKit daemon or backend.)
+# - flatpak=true: flatpak 1.18.6 + ostree already in the tree/closure.
+# - fwupd=false, snap=false, malcontent=false: no recipes for fwupd,
+#   snapd-glib or malcontent in the tree; fwupd is a big stack and is
+#   deferred minimal-path rather than pulled in for firmware updates.
+# - webapps=false (+ both hardcoded_*_webapps=false, which assert
+#   webapps): needs libglib-testing and the gnome-pwa-list subproject,
+#   neither in the tree; the epiphany webapp plugin is out of scope.
+# - gudev=false: the modalias plugin only surfaces driver packages
+#   from appstream, which needs a native-package backend (stage 2).
+# - polkit=true: polkit recipe exists and is already in the closure
+#   (flatpak system installs authorize through it).
+# - eos_updater/rpm_ostree/mogwai/dkms/opensuse-distro-upgrade/
+#   systemd-sysupdate/external_appstream/apt stay at their false
+#   defaults; sysprof=disabled so the feature option cannot probe.
+# - tests/man/gtk_doc off: man pages need xsltproc + docbook-xsl.
+#
+# Hard deps (meson.build): appstream >= 0.16.4 (1.2.3), xmlb >= 0.3.22
+# (libxmlb 0.3.30), gdk-pixbuf-2.0, gtk4 >= 4.17.5 (4.24.2),
+# libadwaita-1 >= 1.8.alpha (1.10.0), glib/gio-unix/gmodule >= 2.76,
+# gsettings-desktop-schemas, json-glib-1.0, libsoup-3.0, polkit,
+# flatpak >= 1.14.1 + ostree-1. No introspection is generated, so no
+# gobject-introspection/setuptools. itstool is a build dep:
+# i18n.merge_file type=xml (metainfo) and gnome.yelp (help/) need it.
+[package]
+name = "gnome-software"
+version = "51.1"
+rel = 2
+arch = ["x86_64"]
+summary = "GNOME Software store (flatpak; nawa backend planned)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gnome-software"
+url = "https://download.gnome.org/sources/gnome-software/51/gnome-software-51.1.tar.xz"
+sha256 = "6501b1d7e499bfb8009f08efa3339ca6369bc38ee335cc3dfb67da7b2ab71289"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "itstool", "glib", "gtk4", "libadwaita", "appstream", "libxmlb", "gdk-pixbuf", "gsettings-desktop-schemas", "json-glib", "libsoup3", "polkit", "flatpak", "ostree"]
+run = ["glib", "gtk4", "libadwaita", "appstream", "libxmlb", "gdk-pixbuf", "gsettings-desktop-schemas", "json-glib", "libsoup3", "polkit", "flatpak", "ostree", "hicolor-icon-theme"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --localstatedir=/var --buildtype=release -D packagekit=false -D flatpak=true -D fwupd=false -D snap=false -D malcontent=false -D webapps=false -D hardcoded_foss_webapps=false -D hardcoded_proprietary_webapps=false -D gudev=false -D polkit=true -D sysprof=disabled -D tests=false -D installed_tests=false -D man=false -D gtk_doc=false"
+compile = "ninja -C build"
+install = '''
+set -eu
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/bin/gnome-software
+test -e %{pkgdir}/usr/share/applications/org.gnome.Software.desktop
+test -e %{pkgdir}/usr/lib/gnome-software/plugins-23/libgs_plugin_flatpak.so
+test -e %{pkgdir}/usr/share/glib-2.0/schemas/org.gnome.software.gschema.xml
+# Stage 1 must not ship a PackageKit backend plugin.
+test ! -e %{pkgdir}/usr/lib/gnome-software/plugins-23/libgs_plugin_packagekit.so
+'''

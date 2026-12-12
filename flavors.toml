@@ -215,6 +215,7 @@ include = [
     "nautilus",
     "gnome-console",
     "gnome-calculator",
+    "gnome-disk-utility",
     "firefox",
     "mpv",
     "atril",

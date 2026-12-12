@@ -1,0 +1,43 @@
+# gnome recipe: pangomm-2.48 — C++ bindings for Pango (2.48 API)
+#
+# The pangomm-2.48 API that gtkmm-4.0 builds against. The tree's
+# pangomm recipe is 2.46.5 (pangomm-1.4 API for gtkmm 3.24) and
+# must not be changed; this separate recipe builds 2.58.0,
+# matching the tree's pango 1.58.3 (upstream requires
+# pangocairo >= 1.58.0), and installs only API-versioned paths, so
+# the two coexist. maintainer-mode=false keeps the .hg/.ccg code
+# generation off (release tarballs ship the generated sources).
+[package]
+name = "pangomm-2.48"
+version = "2.58.0"
+rel = 2
+arch = ["x86_64"]
+summary = "pangomm — C++ bindings for Pango (pangomm-2.48 API)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "pangomm"
+url = "https://download.gnome.org/sources/pangomm/2.58/pangomm-%{version}.tar.xz"
+sha256 = "217514c1a65035c2fce6e69e33b0d92bafa2594cc474e995a4473441b10f3a33"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "pango", "cairo", "glibmm-2.68", "cairomm-1.16"]
+run = ["pango", "cairo", "glibmm-2.68", "cairomm-1.16", "gcc", "glibc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D maintainer-mode=false -D build-documentation=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/pangomm-2.48.pc
+'''

@@ -1,0 +1,46 @@
+# gnome recipe: glibmm-2.68 — C++ bindings for GLib/GIO (2.68 API)
+#
+# gnome-system-monitor 51.1 needs glibmm-2.68 >= 2.68 and
+# giomm-2.68 >= 2.80. The tree's glibmm recipe is 2.66.10 (the
+# glibmm-2.4/giomm-2.4 API for gtkmm 3.24) and must not be changed;
+# this separate recipe builds 2.90.0, matching the tree's glib
+# 2.90.2 (upstream requires glib >= 2.89.4), and provides both
+# glibmm-2.68.pc and giomm-2.68.pc. All install paths are
+# API-versioned (include/glibmm-2.68, lib/glibmm-2.68/proc, ...),
+# so it coexists with the 2.4 package. maintainer-mode=false: a
+# release tarball ships the generated sources; docs/examples off.
+[package]
+name = "glibmm-2.68"
+version = "2.90.0"
+rel = 2
+arch = ["x86_64"]
+summary = "glibmm — C++ bindings for GLib and GIO (glibmm-2.68/giomm-2.68 API)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "glibmm"
+url = "https://download.gnome.org/sources/glibmm/2.90/glibmm-%{version}.tar.xz"
+sha256 = "e2efa45643f16b9fea2d6299f2f403d672eaeacddf0ff7f8094e1af9b0f5980b"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "glib", "libsigc++-3.0"]
+run = ["glib", "libsigc++-3.0", "gcc", "glibc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D maintainer-mode=false -D build-examples=false -D build-documentation=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/glibmm-2.68.pc
+test -e %{pkgdir}/usr/lib/pkgconfig/giomm-2.68.pc
+'''

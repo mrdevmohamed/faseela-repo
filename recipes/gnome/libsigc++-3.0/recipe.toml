@@ -1,0 +1,44 @@
+# gnome recipe: libsigc++-3.0 — type-safe callback framework for C++
+#
+# The sigc++-3.0 API, needed by the GTK4-era C++ stack (glibmm-2.68,
+# cairomm-1.16, pangomm-2.48, gtkmm-4.0) that gnome-system-monitor
+# builds against. The tree's libsigc++ recipe is 2.12.2 (sigc++-2.0
+# API for gtkmm 3.24) and must not be changed; this separate recipe
+# installs only API-versioned paths (include/sigc++-3.0,
+# lib/sigc++-3.0, sigc++-3.0.pc), so the two never collide.
+# maintainer-mode=false keeps the mm-common code generation off; a
+# release tarball already contains the generated sources.
+[package]
+name = "libsigc++-3.0"
+version = "3.6.0"
+rel = 2
+arch = ["x86_64"]
+summary = "libsigc++ — type-safe callback framework for C++ (sigc++-3.0 API)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libsigc"
+url = "https://download.gnome.org/sources/libsigc++/3.6/libsigc++-%{version}.tar.xz"
+sha256 = "c3d23b37dfd6e39f2e09f091b77b1541fbfa17c4f0b6bf5c89baef7229080e17"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf"]
+run = ["gcc", "glibc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D maintainer-mode=false -D build-examples=false -D build-tests=false -D build-documentation=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/lib/pkgconfig/sigc++-3.0.pc
+'''

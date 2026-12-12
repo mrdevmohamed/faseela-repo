@@ -26,14 +26,15 @@
 # Placement: recipes/gnome/ so only the GNOME flavor pulls the
 # backend in (iso-sway includes @desktop wholesale; the portal core
 # and GTK backend already live in recipes/desktop/ and are shared).
-# gnome-portals.conf ships from assets (sway/cosmic precedent):
-# without it the frontend has no stated preference between the GNOME
-# and GTK backends on this desktop; Secret stays on gnome-keyring,
-# which the session already ships.
+# gnome-portals.conf is owned by gnome-session (upstream data file:
+# default=gnome;gtk; plus a Secret preference that includes
+# gnome-keyring) — this package must NOT ship its own copy; doing so
+# failed the strict file-conflict check and blocked publishing
+# (2026-12-12). One owner, upstream content.
 [package]
 name = "xdg-desktop-portal-gnome"
 version = "51.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "GNOME backend for xdg-desktop-portal"
 license = ["LGPL-2.1-or-later"]
@@ -49,9 +50,6 @@ strip_components = 1
 build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "libadwaita", "gnome-desktop", "gsettings-desktop-schemas", "fontconfig", "xdg-desktop-portal", "systemd", "wayland", "libX11"]
 run = ["glib", "gtk4", "libadwaita", "gnome-desktop", "gsettings-desktop-schemas", "fontconfig", "xdg-desktop-portal", "systemd", "wayland", "libX11"]
 
-[assets]
-include = ["assets/gnome-portals.conf"]
-
 [capabilities]
 provides = []
 
@@ -65,13 +63,13 @@ configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --li
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build
-install -Dm644 %{assetsdir}/assets/gnome-portals.conf %{pkgdir}/usr/share/xdg-desktop-portal/gnome-portals.conf
-# Guards: backend binary, D-Bus service, backend .portal descriptor,
-# systemd user unit and the preference config must all be installed.
+# Guards: backend binary, D-Bus service, backend .portal descriptor
+# and systemd user unit must all be installed. gnome-portals.conf
+# must NOT be shipped here (gnome-session owns it; see header).
+test ! -e %{pkgdir}/usr/share/xdg-desktop-portal/gnome-portals.conf
 test -x %{pkgdir}/usr/libexec/xdg-desktop-portal-gnome
 test -e %{pkgdir}/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.gnome.service
 test -e %{pkgdir}/usr/share/xdg-desktop-portal/portals/gnome.portal
 test -e %{pkgdir}/usr/lib/systemd/user/xdg-desktop-portal-gnome.service
 grep -Fqx 'UseIn=gnome' %{pkgdir}/usr/share/xdg-desktop-portal/portals/gnome.portal
-grep -Fqx 'default=gnome;gtk' %{pkgdir}/usr/share/xdg-desktop-portal/gnome-portals.conf
 '''

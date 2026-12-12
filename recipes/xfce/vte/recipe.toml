@@ -1,10 +1,15 @@
 # xfce recipe: vte — Terminal widget library for GTK 3
 # the tarball vendors its meson subprojects (simdutf, fast_float, fmt), so
 # the build needs no network
+# GnuTLS stays at upstream's default (on): with it off, every terminal
+# (xfce4-terminal, mate-terminal) opens with the red warning "GnuTLS not
+# enabled; data will be written to disk unencrypted!" and scrollback spill
+# files are compressed but not encrypted. The option is deprecated upstream
+# and building without it goes away in 0.86, so do not re-add gnutls=false.
 [package]
 name = "vte"
 version = "0.84.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Terminal widget library for GTK 3 (vte-2.91 API)"
 license = ["LGPL-3.0-or-later", "GPL-3.0-or-later"]
@@ -17,8 +22,8 @@ sha256 = "aca1caa8478aebcdbb1d67897fb3511eb7601debae6810e16a15b6fa25f31ac8"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "glib", "gtk3", "cairo", "pango", "fribidi", "pcre2", "lz4"]
-run = ["glib", "gtk3", "cairo", "pango", "fribidi", "pcre2", "lz4"]
+build = ["meson", "ninja", "pkgconf", "glib", "gtk3", "cairo", "pango", "fribidi", "pcre2", "lz4", "gnutls"]
+run = ["glib", "gtk3", "cairo", "pango", "fribidi", "pcre2", "lz4", "gnutls"]
 
 [capabilities]
 provides = []
@@ -29,6 +34,9 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D gtk3=true -D gtk4=false -D gnutls=false -D icu=false -D _systemd=false -D docs=false -D gir=false -D vapi=false -D glade=false -D app=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D gtk3=true -D gtk4=false -D icu=false -D _systemd=false -D docs=false -D gir=false -D vapi=false -D glade=false -D app=false"
 compile = "ninja -C build"
-install = '''DESTDIR=%{pkgdir} meson install -C build'''
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+readelf -d %{pkgdir}/usr/lib/libvte-2.91.so.0 | grep -q 'libgnutls.so.30' || { echo "vte: must link libgnutls (encrypted scrollback, no red warning)" >&2; exit 1; }
+'''

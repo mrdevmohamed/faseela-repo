@@ -1,6 +1,6 @@
 # desktop recipe: faseela-store — the shared Faseela app store for every
 # flavor (Jana, 2026-12-12: one store for every flavor, Microsoft Store
-# look). Arabic-first egui frontend on faseela-ui; all package operations go
+# look). Arabic/English egui frontend on faseela-ui; all package operations go
 # through nawa's machine API (`nawa --json`), privileged verbs via pkexec
 # using the org.faseela.nawa polkit actions shipped by the nawa recipe.
 #
@@ -18,16 +18,16 @@
 [package]
 name = "faseela-store"
 version = "0.1.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
-summary = "Faseela Store — Arabic-first app store powered by nawa"
+summary = "Faseela Store — Arabic/English app store powered by nawa"
 license = ["MIT", "Apache-2.0"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "faseela-store"
-url = "https://github.com/mrdevmohamed/faseela-store/archive/84ba8f7869184b37da5a691ad2af3137abdf8768.tar.gz"
-sha256 = "5f79a0d3eae3106b0878faad4ca52bd43ae1d0a143ea5a9dc2aa6f6325863ddf"
+url = "https://github.com/mrdevmohamed/faseela-store/archive/f4994381fa913013c964622d4825e9b1516e56c9.tar.gz"
+sha256 = "85056f66689aa0f16d7a48d67b174458faa3cac7393caca6d437a536331f06d3"
 strip_components = 1
 
 [depends]

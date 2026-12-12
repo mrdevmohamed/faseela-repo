@@ -1,0 +1,45 @@
+# media recipe: libdvdread — low-level DVD access library
+#
+# Latest stable 7.1.1 from download.videolan.org (sha256 verified
+# against the downloaded tarball). Needed by gnome-disk-utility
+# (HARD: dvdread >= 4.2.0, for DVD drive/media identification).
+#
+# libdvdcss is a feature option (auto); disabled explicitly — there is
+# no libdvdcss recipe, and upstream falls back to dlopen()ing it at
+# runtime, so encrypted-DVD support appears if it is ever packaged.
+# Docs off (Doxygen API docs). Shared library only.
+[package]
+name = "libdvdread"
+version = "7.1.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Library for reading DVD-Video images and discs"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libdvdread"
+url = "https://download.videolan.org/pub/videolan/libdvdread/%{version}/libdvdread-%{version}.tar.xz"
+sha256 = "a0d47876548bec806774bbf8dbf20bb19ba139464383156b32eb8e59915b90a9"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D default_library=shared -D libdvdcss=disabled -D enable_docs=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -s %{pkgdir}/usr/lib/libdvdread.so.8
+test -s %{pkgdir}/usr/lib/pkgconfig/dvdread.pc
+'''

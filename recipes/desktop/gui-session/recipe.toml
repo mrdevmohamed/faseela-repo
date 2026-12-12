@@ -2,7 +2,7 @@
 [package]
 name = "gui-session"
 version = "0.1"
-rel = 36
+rel = 37
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Wayland desktop session: seatd service, start-sway, default fonts/terminal/wallpaper/file manager"
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [depends]
 build = ["shadow"]
-run = ["appimage-support", "sway", "swaybg", "foot", "wmenu", "swaylock", "swayidle", "grim", "slurp", "wl-clipboard", "brightnessctl", "alsa-utils", "pipewire", "wireplumber", "audio-session", "network-manager", "bluez", "polkit", "dbus-system", "seatd-systemd", "mesa", "dejavu-fonts", "nerd-fonts-symbols", "systemd", "shadow", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "coreutils", "xdg-utils", "gnome-keyring", "upower", "rsync", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "mako", "waybar", "xdg-user-dirs", "pavucontrol", "pcmanfm", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
+run = ["appimage-support", "sway", "swaybg", "foot", "wmenu", "swaylock", "swayidle", "grim", "slurp", "wl-clipboard", "brightnessctl", "alsa-utils", "pipewire", "wireplumber", "audio-session", "network-manager", "bluez", "polkit", "mate-polkit", "dbus-system", "seatd-systemd", "mesa", "dejavu-fonts", "nerd-fonts-symbols", "systemd", "shadow", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "coreutils", "xdg-utils", "gnome-keyring", "upower", "rsync", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "mako", "waybar", "xdg-user-dirs", "pavucontrol", "pcmanfm", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
 
 [capabilities]
 provides = []
@@ -114,7 +114,15 @@ exec mako
 exec waybar
 # Create the XDG user directories (~/Desktop, ~/Downloads, ...) once
 exec xdg-user-dirs-update
+# PolicyKit authentication agent: without one, pkexec from the GUI (Faseela
+# Store install/remove, Calamares) fails with no password dialog at all.
+# mate-polkit is the desktop-neutral GTK3 agent MATE and COSMIC already
+# use; Sway runs no XDG autostart, so start it here like mako/waybar.
+# Its Authenticate button stays sensitive with an empty entry, so the
+# passwordless live user can confirm (PAM polkit-1 is nullok).
+exec /usr/libexec/polkit-mate-authentication-agent-1
 DESKTOP
+grep -Fqx 'exec /usr/libexec/polkit-mate-authentication-agent-1' %{pkgdir}/etc/sway/config.d/30-session.conf
 
 # --- start-sway: launch a Sway session from a text console ------------------
 install -d -m755 %{pkgdir}/usr/bin

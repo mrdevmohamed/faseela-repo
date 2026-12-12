@@ -53,6 +53,6 @@ configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --bu
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build
-test -e %{pkgdir}/usr/share/glib-2.0/schemas/org.freedesktop.Tracker.Miner.Files.gschema.xml
+test -e %{pkgdir}/usr/share/glib-2.0/schemas/org.freedesktop.Tracker3.Miner.Files.gschema.xml
 test -e %{pkgdir}/usr/share/dbus-1/services/org.freedesktop.Tracker3.Miner.Files.service
 '''

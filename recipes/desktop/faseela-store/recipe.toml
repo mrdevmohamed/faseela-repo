@@ -18,7 +18,7 @@
 [package]
 name = "faseela-store"
 version = "0.1.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Faseela Store — Arabic/English app store powered by nawa"
 license = ["MIT", "Apache-2.0"]
@@ -26,8 +26,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "faseela-store"
-url = "https://github.com/mrdevmohamed/faseela-store/archive/f4994381fa913013c964622d4825e9b1516e56c9.tar.gz"
-sha256 = "85056f66689aa0f16d7a48d67b174458faa3cac7393caca6d437a536331f06d3"
+url = "https://github.com/mrdevmohamed/faseela-store/archive/d3669f64c871a78f44a6fd6d378cbe039c4ce0d0.tar.gz"
+sha256 = "9b967cd3580f817fd2d2f0fa7b5fc42e8fdde80b20742cf1a3e8978c2cc0d9d1"
 strip_components = 1
 
 [depends]

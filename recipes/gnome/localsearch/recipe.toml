@@ -1,0 +1,58 @@
+# gnome recipe: localsearch — filesystem indexer (Tracker miners successor)
+#
+# Hard runtime requirement of nautilus, proven live on the GNOME ISO
+# (GUI run 48910424878, local TCG reproduction 2026-12-12):
+# nautilus-global-preferences.c calls
+# g_settings_new("org.freedesktop.Tracker3.Miner.Files")
+# unconditionally, and that schema ships in localsearch — without it
+# Nautilus aborts at startup ("Settings schema
+# 'org.freedesktop.Tracker3.Miner.Files' is not installed",
+# GLib-GIO-ERROR, exit 134) before any window paints. The miner
+# service itself (org.freedesktop.Tracker3.Miner.Files) is also what
+# Nautilus and GNOME Shell search connect to; tinysparql alone only
+# provides the triple store, not the indexer or the schema.
+#
+# Latest stable 3.10.2, verified against download.gnome.org.
+# Minimal path: miner_fs on (the piece Nautilus/Shell need), extract
+# and writeback off (metadata extraction pulls a long tail of format
+# libraries; filename/content indexing still works), tests/man off,
+# battery_detection=upower (upower is in the tree).
+[package]
+name = "localsearch"
+version = "3.10.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Filesystem indexer and metadata miner (Tracker miners successor)"
+license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "localsearch"
+url = "https://download.gnome.org/sources/localsearch/3.10/localsearch-3.10.2.tar.xz"
+sha256 = "b4dd89c85d76617101bad4ec9a33678f631ec5032e9880eb423dce52e878a285"
+strip_components = 1
+
+[depends]
+# setuptools: g-ir-scanner imports distutils (removed in Python 3.13);
+# the distutils-precedence.pth shim only activates if setuptools is
+# installed in this package's build root, so it must be a build dep
+# (PR #239: glib-gir failed with "No module named 'distutils'").
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "tinysparql", "libgudev", "upower", "dbus", "systemd", "bash-completion", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "tinysparql", "libgudev", "upower", "dbus", "systemd"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D miner_fs=true -D extract=false -D writeback=false -D functional_tests=false -D sandbox_tests=false -D man=false -D seccomp=false -D battery_detection=upower -D systemd_user_services=true -D bash_completion=true"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/share/glib-2.0/schemas/org.freedesktop.Tracker3.Miner.Files.gschema.xml
+test -e %{pkgdir}/usr/share/dbus-1/services/org.freedesktop.Tracker3.Miner.Files.service
+'''

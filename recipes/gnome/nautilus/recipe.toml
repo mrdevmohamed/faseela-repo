@@ -7,6 +7,10 @@
 # tinysparql-3.0 >= 3.8, libgxdp (VENDORED subproject in the tarball —
 # no recipe), libportal >= 0.7 + libportal-gtk4 >= 0.5, icu >= 56,
 # gtk4 >= 4.24.0, libadwaita >= 1.8.alpha, gnome-desktop-4 >= 43.
+# localsearch is a hard RUNTIME requirement: nautilus calls
+# g_settings_new("org.freedesktop.Tracker3.Miner.Files")
+# unconditionally and aborts (exit 134, no window) when that schema
+# is missing — proven live on the GNOME ISO 2026-12-12.
 # Extensions on: gexiv2-0.16 >= 0.16.0, gdk-pixbuf-2.0,
 # gstreamer-tag-1.0 + gstreamer-pbutils-1.0 (gst-plugins-base).
 # blueprint-compiler >= 0.19.0 is a HARD build-time requirement
@@ -15,7 +19,7 @@
 [package]
 name = "nautilus"
 version = "51.2"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "GNOME file manager (Nautilus)"
 license = ["GPL-3.0-or-later"]
@@ -33,7 +37,7 @@ strip_components = 1
 # installed in this package's build root, so it must be a build dep
 # (PR #239: glib-gir failed with "No module named 'distutils'").
 build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk4", "libadwaita", "gnome-desktop", "gnome-autoar", "tinysparql", "glycin", "libportal", "icu", "gexiv2", "gdk-pixbuf", "gst-plugins-base", "gobject-introspection", "glib-gir", "setuptools", "blueprint-compiler"]
-run = ["glib", "glib-gir", "gtk4", "libadwaita", "gnome-desktop", "gnome-autoar", "tinysparql", "glycin", "libportal", "icu", "gexiv2", "gdk-pixbuf", "gst-plugins-base", "hicolor-icon-theme"]
+run = ["glib", "glib-gir", "gtk4", "libadwaita", "gnome-desktop", "gnome-autoar", "tinysparql", "localsearch", "glycin", "libportal", "icu", "gexiv2", "gdk-pixbuf", "gst-plugins-base", "hicolor-icon-theme"]
 
 [capabilities]
 provides = []

@@ -11,7 +11,7 @@
 [package]
 name = "nawa"
 version = "1.0.0"
-rel = 48
+rel = 49
 arch = ["x86_64"]
 summary = "nawa — this distribution's source-based package manager (self-hosting build)"
 license = ["GPL-3.0"]
@@ -44,8 +44,8 @@ conflicts = []
 replaces = []
 [[package.sources]]
 name = "nawa"
-url = "https://github.com/mrdevmohamed/nawa/archive/7cbcf4dda4e16de0f44ae498071bd3205afaa0d6.tar.gz"
-sha256 = "778d278c5ade66c1501d4a6bf0398a8259c5a3974c9796c9ff86a14524a15097"
+url = "https://github.com/mrdevmohamed/nawa/archive/2568dc000457efdfcb448fcfeda1ce8fccec82f7.tar.gz"
+sha256 = "c0dc0d044d725ccea0ba3402ba54809aaad1f8f62ce555bb4236895d057b769e"
 strip_components = 1
 
 [fetch.cargo]

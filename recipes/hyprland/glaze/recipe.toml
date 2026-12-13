@@ -1,0 +1,35 @@
+# hyprland recipe: glaze — header-only JSON library. Pinned to v7.2.0, the
+# exact version Hyprland 0.57.2 (and start-hyprland/hyprpm) would otherwise
+# FetchContent from the network at configure time; with this recipe
+# installed, find_package(glaze) succeeds and no fetch happens.
+[package]
+name = "glaze"
+version = "7.2.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Glaze — header-only C++ JSON/serialization library (Hyprland)"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "glaze"
+url = "https://github.com/stephenberry/glaze/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "17dba19ae63ae48f94994f00d49d5cb3c8f1306db1046c534c4828662490b7d4"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -Dglaze_BUILD_EXAMPLES=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

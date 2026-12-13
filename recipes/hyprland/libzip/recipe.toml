@@ -1,0 +1,36 @@
+# hyprland recipe: libzip — zip archive library hyprcursor requires
+# (pkg-config `libzip`); it was not in the tree before Hyprland.
+# Crypto backend: OpenSSL (packaged); GnuTLS/CommonCrypto off so configure
+# cannot pick a different backend depending on the build root. Regression
+# tests, examples, fuzzers and docs off; the zip tools stay on.
+[package]
+name = "libzip"
+version = "1.12.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Libzip — library for reading, creating and modifying zip archives"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libzip"
+url = "https://github.com/nih-at/libzip/releases/download/v%{version}/libzip-%{version}.tar.gz"
+sha256 = "3b66fe92cbc768d8d4d16e1427bfb7399e15d9c2795c2fc482e7b30a6332a422"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "zlib", "bzip2", "xz", "zstd", "openssl"]
+run = ["zlib", "bzip2", "xz", "zstd", "openssl"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON -DBUILD_TOOLS=ON -DBUILD_REGRESS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF -DBUILD_OSSFUZZ=OFF -DENABLE_GNUTLS=OFF -DENABLE_COMMONCRYPTO=OFF -DENABLE_OPENSSL=ON -DENABLE_BZIP2=ON -DENABLE_LZMA=ON -DENABLE_ZSTD=ON -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

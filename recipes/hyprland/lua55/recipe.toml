@@ -1,0 +1,55 @@
+# hyprland recipe: lua55 — Lua 5.5, parallel to `lua` 5.4.7 (devtools) and
+# `lua52`; Hyprland 0.57.2 searches pkg-config lua55/lua5.5/.../lua>=5.5,<5.6,
+# so the 5.4 recipe cannot satisfy it and is not bumped. Everything is
+# installed under a 5.5 name (lua5.5.pc + lua55.pc, /usr/include/lua5.5,
+# liblua5.5.a, lua5.5/luac5.5) so it never owns a file of `lua` 5.4: nawa
+# refuses file conflicts. liblua is static and built -fPIC (same pattern as
+# lua52): Hyprland links it in.
+[package]
+name = "lua55"
+version = "5.5.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Lua 5.5 — static liblua5.5 + headers (for Hyprland), parallel to lua 5.4"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lua55"
+url = "https://www.lua.org/ftp/lua-%{version}.tar.gz"
+sha256 = "1c4b4068d67061f2a2231ad2b5422e77acea1487ea9890f6320af614f4373dce"
+strip_components = 1
+
+[depends]
+build = ["readline", "ncurses"]
+run = ["readline", "ncurses"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+compile = "make -j%{jobs} linux-readline MYCFLAGS=-fPIC"
+install = '''
+install -d %{pkgdir}/usr/include/lua5.5 %{pkgdir}/usr/lib/pkgconfig %{pkgdir}/usr/bin
+install -m644 src/lua.h src/luaconf.h src/lualib.h src/lauxlib.h src/lua.hpp %{pkgdir}/usr/include/lua5.5/
+install -m644 src/liblua.a %{pkgdir}/usr/lib/liblua5.5.a
+install -m755 src/lua %{pkgdir}/usr/bin/lua5.5
+install -m755 src/luac %{pkgdir}/usr/bin/luac5.5
+cat > %{pkgdir}/usr/lib/pkgconfig/lua5.5.pc <<'PC'
+prefix=/usr
+libdir=${prefix}/lib
+includedir=${prefix}/include/lua5.5
+
+Name: Lua
+Description: An extensible extension language
+Version: %{version}
+Libs: -L${libdir} -llua5.5 -lm -ldl
+Cflags: -I${includedir}
+PC
+ln -s lua5.5.pc %{pkgdir}/usr/lib/pkgconfig/lua55.pc
+'''

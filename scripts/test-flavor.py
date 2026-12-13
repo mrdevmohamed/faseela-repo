@@ -109,14 +109,14 @@ class RealTree(unittest.TestCase):
         flavors = flavor.load_flavors(root / "flavors.toml")
         recipes = flavor.load_recipes(root / "recipes")
         got = {n: flavor.resolve(flavors, recipes, n) for n in flavors}
-        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde", "rootfs-min"):
+        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "rootfs-min"):
             # nawa must be installable into every image
             self.assertIn("nawa", got[n], n)
         self.assertIn("base-devel", got["rootfs-min"])
         # Live images ship prebuilt packages, not the build toolchain.
         heavy = {"base-devel", "rust", "binutils", "make", "linux-headers", "cmake", "meson",
                  "ninja", "autoconf", "automake", "libtool", "gdb", "valgrind"}
-        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde"):
+        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland"):
             self.assertFalse(heavy & set(got[n]), f"{n}: {sorted(heavy & set(got[n]))}")
         # ... but what installed packages load at run time must stay.
         for n in ("iso-nogui", "iso-xfce"):
@@ -214,6 +214,41 @@ class RealTree(unittest.TestCase):
             flavor.resolve_services(flavors, "iso-kde"),
             [("disable", "getty@tty1"), ("disable", "lightdm"), ("enable", "sddm")],
         )
+        # Hyprland: the Sway app set with the compositor/session swapped.
+        self.assertIn("hyprland", got["iso-hyprland"])
+        self.assertIn("hyprland-session", got["iso-hyprland"])
+        self.assertIn("waybar", got["iso-hyprland"])
+        self.assertIn("mako", got["iso-hyprland"])
+        self.assertIn("swaybg", got["iso-hyprland"])
+        self.assertIn("swaylock", got["iso-hyprland"])
+        self.assertIn("mate-polkit", got["iso-hyprland"])
+        self.assertIn("xdg-desktop-portal-wlr", got["iso-hyprland"])
+        self.assertIn("firefox", got["iso-hyprland"])
+        self.assertIn("mpv", got["iso-hyprland"])
+        self.assertIn("atril", got["iso-hyprland"])
+        self.assertIn("eom", got["iso-hyprland"])
+        self.assertIn("engrampa", got["iso-hyprland"])
+        self.assertIn("mousepad", got["iso-hyprland"])
+        self.assertIn("flatpak", got["iso-hyprland"])
+        self.assertIn("faseela-store", got["iso-hyprland"])
+        self.assertIn("calamares", got["iso-hyprland"])
+        # The Sway session is fully replaced: hyprland-session owns the
+        # same mimeapps.list/defaults.list/settings.ini paths as
+        # gui-session, so the two may never co-install. emptty
+        # run-depends on gui-session and must go with it.
+        self.assertNotIn("sway", got["iso-hyprland"])
+        self.assertNotIn("gui-session", got["iso-hyprland"])
+        self.assertNotIn("emptty", got["iso-hyprland"])
+        self.assertNotIn("zed", got["iso-hyprland"])
+        # Hyprland starts from the tty1 text login (start-hyprland): no
+        # other flavor's display manager may claim that VT.
+        for dm in ("sddm", "lightdm", "lightdm-gtk-greeter", "gdm",
+                   "greetd", "cosmic-greeter"):
+            self.assertNotIn(dm, got["iso-hyprland"])
+        self.assertEqual(
+            flavor.resolve_services(flavors, "iso-hyprland"),
+            [],
+        )
         self.assertNotIn("cosmic-desktop", got["iso-sway"])
         # Sway starts from the tty1 text login: no other flavor's display
         # manager may claim that VT (sddm under recipes/desktop/ leaked in
@@ -236,7 +271,7 @@ class RealTree(unittest.TestCase):
         self.assertNotIn("telegram-desktop", got["iso-sway"])
         self.assertEqual(
             set(flavors),
-            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde"},
+            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland"},
         )
 
     def test_base_files_first_everywhere(self):

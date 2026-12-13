@@ -1,0 +1,34 @@
+# hyprland recipe: hyprwayland-scanner — generates C++ protocol code.
+# Hyprland 0.57.2 needs >= 0.3.10, aquamarine 0.16.0 needs >= 0.4.0.
+# Build-time tool for aquamarine/Hyprland; links pugixml.
+[package]
+name = "hyprwayland-scanner"
+version = "0.4.6"
+rel = 2
+arch = ["x86_64"]
+summary = "Hyprwayland-scanner — Wayland protocol code generator for C++"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "hyprwayland-scanner"
+url = "https://github.com/hyprwm/hyprwayland-scanner/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "05f55fd1a20d8ca81b5030980fdb7c87147749230145bdb3745af2741d617f5c"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "pugixml"]
+run = ["pugixml"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

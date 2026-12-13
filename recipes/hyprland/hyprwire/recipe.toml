@@ -1,0 +1,35 @@
+# hyprland recipe: hyprwire — IPC wire protocol library + hyprwire-scanner.
+# hyprctl (part of Hyprland 0.57.2) requires pkg-config `hyprwire` and runs
+# hyprwire-scanner at build time; it was not in the tree before Hyprland.
+# Release build: upstream sets BUILD_TESTING OFF for non-Debug.
+[package]
+name = "hyprwire"
+version = "0.3.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Hyprwire — wire protocol library and scanner for Hyprland IPC"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "hyprwire"
+url = "https://github.com/hyprwm/hyprwire/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "92a673d40ae6a7d66fbcd0a34ec071e026e17eaeeb0040c3375e4b2a80dba737"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "hyprutils", "libffi", "pugixml"]
+run = ["hyprutils", "libffi", "pugixml"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,35 @@
+# hyprland recipe: xcb-util-errors — XCB error-name library (pkg-config
+# `xcb-errors`) Hyprland's Xwayland support requires; it was not in the
+# tree before Hyprland (wlroots/sway do not need it). Python generates the
+# error tables from xcb-proto's XML at build time.
+[package]
+name = "xcb-util-errors"
+version = "1.0.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Xcb-util-errors — XCB errors utility library (libxcb-errors)"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "xcb-util-errors"
+url = "https://xorg.freedesktop.org/archive/individual/xcb/xcb-util-errors-%{version}.tar.xz"
+sha256 = "5628c87b984259ad927bacd8a42958319c36bdf4b065887803c9d820fb80f357"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "libxcb", "xcb-proto", "python"]
+run = ["libxcb"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "./configure --prefix=/usr --libdir=/usr/lib --disable-static"
+compile = "make -j%{jobs}"
+install = "make DESTDIR=%{pkgdir} install"

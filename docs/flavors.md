@@ -13,6 +13,7 @@ Nawa; they do not create separate ISO variants.
 | `rootfs-min` | Small environment used by the package-build workflow. |
 | `iso-nogui` | Common live-system base without a desktop. |
 | `iso-sway` | Common base plus the Sway Wayland desktop (console login). |
+| `iso-hyprland` | Common base plus the Hyprland Wayland desktop (console login). |
 | `iso-xfce` | Common base plus Xfce on Xorg and the LightDM packages. |
 | `iso-cinnamon` | Common base plus Cinnamon on Xorg and the LightDM packages. |
 | `iso-mate` | Common base plus MATE on Xorg and the LightDM packages. |

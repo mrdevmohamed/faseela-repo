@@ -1,0 +1,34 @@
+# hyprland recipe: hyprland-protocols — Hyprland-specific Wayland protocol
+# XML files (data only, pkg-config `hyprland-protocols`). Hyprland 0.57.2
+# needs >= 0.8.0. Build-time only for the compositor.
+[package]
+name = "hyprland-protocols"
+version = "0.8.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Hyprland-protocols — Hyprland Wayland protocol XML files"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "hyprland-protocols"
+url = "https://github.com/hyprwm/hyprland-protocols/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "e41ab206d89259fdf2059fdc523c39133e23ed9efa8b0ef0de9aeed61be96e72"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

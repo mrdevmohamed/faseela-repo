@@ -1,0 +1,39 @@
+# hyprland recipe: hyprgraphics — graphics/resource utilities for Hyprland.
+# Hyprland 0.57.2 needs hyprgraphics >= 0.5.1. Test executables are declared
+# unconditionally upstream, so compile only the library target.
+# libmagic comes from the `file` recipe, libjpeg from libjpeg-turbo.
+# mesa is a build dep only: find_package(OpenGL GLES3) probes it and the
+# .pc Requires: glesv2, but the library target does not link EGL/GLES.
+# Optional libjxl/libheif are not packaged, so JPEG XL / AVIF image support
+# compiles out (upstream removes those sources when the probes fail).
+[package]
+name = "hyprgraphics"
+version = "0.8.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Hyprgraphics — graphics and resource utilities for Hyprland"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "hyprgraphics"
+url = "https://github.com/hyprwm/hyprgraphics/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "5e460b1d9750b5345d4a8510bcbe91c89d30489c7f8ca29787a980d88874cd91"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "libdrm", "pixman", "cairo", "pango", "hyprutils", "libjpeg-turbo", "libwebp", "file", "libpng", "librsvg", "giflib", "mesa"]
+run = ["libdrm", "pixman", "cairo", "pango", "hyprutils", "libjpeg-turbo", "libwebp", "file", "libpng", "librsvg", "giflib"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs} --target hyprgraphics"
+install = "DESTDIR=%{pkgdir} cmake --install build"

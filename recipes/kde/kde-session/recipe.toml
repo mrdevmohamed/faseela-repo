@@ -29,7 +29,7 @@
 [package]
 name = "kde-session"
 version = "0.1"
-rel = 8
+rel = 9
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "KDE Plasma 6 Wayland desktop session integration for Faseela (systemd + dbus + SDDM)"
@@ -225,6 +225,32 @@ chmod 644 %{pkgdir}/usr/share/applications/defaults.list
 grep -Fqx 'inode/directory=org.kde.dolphin.desktop' %{pkgdir}/etc/xdg/mimeapps.list
 grep -Fqx 'text/plain=org.kde.kate.desktop' %{pkgdir}/etc/xdg/mimeapps.list
 grep -Fqx 'inode/directory=org.kde.dolphin.desktop' %{pkgdir}/usr/share/applications/defaults.list
+
+# --- Power profile: automatic by power source (Jana, 2026-12-13) -----------
+# PowerDevil applies the [Performance] PowerProfile of the active power
+# state (AC / Battery / LowBattery) through power-profiles-daemon, so the
+# profile follows the charger with no extra daemon or udev rule: balanced
+# on AC (performance only when the user asks for it — heat/fan noise is
+# not a sane default), power-saver on battery and low battery. This is
+# the system default layer: System Settings > Power Management writes
+# ~/.config/powerdevilrc, which overrides /etc/xdg/powerdevilrc, and a
+# manual switch in the battery applet holds until the power source
+# changes. Key verified against upstream PowerDevilProfileSettings.kcfg
+# ([Performance] parentGroupName=$(ProfileId), entry PowerProfile).
+cat > %{pkgdir}/etc/xdg/powerdevilrc <<'POWERDEVILRC'
+[AC][Performance]
+PowerProfile=balanced
+
+[Battery][Performance]
+PowerProfile=power-saver
+
+[LowBattery][Performance]
+PowerProfile=power-saver
+POWERDEVILRC
+chmod 644 %{pkgdir}/etc/xdg/powerdevilrc
+grep -Fqx '[AC][Performance]' %{pkgdir}/etc/xdg/powerdevilrc
+grep -Fqx 'PowerProfile=balanced' %{pkgdir}/etc/xdg/powerdevilrc
+test "$(grep -Fxc 'PowerProfile=power-saver' %{pkgdir}/etc/xdg/powerdevilrc)" = 2
 '''
 
 [hooks]

@@ -45,10 +45,24 @@
 # gnome-shell 51.1 requires typelib(AccountsService) = 1.0. It was only
 # present transitively via gdm / gnome-control-center — latent break if
 # the shell is ever installed without them.
+# rel 4: Faseela wallpaper on the GDM login screen. The greeter never
+# paints org.gnome.desktop.background picture-uri: layout.js
+# _updateBackgrounds() returns early when sessionMode.isGreeter, and
+# #lockDialogGroup (screenShield.js) covers the screen with the theme
+# color $_gdm_bg (#222226) -- so the gdm rel 3 dconf defaults alone
+# painted nothing (GUI 49114898646 greeter.png plain dark, desktop
+# wallpaper fine). The image therefore lives in the shell theme:
+# patches/faseela-login-wallpaper.patch adds background-image +
+# background-size: cover to #lockDialogGroup in _login-lock.scss.
+# The tarball ships prebuilt theme CSS and meson only runs sassc when
+# a stylesheet is missing (data/theme/meson.build), so prepare also
+# deletes the prebuilt CSS to force regeneration from the patched
+# SCSS. faseela-branding is a run dep: the theme references
+# /usr/share/backgrounds/faseela/default.png by absolute path.
 [package]
 name = "gnome-shell"
 version = "51.2"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "GNOME Shell (Wayland compositor shell and login greeter)"
 license = ["GPL-2.0-or-later"]
@@ -66,7 +80,7 @@ strip_components = 1
 # installed in this package's build root, so it must be a build dep
 # (PR #239: glib-gir failed with "No module named 'distutils'").
 build = ["meson", "ninja", "pkgconf", "gettext", "sassc", "gjs", "glib", "mutter", "gcr4", "evolution-data-server", "gtk4", "polkit", "gsettings-desktop-schemas", "gnome-desktop", "pipewire", "json-glib", "librsvg", "glycin", "network-manager", "libsecret", "at-spi2-core", "cairo", "gdk-pixbuf", "libxml2", "pango", "systemd", "libX11", "libXext", "libXfixes", "gobject-introspection", "glib-gir", "setuptools", "gnome-autoar"]
-run = ["glib", "glib-gir", "mutter", "gjs", "gcr4", "evolution-data-server", "gtk4", "polkit", "gsettings-desktop-schemas", "gnome-desktop", "pipewire", "json-glib", "librsvg", "glycin", "network-manager", "libsecret", "at-spi2-core", "cairo", "gdk-pixbuf", "libxml2", "pango", "systemd", "libX11", "libXext", "libXfixes", "gnome-autoar", "accountsservice"]
+run = ["glib", "glib-gir", "mutter", "gjs", "gcr4", "evolution-data-server", "gtk4", "polkit", "gsettings-desktop-schemas", "gnome-desktop", "pipewire", "json-glib", "librsvg", "glycin", "network-manager", "libsecret", "at-spi2-core", "cairo", "gdk-pixbuf", "libxml2", "pango", "systemd", "libX11", "libXext", "libXfixes", "gnome-autoar", "accountsservice", "faseela-branding"]
 
 [capabilities]
 provides = []
@@ -76,11 +90,22 @@ schema = 1
 conflicts = []
 replaces = []
 
+[assets]
+include = ["patches/faseela-login-wallpaper.patch"]
+
 [build]
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/patches/faseela-login-wallpaper.patch
+# Force sassc regeneration: prebuilt CSS would shadow the SCSS patch.
+rm -f data/theme/gnome-shell-dark.css data/theme/gnome-shell-light.css data/theme/gnome-shell-high-contrast.css
+'''
 configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D camera_monitor=true -D extensions_tool=true -D networkmanager=true -D portal_helper=true -D systemd=true -D gtk_doc=false -D man=false -D tests=false"
 compile = "ninja -C build"
 install = '''DESTDIR=%{pkgdir} meson install -C build
 # Build-time guards: the shell binary + the greeter/login helpers.
 test -x %{pkgdir}/usr/bin/gnome-shell
 test -x %{pkgdir}/usr/bin/gnome-extensions
+# Guard: the compiled theme must carry the Faseela login wallpaper,
+# or the GDM screen silently falls back to the plain theme color.
+grep -aq "backgrounds/faseela/default.png" %{pkgdir}/usr/share/gnome-shell/gnome-shell-theme.gresource || { echo "gnome-shell: theme missing Faseela login wallpaper" >&2; exit 1; }
 '''

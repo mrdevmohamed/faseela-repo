@@ -33,7 +33,7 @@
 [package]
 name = "gnome-desktop-session"
 version = "0.1"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "GNOME 51 Wayland session integration for Faseela (GDM + gnome-shell)"
@@ -54,7 +54,7 @@ build = []
 # Fonts: cantarell-fonts is the GNOME UI face (set in the override below)
 # and noto-mono the terminal face; noto-fonts-arabic already ships Noto
 # Sans Arabic for Arabic UI text (with a fontconfig preference for it).
-run = ["gnome-shell", "gnome-session", "gdm", "gnome-settings-daemon", "gnome-control-center", "nautilus", "gnome-console", "gnome-backgrounds", "firefox", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "audio-session", "network-manager", "bluez", "polkit", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "cantarell-fonts", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-mono", "noto-naskh-arabic", "noto-color-emoji", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "mesa", "libdrm", "upower", "ibus", "flatpak", "mpv", "base-files"]
+run = ["gnome-shell", "gnome-shell-extension-desktop-icons-ng", "gnome-session", "gdm", "gnome-settings-daemon", "gnome-control-center", "nautilus", "gnome-console", "gnome-backgrounds", "firefox", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "audio-session", "network-manager", "bluez", "polkit", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "cantarell-fonts", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-mono", "noto-naskh-arabic", "noto-color-emoji", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "mesa", "libdrm", "upower", "ibus", "flatpak", "mpv", "base-files"]
 
 [capabilities]
 provides = []
@@ -106,6 +106,26 @@ NoDisplay=true
 X-GNOME-Autostart-enabled=true
 DESKTOP
 chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-audio-session-gnome.desktop
+
+# --- live desktop icons: show the Install Faseela icon -----------------------
+# GNOME Shell has no desktop icons of its own, so the skel "Install
+# Faseela" icon never appeared on the live desktop. Jana 2026-12-13:
+# installer icon on every flavor's live desktop. Desktop Icons NG
+# (ding@rastersoft.com, run dep above) provides the icons; this
+# autostart enables it for the live user only, so an installed GNOME
+# keeps its stock no-icons desktop. Home/trash/volumes stay off so
+# the installer (and the user's own Desktop files) are what shows.
+cat > %{pkgdir}/etc/xdg/autostart/faseela-live-desktop-icons-gnome.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Faseela Live Desktop Icons
+Comment=Show desktop icons in the live session (Install Faseela)
+Exec=sh -c '[ "$USER" = live ] || exit 0; gsettings set org.gnome.shell.extensions.ding show-home false; gsettings set org.gnome.shell.extensions.ding show-trash false; gsettings set org.gnome.shell.extensions.ding show-volumes false; gnome-extensions enable ding@rastersoft.com'
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-live-desktop-icons-gnome.desktop
 
 # --- Faseela defaults: theme, icons, cursor, wallpaper, keyboard ------------
 # GNOME reads all of these from org.gnome.desktop.* in dconf, so the

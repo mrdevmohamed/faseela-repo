@@ -1,0 +1,60 @@
+# gnome recipe: gnome-shell-extension-desktop-icons-ng — Desktop Icons
+# NG (DING), the extension that shows ~/Desktop on the GNOME desktop.
+#
+# Why: GNOME Shell has no desktop icons of its own, so the skel
+# "Install Faseela" icon never appeared on the live desktop. Jana
+# 2026-12-13: installer icon on every flavor's live desktop.
+# gnome-desktop-session enables this extension for the live user only
+# (autostart), so an installed GNOME keeps its stock no-icons desktop.
+#
+# 51.4.0 is upstream's current release for Shell 50/51 (metadata.json
+# shell-version ["50", "51"], matching Faseela's gnome-shell 51.2).
+# Pure JS + schema + translations: meson only installs data files.
+# The apparmor subdir is dropped in prepare: Faseela ships no
+# AppArmor, and its profile would land in /etc/apparmor.d. Prepare
+# also fixes upstream's install script argument: schemas/meson.build
+# overwrites extension_uuid with the stripped "ding", which leaks
+# into the parent scope, so meson_post_install.py looked for
+# extensions/ding/metadata.json and failed (CI wave 1, PR #423).
+[package]
+name = "gnome-shell-extension-desktop-icons-ng"
+version = "51.4.0"
+rel = 2
+arch = ["any"]
+summary = "Desktop Icons NG (DING) extension for GNOME Shell"
+license = ["GPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "desktop-icons-ng"
+url = "https://gitlab.com/rastersoft/desktop-icons-ng/-/archive/%{version}/desktop-icons-ng-%{version}.tar.bz2"
+sha256 = "b9ee2ba04c537bf9fae11927fd95a18082b2add7f33fb4b4c2242f304f18af98"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "gettext", "glib"]
+run = ["gnome-shell", "nautilus", "glib"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+prepare = "awk '/^subdir\\($/{a=$0; getline b; getline c; if (b ~ /apparmor/) next; print a; print b; print c; next} {print}' meson.build > meson.build.tmp && mv meson.build.tmp meson.build && ! grep -q apparmor meson.build && sed -i \"s/'meson_post_install.py', extension_uuid,/'meson_post_install.py', get_option('extension_uuid'),/\" meson.build && grep -q \"get_option('extension_uuid')\" meson.build"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -e %{pkgdir}/usr/share/gnome-shell/extensions/ding@rastersoft.com/metadata.json
+test -e %{pkgdir}/usr/share/glib-2.0/schemas/org.gnome.shell.extensions.ding.gschema.xml
+grep -Fq '"51"' %{pkgdir}/usr/share/gnome-shell/extensions/ding@rastersoft.com/metadata.json
+'''
+
+[hooks]
+post_install = '''
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+'''

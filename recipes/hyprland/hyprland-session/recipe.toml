@@ -39,16 +39,16 @@ replaces = []
 [build]
 install = '''
 # --- Hyprland system config ---------------------------------------------------
-# Hyprland does NOT read /etc/hypr/hyprland.conf by itself: it reads
+# Hyprland does NOT read /usr/share/faseela/hyprland.conf by itself: it reads
 # ~/.config/hypr/hyprland.conf and autogenerates an upstream-default one
 # when that is missing. start-hyprland therefore passes
-# `-c /etc/hypr/hyprland.conf` only when the user has no config of their
+# `-c /usr/share/faseela/hyprland.conf` only when the user has no config of their
 # own, so these Faseela defaults apply out of the box and a user's own
 # ~/.config/hypr/hyprland.conf always wins. (A plain `Hyprland` from a
 # tty bypasses this file and gets upstream defaults — same class of
 # caveat as a plain `sway` needing gui-session's profile.d fragment.)
-install -d -m755 %{pkgdir}/etc/hypr
-cat > %{pkgdir}/etc/hypr/hyprland.conf <<'HYPR'
+install -d -m755 %{pkgdir}/usr/share/faseela
+cat > %{pkgdir}/usr/share/faseela/hyprland.conf <<'HYPR'
 # Faseela Hyprland defaults (system config; copy to
 # ~/.config/hypr/hyprland.conf to customise — start-hyprland prefers
 # the user copy when it exists).
@@ -198,12 +198,12 @@ bind = $mainMod, mouse_up, workspace, e-1
 bindm = $mainMod, mouse:272, movewindow
 bindm = $mainMod, mouse:273, resizewindow
 HYPR
-chmod 644 %{pkgdir}/etc/hypr/hyprland.conf
-grep -Fq 'swaybg -i /usr/share/backgrounds/faseela/default.png' %{pkgdir}/etc/hypr/hyprland.conf
-grep -Fq 'swaylock -f -i /usr/share/backgrounds/faseela/default.png' %{pkgdir}/etc/hypr/hyprland.conf
-grep -Fqx 'exec-once = /usr/libexec/polkit-mate-authentication-agent-1' %{pkgdir}/etc/hypr/hyprland.conf
-grep -Fq 'kb_layout = us,ara' %{pkgdir}/etc/hypr/hyprland.conf
-grep -Fq 'col.active_border = rgba(ebc156ff)' %{pkgdir}/etc/hypr/hyprland.conf
+chmod 644 %{pkgdir}/usr/share/faseela/hyprland.conf
+grep -Fq 'swaybg -i /usr/share/backgrounds/faseela/default.png' %{pkgdir}/usr/share/faseela/hyprland.conf
+grep -Fq 'swaylock -f -i /usr/share/backgrounds/faseela/default.png' %{pkgdir}/usr/share/faseela/hyprland.conf
+grep -Fqx 'exec-once = /usr/libexec/polkit-mate-authentication-agent-1' %{pkgdir}/usr/share/faseela/hyprland.conf
+grep -Fq 'kb_layout = us,ara' %{pkgdir}/usr/share/faseela/hyprland.conf
+grep -Fq 'col.active_border = rgba(ebc156ff)' %{pkgdir}/usr/share/faseela/hyprland.conf
 
 # --- Waybar config for Hyprland ----------------------------------------------
 # The waybar package owns /etc/xdg/waybar/{config.jsonc,style.css} with
@@ -356,7 +356,7 @@ config_home=${XDG_CONFIG_HOME:-$HOME/.config}
 if [ -f "$config_home/hypr/hyprland.conf" ] || [ -f "$config_home/hypr/hyprland.lua" ]; then
     set -- Hyprland "$@"
 else
-    set -- Hyprland -c /etc/hypr/hyprland.conf "$@"
+    set -- Hyprland -c /usr/share/faseela/hyprland.conf "$@"
 fi
 if command -v dbus-run-session >/dev/null 2>&1; then
     exec dbus-run-session -- "$@"
@@ -364,13 +364,13 @@ fi
 exec "$@"
 EOF
 chmod 755 %{pkgdir}/usr/bin/start-hyprland
-grep -Fq 'Hyprland -c /etc/hypr/hyprland.conf' %{pkgdir}/usr/bin/start-hyprland
+grep -Fq 'Hyprland -c /usr/share/faseela/hyprland.conf' %{pkgdir}/usr/bin/start-hyprland
 grep -Fqx 'export XDG_CURRENT_DESKTOP=Hyprland' %{pkgdir}/usr/bin/start-hyprland
 
 # --- /etc/profile.d: make a plain `Hyprland` work from a login shell ---------
 #     (without XDG_RUNTIME_DIR Hyprland aborts immediately). This sets
 #     the environment only; Faseela defaults still need start-hyprland's
-#     -c flag or a user copy of /etc/hypr/hyprland.conf.
+#     -c flag or a user copy of /usr/share/faseela/hyprland.conf.
 install -d -m755 %{pkgdir}/etc/profile.d
 cat > %{pkgdir}/etc/profile.d/hyprland-session.sh <<'EOF'
 # /etc/profile.d/hyprland-session.sh — environment for running Hyprland from a tty

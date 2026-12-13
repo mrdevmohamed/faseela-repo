@@ -33,7 +33,7 @@
 [package]
 name = "gnome-desktop-session"
 version = "0.1"
-rel = 7
+rel = 8
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "GNOME 51 Wayland session integration for Faseela (GDM + gnome-shell)"
@@ -120,7 +120,7 @@ cat > %{pkgdir}/etc/xdg/autostart/faseela-live-desktop-icons-gnome.desktop <<'DE
 Type=Application
 Name=Faseela Live Desktop Icons
 Comment=Show desktop icons in the live session (Install Faseela)
-Exec=sh -c '[ "$USER" = live ] || exit 0; gsettings set org.gnome.shell.extensions.ding show-home false; gsettings set org.gnome.shell.extensions.ding show-trash false; gsettings set org.gnome.shell.extensions.ding show-volumes false; gnome-extensions enable ding@rastersoft.com'
+Exec=sh -c '[ "$USER" = live ] || exit 0; chmod +x "$HOME/Desktop/faseela-install.desktop" 2>/dev/null; gio set "$HOME/Desktop/faseela-install.desktop" metadata::trusted true 2>/dev/null; gsettings set org.gnome.shell.extensions.ding show-home false; gsettings set org.gnome.shell.extensions.ding show-trash false; gsettings set org.gnome.shell.extensions.ding show-volumes false; gnome-extensions enable ding@rastersoft.com'
 OnlyShowIn=GNOME;
 NoDisplay=true
 X-GNOME-Autostart-enabled=true

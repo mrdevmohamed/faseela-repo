@@ -1,0 +1,15 @@
+--- a/data/theme/gnome-shell-sass/widgets/_login-lock.scss
++++ b/data/theme/gnome-shell-sass/widgets/_login-lock.scss
+@@ -467,7 +467,12 @@
+ }
+ 
+ #lockDialogGroup {
++  // Faseela: login/lock wallpaper. The greeter never paints
++  // org.gnome.desktop.background picture-uri (layout.js returns
++  // early in greeter mode), so the image lives in the theme.
+   background-color: $_gdm_bg;
++  background-image: url("file:///usr/share/backgrounds/faseela/default.png");
++  background-size: cover;
+ }
+ 
+ // Clock

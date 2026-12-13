@@ -215,6 +215,12 @@ class RealTree(unittest.TestCase):
             [("disable", "getty@tty1"), ("disable", "lightdm"), ("enable", "sddm")],
         )
         self.assertNotIn("cosmic-desktop", got["iso-sway"])
+        # Sway starts from the tty1 text login: no other flavor's display
+        # manager may claim that VT (sddm under recipes/desktop/ leaked in
+        # through @desktop and Sway never appeared, GUI 49045243823).
+        for dm in ("sddm", "lightdm", "lightdm-gtk-greeter", "gdm",
+                   "greetd", "cosmic-greeter"):
+            self.assertNotIn(dm, got["iso-sway"])
         self.assertNotIn("sway", got["iso-nogui"])
         self.assertNotIn("zed", got["iso-sway"])
         self.assertNotIn("huiontablet", got["iso-sway"])

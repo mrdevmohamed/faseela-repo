@@ -26,8 +26,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "faseela-store"
-url = "https://github.com/mrdevmohamed/faseela-store/archive/2b9f9b5d86f5806600aebd2c051c617ea99b5189.tar.gz"
-sha256 = "f873afed0dbfca553d52239d39a0625d4a53562719c8205ac90e1ce960c52425"
+url = "https://github.com/mrdevmohamed/faseela-store/archive/e693268dd333f9b487aa3db023df60d0180dbf06.tar.gz"
+sha256 = "c917138031650cac047875ec6eec5e39ce57f9a92d2c8f491f0d39227f014628"
 strip_components = 1
 
 [depends]

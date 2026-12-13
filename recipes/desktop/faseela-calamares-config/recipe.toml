@@ -11,8 +11,15 @@
 # module), live user removed (removeuser module), GRUB installed by the
 # finalize script. No preset username/password anywhere.
 # The desktop entry runs `pkexec calamares` (no autostart: a pop-up on
-# every live boot would annoy; the icon sits on the desktop and in the
-# app menu on XFCE/MATE/Cinnamon, and in the app launcher on Sway).
+# every live boot would annoy). Jana 2026-12-13: the installer icon
+# sits on the desktop of every flavor's live session. The skel copy
+# below covers XFCE/Cinnamon/KDE/COSMIC directly (their desktops show
+# ~/Desktop; screenshot-proven XFCE/Cinnamon/KDE, COSMIC show_content
+# defaults true); MATE and GNOME need their desktop-icons switch
+# flipped for the live user (mate-session / gnome-desktop-session
+# autostart), and Sway has no desktop surface, so waybar carries an
+# "Install Faseela" button instead. Live-only: finalize.sh removes
+# every copy from the installed system.
 # Run deps, all justified: calamares (the installer itself), kbd (the
 # keyboard module converts XKB keymaps with kbd's /usr/share/kbd/keymaps),
 # saq + grub (the finalize script regenerates the initramfs and installs
@@ -24,7 +31,7 @@
 [package]
 name = "faseela-calamares-config"
 version = "0.1"
-rel = 7
+rel = 8
 arch = ["any"]
 summary = "Faseela Calamares configuration, branding and finalize script"
 license = ["CC0-1.0"]
@@ -70,9 +77,8 @@ replaces = []
 # branding + module configs from /usr/share/calamares. The finalize script
 # goes to /usr/libexec/faseela (its path is set in faseela-finalize.conf).
 # The desktop entry lands in /usr/share/applications (all desktops) and in
-# /etc/skel/Desktop (XFCE/MATE/Cinnamon show it on the live desktop; Sway
-# reaches it through the app launcher) with the executable bit so the
-# desktop treats it as a trusted launcher.
+# /etc/skel/Desktop (the live desktop icon; per-flavor wiring above)
+# with the executable bit so the desktop treats it as a trusted launcher.
 install = """
 install -Dm0644 %{assetsdir}/assets/calamares/settings.conf %{pkgdir}/etc/calamares/settings.conf
 install -Dm0644 %{assetsdir}/assets/calamares/branding/faseela/branding.desc %{pkgdir}/usr/share/calamares/branding/faseela/branding.desc

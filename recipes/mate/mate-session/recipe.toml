@@ -7,7 +7,7 @@
 [package]
 name = "mate-session"
 version = "0.1"
-rel = 9
+rel = 10
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "MATE 1.28 X11 session integration and core desktop components"
@@ -75,6 +75,27 @@ NoDisplay=true
 X-GNOME-Autostart-enabled=true
 DESKTOP
 chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-audio-session.desktop
+
+# --- live desktop icons: show the Install Faseela icon -----------------------
+# Caja draws the desktop only when org.mate.background
+# show-desktop-icons is true; Faseela's live desktop had it off, so the
+# skel "Install Faseela" icon never appeared (install-test screenshot
+# 2026-12-13). Jana 2026-12-13: installer icon on every flavor's live
+# desktop. Live-only: this autostart flips the keys in the live user's
+# dconf only, so an installed MATE keeps its stock no-icons desktop;
+# the computer/home/trash/network/volume icons stay off so the
+# installer (and the user's own Desktop files) are what shows.
+cat > %{pkgdir}/etc/xdg/autostart/faseela-live-desktop-icons-mate.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Faseela Live Desktop Icons
+Comment=Show desktop icons in the live session (Install Faseela)
+Exec=sh -c '[ "$USER" = live ] || exit 0; gsettings set org.mate.background show-desktop-icons true; gsettings set org.mate.caja.desktop computer-icon-visible false; gsettings set org.mate.caja.desktop home-icon-visible false; gsettings set org.mate.caja.desktop trash-icon-visible false; gsettings set org.mate.caja.desktop network-icon-visible false; gsettings set org.mate.caja.desktop volumes-visible false'
+OnlyShowIn=MATE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-live-desktop-icons-mate.desktop
 
 # --- LightDM default session: mate, not xfce ---------------------------------
 # The shared fragment installed by lightdm-gtk-greeter

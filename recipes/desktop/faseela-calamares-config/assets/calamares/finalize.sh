@@ -187,5 +187,13 @@ fi
 [ ! -f /etc/doas.conf ] || sed -i '/^permit nopass live$/d' /etc/doas.conf
 [ ! -f /etc/issue ] || sed -i '/Faseela live session/,/doas faseela-install/d' /etc/issue
 rm -rf /home/live
+# The "Install Faseela" entry is live-only (Jana 2026-12-13: installer
+# icon on the desktop of every flavor's live session). The skel copy
+# would otherwise land on the installed user's desktop, and the
+# applications copy in every installed app menu (and Sway's waybar
+# button keys off that file's existence), so remove all copies here.
+rm -f /usr/share/applications/faseela-install.desktop
+rm -f /etc/skel/Desktop/faseela-install.desktop
+rm -f /home/*/Desktop/faseela-install.desktop
 
 log "done"

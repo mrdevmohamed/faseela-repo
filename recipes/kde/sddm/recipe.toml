@@ -27,7 +27,7 @@
 [package]
 name = "sddm"
 version = "0.21.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Simple Desktop Display Manager (Wayland greeter for Plasma)"
 license = ["GPL-2.0-or-later"]
@@ -46,7 +46,7 @@ strip_components = 1
 # built with --enable-xkb). qtwayland is a run dep only: the Wayland greeter
 # is the Qt Wayland platform plugin, nothing links WaylandClient at build time.
 build = ["cmake", "ninja", "pkgconf", "qtbase", "qtdeclarative", "qttools", "linux-pam", "libXau", "libxcb", "systemd"]
-run = ["qtbase", "qtdeclarative", "qtwayland", "linux-pam", "libxcb", "libXau", "dbus-system", "systemd", "shadow"]
+run = ["qtbase", "qtdeclarative", "qtwayland", "linux-pam", "libxcb", "libXau", "dbus-system", "systemd", "shadow", "faseela-branding"]
 
 [assets]
 # rel 2: self-contained PAM services + the Faseela KDE vendor config.
@@ -106,6 +106,17 @@ if ! grep -Fq 'QtVersion=6' "$meta"; then
     printf '%s\n' 'QtVersion=6' >> "$meta"
 fi
 grep -Fqx 'QtVersion=6' "$meta" || { echo "sddm: maya theme metadata must declare QtVersion=6" >&2; exit 1; }
+
+# --- Login wallpaper: Faseela gold palm on lapis (rel 3) ------------------
+# theme.conf.user overrides maya's bundled background without editing
+# upstream theme.conf; the image comes from faseela-branding (run dep).
+cat > %{pkgdir}/usr/share/sddm/themes/maya/theme.conf.user <<'THEME'
+[General]
+background=/usr/share/backgrounds/faseela/default.png
+type=image
+THEME
+chmod 644 %{pkgdir}/usr/share/sddm/themes/maya/theme.conf.user
+grep -Fqx 'background=/usr/share/backgrounds/faseela/default.png' %{pkgdir}/usr/share/sddm/themes/maya/theme.conf.user || { echo "sddm: maya theme.conf.user missing Faseela wallpaper" >&2; exit 1; }
 
 # State directory for the sddm greeter account (upstream's tmpfiles fragment
 # creates it at boot too; the post_install hook owns it to the account).

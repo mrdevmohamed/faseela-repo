@@ -1,7 +1,11 @@
-# desktop recipe: sddm — Simple Desktop Display Manager, Qt6 build, Wayland greeter.
+# kde recipe: sddm — Simple Desktop Display Manager, Qt6 build, Wayland greeter.
 # Display manager for the KDE Plasma flavor (iso-kde): Plasma 6.8 retired native
 # X11 support, so the greeter runs on Wayland (DisplayServer=wayland in the
 # shipped vendor config) with kwin_wayland as the greeter compositor.
+# This recipe must stay under recipes/kde/, not recipes/desktop/: iso-sway
+# includes @desktop wholesale, and SDDM's display-manager alias would claim
+# tty1 there (autologin Session=plasma, no Plasma in that flavor), so Sway
+# could never start from the text login.
 # BUILD_WITH_QT6=ON: the daemon links Qt6 and the greeter is sddm-greeter-qt6.
 # INSTALL_PAM_CONFIGURATION=OFF: upstream's PAM files `include system-login` /
 # `include system-local-login` on every stack and Faseela ships neither stack,

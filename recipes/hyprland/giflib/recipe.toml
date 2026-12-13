@@ -34,9 +34,11 @@ replaces = []
 [build]
 compile = "make -j%{jobs} PREFIX=/usr shared-lib"
 install = '''
+set -eu
+SOURCE_ROOT="$(cat .faseela-source-root)"
 install -d %{pkgdir}/usr/lib %{pkgdir}/usr/include
-install -m755 libgif.so.7.2.0 %{pkgdir}/usr/lib/libgif.so.7.2.0
+install -m755 "$SOURCE_ROOT/libgif.so.7.2.0" %{pkgdir}/usr/lib/libgif.so.7.2.0
 ln -sf libgif.so.7.2.0 %{pkgdir}/usr/lib/libgif.so.7
 ln -sf libgif.so.7 %{pkgdir}/usr/lib/libgif.so
-install -m644 gif_lib.h %{pkgdir}/usr/include/gif_lib.h
+install -m644 "$SOURCE_ROOT/gif_lib.h" %{pkgdir}/usr/include/gif_lib.h
 '''

@@ -18,7 +18,7 @@
 [package]
 name = "faseela-store"
 version = "0.1.0"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Faseela Store — Arabic/English app store powered by nawa"
 license = ["MIT", "Apache-2.0"]
@@ -26,8 +26,8 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "faseela-store"
-url = "https://github.com/mrdevmohamed/faseela-store/archive/2b9f9b5d86f5806600aebd2c051c617ea99b5189.tar.gz"
-sha256 = "f873afed0dbfca553d52239d39a0625d4a53562719c8205ac90e1ce960c52425"
+url = "https://github.com/mrdevmohamed/faseela-store/archive/e693268dd333f9b487aa3db023df60d0180dbf06.tar.gz"
+sha256 = "c917138031650cac047875ec6eec5e39ce57f9a92d2c8f491f0d39227f014628"
 strip_components = 1
 
 [depends]
@@ -35,9 +35,12 @@ strip_components = 1
 # (pop-launcher precedent). wayland/libxkbcommon/mesa/libX11: headers and
 # link libraries for eframe's glow backend on both Wayland and X11.
 build = ["rust", "pkgconf", "git", "wayland", "libxkbcommon", "mesa", "libX11"]
-# nawa + polkit: the store's only backend and its pkexec privilege path.
+# nawa + polkit: the Faseela-repo backend and its pkexec privilege path.
+# flatpak: the Flathub backend (Jana, 2026-12-13); system-scope installs
+# authorize through flatpak's polkit system helper. The signed Flathub
+# descriptor ships with the flatpak recipe in every flavor.
 # Fonts are embedded (IBM Plex via faseela-ui), so no font run dep.
-run = ["nawa", "polkit", "wayland", "libxkbcommon", "mesa", "libX11", "hicolor-icon-theme", "glibc"]
+run = ["nawa", "polkit", "flatpak", "wayland", "libxkbcommon", "mesa", "libX11", "hicolor-icon-theme", "glibc"]
 
 [capabilities]
 provides = []

@@ -46,6 +46,27 @@ conflicts = []
 replaces = []
 
 [build]
+# hyprctl's PkgConfig::hyprctl_deps imported target resolves to no link
+# libraries with this toolchain (link line carries no -l flags at all,
+# undefined references to hyprutils/hyprwire/re2/readline), while the
+# main compositor target links fine. Name the libraries explicitly.
+prepare = '''
+set -eu
+python3 - <<'PYEOF'
+import sys
+from pathlib import Path
+hits = sorted(Path(".").rglob("hyprctl/CMakeLists.txt"))
+if len(hits) != 1:
+    sys.exit("hyprland: expected one hyprctl/CMakeLists.txt")
+f = hits[0]
+text = f.read_text(encoding="utf-8")
+old = "target_link_libraries(hyprctl PUBLIC PkgConfig::hyprctl_deps)"
+new = "target_link_libraries(hyprctl PUBLIC PkgConfig::hyprctl_deps hyprutils hyprwire re2 readline)"
+if old not in text:
+    sys.exit("hyprland: hyprctl link line not found")
+f.write_text(text.replace(old, new), encoding="utf-8")
+PYEOF
+'''
 configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DNO_UWSM=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON"
 compile = "cmake --build build --parallel %{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -11,6 +11,7 @@
 # User-facing images:
 #   iso-nogui   common base system without a desktop
 #   iso-sway    common base + Sway Wayland desktop
+#   iso-hyprland common base + Hyprland Wayland desktop
 #   iso-xfce    common base + Xfce desktop on Xorg
 #   iso-cinnamon common base + Cinnamon desktop on Xorg
 #   iso-mate    common base + MATE desktop on Xorg
@@ -79,6 +80,20 @@ include = ["@desktop", "firefox", "mpv", "atril", "eom", "engrampa", "mousepad",
 # zed stays optional (test-vulkan-stack.py, test-flavor.py): it is not a
 # default desktop app; mousepad is the Sway GUI editor instead.
 exclude = ["zed"]
+
+# Hyprland desktop image: the Sway image's app set with the compositor
+# and session wiring swapped (console login, start-hyprland). Recipes live
+# in recipes/hyprland/, NOT recipes/desktop/, so iso-sway's @desktop does
+# not absorb them. exclude is a final filter after closure: sway and
+# gui-session are dropped (hyprland-session owns the same mimeapps.list /
+# settings.ini paths, so exactly one session may be installed), and emptty
+# goes too (it run-depends on gui-session and is a display manager this
+# flavor must not ship). zed is already excluded by iso-sway.
+[flavor.iso-hyprland]
+summary = "Live system with Hyprland, PipeWire, Firefox, networking and Bluetooth"
+extends = ["iso-sway"]
+include = ["hyprland-session"]
+exclude = ["sway", "gui-session", "emptty"]
 
 # Xfce desktop image.
 [flavor.iso-xfce]

@@ -1,0 +1,34 @@
+# hyprland recipe: hyprlang — parser library for Hyprland config files.
+# Hyprland 0.57.2 needs hyprlang >= 0.6.7. The test/fuzz executables are
+# declared unconditionally upstream, so compile only the library target.
+[package]
+name = "hyprlang"
+version = "0.6.8"
+rel = 2
+arch = ["x86_64"]
+summary = "Hyprlang — library to parse Hyprland config files"
+license = ["LGPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "hyprlang"
+url = "https://github.com/hyprwm/hyprlang/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "d10a0778b646e04d83e8b90cc0f764fb96958c01a15c3c0678d95a40fc647ed5"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "hyprutils"]
+run = ["hyprutils"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs} --target hyprlang"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,505 @@
+# hyprland recipe: hyprland-session — Hyprland session wiring, the
+# gui-session (Sway) counterpart. Lives under recipes/hyprland/, NOT
+# recipes/desktop/: iso-sway includes @desktop, so a session package in
+# desktop/ would be absorbed into the Sway image (and this package owns
+# the same /etc/xdg/mimeapps.list, defaults.list and gtk settings.ini
+# as gui-session — every Faseela session package owns those paths, and
+# flavors never co-install two sessions; see flavors.toml iso-hyprland,
+# which excludes sway, gui-session and emptty).
+# seatd is provided by seatd-systemd, as for Sway/COSMIC.
+[package]
+name = "hyprland-session"
+version = "0.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "Hyprland desktop session: seatd service, start-hyprland, default fonts/terminal/wallpaper/file manager"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[depends]
+build = ["shadow"]
+# gui-session's run list with sway -> hyprland, plus dbus and the portal
+# frontend named explicitly (cosmic-desktop precedent). swaybg/swaylock/
+# swayidle stay: they are compositor-neutral layer-shell/ext-session-lock
+# tools and already packaged, so no hyprpaper/hyprlock/hypridle needed.
+run = ["appimage-support", "hyprland", "swaybg", "foot", "wmenu", "swaylock", "swayidle", "grim", "slurp", "wl-clipboard", "brightnessctl", "alsa-utils", "pipewire", "wireplumber", "audio-session", "network-manager", "bluez", "polkit", "mate-polkit", "dbus", "dbus-system", "seatd-systemd", "mesa", "dejavu-fonts", "nerd-fonts-symbols", "systemd", "shadow", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "coreutils", "xdg-utils", "gnome-keyring", "upower", "rsync", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "mako", "waybar", "xdg-user-dirs", "pavucontrol", "pcmanfm", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+# No conflicts declared, mirroring gui-session/gnome-desktop-session/
+# cosmic-desktop: the shared mimeapps/settings.ini paths already make
+# nawa refuse co-installing two session packages with a file conflict.
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+# --- Hyprland system config ---------------------------------------------------
+# Hyprland does NOT read /usr/share/faseela/hyprland.conf by itself: it reads
+# ~/.config/hypr/hyprland.conf and autogenerates an upstream-default one
+# when that is missing. start-hyprland therefore passes
+# `-c /usr/share/faseela/hyprland.conf` only when the user has no config of their
+# own, so these Faseela defaults apply out of the box and a user's own
+# ~/.config/hypr/hyprland.conf always wins. (A plain `Hyprland` from a
+# tty bypasses this file and gets upstream defaults — same class of
+# caveat as a plain `sway` needing gui-session's profile.d fragment.)
+install -d -m755 %{pkgdir}/usr/share/faseela
+cat > %{pkgdir}/usr/share/faseela/hyprland.conf <<'HYPR'
+# Faseela Hyprland defaults (system config; copy to
+# ~/.config/hypr/hyprland.conf to customise — start-hyprland prefers
+# the user copy when it exists).
+
+monitor = , preferred, auto, 1
+
+env = XDG_CURRENT_DESKTOP,Hyprland
+env = XDG_SESSION_TYPE,wayland
+env = XDG_SESSION_DESKTOP,Hyprland
+
+# --- autostart -------------------------------------------------------------
+# Wallpaper: swaybg (already packaged for Sway) on the Faseela image.
+exec-once = swaybg -i /usr/share/backgrounds/faseela/default.png -m fill
+# Status bar: the Hyprland-module config this package ships (the waybar
+# package's own /etc/xdg/waybar/config.jsonc is Sway-module based and
+# would show dead modules here; that file stays owned by waybar).
+exec-once = waybar -c /etc/xdg/waybar-hyprland/config.jsonc -s /etc/xdg/waybar-hyprland/style.css
+# Notification daemon (org.freedesktop.Notifications, also used by portals)
+exec-once = mako
+# PolicyKit authentication agent: without one, pkexec from the GUI
+# (Faseela Store install/remove, Calamares) fails with no password
+# dialog at all. mate-polkit is the desktop-neutral GTK3 agent Sway,
+# MATE and COSMIC already use; Hyprland runs no XDG autostart, so start
+# it here. Its Authenticate button stays sensitive with an empty entry,
+# so the passwordless live user can confirm (PAM polkit-1 is nullok).
+exec-once = /usr/libexec/polkit-mate-authentication-agent-1
+# Create the XDG user directories (~/Desktop, ~/Downloads, ...) once
+exec-once = xdg-user-dirs-update
+# Make the active Wayland session visible to D-Bus-activated portals.
+exec-once = dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+# Start the per-user PipeWire stack even when Hyprland is launched
+# directly. The helper is idempotent and faseela-audio-session.service
+# is the primary starter at login; this is the fallback, exactly as in
+# gui-session's 30-session.conf. NOTE: audio-session must learn the
+# Hyprland branch (session_process=Hyprland) or this fallback exits
+# with "unsupported desktop session".
+exec-once = /usr/bin/faseela-audio-session
+# Lock after 5 min idle and before suspend (swaylock, Faseela wallpaper)
+exec-once = swayidle -w timeout 300 'swaylock -f -i /usr/share/backgrounds/faseela/default.png -s fill' before-sleep 'swaylock -f -i /usr/share/backgrounds/faseela/default.png -s fill'
+
+# --- input: US + Arabic, Alt+Shift toggles ----------------------------------
+input {
+    kb_layout = us,ara
+    kb_options = grp:alt_shift_toggle
+    follow_mouse = 1
+    touchpad {
+        natural_scroll = true
+    }
+}
+
+# --- look: Faseela gold accent on dark, modest gaps/rounding ----------------
+general {
+    gaps_in = 5
+    gaps_out = 10
+    border_size = 2
+    col.active_border = rgba(ebc156ff)
+    col.inactive_border = rgba(595959aa)
+    layout = dwindle
+}
+
+decoration {
+    rounding = 6
+    # Blur/shadows are the first thing to hurt on software rendering
+    # (llvmpipe in a VM); keep the Faseela look to borders + rounding.
+    blur {
+        enabled = false
+    }
+    shadow {
+        enabled = false
+    }
+}
+
+animations {
+    enabled = true
+    bezier = easeOut, 0.16, 1, 0.3, 1
+    animation = windows, 1, 4, easeOut
+    animation = workspaces, 1, 4, easeOut
+    animation = fade, 1, 4, easeOut
+}
+
+misc {
+    disable_hyprland_logo = true
+    # swaybg owns the wallpaper; never paint Hyprland's default under it
+    force_default_wallpaper = 0
+    animate_manual_resizes = false
+}
+
+cursor {
+    # Hardware cursors are invisible/broken in several VM setups
+    # (QEMU virtio included); software cursor is the safe default here.
+    no_hardware_cursors = true
+}
+
+# --- keybinds ($mainMod mirrors Sway's $mod = Super) -------------------------
+$mainMod = SUPER
+$terminal = foot
+$menu = wmenu-run
+$lock = swaylock -f -i /usr/share/backgrounds/faseela/default.png -s fill
+
+bind = $mainMod, Return, exec, $terminal
+bind = $mainMod, D, exec, $menu
+bind = $mainMod, E, exec, pcmanfm
+bind = $mainMod, Q, killactive,
+bind = $mainMod, M, exit,
+bind = $mainMod, V, togglefloating,
+bind = $mainMod, F, fullscreen,
+bind = $mainMod, Escape, exec, $lock
+bind = $mainMod, left, movefocus, l
+bind = $mainMod, right, movefocus, r
+bind = $mainMod, up, movefocus, u
+bind = $mainMod, down, movefocus, d
+
+# screenshots to the clipboard (paste with wl-paste > file.png)
+bind = , Print, exec, grim - | wl-copy -t image/png
+bind = $mainMod, Print, exec, grim -g "$(slurp)" - | wl-copy -t image/png
+
+# brightness (needs group `video`) and volume (needs group `audio`);
+# bindel = repeat + works on the lock screen, like Sway's XF86 binds
+bindel = , XF86MonBrightnessUp, exec, brightnessctl set 5%+
+bindel = , XF86MonBrightnessDown, exec, brightnessctl set 5%-
+bindel = , XF86AudioRaiseVolume, exec, amixer -q sset Master 5%+ unmute
+bindel = , XF86AudioLowerVolume, exec, amixer -q sset Master 5%- unmute
+bindl = , XF86AudioMute, exec, amixer -q sset Master toggle
+
+bind = $mainMod, 1, workspace, 1
+bind = $mainMod, 2, workspace, 2
+bind = $mainMod, 3, workspace, 3
+bind = $mainMod, 4, workspace, 4
+bind = $mainMod, 5, workspace, 5
+bind = $mainMod, 6, workspace, 6
+bind = $mainMod, 7, workspace, 7
+bind = $mainMod, 8, workspace, 8
+bind = $mainMod, 9, workspace, 9
+bind = $mainMod, 0, workspace, 10
+bind = $mainMod SHIFT, 1, movetoworkspace, 1
+bind = $mainMod SHIFT, 2, movetoworkspace, 2
+bind = $mainMod SHIFT, 3, movetoworkspace, 3
+bind = $mainMod SHIFT, 4, movetoworkspace, 4
+bind = $mainMod SHIFT, 5, movetoworkspace, 5
+bind = $mainMod SHIFT, 6, movetoworkspace, 6
+bind = $mainMod SHIFT, 7, movetoworkspace, 7
+bind = $mainMod SHIFT, 8, movetoworkspace, 8
+bind = $mainMod SHIFT, 9, movetoworkspace, 9
+bind = $mainMod SHIFT, 0, movetoworkspace, 10
+bind = $mainMod, mouse_down, workspace, e+1
+bind = $mainMod, mouse_up, workspace, e-1
+bindm = $mainMod, mouse:272, movewindow
+bindm = $mainMod, mouse:273, resizewindow
+HYPR
+chmod 644 %{pkgdir}/usr/share/faseela/hyprland.conf
+grep -Fq 'swaybg -i /usr/share/backgrounds/faseela/default.png' %{pkgdir}/usr/share/faseela/hyprland.conf
+grep -Fq 'swaylock -f -i /usr/share/backgrounds/faseela/default.png' %{pkgdir}/usr/share/faseela/hyprland.conf
+grep -Fqx 'exec-once = /usr/libexec/polkit-mate-authentication-agent-1' %{pkgdir}/usr/share/faseela/hyprland.conf
+grep -Fq 'kb_layout = us,ara' %{pkgdir}/usr/share/faseela/hyprland.conf
+grep -Fq 'col.active_border = rgba(ebc156ff)' %{pkgdir}/usr/share/faseela/hyprland.conf
+
+# --- Waybar config for Hyprland ----------------------------------------------
+# The waybar package owns /etc/xdg/waybar/{config.jsonc,style.css} with
+# sway/* modules (Sway IPC); under Hyprland those modules are dead.
+# Ship the Hyprland-module twin under a package-owned directory and
+# point waybar at it from hyprland.conf above. Same modules and the
+# same custom/faseela-install live-only installer button as the Sway
+# bar (keys off faseela-install.desktop, removed by Calamares finalize
+# on the installed system). Requires waybar built with its hyprland
+# feature enabled — verify in the waybar recipe/build, otherwise the
+# hyprland/* modules log errors and render empty.
+install -d -m755 %{pkgdir}/etc/xdg/waybar-hyprland
+cat > %{pkgdir}/etc/xdg/waybar-hyprland/config.jsonc <<'WBCFG'
+{
+    "layer": "top",
+    "position": "top",
+    "height": 28,
+    "modules-left": ["hyprland/workspaces", "custom/faseela-install"],
+    "modules-center": ["hyprland/window"],
+    "modules-right": ["pulseaudio", "network", "cpu", "memory", "temperature", "hyprland/language", "battery", "clock", "tray"],
+    "hyprland/workspaces": { "disable-scroll": true },
+    "custom/faseela-install": {
+        "format": "Install Faseela",
+        "exec-if": "test -f /usr/share/applications/faseela-install.desktop",
+        "on-click": "pkexec calamares",
+        "tooltip": false
+    },
+    "hyprland/window": { "max-length": 60 },
+    "hyprland/language": { "format": "  {short}" },
+    "pulseaudio": {
+        "format": "  {volume}%",
+        "format-muted": "  muted",
+        "on-click": "pavucontrol"
+    },
+    "network": {
+        "format-ethernet": "  {ipaddr}/{cidr}",
+        "format-wifi": "  {essid} {signalStrength}%",
+        "format-disconnected": "  no network",
+        "tooltip-format": "{ifname}: {ipaddr}"
+    },
+    "cpu": { "format": "  {usage}%" },
+    "memory": { "format": "  {percentage}%" },
+    "temperature": { "format": "  {temperatureC}°C" },
+    "battery": {
+        "format": "  {capacity}%",
+        "format-charging": "  {capacity}%",
+        "states": { "warning": 30, "critical": 15 }
+    },
+    "clock": {
+        "format": "  {:%H:%M}",
+        "tooltip-format": "{:%Y-%m-%d %A}"
+    },
+    "tray": { "spacing": 8 }
+}
+WBCFG
+chmod 644 %{pkgdir}/etc/xdg/waybar-hyprland/config.jsonc
+grep -Fq '"hyprland/workspaces"' %{pkgdir}/etc/xdg/waybar-hyprland/config.jsonc
+grep -Fq '"custom/faseela-install"' %{pkgdir}/etc/xdg/waybar-hyprland/config.jsonc
+# No Sway IPC modules may leak into the Hyprland bar.
+if grep -Fq '"sway/' %{pkgdir}/etc/xdg/waybar-hyprland/config.jsonc; then
+    echo "hyprland-session: sway/* module in Hyprland waybar config" >&2
+    exit 1
+fi
+# Style: the waybar package's Sway style, with Hyprland's .active
+# workspace class (Sway uses .focused) and the Faseela gold accent.
+cat > %{pkgdir}/etc/xdg/waybar-hyprland/style.css <<'WBCSS'
+* {
+    font-family: "DejaVu Sans Mono", "Symbols Nerd Font", "Noto Sans", sans-serif;
+    font-size: 13px;
+}
+window#waybar {
+    background: #1d2330;
+    color: #e6e6e6;
+}
+#workspaces button {
+    padding: 0 8px;
+    color: #c0c5d0;
+    background: transparent;
+    border: none;
+}
+#workspaces button.active {
+    color: #ebc156;
+}
+WBCSS
+chmod 644 %{pkgdir}/etc/xdg/waybar-hyprland/style.css
+
+# --- XDG Desktop Portal: GTK general, wlr ScreenCast/Screenshot --------------
+# XDG_CURRENT_DESKTOP=Hyprland (start-hyprland + profile.d); the portal
+# frontend lowercases it to find hyprland-portals.conf in the vendor
+# data directory. xdg-desktop-portal-wlr speaks wlr-screencopy, which
+# Hyprland implements, so monitor screencast/screenshot work through
+# PipeWire today; it cannot share individual windows and has no global
+# shortcuts/input-capture — that is xdg-desktop-portal-hyprland
+# (upstream's fork), not packaged yet. When it is packaged, switch
+# ScreenCast/Screenshot to `hyprland` and default to `hyprland;gtk`;
+# do not keep wlr as a competing ScreenCast backend then.
+install -d -m755 %{pkgdir}/usr/share/xdg-desktop-portal
+cat > %{pkgdir}/usr/share/xdg-desktop-portal/hyprland-portals.conf <<'PORTALS'
+[preferred]
+default=gtk;wlr
+org.freedesktop.impl.portal.ScreenCast=wlr
+org.freedesktop.impl.portal.ScreenShot=wlr
+org.freedesktop.impl.portal.Secret=gnome-keyring
+PORTALS
+chmod 644 %{pkgdir}/usr/share/xdg-desktop-portal/hyprland-portals.conf
+grep -Fqx 'default=gtk;wlr' %{pkgdir}/usr/share/xdg-desktop-portal/hyprland-portals.conf
+
+# --- start-hyprland: launch a Hyprland session from a text console -----------
+install -d -m755 %{pkgdir}/usr/bin
+cat > %{pkgdir}/usr/bin/start-hyprland <<'EOF'
+#!/bin/sh
+# start-hyprland — start a Hyprland session from a tty.
+# Needs: the seatd service running and your user in groups seat,video,input.
+uid=$(id -u)
+if [ -z "$XDG_RUNTIME_DIR" ]; then
+    if [ -d "/run/user/$uid" ] && [ -O "/run/user/$uid" ]; then
+        XDG_RUNTIME_DIR=/run/user/$uid
+    else
+        XDG_RUNTIME_DIR=/tmp/runtime-$uid
+        mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
+    fi
+    [ -O "$XDG_RUNTIME_DIR" ] || { echo "start-hyprland: $XDG_RUNTIME_DIR is not yours" >&2; exit 1; }
+    export XDG_RUNTIME_DIR
+fi
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=Hyprland
+export XDG_SESSION_DESKTOP=Hyprland
+# Aquamarine (Hyprland's DRM backend) takes its seat through libseat;
+# pin the seatd backend like start-sway does. Export BEFORE the
+# dbus-run-session exec below so it actually reaches the compositor
+# (start-sway exports after its dbus branch and relies on profile.d).
+export LIBSEAT_BACKEND=seatd
+# Mesa here ships software rendering only (llvmpipe, softpipe) plus
+# virgl. wlroots' WLR_RENDERER_ALLOW_SOFTWARE does not exist in
+# Aquamarine; the equivalent safety knob is AQ_NO_MODIFIERS, which
+# forces linear DRM buffers (needed on virtio/VM GPUs and limited
+# iGPUs, harmless elsewhere). Do NOT force LIBGL_ALWAYS_SOFTWARE: it
+# would disable real hardware acceleration on installed systems.
+: "${AQ_NO_MODIFIERS:=1}"
+export AQ_NO_MODIFIERS
+# Audio is deliberately NOT started here: faseela-audio-session.service
+# starts PipeWire/WirePlumber/pipewire-pulse at user login, and
+# hyprland.conf runs the idempotent /usr/bin/faseela-audio-session as a
+# fallback. Starting the daemons here too double-starts the stack and
+# wedges PipeWire's registry (gui-session/start-sway, QEMU round 9).
+# Hyprland only reads ~/.config/hypr/hyprland.conf by itself and
+# autogenerates upstream defaults when it is missing, so pass the
+# Faseela system config explicitly unless the user has their own.
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+if [ -f "$config_home/hypr/hyprland.conf" ] || [ -f "$config_home/hypr/hyprland.lua" ]; then
+    set -- Hyprland "$@"
+else
+    set -- Hyprland -c /usr/share/faseela/hyprland.conf "$@"
+fi
+if command -v dbus-run-session >/dev/null 2>&1; then
+    exec dbus-run-session -- "$@"
+fi
+exec "$@"
+EOF
+chmod 755 %{pkgdir}/usr/bin/start-hyprland
+grep -Fq 'Hyprland -c /usr/share/faseela/hyprland.conf' %{pkgdir}/usr/bin/start-hyprland
+grep -Fqx 'export XDG_CURRENT_DESKTOP=Hyprland' %{pkgdir}/usr/bin/start-hyprland
+
+# --- /etc/profile.d: make a plain `Hyprland` work from a login shell ---------
+#     (without XDG_RUNTIME_DIR Hyprland aborts immediately). This sets
+#     the environment only; Faseela defaults still need start-hyprland's
+#     -c flag or a user copy of /usr/share/faseela/hyprland.conf.
+install -d -m755 %{pkgdir}/etc/profile.d
+cat > %{pkgdir}/etc/profile.d/hyprland-session.sh <<'EOF'
+# /etc/profile.d/hyprland-session.sh — environment for running Hyprland from a tty
+if [ -z "$XDG_RUNTIME_DIR" ]; then
+    _uid=$(id -u)
+    if [ -d "/run/user/$_uid" ] && [ -O "/run/user/$_uid" ]; then
+        XDG_RUNTIME_DIR=/run/user/$_uid
+    elif [ "$_uid" = 0 ]; then
+        XDG_RUNTIME_DIR=/run/user/0
+        mkdir -p "$XDG_RUNTIME_DIR" 2>/dev/null && chmod 700 "$XDG_RUNTIME_DIR"
+    else
+        XDG_RUNTIME_DIR=/tmp/runtime-$_uid
+        mkdir -p "$XDG_RUNTIME_DIR" 2>/dev/null && chmod 700 "$XDG_RUNTIME_DIR"
+    fi
+    if [ -d "$XDG_RUNTIME_DIR" ] && [ -O "$XDG_RUNTIME_DIR" ]; then
+        export XDG_RUNTIME_DIR
+    else
+        unset XDG_RUNTIME_DIR
+    fi
+    unset _uid
+fi
+# faseela-audio-session (started by hyprland.conf) dispatches on
+# XDG_CURRENT_DESKTOP and aborts with "unsupported desktop session:
+# unset" when it is empty. start-hyprland sets this already; mirror it
+# here so every tty launch path has it. Only fill it in when unset so a
+# real session launcher's value is never clobbered.
+: "${XDG_CURRENT_DESKTOP:=Hyprland}"
+export XDG_CURRENT_DESKTOP
+export LIBSEAT_BACKEND=seatd
+# Linear DRM buffers for VM/limited GPUs; see start-hyprland.
+: "${AQ_NO_MODIFIERS:=1}"
+export AQ_NO_MODIFIERS
+EOF
+chmod 644 %{pkgdir}/etc/profile.d/hyprland-session.sh
+
+# --- GTK defaults for GTK apps under Hyprland ---------------------------------
+# Same reasoning as gui-session: the dconf default (Adwaita) beats
+# /etc/xdg/gtk-3.0/settings.ini, so the theme is set in BOTH places —
+# settings.ini for GTK's own fallback and the 90-faseela-hyprland
+# gschema override below, which is what dconf actually reads. Icons are
+# Faseela (inheriting Papirus-Dark as fallback). These paths are owned
+# by every Faseela session package; iso-hyprland excludes gui-session
+# so exactly one owner is installed (check-file-conflicts is per-flavor).
+install -d -m755 %{pkgdir}/etc/xdg/gtk-3.0
+cat > %{pkgdir}/etc/xdg/gtk-3.0/settings.ini <<'GTKINI'
+[Settings]
+gtk-theme-name=Faseela-Dark
+gtk-icon-theme-name=Faseela
+gtk-cursor-theme-name=Adwaita
+GTKINI
+chmod 644 %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-icon-theme-name=Faseela' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+
+# --- GSettings default theme: Faseela-Dark / Faseela ---------------------------
+# Hyprland has no settings daemon, so nothing writes the theme into
+# dconf — the override is the only thing that makes the default apply.
+# Per-package filename, like the Sway/Cinnamon/MATE/COSMIC overrides
+# (file-ownership rule). The post_install hook compiles the schemas.
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-hyprland.gschema.override <<'GSCHEMA'
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Faseela'
+cursor-theme='Adwaita'
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-hyprland.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-hyprland.gschema.override
+grep -Fqx "icon-theme='Faseela'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-hyprland.gschema.override
+
+# --- Default applications: same defaults as gui-session -----------------------
+# Without mimeapps.list / defaults.list, file-open, link-open and
+# "default browser/editor" fall back to upstream guesses. One data file
+# per session (same file in both XDG spots); the apps named here come
+# from the flavor (firefox/mpv/atril/eom/mousepad) and this package's
+# own run deps (pcmanfm), exactly as in gui-session.
+install -d -m755 %{pkgdir}/etc/xdg
+install -d -m755 %{pkgdir}/usr/share/applications
+cat > %{pkgdir}/etc/xdg/mimeapps.list <<'MIMEAPPS'
+[Default Applications]
+inode/directory=pcmanfm.desktop
+text/plain=org.xfce.mousepad.desktop
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+image/png=eom.desktop
+image/jpeg=eom.desktop
+image/gif=eom.desktop
+image/svg+xml=eom.desktop
+image/webp=eom.desktop
+image/bmp=eom.desktop
+image/tiff=eom.desktop
+image/*=eom.desktop
+application/pdf=atril.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/*=mpv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/*=mpv.desktop
+MIMEAPPS
+chmod 644 %{pkgdir}/etc/xdg/mimeapps.list
+cp %{pkgdir}/etc/xdg/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+chmod 644 %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'text/plain=org.xfce.mousepad.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/usr/share/applications/defaults.list
+'''
+
+[hooks]
+post_install = '''for g in audio; do
+    /usr/libexec/faseela/ensure-system-account group "$g"
+done
+echo "hyprland-session: add your user:  usermod -aG seat,video,render,input,audio <user>"
+echo "hyprland-session: then log in on a tty and run:  start-hyprland"
+
+# Xtrans requires the shared X11 socket directory to be root-owned and sticky.
+# Keep this safe across installs even if a previous user-launched Xwayland
+# created /tmp/.X11-unix with the wrong owner.
+mkdir -p /tmp/.X11-unix
+chown root:root /tmp/.X11-unix
+chmod 1777 /tmp/.X11-unix
+
+# The Faseela gschema override above only takes effect once the schemas are
+# compiled (same hook the gtk3 recipe runs); never fail the install on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+'''

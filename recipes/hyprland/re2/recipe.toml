@@ -1,0 +1,36 @@
+# hyprland recipe: re2 — regular-expression engine Hyprland and hyprctl
+# link (pkg-config `re2`). Shared library; ICU support stays off (upstream
+# default, Hyprland does not ask for it), tests/benchmarks off.
+# Version is the upstream date tag 2026-12-08 written dotted; the URL keeps
+# the literal tag.
+[package]
+name = "re2"
+version = "2026.12.08"
+rel = 2
+arch = ["x86_64"]
+summary = "RE2 — fast, safe, thread-friendly regular expression engine"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "re2"
+url = "https://github.com/google/re2/releases/download/2026-12-08/re2-2026-12-08.tar.gz"
+sha256 = "d1f900f69d85bf46f5c3245b447d19f1830cc0d965bc8a5554545489d5244e0e"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "abseil-cpp"]
+run = ["abseil-cpp"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON -DRE2_USE_ICU=OFF -DRE2_BUILD_TESTING=OFF -DRE2_TEST=OFF -DRE2_BENCHMARK=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

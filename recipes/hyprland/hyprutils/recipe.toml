@@ -1,0 +1,34 @@
+# hyprland recipe: hyprutils — utility library for the Hypr* ecosystem.
+# Hyprland 0.57.2 needs hyprutils >= 0.14.3. Release build: upstream sets
+# BUILD_TESTING OFF for non-Debug, so no GTest is needed.
+[package]
+name = "hyprutils"
+version = "0.14.5"
+rel = 2
+arch = ["x86_64"]
+summary = "Hyprutils — small C++ utility library for the Hyprland ecosystem"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "hyprutils"
+url = "https://github.com/hyprwm/hyprutils/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "99003c2402a7be3a1bc0895e2b19cd9d177a5d995e42f649343245a4c49373cb"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "pixman"]
+run = ["pixman"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs} --target hyprutils"
+install = "DESTDIR=%{pkgdir} cmake --install build"

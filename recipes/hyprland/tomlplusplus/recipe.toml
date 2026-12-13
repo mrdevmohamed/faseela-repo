@@ -1,0 +1,35 @@
+# hyprland recipe: tomlplusplus — header-only TOML parser hyprcursor and
+# hyprpm require (pkg-config `tomlplusplus`); it was not in the tree before
+# Hyprland. Header-only mode (upstream default) installs the .pc under
+# share/pkgconfig. REGENERATE off: no git checkout, no Python needed.
+[package]
+name = "tomlplusplus"
+version = "3.5.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Tomlplusplus — header-only TOML config file parser for C++"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "tomlplusplus"
+url = "https://github.com/marzer/tomlplusplus/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "4821c769370a6489b6a37814f16f3769eee0f2e733a5c129d5d99e2515a95c2b"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -Dtomlplusplus_BUILD_LIB=OFF -Dtomlplusplus_REGENERATE=OFF -DBUILD_EXAMPLES=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

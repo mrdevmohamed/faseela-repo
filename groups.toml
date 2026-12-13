@@ -26,6 +26,19 @@ optional = ["grim", "slurp", "swayidle", "swaylock", "wl-clipboard", "mako"]
 
 [[group]]
 schema = 1
+id = "hyprland"
+name = "Hyprland Desktop (Wayland)"
+description = "The Hyprland Wayland session with Waybar, Mako notifications and Faseela defaults; console login via start-hyprland, desktop applications are selectable defaults."
+name_en = "Hyprland Desktop (Wayland)"
+description_en = "The Hyprland Wayland session with Waybar, Mako notifications and Faseela defaults; console login via start-hyprland, desktop applications are selectable defaults."
+name_ar = "سطح مكتب Hyprland (Wayland)"
+description_ar = "جلسة Hyprland على Wayland مع شريط Waybar وإشعارات Mako وإعدادات فسيلة الافتراضية؛ تسجيل الدخول من الطرفية النصية عبر start-hyprland، وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد."
+mandatory = ["hyprland-session"]
+default = ["foot", "waybar", "pcmanfm", "pavucontrol", "firefox", "bluez", "polkit", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak", "faseela-store", "calamares", "faseela-calamares-config"]
+optional = ["grim", "slurp", "swayidle", "swaylock", "wl-clipboard", "mako"]
+
+[[group]]
+schema = 1
 id = "cosmic"
 name = "COSMIC Desktop"
 description = "System76 COSMIC Wayland desktop, its session applications, and optional login greeter."

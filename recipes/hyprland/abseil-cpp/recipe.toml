@@ -1,0 +1,37 @@
+# hyprland recipe: abseil-cpp — RE2 links Abseil unconditionally
+# (find_package(absl REQUIRED)); it was not in the tree before Hyprland.
+# Shared libraries with install rules on, so the absl_*.pc files RE2's
+# re2.pc Requires: line names are installed. Built at C++17, the standard
+# RE2's interface propagates; options.h is pinned at install time, so
+# C++26 consumers (Hyprland) see the same ABI choices.
+[package]
+name = "abseil-cpp"
+version = "20260817.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Abseil — C++ common libraries (RE2 dependency)"
+license = ["Apache-2.0"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "abseil-cpp"
+url = "https://github.com/abseil/abseil-cpp/releases/download/%{version}/abseil-cpp-%{version}.tar.gz"
+sha256 = "f7e05179df39c45434cad433f5783840bb3788ef322976f9138bc6b72b3a107d"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_CXX_STANDARD=17 -DBUILD_SHARED_LIBS=ON -DABSL_ENABLE_INSTALL=ON -DABSL_PROPAGATE_CXX_STD=ON -DABSL_BUILD_TESTING=OFF -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

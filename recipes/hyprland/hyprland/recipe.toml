@@ -1,0 +1,72 @@
+# hyprland recipe: hyprland — dynamic tiling Wayland compositor, with
+# hyprctl, start-hyprland and hyprpm. Source is upstream's release tarball
+# (bundled udis86/tracy subprojects; the git archive has neither).
+#
+# Options: Release (tests off upstream for non-Debug; BUILD_TESTING=OFF
+# pinned anyway, so no GTest). systemd support stays ON — Faseela is a
+# systemd distro, this installs hyprland-session.target; it does not link
+# libsystemd. NO_UWSM: uwsm is not packaged, so do not install the
+# uwsm-managed session entry. Xwayland support stays ON (xcb deps below,
+# xwayland is a run dep because the compositor spawns it, same as wlroots).
+# FETCHCONTENT_FULLY_DISCONNECTED makes any accidental FetchContent (glaze
+# in the top level, start/ and hyprpm/) fail loudly instead of hitting the
+# network: the glaze recipe satisfies find_package(glaze) first.
+#
+# Dep mapping from CMakeLists pkg-config names: uuid=util-linux,
+# gio-2.0=glib, gbm/EGL/GLES3=mesa, xcursor=libXcursor, libeis-1.0=libei,
+# pangocairo=pango, xcb-icccm=xcb-util-wm, xcb-errors=xcb-util-errors,
+# the other xcb-* modules come from libxcb. glaze/tomlplusplus are
+# header-only and wayland-protocols/hyprland-protocols/hyprwayland-scanner
+# are build-time only. python runs meta/generateLuaStubs.py at build time.
+[package]
+name = "hyprland"
+version = "0.57.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Hyprland — dynamic tiling Wayland compositor (with hyprctl, hyprpm)"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "hyprland"
+url = "https://github.com/hyprwm/Hyprland/releases/download/v%{version}/source-v%{version}.tar.gz"
+sha256 = "34dbec0738ab88c8228caf89385662688ab1601ea58fbe5c60a6b6ab383db46d"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "python", "aquamarine", "hyprlang", "hyprcursor", "hyprutils", "hyprgraphics", "hyprwire", "hyprland-protocols", "hyprwayland-scanner", "glaze", "tomlplusplus", "libxkbcommon", "util-linux", "wayland", "wayland-protocols", "cairo", "pango", "pixman", "libXcursor", "libdrm", "libinput", "libei", "mesa", "glib", "re2", "muparser", "lcms2", "libcanberra", "lua55", "glslang", "libxcb", "xcb-util-wm", "xcb-util-errors", "readline"]
+run = ["aquamarine", "hyprlang", "hyprcursor", "hyprutils", "hyprgraphics", "hyprwire", "libxkbcommon", "util-linux", "wayland", "cairo", "pango", "pixman", "libXcursor", "libdrm", "libinput", "libei", "mesa", "glib", "re2", "muparser", "lcms2", "libcanberra", "lua55", "glslang", "libxcb", "xcb-util-wm", "xcb-util-errors", "readline", "xwayland", "systemd"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# hyprctl's PkgConfig::hyprctl_deps imported target resolves to no link
+# libraries with this toolchain (link line carries no -l flags at all,
+# undefined references to hyprutils/hyprwire/re2/readline), while the
+# main compositor target links fine. Name the libraries explicitly.
+prepare = '''
+set -eu
+python3 - <<'PYEOF'
+import sys
+from pathlib import Path
+hits = sorted(Path(".").rglob("hyprctl/CMakeLists.txt"))
+if len(hits) != 1:
+    sys.exit("hyprland: expected one hyprctl/CMakeLists.txt")
+f = hits[0]
+text = f.read_text(encoding="utf-8")
+old = "target_link_libraries(hyprctl PUBLIC PkgConfig::hyprctl_deps)"
+new = "target_link_libraries(hyprctl PUBLIC PkgConfig::hyprctl_deps hyprutils hyprwire re2 readline)"
+if old not in text:
+    sys.exit("hyprland: hyprctl link line not found")
+f.write_text(text.replace(old, new), encoding="utf-8")
+PYEOF
+'''
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DNO_UWSM=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

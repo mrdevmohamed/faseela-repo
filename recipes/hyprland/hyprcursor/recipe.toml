@@ -1,0 +1,35 @@
+# hyprland recipe: hyprcursor — Hyprland cursor format library + util.
+# Hyprland 0.57.2 needs hyprcursor >= 0.1.7. Test executables are declared
+# unconditionally upstream, so compile only the library and the util.
+# tomlplusplus is header-only (build dep only); the rest are linked.
+[package]
+name = "hyprcursor"
+version = "0.1.14"
+rel = 2
+arch = ["x86_64"]
+summary = "Hyprcursor — library and toolkit for the Hyprland cursor format"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "hyprcursor"
+url = "https://github.com/hyprwm/hyprcursor/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "f835995a1225ab169723d5e4e7510e31231dbb3048c4da6de6f6a51794e4cb38"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "hyprlang", "libzip", "cairo", "librsvg", "tomlplusplus"]
+run = ["hyprlang", "libzip", "cairo", "librsvg"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs} --target hyprcursor hyprcursor-util"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -41,7 +41,7 @@
 [package]
 name = "gdm"
 version = "51.2"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "GNOME Display Manager"
 license = ["GPL-2.0-or-later"]
@@ -63,7 +63,7 @@ build = ["meson", "ninja", "pkgconf", "gettext", "glib", "libgudev", "dconf", "j
 # for every user session; without it the display manager has nothing
 # to launch. linux-pam: the shipped /etc/pam.d services reference its
 # modules (pam_unix/pam_env/pam_systemd are session-stack entries).
-run = ["glib", "glib-gir", "dconf", "json-glib", "accountsservice", "keyutils", "polkit", "libXau", "systemd", "libgudev", "gnome-session", "linux-pam"]
+run = ["glib", "glib-gir", "dconf", "json-glib", "accountsservice", "keyutils", "polkit", "libXau", "systemd", "libgudev", "gnome-session", "linux-pam", "faseela-branding"]
 
 [capabilities]
 provides = []
@@ -74,9 +74,15 @@ conflicts = []
 replaces = []
 
 [assets]
-include = ["assets/pam.d/gdm-password", "assets/pam.d/gdm-autologin", "assets/pam.d/gdm-launch-environment", "assets/pam.d/gdm-fingerprint", "assets/pam.d/gdm-smartcard"]
+include = ["assets/pam.d/gdm-password", "assets/pam.d/gdm-autologin", "assets/pam.d/gdm-launch-environment", "assets/pam.d/gdm-fingerprint", "assets/pam.d/gdm-smartcard", "assets/dconf/10-faseela-settings"]
 
 [build]
+# rel 3: Faseela wallpaper on the login screen. Upstream compiles
+# data/dconf/defaults/* into greeter-dconf-defaults (the file-db in
+# the gdm dconf profile); dropping our keyfile next to
+# 00-upstream-settings makes the greeter default to the Faseela
+# wallpaper without a system-db or a post-install dconf update.
+prepare = """cp %{assetsdir}/assets/dconf/10-faseela-settings data/dconf/defaults/10-faseela-settings"""
 configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D plymouth=disabled -D libaudit=disabled -D selinux=disabled -D default-pam-config=none -D distro=none -D logind-provider=systemd -D x11-support=true"
 compile = "ninja -C build"
 install = '''DESTDIR=%{pkgdir} meson install -C build
@@ -98,6 +104,9 @@ grep -q "pam_unix.so nullok" %{pkgdir}/etc/pam.d/gdm-password || { echo "gdm: gd
 # the documentation and fail the build — all five shipped files name
 # the stacks in comments only.)
 if grep -rq "^[^#]*\(system-auth\|password-auth\|fingerprint-auth\|smartcard-auth\|postlogin\)" %{pkgdir}/etc/pam.d/; then echo "gdm: PAM service must not include a distro auth stack" >&2; exit 1; fi
+# Guard: the compiled greeter defaults must carry the Faseela
+# wallpaper, or the login screen silently falls back to stock.
+grep -aq "backgrounds/faseela/default.png" %{pkgdir}/usr/share/gdm/greeter-dconf-defaults || { echo "gdm: greeter defaults missing Faseela wallpaper" >&2; exit 1; }
 # Directories the daemon and greeter write into.
 install -d -m755 %{pkgdir}/var/lib/gdm
 install -d -m755 %{pkgdir}/var/log/gdm

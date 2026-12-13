@@ -1,0 +1,10 @@
+# Faseela login-screen wallpaper (gold palm on lapis, same as desktop).
+# Compiled into greeter-dconf-defaults by the gdm recipe (rel 3).
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/faseela/default.png'
+picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'
+picture-options='zoom'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/faseela/default.png'
+picture-options='zoom'

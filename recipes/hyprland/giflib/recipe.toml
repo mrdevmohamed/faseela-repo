@@ -20,7 +20,7 @@ sha256 = "b65b66b99f0424b93525f987386f22fc5efb9da2bfc92ad4a532249aaffbab0e"
 strip_components = 1
 
 [depends]
-build = []
+build = ["python"]
 run = []
 
 [capabilities]
@@ -32,7 +32,21 @@ conflicts = []
 replaces = []
 
 [build]
-compile = "make -j%{jobs} PREFIX=/usr shared-lib"
+prepare = '''set -eu
+python3 - <<'PYEOF'
+import sys
+from pathlib import Path
+hits = sorted(Path(".").rglob("gif_lib.h"))
+if len(hits) != 1:
+    sys.exit("giflib: expected one gif_lib.h")
+Path(".faseela-source-root").write_text(str(hits[0].parent.resolve()), encoding="utf-8")
+PYEOF
+'''
+compile = '''
+set -eu
+SOURCE_ROOT="$(cat .faseela-source-root)"
+(cd "$SOURCE_ROOT" && make -j%{jobs} PREFIX=/usr shared-lib)
+'''
 install = '''
 set -eu
 SOURCE_ROOT="$(cat .faseela-source-root)"

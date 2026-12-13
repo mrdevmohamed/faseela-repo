@@ -1,6 +1,13 @@
 # hyprland recipe: hyprland — dynamic tiling Wayland compositor, with
-# hyprctl, start-hyprland and hyprpm. Source is upstream's release tarball
+# hyprctl and hyprpm. Source is upstream's release tarball
 # (bundled udis86/tracy subprojects; the git archive has neither).
+#
+# Upstream also installs /usr/bin/start-hyprland and
+# /usr/share/xdg-desktop-portal/hyprland-portals.conf; both are removed
+# at install time because hyprland-session owns the Faseela versions
+# (start-hyprland wrapper passing the system config, portal config
+# pointing at gtk/wlr) — shipping both copies is a file conflict that
+# fails publish (run 49164407279).
 #
 # Options: Release (tests off upstream for non-Debug; BUILD_TESTING=OFF
 # pinned anyway, so no GTest). systemd support stays ON — Faseela is a
@@ -21,7 +28,7 @@
 [package]
 name = "hyprland"
 version = "0.57.2"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Hyprland — dynamic tiling Wayland compositor (with hyprctl, hyprpm)"
 license = ["BSD-3-Clause"]
@@ -69,4 +76,16 @@ PYEOF
 '''
 configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DNO_UWSM=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON"
 compile = "cmake --build build --parallel %{jobs}"
-install = "DESTDIR=%{pkgdir} cmake --install build"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+# hyprland-session owns these two paths (Faseela start-hyprland wrapper
+# + gtk/wlr portal config); drop upstream's copies or publish fails on
+# the file conflict. Guards: fail loudly if upstream stops shipping
+# them (then this removal is stale) or if a copy survives.
+test -f %{pkgdir}/usr/bin/start-hyprland
+test -f %{pkgdir}/usr/share/xdg-desktop-portal/hyprland-portals.conf
+rm %{pkgdir}/usr/bin/start-hyprland
+rm %{pkgdir}/usr/share/xdg-desktop-portal/hyprland-portals.conf
+test ! -e %{pkgdir}/usr/bin/start-hyprland
+test ! -e %{pkgdir}/usr/share/xdg-desktop-portal/hyprland-portals.conf
+'''

@@ -70,12 +70,15 @@ configure = '''
 # Assets are mounted read-only in the sandbox: copy the shim out.
 cp %{assetsdir}/assets/convert-shim.py ./convert-shim.py
 chmod 755 ./convert-shim.py
+# -fcommon: AwesomeWM 4.3 headers define globals in headers, which
+# GCC >= 10 (-fno-common default) rejects at link time.
 # AwesomeWM 4.3 declares cmake_minimum_required(3.0.0); the tree's
 # CMake removed <3.5 compatibility (webkit2gtk precedent).
 cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -S . -B build -G Ninja \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_C_FLAGS=-fcommon \
     -DSYSCONFDIR=/etc \
     -DLUA_INCLUDE_DIR=/usr/include/lua5.3 \
     -DLUA_LIBRARY=/usr/lib/liblua5.3.so \

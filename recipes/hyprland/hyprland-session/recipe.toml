@@ -10,7 +10,7 @@
 [package]
 name = "hyprland-session"
 version = "0.1"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Hyprland desktop session: seatd service, start-hyprland, default fonts/terminal/wallpaper/file manager"
@@ -23,7 +23,7 @@ build = ["shadow"]
 # frontend named explicitly (cosmic-desktop precedent). swaybg/swaylock/
 # swayidle stay: they are compositor-neutral layer-shell/ext-session-lock
 # tools and already packaged, so no hyprpaper/hyprlock/hypridle needed.
-run = ["appimage-support", "hyprland", "swaybg", "foot", "wmenu", "swaylock", "swayidle", "grim", "slurp", "wl-clipboard", "brightnessctl", "alsa-utils", "pipewire", "wireplumber", "audio-session", "network-manager", "bluez", "blueman", "polkit", "mate-polkit", "dbus", "dbus-system", "seatd-systemd", "mesa", "dejavu-fonts", "nerd-fonts-symbols", "systemd", "shadow", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "coreutils", "xdg-utils", "gnome-keyring", "upower", "rsync", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "mako", "waybar", "xdg-user-dirs", "pavucontrol", "pcmanfm", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
+run = ["appimage-support", "hyprland", "swaybg", "foot", "wmenu", "swaylock", "swayidle", "grim", "slurp", "wl-clipboard", "brightnessctl", "alsa-utils", "pipewire", "wireplumber", "audio-session", "network-manager", "bluez", "blueman", "polkit", "mate-polkit", "dbus", "dbus-system", "seatd-systemd", "mesa", "dejavu-fonts", "nerd-fonts-symbols", "systemd", "shadow", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "coreutils", "xdg-utils", "gnome-keyring", "upower", "rsync", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "mako", "waybar", "xdg-user-dirs", "pavucontrol", "pcmanfm", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "printing", "system-config-printer"]
 
 [capabilities]
 provides = []

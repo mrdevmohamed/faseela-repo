@@ -1,0 +1,46 @@
+# printing recipe: qpdf — PDF transformation library.
+#
+# libcupsfilters' pdftopdf filter links libqpdf (>= 11) to normalise the
+# PDF job ticket (page ranges, copies, N-up) before it reaches a driverless
+# IPP printer. 11.9.1 is the last 11.x release libcupsfilters 2.1.1 is
+# built against upstream; the qpdf binary is kept as a debugging tool.
+# Crypto is pinned to OpenSSL (already in the tree) instead of probing.
+[package]
+name = "qpdf"
+version = "11.9.1"
+rel = 2
+arch = ["x86_64"]
+summary = "PDF transformation library and tool (libcupsfilters pdftopdf)"
+license = ["Apache-2.0"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qpdf"
+url = "https://github.com/qpdf/qpdf/releases/download/v%{version}/qpdf-%{version}.tar.gz"
+sha256 = "2ba4d248f9567a27c146b9772ef5dc93bd9622317978455ffe91b259340d13d1"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "zlib", "libjpeg-turbo", "openssl"]
+run = ["zlib", "libjpeg-turbo", "openssl"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# libtests/cxx11.cc uses uint32_t without <cstdint>; newer libstdc++
+# no longer leaks it transitively, so the test helper fails to compile.
+prepare = "sed -i '1i #include <cstdint>' libtests/cxx11.cc"
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=OFF -DBUILD_DOC=OFF -DINSTALL_MANUAL=OFF -DINSTALL_EXAMPLES=OFF -DUSE_IMPLICIT_CRYPTO=OFF -DREQUIRE_CRYPTO_OPENSSL=ON -DDEFAULT_CRYPTO=openssl"
+compile = "cmake --build build -j%{jobs}"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+test -x %{pkgdir}/usr/bin/qpdf
+test -e %{pkgdir}/usr/lib/libqpdf.so
+test -s %{pkgdir}/usr/lib/pkgconfig/libqpdf.pc
+'''

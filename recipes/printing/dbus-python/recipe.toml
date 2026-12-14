@@ -1,0 +1,41 @@
+# printing recipe: dbus-python — Python bindings for D-Bus.
+#
+# system-config-printer uses dbus-python for the cups-pk-helper mechanism,
+# Avahi discovery and its own org.fedoraproject.Config.Printing service.
+# Meson build; the GLib mainloop integration (dbus.mainloop.glib) is part
+# of the default build and needs glib.
+[package]
+name = "dbus-python"
+version = "1.3.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Python bindings for D-Bus"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "dbus-python"
+url = "https://dbus.freedesktop.org/releases/dbus-python/dbus-python-%{version}.tar.gz"
+sha256 = "ad67819308618b5069537be237f8e68ca1c7fcc95ee4a121fe6845b1418248f8"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "python", "dbus", "glib"]
+run = ["python", "dbus", "glib"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D tests=false -D doc=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+site=%{pkgdir}/usr/lib/python3.13/site-packages
+PYTHONPATH="$site" python3 -c "import dbus, dbus.mainloop.glib; print(dbus.__file__)"
+'''

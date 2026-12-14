@@ -21,7 +21,7 @@ description_en = "The Faseela Wayland desktop, session integration, and everyday
 name_ar = "بيئة سطح المكتب"
 description_ar = "سطح مكتب فسيلة على Wayland وتكامل الجلسة وتطبيقات سطح المكتب اليومية."
 mandatory = ["sway", "gui-session", "network-manager", "pipewire", "wireplumber"]
-default = ["foot", "waybar", "pcmanfm", "pavucontrol", "zed", "firefox", "bluez", "blueman", "polkit", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak", "faseela-store", "calamares", "faseela-calamares-config"]
+default = ["foot", "waybar", "pcmanfm", "pavucontrol", "zed", "firefox", "bluez", "blueman", "polkit", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
 optional = ["grim", "slurp", "swayidle", "swaylock", "wl-clipboard", "mako"]
 
 [[group]]
@@ -34,7 +34,7 @@ description_en = "The Hyprland Wayland session with Waybar, Mako notifications a
 name_ar = "سطح مكتب Hyprland (Wayland)"
 description_ar = "جلسة Hyprland على Wayland مع شريط Waybar وإشعارات Mako وإعدادات فسيلة الافتراضية؛ تسجيل الدخول من الطرفية النصية عبر start-hyprland، وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد."
 mandatory = ["hyprland-session"]
-default = ["foot", "waybar", "pcmanfm", "pavucontrol", "firefox", "bluez", "blueman", "polkit", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak", "faseela-store", "calamares", "faseela-calamares-config"]
+default = ["foot", "waybar", "pcmanfm", "pavucontrol", "firefox", "bluez", "blueman", "polkit", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
 optional = ["grim", "slurp", "swayidle", "swaylock", "wl-clipboard", "mako"]
 
 [[group]]
@@ -47,7 +47,7 @@ description_en = "System76 COSMIC Wayland desktop, its session applications, and
 name_ar = "سطح مكتب COSMIC"
 description_ar = "سطح مكتب COSMIC من System76 على Wayland وتطبيقات جلسته وشاشة تسجيل الدخول الاختيارية."
 mandatory = ["cosmic-desktop"]
-default = ["cosmic-files", "cosmic-term", "cosmic-edit", "cosmic-screenshot", "cosmic-randr", "cosmic-store", "mpv", "faseela-store", "calamares", "faseela-calamares-config"]
+default = ["cosmic-files", "cosmic-term", "cosmic-edit", "cosmic-screenshot", "cosmic-randr", "cosmic-store", "mpv", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
 optional = ["cosmic-greeter"]
 
 [[group]]
@@ -60,7 +60,7 @@ description_en = "The Xfce 4.20 X11 session. LightDM and desktop applications ar
 name_ar = "سطح مكتب Xfce (X11)"
 description_ar = "جلسة Xfce 4.20 على X11. LightDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد."
 mandatory = ["xfce-session"]
-default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "mousepad", "ristretto", "xfce4-taskmanager", "xfce4-screenshooter", "xfce4-notifyd", "xfce4-power-manager", "xfce4-whiskermenu-plugin", "xfce4-pulseaudio-plugin", "xfce4-clipman-plugin", "network-manager-applet", "blueman", "tumbler", "thunar-archive-plugin", "xarchiver", "pavucontrol", "firefox", "thunar-volman", "mpv", "atril", "eom", "engrampa", "flatpak", "faseela-store", "calamares", "faseela-calamares-config"]
+default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "mousepad", "ristretto", "xfce4-taskmanager", "xfce4-screenshooter", "xfce4-notifyd", "xfce4-power-manager", "xfce4-whiskermenu-plugin", "xfce4-pulseaudio-plugin", "xfce4-clipman-plugin", "network-manager-applet", "blueman", "tumbler", "thunar-archive-plugin", "xarchiver", "pavucontrol", "firefox", "thunar-volman", "mpv", "atril", "eom", "engrampa", "flatpak", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
 optional = ["xfce4-cpugraph-plugin", "xfce4-netload-plugin", "xfce4-systemload-plugin", "xfce4-battery-plugin", "xfce4-genmon-plugin", "xfce4-diskperf-plugin", "xfce4-sensors-plugin"]
 
 [[group]]
@@ -73,7 +73,7 @@ description_en = "The Cinnamon 6.6 X11 session. LightDM and desktop applications
 name_ar = "سطح مكتب Cinnamon (X11)"
 description_ar = "جلسة Cinnamon 6.6 على X11. LightDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد؛ وتأتي الواجهة ومدير النوافذ وخادم الإعدادات ومدير الملفات مع cinnamon-desktop-session."
 mandatory = ["cinnamon-desktop-session"]
-default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "mousepad", "ristretto", "xfce4-taskmanager", "network-manager-applet", "blueman", "thunar-archive-plugin", "xarchiver", "pavucontrol", "firefox", "mpv", "atril", "eom", "engrampa", "xfce4-screenshooter", "flatpak", "faseela-store", "calamares", "faseela-calamares-config"]
+default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "mousepad", "ristretto", "xfce4-taskmanager", "network-manager-applet", "blueman", "thunar-archive-plugin", "xarchiver", "pavucontrol", "firefox", "mpv", "atril", "eom", "engrampa", "xfce4-screenshooter", "flatpak", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
 # No optional Cinnamon packages yet: every Cinnamon component in the repository is
 # already in cinnamon-desktop-session's run closure (shell, window manager,
 # settings daemon, file manager, control center). The build-only tools the
@@ -89,7 +89,7 @@ description_en = "The MATE 1.28 X11 session. LightDM and desktop applications ar
 name_ar = "سطح مكتب MATE (X11)"
 description_ar = "جلسة MATE 1.28 على X11. LightDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد؛ ويأتي مدير النوافذ واللوحة ومدير الملفات والتطبيقات الأساسية مع mate-session."
 mandatory = ["mate-session"]
-default = ["lightdm", "lightdm-gtk-greeter", "network-manager-applet", "blueman", "xarchiver", "pavucontrol", "firefox", "mpv", "xfce4-screenshooter", "flatpak", "faseela-store", "calamares", "faseela-calamares-config"]
+default = ["lightdm", "lightdm-gtk-greeter", "network-manager-applet", "blueman", "xarchiver", "pavucontrol", "firefox", "mpv", "xfce4-screenshooter", "flatpak", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
 # No optional MATE packages yet: every MATE component in the repository is
 # already in mate-session's run closure (window manager, panel, file manager,
 # terminal, editor, image viewer, document viewer, archiver).
@@ -104,7 +104,7 @@ description_en = "The KDE Plasma 6 Wayland session. SDDM and desktop application
 name_ar = "سطح مكتب KDE Plasma (Wayland)"
 description_ar = "جلسة KDE Plasma 6 على Wayland. SDDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد؛ وتأتي الواجهة ومدير النوافذ والخدمات والتطبيقات الأساسية مع kde-session."
 mandatory = ["kde-session"]
-default = ["sddm", "bluedevil", "dolphin", "konsole", "kate", "gwenview", "okular", "ark", "firefox", "mpv", "pavucontrol", "ibus", "flatpak", "faseela-store", "calamares", "faseela-calamares-config"]
+default = ["sddm", "bluedevil", "dolphin", "konsole", "kate", "gwenview", "okular", "ark", "firefox", "mpv", "pavucontrol", "ibus", "flatpak", "faseela-store", "calamares", "faseela-calamares-config", "printing", "print-manager"]
 # No optional KDE packages yet: every KDE component in the repository is
 # already in kde-session's run closure (Plasma services, lock screen agent,
 # portal backend, file manager, terminal, editor, image viewer, document
@@ -120,7 +120,7 @@ description_en = "The GNOME 51 Wayland desktop, its session applications, and GD
 name_ar = "سطح مكتب GNOME"
 description_ar = "سطح مكتب GNOME 51 على Wayland وتطبيقات جلسته وشاشة تسجيل الدخول GDM."
 mandatory = ["gnome-desktop-session"]
-default = ["gdm", "nautilus", "gnome-console", "gnome-control-center", "gnome-calculator", "gnome-system-monitor", "gnome-software", "gnome-disk-utility", "xdg-desktop-portal-gnome", "firefox", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak", "ibus", "faseela-store", "calamares", "faseela-calamares-config"]
+default = ["gdm", "nautilus", "gnome-console", "gnome-control-center", "gnome-calculator", "gnome-system-monitor", "gnome-software", "gnome-disk-utility", "xdg-desktop-portal-gnome", "firefox", "mpv", "atril", "eom", "engrampa", "mousepad", "flatpak", "ibus", "faseela-store", "calamares", "faseela-calamares-config", "printing"]
 # No optional GNOME packages yet: every GNOME component in the repository
 # is already in gnome-desktop-session's run closure (shell, session,
 # display manager, settings daemon, file manager, control center) or in
@@ -203,3 +203,16 @@ description_ar = "تطبيقات مراسلة اختيارية لسطح المك
 mandatory = []
 default = ["nectarlink"]
 optional = ["telegram-desktop"]
+
+[[group]]
+schema = 1
+id = "printing"
+name = "Printing"
+description = "CUPS printing with driverless IPP Everywhere support, printer discovery and setup tools."
+name_en = "Printing"
+description_en = "CUPS printing with driverless IPP Everywhere support, printer discovery and setup tools."
+name_ar = "الطباعة"
+description_ar = "طباعة CUPS مع دعم IPP Everywhere بدون تعريفات واكتشاف الطابعات وأدوات إعدادها."
+mandatory = ["printing"]
+default = ["system-config-printer"]
+optional = ["print-manager"]

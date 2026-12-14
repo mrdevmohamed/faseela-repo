@@ -33,7 +33,7 @@
 [package]
 name = "gnome-desktop-session"
 version = "0.1"
-rel = 8
+rel = 9
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "GNOME 51 Wayland session integration for Faseela (GDM + gnome-shell)"
@@ -54,7 +54,7 @@ build = []
 # Fonts: cantarell-fonts is the GNOME UI face (set in the override below)
 # and noto-mono the terminal face; noto-fonts-arabic already ships Noto
 # Sans Arabic for Arabic UI text (with a fontconfig preference for it).
-run = ["gnome-shell", "gnome-shell-extension-desktop-icons-ng", "gnome-session", "gdm", "gnome-settings-daemon", "gnome-control-center", "nautilus", "gnome-console", "gnome-backgrounds", "firefox", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "audio-session", "network-manager", "bluez", "polkit", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "cantarell-fonts", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-mono", "noto-naskh-arabic", "noto-color-emoji", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "mesa", "libdrm", "upower", "ibus", "flatpak", "mpv", "base-files"]
+run = ["gnome-shell", "gnome-shell-extension-desktop-icons-ng", "gnome-session", "gdm", "gnome-settings-daemon", "gnome-control-center", "nautilus", "gnome-console", "gnome-backgrounds", "firefox", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "audio-session", "network-manager", "bluez", "polkit", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "cantarell-fonts", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-mono", "noto-naskh-arabic", "noto-color-emoji", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "adwaita-icon-theme", "mesa", "libdrm", "upower", "ibus", "flatpak", "mpv", "base-files", "printing"]
 
 [capabilities]
 provides = []

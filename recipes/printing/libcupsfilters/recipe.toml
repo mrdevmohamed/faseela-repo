@@ -1,0 +1,42 @@
+# printing recipe: libcupsfilters — filter functions library.
+#
+# The shared code behind the cups-filters chain: pdftopdf (libqpdf),
+# pdftoraster/imagetoraster (Poppler), text/image conversion and the
+# D-Bus colour-management glue. Ghostscript is a run dep because the
+# rasteriser falls back to `gs` for PostScript input; mutool is disabled
+# (no MuPDF in the tree, Poppler covers the PDF path).
+[package]
+name = "libcupsfilters"
+version = "2.1.1"
+rel = 2
+arch = ["x86_64"]
+summary = "CUPS filter functions library (pdftopdf, pdftoraster, imagetoraster)"
+license = ["Apache-2.0"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libcupsfilters"
+url = "https://github.com/OpenPrinting/libcupsfilters/releases/download/%{version}/libcupsfilters-%{version}.tar.xz"
+sha256 = "6c303e36cfde05a6c88fb940c62b6a18e7cdbfb91f077733ebc98f104925ce36"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "libcups", "qpdf", "poppler", "fontconfig", "freetype", "lcms2", "dbus", "libjpeg-turbo", "libpng", "libtiff", "libexif", "zlib"]
+run = ["libcups", "qpdf", "poppler", "fontconfig", "freetype", "lcms2", "dbus", "libjpeg-turbo", "libpng", "libtiff", "libexif", "zlib", "ghostscript"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static --enable-poppler --enable-dbus --disable-mutool --with-gs-path=/usr/bin/gs"
+compile = "make -j%{jobs}"
+install = '''
+make DESTDIR=%{pkgdir} install
+test -e %{pkgdir}/usr/lib/libcupsfilters.so
+test -s %{pkgdir}/usr/lib/pkgconfig/libcupsfilters.pc
+'''

@@ -1,0 +1,69 @@
+# printing recipe: avahi — mDNS/DNS-SD daemon and client libraries.
+#
+# Driverless IPP Everywhere printers are discovered over DNS-SD, so the
+# printing stack needs Avahi: libcups enumerates destinations through it
+# (--with-dnssd=avahi), cupsd advertises shared queues through it, and
+# cups-browsed turns discovered driverless printers into local queues.
+#
+# Minimal build: daemon + libavahi-common/client/glib only. No Qt/GTK/mono/
+# python bindings, no autoipd, no gdbm/libevent, no compat libdns_sd (CUPS and
+# cups-browsed use the native avahi-client API).
+[package]
+name = "avahi"
+version = "0.8"
+rel = 2
+arch = ["x86_64"]
+summary = "mDNS/DNS-SD daemon and client libraries for printer discovery"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "avahi"
+url = "https://github.com/lathiat/avahi/releases/download/v%{version}/avahi-%{version}.tar.gz"
+sha256 = "060309d7a333d38d951bc27598c677af1796934dbd98e1024e7ad8de798fedda"
+strip_components = 1
+
+[depends]
+# systemd: avahi-daemon links libsystemd for sd_notify and reads the unit
+# directory from systemd.pc. expat: the .service file parser. glib:
+# libavahi-glib (cups-browsed links it). dbus: the daemon's system-bus API.
+build = ["pkgconf", "dbus", "glib", "expat", "systemd", "libdaemon"]
+run = ["dbus-system", "glib", "expat", "systemd", "libdaemon"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = ["assets/85-avahi.preset"]
+
+[build]
+configure = "./configure --prefix=/usr --libdir=/usr/lib --libexecdir=/usr/libexec --sysconfdir=/etc --localstatedir=/var --disable-static --disable-gdbm --disable-dbm --disable-libevent --disable-qt3 --disable-qt4 --disable-qt5 --disable-gtk --disable-gtk3 --disable-mono --disable-monodoc --disable-python --disable-pygobject --disable-python-dbus --disable-autoipd --disable-doxygen-doc --disable-manpages --disable-xmltoman --disable-tests --enable-introspection=no --with-distro=none --with-systemdsystemunitdir=/usr/lib/systemd/system"
+compile = "make -j%{jobs}"
+install = '''
+make DESTDIR=%{pkgdir} install
+# Upstream puts the system-bus policy in /etc/dbus-1/system.d; the vendor
+# directory is /usr/share/dbus-1/system.d (etc-policy).
+install -d -m755 %{pkgdir}/usr/share/dbus-1/system.d
+(cd %{pkgdir}/etc && mv dbus-1/system.d/avahi-dbus.conf %{pkgdir}/usr/share/dbus-1/system.d/org.freedesktop.Avahi.conf && rmdir dbus-1/system.d dbus-1)
+# Socket-activated by default (bluez preset pattern): the daemon starts
+# when a client asks the system bus / mDNS socket for it.
+install -d -m755 %{pkgdir}/usr/lib/systemd/system-preset
+install -m644 %{assetsdir}/assets/85-avahi.preset %{pkgdir}/usr/lib/systemd/system-preset/85-avahi.preset
+test -x %{pkgdir}/usr/sbin/avahi-daemon
+test -e %{pkgdir}/usr/lib/libavahi-client.so.3
+test -e %{pkgdir}/usr/lib/libavahi-glib.so.1
+test -s %{pkgdir}/usr/lib/systemd/system/avahi-daemon.service
+test -s %{pkgdir}/usr/lib/systemd/system/avahi-daemon.socket
+test -s %{pkgdir}/usr/share/dbus-1/system.d/org.freedesktop.Avahi.conf
+grep -Fqx 'enable avahi-daemon.service' %{pkgdir}/usr/lib/systemd/system-preset/85-avahi.preset
+'''
+
+[hooks]
+post_install = '''
+/usr/libexec/faseela/ensure-system-account user avahi avahi "Avahi mDNS/DNS-SD daemon" /nonexistent /usr/bin/false
+'''

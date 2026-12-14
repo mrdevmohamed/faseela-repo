@@ -1,0 +1,40 @@
+# printing recipe: pycups — Python bindings for libcups.
+#
+# system-config-printer is Python and talks IPP to cupsd through this
+# module (import cups). Built with pip --no-build-isolation like the
+# other Python extension recipes (python-pillow pattern).
+[package]
+name = "pycups"
+version = "2.0.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Python bindings for the CUPS client library"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "pycups"
+url = "https://github.com/OpenPrinting/pycups/releases/download/v%{version}/pycups-%{version}.tar.gz"
+sha256 = "843e385c1dbf694996ca84ef02a7f30c28376035588f5fbeacd6bae005cf7c8d"
+strip_components = 1
+
+[depends]
+build = ["python", "pip", "setuptools", "libcups"]
+run = ["python", "libcups"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+python3 -m pip install --no-build-isolation --no-deps --no-index --no-cache-dir --disable-pip-version-check --prefix=/usr --root=%{pkgdir} .
+find %{pkgdir} -name __pycache__ -prune -exec rm -rf {} +
+find %{pkgdir} -name direct_url.json -delete
+site=%{pkgdir}/usr/lib/python3.13/site-packages
+PYTHONPATH="$site" python3 -c "import cups; print(cups.__file__)"
+'''

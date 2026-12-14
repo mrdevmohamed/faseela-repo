@@ -1,0 +1,52 @@
+# printing recipe: cups-browsed — auto-create queues for discovered printers.
+#
+# Watches Avahi for IPP Everywhere printers (and remote CUPS queues) and
+# creates a local driverless queue for each, so a network printer simply
+# appears in every print dialog and settings panel without manual setup;
+# the queue goes away when the printer does. Upstream ships the systemd
+# unit only as EXTRA_DIST, so it is carried in [assets] verbatim.
+# --with-rcdir=no: no SysV init script/rc links (systemd only).
+[package]
+name = "cups-browsed"
+version = "2.1.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Auto-create local queues for discovered driverless printers"
+license = ["Apache-2.0"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "cups-browsed"
+url = "https://github.com/OpenPrinting/cups-browsed/releases/download/%{version}/cups-browsed-%{version}.tar.xz"
+sha256 = "d185169a74e6a5731b6bd74cba8d269f34e5c71cb71ef1841f2fa91637ba1d58"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "libcups", "libcupsfilters", "libppd", "avahi", "glib"]
+run = ["cups", "libcups", "libcupsfilters", "libppd", "avahi", "glib", "dbus-system"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = ["assets/cups-browsed.service", "assets/85-cups-browsed.preset"]
+
+[build]
+configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static --with-rcdir=no"
+compile = "make -j%{jobs}"
+install = '''
+make DESTDIR=%{pkgdir} install
+install -d -m755 %{pkgdir}/usr/lib/systemd/system
+install -m644 %{assetsdir}/assets/cups-browsed.service %{pkgdir}/usr/lib/systemd/system/cups-browsed.service
+install -d -m755 %{pkgdir}/usr/lib/systemd/system-preset
+install -m644 %{assetsdir}/assets/85-cups-browsed.preset %{pkgdir}/usr/lib/systemd/system-preset/85-cups-browsed.preset
+test -x %{pkgdir}/usr/sbin/cups-browsed
+test -s %{pkgdir}/etc/cups/cups-browsed.conf
+grep -Fqx 'ExecStart=/usr/sbin/cups-browsed' %{pkgdir}/usr/lib/systemd/system/cups-browsed.service
+grep -Fqx 'enable cups-browsed.service' %{pkgdir}/usr/lib/systemd/system-preset/85-cups-browsed.preset
+'''

@@ -1,0 +1,56 @@
+# printing recipe: system-config-printer — GTK printer setup tool.
+#
+# The printer UI for the flavors without a native panel: Xfce, Cinnamon
+# and MATE (their control centers launch this tool), Sway and Hyprland
+# (no settings app at all), and COSMIC (cosmic-settings 1.12 has no
+# printers page yet — the native page is still a GSoC work in progress,
+# so COSMIC gets this tool instead of only the CUPS web interface).
+# GNOME uses gnome-control-center and KDE uses print-manager; neither
+# needs this package, though it works there too.
+#
+# Talks IPP to cupsd via pycups, does privileged operations through
+# cups-pk-helper (polkit), discovers network printers through Avahi over
+# D-Bus, and auto-configures USB printers via the udev helper
+# (--with-udev-rules; the rule lands in /usr/lib/udev/rules.d and the
+# configure-printer@.service unit in /usr/lib/systemd/system).
+# PackageKit/firewalld integration is optional upstream and absent here:
+# driver installation falls back to the driverless/PPD paths.
+[package]
+name = "system-config-printer"
+version = "1.5.18"
+rel = 2
+arch = ["x86_64"]
+summary = "GTK printer setup and queue management tool"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "system-config-printer"
+url = "https://github.com/OpenPrinting/system-config-printer/releases/download/v%{version}/system-config-printer-%{version}.tar.xz"
+sha256 = "b1a69e1b4ec2add569a87aeca811a37c5361ee6ae327ec852b79e64223e34bee"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "gettext", "python", "setuptools", "desktop-file-utils", "glib", "libcups", "libusb", "systemd"]
+run = ["python", "pycups", "dbus-python", "pygobject", "gtk3", "gdk-pixbuf", "pango", "libnotify", "libsecret", "glib", "libcups", "cups-pk-helper", "avahi", "libusb", "systemd", "hicolor-icon-theme", "desktop-file-utils"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --with-udev-rules --with-udevdir=/usr/lib/udev --with-systemdsystemunitdir=/usr/lib/systemd/system --with-xmlto=no"
+compile = "make -j%{jobs}"
+install = '''
+make DESTDIR=%{pkgdir} install
+test -x %{pkgdir}/usr/bin/system-config-printer
+test -s %{pkgdir}/usr/share/applications/system-config-printer.desktop
+test -s %{pkgdir}/usr/lib/udev/rules.d/70-printers.rules
+test -s %{pkgdir}/usr/lib/systemd/system/configure-printer@.service
+# The udev rule must land in the vendor dir checked above, never in the
+# administrator's override directory (etc-policy).
+'''

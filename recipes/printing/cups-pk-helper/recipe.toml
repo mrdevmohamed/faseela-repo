@@ -1,0 +1,46 @@
+# printing recipe: cups-pk-helper — PolicyKit helper for printer admin.
+#
+# GNOME Settings' Printers panel and system-config-printer perform
+# privileged queue operations (add/remove printer, set default, ...)
+# through org.opensuse.CupsPkHelper.Mechanism on the system bus; without
+# this helper both fail with "not authorized" style errors. Upstream
+# polkit policy is kept as-is (auth_admin_keep for printer admin):
+# polkit's privileged group here is wheel and the live user's empty
+# password is accepted by PAM nullok, so the prompt is confirmable on
+# the live system and a real password on an installed one.
+[package]
+name = "cups-pk-helper"
+version = "0.2.7"
+rel = 2
+arch = ["x86_64"]
+summary = "PolicyKit helper for CUPS printer administration"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "cups-pk-helper"
+url = "https://www.freedesktop.org/software/cups-pk-helper/releases/cups-pk-helper-%{version}.tar.xz"
+sha256 = "66070ddb448fe9fcee76aa26be2ede5a80f85563e3a4afd59d2bfd79fbe2e831"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "polkit", "libcups"]
+run = ["glib", "polkit", "libcups", "dbus-system"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --buildtype=release"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -x %{pkgdir}/usr/libexec/cups-pk-helper-mechanism
+test -s %{pkgdir}/usr/share/polkit-1/actions/org.opensuse.cupspkhelper.mechanism.policy
+test -s %{pkgdir}/usr/share/dbus-1/system-services/org.opensuse.CupsPkHelper.Mechanism.service
+'''

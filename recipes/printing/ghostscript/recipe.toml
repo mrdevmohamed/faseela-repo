@@ -1,0 +1,53 @@
+# printing recipe: ghostscript — PostScript/PDF interpreter.
+#
+# cups-filters' gstoraster/gstopdf filters shell out to `gs` to rasterise
+# jobs for printers that do not take PDF directly; libppd also records it
+# as the PostScript renderer in generated PPDs. The CUPS device and GS's
+# own pdftoraster are disabled on purpose: cups-filters owns the filter
+# chain, and a second pdftoraster in /usr/lib/cups/filter would collide
+# with it. No X11/GTK loader, no tesseract OCR, no D-Bus. 10.08.1
+# (10.05.1 does not compile with the tree's C23-default GCC: stdpre.h
+# typedefs bool).
+[package]
+name = "ghostscript"
+version = "10.08.1"
+rel = 2
+arch = ["x86_64"]
+summary = "PostScript and PDF interpreter (cups-filters rasteriser)"
+license = ["AGPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "ghostscript"
+url = "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/ghostscript-%{version}.tar.xz"
+sha256 = "d0fd005b1c4bdefdc7f4810c944854475579cd0d64dfdb4aca45203d8744eca8"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "zlib", "libjpeg-turbo", "libpng", "freetype", "fontconfig", "lcms2", "openjpeg", "libtiff", "expat", "libidn2"]
+run = ["zlib", "libjpeg-turbo", "libpng", "freetype", "fontconfig", "lcms2", "openjpeg", "libtiff", "expat", "libidn2"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# Remove the bundled copies of libraries the tree already provides;
+# mixing bundled jpeg with system libtiff is a configure error, and
+# bundled zlib/png/freetype/lcms2/openjpeg would shadow the system ones.
+prepare = "rm -rf jpeg libpng zlib freetype lcms2mt openjpeg"
+configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-cups --without-pdftoraster --disable-gtk --disable-dbus --without-tesseract --with-system-libtiff"
+compile = "make -j%{jobs}"
+install = '''
+make DESTDIR=%{pkgdir} install
+test -x %{pkgdir}/usr/bin/gs
+# The staged binary must at least start against the build root's libraries;
+# a gs that cannot run breaks every raster filter at print time.
+%{pkgdir}/usr/bin/gs --version
+# GS must not ship its own CUPS filter (cups-filters owns pdftoraster).
+test ! -e %{pkgdir}/usr/lib/cups/filter/pdftoraster
+'''

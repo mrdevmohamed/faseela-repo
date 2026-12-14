@@ -1,0 +1,6 @@
+#Type Path                 Mode User Group Age Argument
+d     /run/cups            0755 root lp    -   -
+d     /var/spool/cups      0710 root lp    -   -
+d     /var/spool/cups/tmp  1770 root lp    -   -
+d     /var/cache/cups      0755 root lp    -   -
+d     /var/log/cups        0755 root lp    -   -

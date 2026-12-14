@@ -364,7 +364,7 @@ class RealTree(unittest.TestCase):
         self.assertNotIn("telegram-desktop", got["iso-sway"])
         self.assertEqual(
             set(flavors),
-            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt"},
+            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt", "iso-openbox"},
         )
 
     def test_desktop_flavors_ship_arabic_and_emoji_fonts(self):
@@ -376,7 +376,7 @@ class RealTree(unittest.TestCase):
         flavors = flavor.load_flavors(root / "flavors.toml")
         for name in ("iso-sway", "iso-hyprland", "iso-xfce", "iso-cinnamon",
                      "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome",
-                     "iso-kde", "iso-lxqt"):
+                     "iso-kde", "iso-lxqt", "iso-openbox"):
             got = flavor.resolve(flavors, recipes, name)
             for pkg in ("noto-fonts-arabic", "noto-color-emoji",
                         "calamares", "faseela-calamares-config"):

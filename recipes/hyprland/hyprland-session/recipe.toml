@@ -10,7 +10,7 @@
 [package]
 name = "hyprland-session"
 version = "0.1"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Hyprland desktop session: seatd service, start-hyprland, default fonts/terminal/wallpaper/file manager"
@@ -259,34 +259,34 @@ cat > %{pkgdir}/etc/xdg/waybar-hyprland/config.jsonc <<'WBCFG'
     "modules-right": ["pulseaudio", "network", "cpu", "memory", "temperature", "hyprland/language", "battery", "clock", "tray"],
     "hyprland/workspaces": { "disable-scroll": true },
     "custom/faseela-install": {
-        "format": "Install Faseela",
+        "format": "<span color=\"#ebc156\">Install Faseela</span>",
         "exec-if": "test -f /usr/share/applications/faseela-install.desktop",
         "on-click": "pkexec calamares",
         "tooltip": false
     },
     "hyprland/window": { "max-length": 60 },
-    "hyprland/language": { "format": "  {short}" },
+    "hyprland/language": { "format": "<span color=\"#2dd4bf\"></span>  {short}" },
     "pulseaudio": {
-        "format": "  {volume}%",
-        "format-muted": "  muted",
+        "format": "<span color=\"#7dd3fc\"></span>  {volume}%",
+        "format-muted": "<span color=\"#f87171\"></span>  muted",
         "on-click": "pavucontrol"
     },
     "network": {
-        "format-ethernet": "  {ipaddr}/{cidr}",
-        "format-wifi": "  {essid} {signalStrength}%",
-        "format-disconnected": "  no network",
+        "format-ethernet": "<span color=\"#4ade80\"></span>  {ipaddr}/{cidr}",
+        "format-wifi": "<span color=\"#4ade80\"></span>  {essid} {signalStrength}%",
+        "format-disconnected": "<span color=\"#f87171\"></span>  no network",
         "tooltip-format": "{ifname}: {ipaddr}"
     },
-    "cpu": { "format": "  {usage}%" },
-    "memory": { "format": "  {percentage}%" },
-    "temperature": { "format": "  {temperatureC}°C" },
+    "cpu": { "format": "<span color=\"#c4b5fd\"></span>  {usage}%" },
+    "memory": { "format": "<span color=\"#f9a8d4\"></span>  {percentage}%" },
+    "temperature": { "format": "<span color=\"#fb923c\"></span>  {temperatureC}°C" },
     "battery": {
-        "format": "  {capacity}%",
-        "format-charging": "  {capacity}%",
+        "format": "<span color=\"#a3e635\"></span>  {capacity}%",
+        "format-charging": "<span color=\"#facc15\"></span>  {capacity}%",
         "states": { "warning": 30, "critical": 15 }
     },
     "clock": {
-        "format": "  {:%H:%M}",
+        "format": "<span color=\"#ebc156\"></span>  {:%H:%M}",
         "tooltip-format": "{:%Y-%m-%d %A}"
     },
     "tray": { "spacing": 8 }
@@ -320,8 +320,18 @@ window#waybar {
 #workspaces button.active {
     color: #ebc156;
 }
+#custom-faseela-install, #pulseaudio, #network, #cpu, #memory, #temperature, #language, #battery, #clock, #tray {
+    padding: 0 10px;
+}
+/* Icon glyphs are colored per-module via Pango spans in config.jsonc
+   (same palette as the Sway bar); values stay light. State colors: */
+#battery.warning { color: #f1c40f; }
+#battery.critical { color: #e74c3c; }
+#pulseaudio.muted { color: #f87171; }
+#network.disconnected { color: #f87171; }
 WBCSS
 chmod 644 %{pkgdir}/etc/xdg/waybar-hyprland/style.css
+grep -Fq '<span color=' %{pkgdir}/etc/xdg/waybar-hyprland/config.jsonc
 
 # --- XDG Desktop Portal: GTK general, wlr ScreenCast/Screenshot --------------
 # XDG_CURRENT_DESKTOP=Hyprland (start-hyprland + profile.d); the portal

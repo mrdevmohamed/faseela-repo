@@ -1864,7 +1864,7 @@ with _tf.TemporaryDirectory() as _tmp:
 # Papirus + the librsvg loader reach the three GTK flavors and Sway through
 # their sessions; COSMIC keeps cosmic-icons and pulls neither (its GTK apps
 # render SVG via librsvg only if something else in its closure needs it).
-for flavor in ("iso-cinnamon", "iso-mate", "iso-xfce", "iso-sway"):
+for flavor in ("iso-cinnamon", "iso-mate", "iso-xfce", "iso-sway", "iso-enlightenment"):
     resolved = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "flavor.py"), "resolve", flavor],
         capture_output=True, text=True, check=True,
@@ -1930,6 +1930,7 @@ for category, session in (
     ("xfce", "xfce-session"),
     ("cinnamon", "cinnamon-desktop-session"),
     ("mate", "mate-session"),
+    ("enlightenment", "enlightenment-session"),
 ):
     require_deps(category, session, "run", {"bluez", "blueman"})
 # Sway/Hyprland run no XDG autostart: the applet must be exec'd by the

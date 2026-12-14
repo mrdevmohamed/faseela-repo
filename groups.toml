@@ -96,6 +96,22 @@ default = ["lightdm", "lightdm-gtk-greeter", "network-manager-applet", "blueman"
 
 [[group]]
 schema = 1
+id = "enlightenment"
+name = "Enlightenment Desktop (X11)"
+description = "The Enlightenment 0.28 X11 session with the Faseela shelf, wallpaper, icons and Arabic/English keyboard. LightDM and desktop applications are selectable defaults; the window manager, shelf, file manager, terminal and core applications come with enlightenment-session."
+name_en = "Enlightenment Desktop (X11)"
+description_en = "The Enlightenment 0.28 X11 session with the Faseela shelf, wallpaper, icons and Arabic/English keyboard. LightDM and desktop applications are selectable defaults; the window manager, shelf, file manager, terminal and core applications come with enlightenment-session."
+name_ar = "سطح مكتب Enlightenment (X11)"
+description_ar = "جلسة Enlightenment 0.28 على X11 مع رف فسيلة والخلفية والأيقونات ولوحة مفاتيح عربية/إنجليزية. LightDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد؛ ويأتي مدير النوافذ والرف ومدير الملفات والطرفية والتطبيقات الأساسية مع enlightenment-session."
+mandatory = ["enlightenment-session"]
+default = ["lightdm", "lightdm-gtk-greeter", "terminology", "pcmanfm", "mousepad", "eom", "atril", "engrampa", "network-manager-applet", "blueman", "xarchiver", "pavucontrol", "firefox", "mpv", "flatpak", "ibus", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
+# No optional Enlightenment packages yet: every component in the
+# repository is already in enlightenment-session's run closure
+# (window manager, shelf, file manager, terminal, editor, image
+# viewer, document viewer, archiver).
+
+[[group]]
+schema = 1
 id = "kde"
 name = "KDE Plasma Desktop (Wayland)"
 description = "The KDE Plasma 6 Wayland session. SDDM and desktop applications are selectable defaults; the shell, window manager, services and core applications come with kde-session."

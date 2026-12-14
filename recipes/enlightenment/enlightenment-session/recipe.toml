@@ -1,0 +1,139 @@
+# enlightenment recipe: enlightenment-session — Enlightenment X11
+# session integration: LightDM + Xorg, Faseela defaults, shelf
+# applets, Arabic/English keyboard. Meta package in the mate-session
+# style: no upstream source, only configuration and service wiring
+# on top of the real packages. Lives under recipes/enlightenment/,
+# NOT recipes/desktop/ (iso-sway @desktop wholesale trap; display
+# managers never live in recipes/desktop either).
+#
+# Enlightenment does NOT run /etc/xdg/autostart: its startup apps
+# come from ~/.e/e/applications/startup/.order, falling back to the
+# system data/applications/startup/.order (src/bin/e_startup.c).
+# So this package ships wrapper desktop entries in
+# /usr/share/applications (audio supervisor fallback, blueman and
+# nm-applet for the shelf systray) and the system startup .order
+# naming them. No polkit wrapper: Enlightenment's own polkit
+# module is the session agent (enabled in the standard profile);
+# a second agent would race it for registration.
+# The ibar pinned apps come from the skel
+# ~/.e/e/applications/bar/default/.order (the wizard that normally
+# seeds it does not run: the profile boots straight to standard).
+[package]
+name = "enlightenment-session"
+version = "0.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "Enlightenment X11 session integration and Faseela defaults"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[depends]
+build = []
+run = ["enlightenment", "terminology", "pcmanfm", "mousepad", "eom", "atril", "engrampa", "polkit", "network-manager", "network-manager-applet", "bluez", "blueman", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "hicolor-icon-theme", "gsettings-desktop-schemas", "audio-session", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "dbus", "dbus-system", "systemd", "shadow", "base-files", "coreutils", "alsa-utils", "brightnessctl", "upower", "gnome-keyring", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "ibus", "printing", "system-config-printer"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = [
+  "assets/01-faseela-keyboard.conf",
+  "assets/60-faseela-enlightenment.conf",
+  "assets/90-faseela-enlightenment.gschema.override",
+  "assets/gtk-settings.ini",
+  "assets/mimeapps.list",
+  "assets/enlightenment-keybinds.txt",
+  "assets/faseela-enlightenment-keys.desktop",
+  "assets/autostart/faseela-audio-session.desktop",
+  "assets/autostart/faseela-blueman-applet.desktop",
+  "assets/autostart/faseela-nm-applet.desktop",
+  "assets/startup/.order",
+  "assets/ibar/.order",
+]
+
+[build]
+install = '''
+set -eu
+# --- Xorg keyboard: US + Arabic, Alt+Shift toggles ---------------------------
+# 01-, not 00-: Calamares writes 00-keyboard.conf (single layout) into
+# the installed system and later lexical files win per option, so the
+# Faseela dual layout must sort after it (mate/xfce precedent). The
+# Enlightenment profile seeds the same layouts because E reconfigures
+# XKB itself; this drop-in covers the greeter and other sessions.
+install -Dm644 %{assetsdir}/assets/01-faseela-keyboard.conf %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+grep -Fq 'Option "XkbLayout" "us,ara"' %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+grep -Fq 'grp:alt_shift_toggle' %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+
+# --- LightDM default session: enlightenment, not xfce ------------------------
+# lightdm-gtk-greeter ships 50-faseela-xfce.conf (user-session=xfce);
+# LightDM reads conf.d in lexical order, later keys win, so this 60-
+# fragment overrides user-session and leaves the greeter (wallpaper,
+# Faseela-Dark, Faseela icons) untouched.
+install -Dm644 %{assetsdir}/assets/60-faseela-enlightenment.conf %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-enlightenment.conf
+grep -Fqx 'user-session=enlightenment' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-enlightenment.conf
+
+# --- GTK defaults: Faseela-Dark, Faseela icons, Adwaita cursor ---------------
+install -Dm644 %{assetsdir}/assets/gtk-settings.ini %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-icon-theme-name=Faseela' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+# GSettings override for GTK4/libadwaita apps and the driver's theme
+# check (org.gnome.desktop.interface); post_install compiles schemas.
+install -Dm644 %{assetsdir}/assets/90-faseela-enlightenment.gschema.override %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-enlightenment.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-enlightenment.gschema.override
+grep -Fqx "icon-theme='Faseela'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-enlightenment.gschema.override
+
+# --- Default applications -----------------------------------------------------
+# Every session package owns these two paths; flavors never co-install
+# two sessions.
+install -Dm644 %{assetsdir}/assets/mimeapps.list %{pkgdir}/etc/xdg/mimeapps.list
+install -Dm644 %{assetsdir}/assets/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/usr/share/applications/defaults.list
+
+# --- Startup apps (Enlightenment .order, not XDG autostart) ------------------
+install -Dm644 %{assetsdir}/assets/autostart/faseela-audio-session.desktop %{pkgdir}/usr/share/applications/faseela-audio-session.desktop
+install -Dm644 %{assetsdir}/assets/autostart/faseela-blueman-applet.desktop %{pkgdir}/usr/share/applications/faseela-blueman-applet.desktop
+install -Dm644 %{assetsdir}/assets/autostart/faseela-nm-applet.desktop %{pkgdir}/usr/share/applications/faseela-nm-applet.desktop
+install -Dm644 %{assetsdir}/assets/startup/.order %{pkgdir}/usr/share/enlightenment/data/applications/startup/.order
+grep -Fqx 'faseela-audio-session.desktop' %{pkgdir}/usr/share/enlightenment/data/applications/startup/.order
+grep -Fqx 'faseela-blueman-applet.desktop' %{pkgdir}/usr/share/enlightenment/data/applications/startup/.order
+grep -Fqx 'faseela-nm-applet.desktop' %{pkgdir}/usr/share/enlightenment/data/applications/startup/.order
+grep -Fqx 'OnlyShowIn=Enlightenment;' %{pkgdir}/usr/share/applications/faseela-blueman-applet.desktop
+
+# --- Ibar pinned apps for new users -------------------------------------------
+install -Dm644 %{assetsdir}/assets/ibar/.order %{pkgdir}/etc/skel/.e/e/applications/bar/default/.order
+grep -Fqx 'terminology.desktop' %{pkgdir}/etc/skel/.e/e/applications/bar/default/.order
+grep -Fqx 'org.faseela.Store.desktop' %{pkgdir}/etc/skel/.e/e/applications/bar/default/.order
+
+# --- Keybinds help --------------------------------------------------------------
+install -Dm644 %{assetsdir}/assets/enlightenment-keybinds.txt %{pkgdir}/usr/share/faseela/enlightenment-keybinds.txt
+install -Dm644 %{assetsdir}/assets/faseela-enlightenment-keys.desktop %{pkgdir}/usr/share/applications/faseela-enlightenment-keys.desktop
+test -s %{pkgdir}/usr/share/faseela/enlightenment-keybinds.txt
+grep -Fq 'Super + Return' %{pkgdir}/usr/share/faseela/enlightenment-keybinds.txt
+grep -Fq 'Alt + Shift' %{pkgdir}/usr/share/faseela/enlightenment-keybinds.txt
+'''
+
+[hooks]
+post_install = '''
+for socket_dir in /tmp/.X11-unix /tmp/.ICE-unix; do
+    mkdir -p "$socket_dir"
+    chown root:root "$socket_dir"
+    chmod 1777 "$socket_dir"
+done
+
+for group in video render input audio; do
+    /usr/libexec/faseela/ensure-system-account group "$group"
+done
+
+# The Faseela gschema override only takes effect once schemas are
+# compiled; never fail the install on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+
+echo "enlightenment-session: add your user to video,render,input,audio for Xorg device access."
+echo "enlightenment-session: LightDM is optional; install lightdm and lightdm-gtk-greeter for a graphical login."
+'''

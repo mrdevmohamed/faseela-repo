@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Faseela Audio Session
+Comment=Start PipeWire audio services for this desktop session
+Exec=/usr/bin/faseela-audio-session
+TryExec=/usr/bin/faseela-audio-session
+OnlyShowIn=Enlightenment;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

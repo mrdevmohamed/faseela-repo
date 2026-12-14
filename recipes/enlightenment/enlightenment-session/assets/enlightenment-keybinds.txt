@@ -1,0 +1,38 @@
+Faseela Enlightenment — keyboard shortcuts
+اختصارات لوحة المفاتيح — فسيلة Enlightenment
+
+Super              Main menu (applications, settings, lock, log out)
+Super + Return     Terminology terminal
+Super + E          PCManFM file manager
+Super + B          Firefox web browser
+Super + S          Faseela Store
+Super + Space      Everything launcher (search apps and files)
+Super + L          Lock screen
+Super + F          Fullscreen window
+Super + D          Show desktop
+Super + Q          Close window
+Alt + Tab          Switch windows
+Alt + Shift        Switch keyboard layout (English / Arabic)
+Ctrl + Alt + Left  Previous virtual desktop
+Ctrl + Alt + Right Next virtual desktop
+Alt + F1..F4       Go to virtual desktop 1..4
+Ctrl + Alt + M     Main menu
+Ctrl + Alt + L     Lock screen
+Print              Screenshot
+
+Mouse:
+Left click on desktop        Main menu
+Middle click on desktop      Window list
+Right click on desktop       Favorites / applications menu
+Alt + scroll on desktop      Switch virtual desktop
+Click shelf icons            Launch / focus applications
+Right click a window title   Window actions (close, fullscreen, shade)
+
+Tips:
+- The shelf at the bottom is your panel: menu, virtual desktops,
+  pinned and running apps, system tray, network, Bluetooth, volume,
+  battery, keyboard layout and clock.
+- Everything (shelf, wallpaper, theme, keyboard) is already set up.
+  Change it in Settings (Super, then Settings) — no config files needed.
+- Arabic is ready: Alt+Shift switches layout, and the installer and
+  Faseela Store offer Arabic and English.

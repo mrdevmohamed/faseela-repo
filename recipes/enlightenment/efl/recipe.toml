@@ -1,0 +1,85 @@
+# enlightenment recipe: efl — Enlightenment Foundation Libraries
+# Lives under recipes/enlightenment/, NOT recipes/desktop/: iso-sway
+# includes @desktop wholesale, so a new desktop stack there would be
+# absorbed into the Sway image (hyprland precedent).
+#
+# Build choices, all explicit so a missing dependency fails configure
+# instead of silently dropping a feature:
+#   x11 + xpresent + xinput2/22  the X11 session this flavor ships
+#   wl/drm/fb/sdl/cocoa off      no Wayland/DRM compositor session here;
+#                                Enlightenment runs on Xorg like XFCE/MATE
+#   opengl=es-egl                upstream default; Mesa llvmpipe in QEMU,
+#                                hardware GLES/EGL on real machines
+#   lua-interpreter=luajit       EFL wants Lua 5.1/5.2 or LuaJIT; the
+#                                tree's lua is 5.4 and lua52 is a static
+#                                mpv-only library, luajit is shared
+#   build-tests=false            the `check` framework is not in the tree
+#   native-arch-optimization=false
+#                                upstream defaults to -march=native,
+#                                which would tie the package to the CI
+#                                runner's CPU and break QEMU/other hosts
+#   evas loaders: ps/raw off     libspectre/libraw are not in the tree;
+#                                pdf (poppler), svg/rsvg (librsvg),
+#                                jp2k (openjpeg), gif/jpeg/png/tiff/webp
+#                                and gst stay on. avif/heif/jxl/json are
+#                                upstream's own default-disabled set
+#                                (libavif/libheif/libjxl/rlottie absent)
+#   ecore-imf: scim off, ibus on Arabic/English input methods; upstream
+#                                disables ibus by default, we need it
+#   physics/avahi off, glib on   bullet/avahi-client not needed;
+#                                glib integration is required by the
+#                                ecore-imf ibus module (upstream
+#                                errors 'Need glib enabled if ibus
+#                                is enabled'), g-mainloop stays off
+#   pipewire + pulseaudio on     audio-session's PipeWire stack, with
+#                                the PulseAudio API Enlightenment's
+#                                mixer also speaks
+#   embedded-lz4=false           system lz4, like every other recipe
+# The source tarball is large (161 MiB: data/ themes and doc/); docs
+# and examples are not built.
+[package]
+name = "efl"
+version = "1.29.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Enlightenment Foundation Libraries (EFL)"
+license = ["LGPL-2.1-or-later", "BSD-2-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "efl"
+url = "https://download.enlightenment.org/rel/libs/efl/efl-%{version}.tar.xz"
+sha256 = "248bc76141f2b8b006ccba9e0bb2cb46cbcb1be4181a1cf2728187f778853654"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "python", "luajit", "openssl", "zlib", "lz4", "libjpeg-turbo", "giflib", "libpng", "libtiff", "libwebp", "openjpeg", "poppler", "librsvg", "freetype", "fontconfig", "harfbuzz", "fribidi", "glib", "dbus", "systemd", "util-linux", "libinput", "libxkbcommon", "mesa", "libdrm", "libpulse", "pipewire", "libsndfile", "gstreamer", "gst-plugins-base", "ibus", "libX11", "libxcb", "libXext", "libXcomposite", "libXdamage", "libXfixes", "libXinerama", "libXrandr", "libXrender", "libXtst", "libXScrnSaver", "libXi", "libXcursor", "libXpresent"]
+run = ["luajit", "openssl", "zlib", "lz4", "libjpeg-turbo", "giflib", "libpng", "libtiff", "libwebp", "openjpeg", "poppler", "librsvg", "freetype", "fontconfig", "harfbuzz", "fribidi", "glib", "dbus", "systemd", "util-linux", "libinput", "libxkbcommon", "mesa", "libdrm", "libpulse", "pipewire", "libsndfile", "gstreamer", "gst-plugins-base", "ibus", "libX11", "libxcb", "libXext", "libXcomposite", "libXdamage", "libXfixes", "libXinerama", "libXrandr", "libXrender", "libXtst", "libXScrnSaver", "libXi", "libXcursor", "libXpresent"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dx11=true -Dxpresent=true -Dxinput2=true -Dxinput22=true -Dwl=false -Ddrm=false -Dfb=false -Dsdl=false -Dcocoa=false -Dopengl=es-egl -Dlua-interpreter=luajit -Dbuild-tests=false -Dbuild-examples=false -Ddocs=false -Dnative-arch-optimization=false -Dphysics=false -Davahi=false -Dglib=true -Dg-mainloop=false -Dgstreamer=true -Dsystemd=true -Dpulseaudio=true -Dpipewire=true -Daudio=true -Deeze=true -Dinput=true -Dlibmount=true -Dharfbuzz=true -Dfribidi=true -Dfontconfig=true -Dembedded-lz4=false -Dnetwork-backend=none -Devas-loaders-disabler=json,avif,heif,jxl,ps,raw -Decore-imf-loaders-disabler=scim -Dnls=true"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+# exactness_play/record are upstream test tools embedding the build
+# sandbox path (/build/src) — nawa lint rejects them, and nothing in
+# the session uses them.
+rm -f %{pkgdir}/usr/bin/exactness_play %{pkgdir}/usr/bin/exactness_record
+# Guards: the libraries, tools and modules the session and the
+# Enlightenment/Terminology builds link against must be present.
+test -e %{pkgdir}/usr/lib/libelementary.so
+test -e %{pkgdir}/usr/lib/libecore_x.so
+test -e %{pkgdir}/usr/lib/libedje.so
+test -x %{pkgdir}/usr/bin/edje_cc
+test -x %{pkgdir}/usr/bin/elementary_config
+test -e %{pkgdir}/usr/lib/pkgconfig/elementary.pc
+test -e %{pkgdir}/usr/lib/pkgconfig/ecore-x.pc
+'''

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Blueman Applet
+Name[ar]=أيقونة البلوتوث
+Comment=Bluetooth tray applet for the Enlightenment shelf systray
+Exec=blueman-applet
+TryExec=blueman-applet
+Icon=blueman
+OnlyShowIn=Enlightenment;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

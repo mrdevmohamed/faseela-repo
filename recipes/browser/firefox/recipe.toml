@@ -1,6 +1,7 @@
 # browser recipe: firefox — Mozilla Firefox ESR (official binary release)
 # sha256 is an all-zero placeholder until `python3 scripts/fill-sha256.py -r firefox` pins it
-# (compare it with the line for linux-x86_64/en-US/firefox-<version>esr.tar.xz in
+# (compare it with the lines for linux-x86_64/en-US/firefox-<version>esr.tar.xz and
+# linux-x86_64/xpi/ar.xpi in
 # https://ftp.mozilla.org/pub/firefox/releases/<version>esr/SHA256SUMS).
 #
 # Binary, not source — the same trust boundary as the `rust` recipe: an upstream
@@ -11,7 +12,12 @@
 # ESR, not the 4-weekly release: a distribution that rebuilds on demand wants a
 # branch that only gets security fixes. The directory and the file name carry the
 # "esr" suffix, the version here does not (153.6.0 -> .../153.6.0esr/...).
-# English (en-US) only; language packs are separate downloads.
+# The tarball is the en-US build, so English is built in; the Arabic UI
+# comes from Mozilla's official ar language pack for the same ESR version,
+# pinned as a second source below (a language pack only matches its own
+# major version: this one declares strict_min_version 153.0 /
+# strict_max_version 153.*, so a version bump must re-pin it too —
+# fill-sha256 does both sources).
 #
 # What this recipe adds to the tarball:
 #   * distribution/policies.json with DisableAppUpdate: updates come from nawa,
@@ -41,7 +47,19 @@
 #     WONTFIX) and both reset on restart (bug 1739558). The session-level
 #     fix (color-scheme='prefer-dark' in the GNOME gschema override) is
 #     a separate follow-up; this policy fixes Firefox on every flavor.
-#   * /usr/bin/firefox, a desktop entry and the hicolor icons
+#   * the Arabic language pack as a distribution extension
+#     (distribution/extensions/langpack-ar@firefox.mozilla.org.xpi, named
+#     after its add-on ID as Mozilla's language-pack deployment docs
+#     require), plus "RequestedLocales": "" in the same policies.json:
+#     an empty value makes Firefox follow the operating-system locale, so
+#     an Arabic system gets the Arabic UI and an English one keeps the
+#     built-in en-US, while the user can still switch either way in
+#     Settings > General > Language (the policy is applied when its
+#     value changes; a later manual switch is not switched back).
+#     Without the policy the en-US build would stay English regardless
+#     of the system locale.
+#   * /usr/bin/firefox, a desktop entry (with Arabic Name/GenericName/
+#     Comment) and the hicolor icons
 # A guard in `install` runs ldd on every shipped ELF file and fails the build if a
 # library is missing, so a dependency this recipe forgot shows up in the build log
 # of the first run, not as a crash on a user's machine.
@@ -53,7 +71,7 @@
 [package]
 name = "firefox"
 version = "153.8.0"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Mozilla Firefox web browser (ESR, official binary)"
 license = ["MPL-2.0"]
@@ -64,6 +82,16 @@ name = "firefox"
 url = "https://ftp.mozilla.org/pub/firefox/releases/%{version}esr/linux-x86_64/en-US/firefox-%{version}esr.tar.xz"
 sha256 = "a252c83e79b5520d452c6d49917c4ab3482ba9f35f856477b6c545efc5c493ac"
 strip_components = 1
+
+# Official Arabic language pack for the same ESR release. unpack = false:
+# an .xpi is a zip, and it must ship as the packed file, not extracted.
+# It is staged in the workspace root as ar.xpi; `install` moves it into
+# distribution/extensions under its add-on ID.
+[[package.sources]]
+name = "firefox-langpack-ar"
+url = "https://ftp.mozilla.org/pub/firefox/releases/%{version}esr/linux-x86_64/xpi/ar.xpi"
+sha256 = "3eb15cadefe76a11e8a5d6159f55fd3ef762615b85210b7e1a2e395510ded222"
+unpack = false
 
 [depends]
 # the libraries are build dependencies too: the ldd guard resolves them
@@ -88,6 +116,19 @@ install = '''
 d=%{pkgdir}/usr/lib/firefox
 install -d "$d" %{pkgdir}/usr/bin %{pkgdir}/usr/share/applications
 cp -a ./. "$d"/
+
+# Arabic language pack as a distribution extension: Firefox installs
+# add-ons from distribution/extensions into every profile; the file must
+# be named after the add-on ID (langpack-ar@firefox.mozilla.org, from the
+# pack's manifest.json). The cp above also copied the staged ar.xpi into
+# $d itself, so remove that stray copy. Guards: the shipped pack exists,
+# is non-empty and is still the packed zip (PK magic), and no stray
+# ar.xpi is left in the install root.
+install -Dm644 ar.xpi "$d/distribution/extensions/langpack-ar@firefox.mozilla.org.xpi"
+rm -f "$d/ar.xpi"
+test -s "$d/distribution/extensions/langpack-ar@firefox.mozilla.org.xpi"
+test "$(head -c 2 "$d/distribution/extensions/langpack-ar@firefox.mozilla.org.xpi")" = "PK"
+test ! -e "$d/ar.xpi"
 
 # every shipped ELF file must resolve (the bundled libnss3/libxul/... live in $d)
 missing=$(for f in "$d"/firefox "$d"/firefox-bin "$d"/*.so; do
@@ -117,6 +158,11 @@ fi
 # checks this pref before the portal value, so locking it forces the
 # dark system theme. "locked" (not "default") so the widget code
 # cannot overwrite it from the OS value on startup.
+#
+# Language: "RequestedLocales": "" makes Firefox follow the OS locale
+# (Mozilla's language-pack deployment docs): an Arabic system activates
+# the bundled ar pack above, an English one keeps the built-in en-US,
+# and the user can still switch in Settings > General > Language.
 install -d "$d/distribution"
 cat > "$d/distribution/policies.json" <<'EOF'
 {
@@ -125,6 +171,7 @@ cat > "$d/distribution/policies.json" <<'EOF'
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
     "SkipTermsOfUse": true,
+    "RequestedLocales": "",
     "Preferences": {
       "ui.systemUsesDarkTheme": {
         "Value": 1,
@@ -136,6 +183,8 @@ cat > "$d/distribution/policies.json" <<'EOF'
 EOF
 # the dark-theme preference must be present in the shipped policy file
 grep -Fq '"ui.systemUsesDarkTheme"' "$d/distribution/policies.json"
+# ... and so must the follow-the-OS-locale language policy
+grep -Fq '"RequestedLocales": ""' "$d/distribution/policies.json"
 
 ln -s ../lib/firefox/firefox %{pkgdir}/usr/bin/firefox
 
@@ -149,8 +198,11 @@ cat > %{pkgdir}/usr/share/applications/firefox.desktop <<'EOF'
 Version=1.0
 Type=Application
 Name=Firefox
+Name[ar]=فايرفوكس
 GenericName=Web Browser
+GenericName[ar]=متصفح ويب
 Comment=Browse the World Wide Web
+Comment[ar]=تصفح شبكة الويب العالمية
 Exec=firefox %u
 Icon=firefox
 Terminal=false

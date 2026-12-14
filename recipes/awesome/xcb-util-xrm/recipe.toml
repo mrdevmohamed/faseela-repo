@@ -45,9 +45,9 @@ old = "XCB_UTIL_M4_WITH_INCLUDE_PATH\nXCB_UTIL_COMMON([1.4], [1.6])\n"
 new = """LT_INIT
 PKG_PROG_PKG_CONFIG
 PKG_CHECK_MODULES(XCB, xcb)
-pkgconfigdir='\${libdir}/pkgconfig'
+pkgconfigdir='${libdir}/pkgconfig'
 AC_SUBST(pkgconfigdir)
-xcbincludedir='\${includedir}/xcb'
+xcbincludedir='${includedir}/xcb'
 AC_SUBST(xcbincludedir)
 CWARNFLAGS=""
 AC_SUBST(CWARNFLAGS)

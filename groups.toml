@@ -187,6 +187,20 @@ default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "thunar", "mousep
 
 [[group]]
 schema = 1
+id = "icewm"
+name = "IceWM Desktop (X11)"
+description = "The IceWM 4.2 X11 session. LightDM and desktop applications are selectable defaults; the window manager, taskbar, menu, desktop icons and Faseela defaults come with icewm-session."
+name_en = "IceWM Desktop (X11)"
+description_en = "The IceWM 4.2 X11 session. LightDM and desktop applications are selectable defaults; the window manager, taskbar, menu, desktop icons and Faseela defaults come with icewm-session."
+name_ar = "سطح مكتب IceWM (X11)"
+description_ar = "جلسة IceWM 4.2 على X11. LightDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد؛ ويأتي مدير النوافذ وشريط المهام والقائمة وأيقونات سطح المكتب وإعدادات فسيلة الافتراضية مع icewm-session."
+mandatory = ["icewm-session"]
+default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "pcmanfm", "mousepad", "ristretto", "xfce4-screenshooter", "network-manager-applet", "blueman", "xarchiver", "pavucontrol", "firefox", "mpv", "atril", "eom", "engrampa", "flatpak", "ibus", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
+# No optional IceWM packages yet: imlib2 and icewm are already in
+# icewm-session's run closure (window manager + icon loader).
+
+[[group]]
+schema = 1
 id = "multimedia"
 name = "Multimedia"
 description = "Audio services, media playback, codecs, and media download utilities."

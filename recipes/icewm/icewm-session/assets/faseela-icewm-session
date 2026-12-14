@@ -1,0 +1,66 @@
+#!/bin/sh
+# faseela-icewm-session — Faseela IceWM session entry point.
+#
+# LightDM runs this via /usr/share/xsessions/faseela-icewm.desktop.
+# IceWM itself runs no XDG autostart, so the session helpers every
+# other Faseela flavor gets from autostart entries are started here,
+# once, before exec'ing icewm-session (which owns startup/shutdown
+# of icewm, icewmbg and the tray).
+set -u
+
+export XDG_CURRENT_DESKTOP=ICEWM
+export XDG_SESSION_DESKTOP=faseela-icewm
+export XDG_SESSION_TYPE=x11
+
+# Keyboard: us + ara, Alt+Shift toggles. The Xorg drop-in
+# (01-faseela-keyboard.conf) already sets this for the server; repeat
+# it here so a user session never depends on greeter state.
+if command -v setxkbmap >/dev/null 2>&1; then
+    setxkbmap -layout us,ara -option grp:alt_shift_toggle || true
+fi
+
+# PCManFM desktop layer: icons on the desktop (including the
+# live-only "Install Faseela" icon from ~/Desktop) over the Faseela
+# wallpaper. Seed its config only when absent — a user's own
+# wallpaper/desktop choices are never overwritten.
+pcmanfm_conf="${XDG_CONFIG_HOME:-$HOME/.config}/pcmanfm/default"
+if [ ! -f "$pcmanfm_conf/desktop-items-0.conf" ]; then
+    mkdir -p "$pcmanfm_conf"
+    cat > "$pcmanfm_conf/desktop-items-0.conf" <<'PCMANFM'
+[*]
+wallpaper_mode=crop
+wallpaper=/usr/share/backgrounds/faseela/default.png
+desktop_bg=#0f196c
+desktop_fg=#f4ebd3
+desktop_shadow=#000000
+show_wm_menu=1
+sort=mtime;ascending;
+show_documents=0
+show_trash=1
+show_mounts=1
+PCMANFM
+fi
+
+# PipeWire/WirePlumber per session via the shared helper.
+if command -v faseela-audio-session >/dev/null 2>&1; then
+    faseela-audio-session &
+fi
+
+# Polkit authentication agent. mate-polkit's autostart entry is
+# OnlyShowIn=MATE;COSMIC, so exec the agent directly (gui-session
+# precedent) — without it pkexec from the store/installer fails
+# with no password dialog at all.
+if [ -x /usr/libexec/polkit-mate-authentication-agent-1 ]; then
+    /usr/libexec/polkit-mate-authentication-agent-1 &
+fi
+
+# Tray applets + notifications + screen lock daemon.
+command -v nm-applet >/dev/null 2>&1 && nm-applet &
+command -v blueman-applet >/dev/null 2>&1 && blueman-applet &
+command -v xfce4-notifyd >/dev/null 2>&1 && xfce4-notifyd &
+command -v xfce4-screensaver >/dev/null 2>&1 && xfce4-screensaver &
+
+# Desktop icons + wallpaper.
+command -v pcmanfm >/dev/null 2>&1 && pcmanfm --desktop &
+
+exec icewm-session

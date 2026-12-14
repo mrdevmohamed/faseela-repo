@@ -1,0 +1,156 @@
+# icewm recipe: icewm-session — IceWM X11 session integration for
+# Faseela (meta package in the enlightenment-session style: no
+# upstream source, only defaults and wiring). Lives under
+# recipes/icewm/, NOT recipes/desktop/: iso-sway includes @desktop
+# wholesale and this package owns the same mimeapps.list /
+# defaults.list / gtk settings.ini as every other session package.
+#
+# Stack: LightDM (greeter wallpaper/theme from lightdm-gtk-greeter,
+# user-session overridden below) -> faseela-icewm-session wrapper ->
+# helpers IceWM cannot autostart itself (audio supervisor, mate-polkit
+# agent, nm-applet, blueman-applet, xfce4-notifyd, xfce4-screensaver,
+# PCManFM desktop icons) -> icewm-session -> icewm (taskbar, menu,
+# workspaces, systray).
+# First boot needs no config editing: dark Faseela theme/icons,
+# wallpaper, us/ara Alt+Shift, pinned taskbar launchers, start menu
+# and default apps all come from assets/ (/etc/icewm defaults, the
+# Faseela IceWM theme, gschema override, mimeapps).
+[package]
+name = "icewm-session"
+version = "0.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "IceWM X11 session integration and Faseela defaults"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[depends]
+build = []
+run = ["appimage-support", "icewm", "pcmanfm", "xfce4-terminal", "mousepad", "ristretto", "xfce4-screenshooter", "xfce4-screensaver", "xfce4-notifyd", "mate-polkit", "polkit", "network-manager", "network-manager-applet", "bluez", "blueman", "gvfs", "udisks2", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "hicolor-icon-theme", "gsettings-desktop-schemas", "audio-session", "alsa-utils", "brightnessctl", "upower", "gnome-keyring", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "dbus", "dbus-system", "systemd", "shadow", "base-files", "coreutils", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "ibus", "printing", "system-config-printer"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = [
+  "assets/01-faseela-keyboard.conf",
+  "assets/60-faseela-icewm.conf",
+  "assets/90-faseela-icewm.gschema.override",
+  "assets/gtk-settings.ini",
+  "assets/mimeapps.list",
+  "assets/faseela-preferences.txt",
+  "assets/faseela-keys.txt",
+  "assets/faseela-menu.txt",
+  "assets/faseela-toolbar.txt",
+  "assets/default.theme",
+  "assets/faseela-icewm-session",
+  "assets/faseela-icewm.desktop",
+  "assets/icewm-keybinds.txt",
+  "assets/faseela-icewm-keybinds.desktop",
+]
+
+[build]
+install = '''
+set -eu
+# --- Xorg keyboard: US + Arabic, Alt+Shift toggles ---------------------------
+# 01-, not 00-: Calamares writes 00-keyboard.conf (single layout) into
+# the installed system and later lexical files win per option, so the
+# Faseela dual layout must sort after it (xfce/mate precedent). The
+# session wrapper repeats setxkbmap so the layout never depends on
+# greeter state.
+install -Dm644 %{assetsdir}/assets/01-faseela-keyboard.conf %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+grep -Fq 'Option "XkbLayout" "us,ara"' %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+grep -Fq 'grp:alt_shift_toggle' %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+
+# --- LightDM default session: faseela-icewm, not xfce ------------------------
+# lightdm-gtk-greeter ships 50-faseela-xfce.conf (user-session=xfce);
+# LightDM reads conf.d in lexical order, later keys win, so this 60-
+# fragment overrides user-session and leaves the greeter (Faseela
+# wallpaper, Faseela-Dark, Faseela icons) untouched.
+install -Dm644 %{assetsdir}/assets/60-faseela-icewm.conf %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-icewm.conf
+grep -Fqx 'user-session=faseela-icewm' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-icewm.conf
+
+# --- IceWM system defaults + Faseela theme -----------------------------------
+# IceWM reads ~/.icewm first, then /etc/icewm (CFGDIR), then
+# /usr/share/icewm: these are defaults, never forced on the user.
+install -Dm644 %{assetsdir}/assets/faseela-preferences.txt %{pkgdir}/etc/icewm/preferences
+install -Dm644 %{assetsdir}/assets/faseela-keys.txt %{pkgdir}/etc/icewm/keys
+install -Dm644 %{assetsdir}/assets/faseela-menu.txt %{pkgdir}/etc/icewm/menu
+install -Dm644 %{assetsdir}/assets/faseela-toolbar.txt %{pkgdir}/etc/icewm/toolbar
+install -Dm644 %{assetsdir}/assets/default.theme %{pkgdir}/usr/share/icewm/themes/Faseela/default.theme
+grep -Fqx 'Theme="Faseela/default.theme"' %{pkgdir}/etc/icewm/preferences
+grep -Fq 'IconThemes="Faseela:Papirus-Dark:Papirus:hicolor"' %{pkgdir}/etc/icewm/preferences
+grep -Fq 'icewm-menu-fdo' %{pkgdir}/etc/icewm/menu
+grep -Fq 'faseela-store' %{pkgdir}/etc/icewm/toolbar
+grep -Fqx 'Look=flat' %{pkgdir}/usr/share/icewm/themes/Faseela/default.theme
+
+# --- Session wrapper + xsessions entry ---------------------------------------
+# IceWM runs no XDG autostart; the wrapper starts the helpers
+# (audio, polkit agent, tray applets, notifications, desktop icons)
+# and execs icewm-session.
+install -Dm755 %{assetsdir}/assets/faseela-icewm-session %{pkgdir}/usr/libexec/faseela/faseela-icewm-session
+install -Dm644 %{assetsdir}/assets/faseela-icewm.desktop %{pkgdir}/usr/share/xsessions/faseela-icewm.desktop
+test -x %{pkgdir}/usr/libexec/faseela/faseela-icewm-session
+grep -Fqx 'Exec=/usr/libexec/faseela/faseela-icewm-session' %{pkgdir}/usr/share/xsessions/faseela-icewm.desktop
+grep -Fqx 'DesktopNames=ICEWM' %{pkgdir}/usr/share/xsessions/faseela-icewm.desktop
+grep -Fq 'polkit-mate-authentication-agent-1' %{pkgdir}/usr/libexec/faseela/faseela-icewm-session
+grep -Fq 'pcmanfm --desktop' %{pkgdir}/usr/libexec/faseela/faseela-icewm-session
+grep -Fq 'setxkbmap -layout us,ara' %{pkgdir}/usr/libexec/faseela/faseela-icewm-session
+
+# --- GTK defaults: Faseela-Dark, Faseela icons, Adwaita cursor ---------------
+install -Dm644 %{assetsdir}/assets/gtk-settings.ini %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-icon-theme-name=Faseela' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+# GSettings override for GTK4/libadwaita apps and the driver's theme
+# check (org.gnome.desktop.interface); post_install compiles schemas.
+install -Dm644 %{assetsdir}/assets/90-faseela-icewm.gschema.override %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-icewm.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-icewm.gschema.override
+grep -Fqx "icon-theme='Faseela'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-icewm.gschema.override
+grep -Fqx "sources=[('xkb', 'us'), ('xkb', 'ara')]" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-icewm.gschema.override
+
+# --- Default applications -----------------------------------------------------
+# Every session package owns these two paths; flavors never co-install
+# two sessions.
+install -Dm644 %{assetsdir}/assets/mimeapps.list %{pkgdir}/etc/xdg/mimeapps.list
+install -Dm644 %{assetsdir}/assets/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/usr/share/applications/defaults.list
+
+# --- Keybinds help (EN/AR, in the menu) ---------------------------------------
+install -Dm644 %{assetsdir}/assets/icewm-keybinds.txt %{pkgdir}/usr/share/faseela/icewm-keybinds.txt
+install -Dm644 %{assetsdir}/assets/faseela-icewm-keybinds.desktop %{pkgdir}/usr/share/applications/faseela-icewm-keybinds.desktop
+test -s %{pkgdir}/usr/share/faseela/icewm-keybinds.txt
+grep -Fq 'Alt+Shift' %{pkgdir}/usr/share/faseela/icewm-keybinds.txt
+grep -Fq 'Super' %{pkgdir}/usr/share/faseela/icewm-keybinds.txt
+
+# The menu/keys name xfce4-terminal; point x-terminal-emulator at it
+# too so apps that look for the generic name work first boot.
+install -d -m755 %{pkgdir}/usr/bin
+ln -s xfce4-terminal %{pkgdir}/usr/bin/x-terminal-emulator
+'''
+
+[hooks]
+post_install = '''
+for socket_dir in /tmp/.X11-unix /tmp/.ICE-unix; do
+    mkdir -p "$socket_dir"
+    chown root:root "$socket_dir"
+    chmod 1777 "$socket_dir"
+done
+
+for group in video render input audio; do
+    /usr/libexec/faseela/ensure-system-account group "$group"
+done
+
+# The Faseela gschema override only takes effect once schemas are
+# compiled; never fail the install on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+
+echo "icewm-session: add your user to video,render,input,audio for Xorg device access."
+echo "icewm-session: LightDM is optional; install lightdm and lightdm-gtk-greeter for a graphical login."
+'''

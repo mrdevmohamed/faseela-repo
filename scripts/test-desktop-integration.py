@@ -1864,7 +1864,7 @@ with _tf.TemporaryDirectory() as _tmp:
 # Papirus + the librsvg loader reach the three GTK flavors and Sway through
 # their sessions; COSMIC keeps cosmic-icons and pulls neither (its GTK apps
 # render SVG via librsvg only if something else in its closure needs it).
-for flavor in ("iso-cinnamon", "iso-mate", "iso-xfce", "iso-sway", "iso-enlightenment"):
+for flavor in ("iso-cinnamon", "iso-mate", "iso-xfce", "iso-sway", "iso-enlightenment", "iso-icewm"):
     resolved = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "flavor.py"), "resolve", flavor],
         capture_output=True, text=True, check=True,
@@ -1932,6 +1932,7 @@ for category, session in (
     ("mate", "mate-session"),
     ("enlightenment", "enlightenment-session"),
     ("awesome", "awesome-session"),
+    ("icewm", "icewm-session"),
 ):
     require_deps(category, session, "run", {"bluez", "blueman"})
 # Sway/Hyprland run no XDG autostart: the applet must be exec'd by the
@@ -1947,6 +1948,14 @@ assert 'spawn_once("blueman-applet", "blueman-applet")' in _rc
 assert "polkit-mate-authentication-agent-1" in _rc
 assert "faseela-audio-session" in _rc
 assert "grp:alt_shift_toggle" in _rc
+# IceWM runs no XDG autostart either: the session wrapper asset must
+# exec the applet (and the polkit agent, whose autostart entry is
+# OnlyShowIn=MATE;COSMIC).
+_icewm_wrapper = (ROOT / "recipes" / "icewm" / "icewm-session" /
+                  "assets" / "faseela-icewm-session").read_text(encoding="utf-8")
+assert "blueman-applet" in _icewm_wrapper
+assert "polkit-mate-authentication-agent-1" in _icewm_wrapper
+assert "pcmanfm --desktop" in _icewm_wrapper
 # KDE: native bluedevil + its bluez-qt framework, wired into kde-session.
 require_deps("desktop", "bluez-qt", "build", {"qtbase", "qtdeclarative"})
 require_deps("kde", "bluedevil", "run", {"bluez", "bluez-qt", "kcmutils", "libplasma", "kirigami"})

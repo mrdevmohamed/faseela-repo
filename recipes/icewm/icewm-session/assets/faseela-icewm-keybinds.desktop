@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Keyboard Shortcuts
+Name[ar]=اختصارات لوحة المفاتيح
+Comment=IceWM keyboard shortcuts help
+Comment[ar]=مساعدة اختصارات لوحة مفاتيح IceWM
+Exec=mousepad /usr/share/faseela/icewm-keybinds.txt
+TryExec=mousepad
+Icon=input-keyboard
+Terminal=false
+Categories=Utility;Help;
+OnlyShowIn=ICEWM;

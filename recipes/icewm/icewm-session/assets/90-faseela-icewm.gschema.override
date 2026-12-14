@@ -1,0 +1,17 @@
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+color-scheme='prefer-dark'
+icon-theme='Faseela'
+cursor-theme='Adwaita'
+font-name='Noto Sans 11'
+document-font-name='Noto Sans 12'
+monospace-font-name='Noto Sans Mono 11'
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/faseela/default.png'
+picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'
+picture-options='zoom'
+[org.gnome.desktop.input-sources]
+sources=[('xkb', 'us'), ('xkb', 'ara')]
+xkb-options=['grp:alt_shift_toggle']
+[org.gnome.desktop.wm.preferences]
+button-layout=':minimize,maximize,close'

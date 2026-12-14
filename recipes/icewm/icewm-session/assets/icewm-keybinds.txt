@@ -1,0 +1,36 @@
+Faseela IceWM — keyboard shortcuts / اختصارات لوحة المفاتيح
+==============================================================
+
+Alt+Shift        Switch keyboard layout (English / Arabic)
+                 تبديل لغة لوحة المفاتيح (إنجليزي / عربي)
+Super            Open the start menu
+                 فتح قائمة البدء
+Alt+Tab          Switch between windows
+                 التنقل بين النوافذ
+Ctrl+Alt+T       Terminal / الطرفية
+Super+Return     Terminal / الطرفية
+Ctrl+Alt+E       Files / الملفات
+Super+E          Files / الملفات
+Ctrl+Alt+B       Firefox / فايرفوكس
+Super+B          Firefox / فايرفوكس
+Super+S          Faseela Store / متجر فسيلة
+Super+L          Lock the screen / قفل الشاشة
+Super+1..4       Switch workspace / تبديل مساحة العمل
+Print            Screenshot (full screen)
+                 لقطة شاشة (الشاشة كاملة)
+Shift+Print      Screenshot (region)
+                 لقطة شاشة (منطقة محددة)
+Volume keys      Sound up / down / mute
+                 رفع / خفض / كتم الصوت
+Brightness keys  Screen brightness up / down
+                 رفع / خفض سطوع الشاشة
+
+Right-click the desktop for the IceWM menu; the taskbar at the
+bottom holds the start menu, pinned apps, workspaces, tray
+(network, Bluetooth) and clock.
+انقر بزر الفأرة الأيمن على سطح المكتب لقائمة IceWM؛ وشريط
+المهام في الأسفل فيه قائمة البدء والتطبيقات المثبتة ومساحات
+العمل وصينية النظام (الشبكة والبلوتوث) والساعة.
+
+Change shortcuts in ~/.icewm/keys (system defaults: /etc/icewm/keys).
+تغيير الاختصارات من ~/.icewm/keys (الافتراضي: /etc/icewm/keys).

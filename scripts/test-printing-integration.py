@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Validate the printing stack wiring for every desktop flavor.
 
-Driverless IPP Everywhere printing must reach all eight desktop flavors:
+Driverless IPP Everywhere printing must reach all desktop flavors:
 the `printing` meta package (cupsd, cups-filters, cups-browsed, Avahi,
 cups-pk-helper) in every session, system-config-printer where there is
-no native panel (Sway, Hyprland, Xfce, Cinnamon, MATE, COSMIC),
+no native panel (Sway, Hyprland, Xfce, Cinnamon, MATE, IceWM, COSMIC),
 gnome-control-center's Printers panel on GNOME, and print-manager on
 KDE. iso-nogui stays print-free.
 """
@@ -39,6 +39,7 @@ sessions = {
     ("xfce", "xfce-session"): {"printing", "system-config-printer"},
     ("cinnamon", "cinnamon-desktop-session"): {"printing", "system-config-printer"},
     ("mate", "mate-session"): {"printing", "system-config-printer"},
+    ("icewm", "icewm-session"): {"printing", "system-config-printer"},
     # cosmic-settings has no printers page yet: system-config-printer is
     # the COSMIC printer UI until the native panel lands.
     ("cosmic", "cosmic-desktop"): {"printing", "system-config-printer"},
@@ -74,7 +75,7 @@ stack = {"cups", "cups-filters", "cups-browsed", "avahi", "printing"}
 for flavor in (
     "iso-sway", "iso-hyprland", "iso-xfce", "iso-cinnamon",
     "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-lxqt",
-    "iso-openbox", "iso-awesome",
+    "iso-openbox", "iso-awesome", "iso-icewm",
 ):
     out = subprocess.run(
         [sys.executable, "-I", str(ROOT / "scripts" / "flavor.py"), "resolve", flavor],

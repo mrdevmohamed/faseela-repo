@@ -1,0 +1,57 @@
+# icewm recipe: icewm — IceWM 4.2 X11 window manager (taskbar, start
+# menu, workspaces, systray) for the Faseela IceWM flavor.
+# Source is the GitHub tag tarball, not the release .tar.lz: no recipe
+# in the tree uses lzip and nawa has no lzip extractor precedent.
+# Image loading is Imlib2 + librsvg so the SVG Faseela/Papirus icons
+# render in the menu/taskbar (gdk-pixbuf-xlib is not packaged; the
+# XPM+PNG path cannot do SVG). FriBidi is on for Arabic shaping in
+# window titles/menus. ICESOUND is empty: PipeWire owns audio in
+# Faseela, icesound would only fight it. CFGDIR=/etc/icewm is where
+# icewm-session ships the Faseela system defaults (preferences, keys,
+# menu, toolbar); ~/.icewm still wins per user.
+[package]
+name = "icewm"
+version = "4.2.0"
+rel = 2
+arch = ["x86_64"]
+summary = "IceWM X11 window manager with taskbar, menu and workspaces"
+license = ["LGPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "icewm"
+url = "https://github.com/ice-wm/icewm/archive/refs/tags/%{version}.tar.gz"
+sha256 = "8f807a87ea6c14633c12738e586da3eac2190700760ae9319037097cf6f98f75"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "gettext", "perl", "imlib2", "librsvg", "fribidi", "fontconfig", "libX11", "libXext", "libXrender", "libXcomposite", "libXcursor", "libXdamage", "libXfixes", "libXrandr", "libXinerama", "libXres", "libXft", "libICE", "libSM"]
+run = ["imlib2", "librsvg", "fribidi", "fontconfig", "libX11", "libXext", "libXrender", "libXcomposite", "libXcursor", "libXdamage", "libXfixes", "libXrandr", "libXinerama", "libXres", "libXft", "libICE", "libSM"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCFGDIR=/etc/icewm -DLIBDIR=/usr/share/icewm -DXTERMCMD=xfce4-terminal -DCONFIG_IMLIB2=on -DCONFIG_LIBRSVG=on -DCONFIG_GDK_PIXBUF_XLIB=off -DCONFIG_XPM=off -DCONFIG_LIBPNG=off -DCONFIG_LIBJPEG=off -DCONFIG_NANOSVG=off -DCONFIG_FRIBIDI=on -DCONFIG_XFREETYPE=on -DCONFIG_XRANDR=on -DCONFIG_SESSION=on -DCONFIG_FDO_MENUS=on -DXINERAMA=on -DENABLE_NLS=on -DICESOUND=none -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+# Upstream po/CMakeLists installs a dev "playground" symlink farm
+# under the build dir; with DESTDIR it lands in %{pkgdir}/build and
+# nawa's lint rejects paths outside the allowed trees. Drop it.
+rm -rf %{pkgdir}/build
+test ! -e %{pkgdir}/build
+# The session entry points and the FDO menu generator are what
+# icewm-session and the start menu rely on; fail loudly if the
+# CMake install layout ever moves them.
+test -x %{pkgdir}/usr/bin/icewm
+test -x %{pkgdir}/usr/bin/icewm-session
+test -x %{pkgdir}/usr/bin/icewm-menu-fdo
+test -f %{pkgdir}/usr/share/xsessions/icewm-session.desktop
+test -f %{pkgdir}/usr/share/icewm/themes/icedesert/default.theme
+'''

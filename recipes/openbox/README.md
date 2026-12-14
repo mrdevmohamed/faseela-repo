@@ -7,7 +7,7 @@ selector does not absorb them.
 | Package | What |
 |---|---|
 | `openbox` | Openbox 3.6.1 window manager (imlib2 menu icons enabled, Faseela-Dark openbox-3 themerc) — shared with LXQt |
-| `imlib2` | image library tint2 requires and Openbox uses for menu icons |
+| `imlib2` | image library tint2 requires and Openbox uses for menu icons — shared with LXQt and IceWM (1.13.0, SVG loader for IceWM's Faseela/Papirus icons) |
 | `tint2` | panel: launcher, taskbar, systray, clock, battery |
 | `openbox-session` | Faseela session wiring: rc.xml/menu/autostart defaults, tint2rc, pcmanfm desktop (wallpaper + live installer icon), LightDM session, polkit agent, PipeWire audio, us/ara Alt+Shift, shortcut help EN/AR |
 

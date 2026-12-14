@@ -1,0 +1,22 @@
+# Faseela IceWM key bindings (/etc/icewm/keys).
+# Super opens the start menu (Win95Keys in preferences); the bindings
+# below are the ones documented in the keybinds help (EN/AR).
+key "Ctrl+Alt+t"            xfce4-terminal
+key "Super+Return"          xfce4-terminal
+key "Ctrl+Alt+e"            pcmanfm
+key "Super+e"               pcmanfm
+key "Ctrl+Alt+b"            firefox
+key "Super+b"               firefox
+key "Super+s"               faseela-store
+key "Super+l"               sh -c "command -v xfce4-screensaver-command >/dev/null && xfce4-screensaver-command -l || xset dpms force off"
+key "Print"                 xfce4-screenshooter -f
+key "Shift+Print"           xfce4-screenshooter -r
+key "Super+1"               icesh workspace 0
+key "Super+2"               icesh workspace 1
+key "Super+3"               icesh workspace 2
+key "Super+4"               icesh workspace 3
+key "XF86AudioLowerVolume"  wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+key "XF86AudioRaiseVolume"  wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+
+key "XF86AudioMute"         wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+key "XF86MonBrightnessUp"   brightnessctl set +5%
+key "XF86MonBrightnessDown" brightnessctl set 5%-

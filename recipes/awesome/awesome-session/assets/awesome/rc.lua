@@ -580,6 +580,9 @@ spawn_once("/usr/libexec/polkit-mate-authentication-agent-1",
            "polkit-mate-authentication-agent")
 spawn_once("nm-applet", "nm-applet")
 spawn_once("blueman-applet", "blueman-applet")
+-- Lock screen (Mod4+Escape): xfce4-screensaver's XDG autostart is
+-- OnlyShowIn=XFCE, so start the daemon here.
+spawn_once("xfce4-screensaver", "xfce4-screensaver")
 -- }}}
 
 -- {{{ First-boot welcome (once per user, English/Arabic)

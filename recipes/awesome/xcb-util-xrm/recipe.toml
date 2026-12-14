@@ -1,12 +1,13 @@
 # awesome recipe: xcb-util-xrm — X resource manager library (pkg-config
 # xcb-xrm). AwesomeWM 4.3 requires it for Xresources theme support; it
 # was not in the tree before AwesomeWM. The GitHub archive ships no
-# generated configure and an empty m4/, so autoreconf takes the XCB
-# macros from xorg-util-macros' aclocal dir — explicitly, with -I:
-# the sandbox aclocal does not search /usr/share/aclocal by default,
-# and without XCB_UTIL_COMMON expanding, automake fails with
-# "Libtool library used but 'LIBTOOL' is undefined" (packages run
-# 49369290928).
+# generated configure and an empty m4/. The XCB_UTIL_* m4 macros are
+# not found by the sandbox aclocal (automake: "Libtool library used
+# but 'LIBTOOL' is undefined", packages runs 49369290928/49371307686,
+# even with autoreconf -I /usr/share/aclocal), so prepare replaces
+# them with the explicit equivalents: LT_INIT, the xcb pkg-config
+# check, and the pkgconfigdir/xcbincludedir substitutions
+# XCB_UTIL_COMMON would have provided.
 [package]
 name = "xcb-util-xrm"
 version = "1.3"
@@ -35,8 +36,29 @@ conflicts = []
 replaces = []
 
 [build]
+prepare = '''
+python3 - <<'PY'
+import pathlib
+p = pathlib.Path("configure.ac")
+t = p.read_text()
+old = "XCB_UTIL_M4_WITH_INCLUDE_PATH\nXCB_UTIL_COMMON([1.4], [1.6])\n"
+new = """LT_INIT
+PKG_PROG_PKG_CONFIG
+PKG_CHECK_MODULES(XCB, xcb)
+pkgconfigdir='\${libdir}/pkgconfig'
+AC_SUBST(pkgconfigdir)
+xcbincludedir='\${includedir}/xcb'
+AC_SUBST(xcbincludedir)
+CWARNFLAGS=""
+AC_SUBST(CWARNFLAGS)
+"""
+assert old in t
+p.write_text(t.replace(old, new, 1))
+PY
+grep -Fq 'LT_INIT' configure.ac
+'''
 configure = '''
-autoreconf -fi -I /usr/share/aclocal
+autoreconf -fi
 ./configure --prefix=/usr --libdir=/usr/lib --disable-static
 '''
 compile = "make -j%{jobs}"

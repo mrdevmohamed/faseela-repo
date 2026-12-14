@@ -1,0 +1,47 @@
+# Plasma 6.8.4 — bluedevil: Bluetooth applet, KCM and kded module for KDE.
+# KDE's native Bluetooth UI (tray applet + kcm_bluetooth settings module,
+# launchable via kcmshell6 from kcmutils; systemsettings is not required).
+# All deps already exist in the tree (KF6 6.32.0, libplasma 6.8.4) except
+# bluez-qt, added alongside. KF6DocTools is OPTIONAL upstream and absent,
+# so docs are skipped. File transfer (kio_obexftp) needs obexd at runtime;
+# bluez is built --disable-obex, so pairing/connect/audio work but OBEX
+# file transfer stays unavailable until bluez gains obex.
+[package]
+name = "bluedevil"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Plasma applet and configuration module for Bluetooth"
+license = ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "bluedevil"
+url = "https://download.kde.org/stable/plasma/%{version}/bluedevil-%{version}.tar.xz"
+sha256 = "f8c62e6cb25c35b6b0fafb9bd555347742d9966b570ffd7cfe2c15f57280b967"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "bluez-qt", "kcoreaddons", "kdbusaddons", "ki18n", "kjobwidgets", "kcmutils", "kio", "knotifications", "kservice", "ksvg", "kwidgetsaddons", "kwindowsystem", "libplasma", "shared-mime-info", "gettext"]
+run = ["qtbase", "qtdeclarative", "bluez", "bluez-qt", "kcoreaddons", "kdbusaddons", "ki18n", "kjobwidgets", "kcmutils", "kio", "knotifications", "kservice", "ksvg", "kwidgetsaddons", "kwindowsystem", "libplasma", "kirigami", "shared-mime-info"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+# Guards: the KCM entry, the tray plasmoid and the kded module are the
+# three user-visible pieces; all must be staged.
+test -s %{pkgdir}/usr/share/applications/kcm_bluetooth.desktop
+test -s %{pkgdir}/usr/plugins/plasma/kcms/systemsettings/kcm_bluetooth.so
+test -s %{pkgdir}/usr/plugins/plasma/applets/org.kde.plasma.bluetooth.so
+test -s %{pkgdir}/usr/plugins/kf6/kded/bluedevil.so
+'''

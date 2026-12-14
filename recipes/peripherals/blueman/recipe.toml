@@ -1,0 +1,62 @@
+# peripherals recipe: blueman — GTK Bluetooth manager (applet + manager)
+# Bluetooth UI for the flavors without a native one: XFCE, Cinnamon, MATE,
+# Sway and Hyprland (GNOME has gnome-control-center, COSMIC cosmic-settings,
+# KDE bluedevil). Deliberately NOT in recipes/desktop/: iso-sway absorbs
+# @desktop wholesale, so placement there would be implicit; instead every
+# session package run-depends on blueman explicitly.
+# Upstream dropped dbus-python and libnotify long ago (GDBus via PyGObject,
+# notifications over D-Bus directly) — neither is a dependency here.
+# The applet autostarts from the upstream /etc/xdg/autostart/blueman.desktop
+# on the XDG-autostart sessions (XFCE/Cinnamon/MATE); Sway/Hyprland start
+# blueman-applet from their session configs.
+# runtime_deps_check is off: it probes for ip/ifconfig in the build root,
+# while iproute2 is a run dep. PulseAudio profile support stays on: it
+# dlopens libpulse (media/libpulse) and talks to PipeWire's Pulse server.
+[package]
+name = "blueman"
+version = "2.4.6"
+rel = 2
+arch = ["x86_64"]
+summary = "GTK Bluetooth manager: tray applet and device manager"
+license = ["GPL-3.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "blueman"
+url = "https://github.com/blueman-project/blueman/releases/download/%{version}/blueman-%{version}.tar.xz"
+sha256 = "c712a737f9855906684c074d166d4f10c7f165378af96612818bbffcfbf8e566"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "python", "cython", "pygobject", "bluez", "glib"]
+run = ["python", "pygobject", "pycairo", "gtk3", "glib", "bluez", "polkit", "dbus", "network-manager", "libpulse", "iproute2", "adwaita-icon-theme", "hicolor-icon-theme"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=libexec --sysconfdir=/etc --buildtype=release -Druntime_deps_check=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+# Guards: applet + manager binaries, the XDG autostart entry the X11
+# sessions rely on, the manager's application entry and the GSettings
+# schema must all be staged.
+test -x %{pkgdir}/usr/bin/blueman-applet
+test -x %{pkgdir}/usr/bin/blueman-manager
+test -s %{pkgdir}/etc/xdg/autostart/blueman.desktop
+grep -Eq '^Exec=blueman-applet([[:space:]]|$)' %{pkgdir}/etc/xdg/autostart/blueman.desktop
+test -s %{pkgdir}/usr/share/applications/blueman-manager.desktop
+test -s %{pkgdir}/usr/share/glib-2.0/schemas/org.blueman.gschema.xml
+'''
+
+[hooks]
+post_install = '''
+# Refresh the compiled GSettings database after installing the schema.
+glib-compile-schemas /usr/share/glib-2.0/schemas
+'''

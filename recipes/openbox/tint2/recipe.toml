@@ -31,6 +31,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DENABLE_TINT2CONF=OFF -DENABLE_RSVG=ON -DENABLE_SN=ON -DENABLE_BATTERY=ON"
+configure = "cmake -S . -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DENABLE_TINT2CONF=OFF -DENABLE_RSVG=ON -DENABLE_SN=ON -DENABLE_BATTERY=ON"
 compile = "cmake --build build -j%{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

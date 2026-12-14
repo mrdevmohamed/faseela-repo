@@ -109,14 +109,14 @@ class RealTree(unittest.TestCase):
         flavors = flavor.load_flavors(root / "flavors.toml")
         recipes = flavor.load_recipes(root / "recipes")
         got = {n: flavor.resolve(flavors, recipes, n) for n in flavors}
-        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "rootfs-min"):
+        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "rootfs-min"):
             # nawa must be installable into every image
             self.assertIn("nawa", got[n], n)
         self.assertIn("base-devel", got["rootfs-min"])
         # Live images ship prebuilt packages, not the build toolchain.
         heavy = {"base-devel", "rust", "binutils", "make", "linux-headers", "cmake", "meson",
                  "ninja", "autoconf", "automake", "libtool", "gdb", "valgrind"}
-        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland"):
+        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie"):
             self.assertFalse(heavy & set(got[n]), f"{n}: {sorted(heavy & set(got[n]))}")
         # ... but what installed packages load at run time must stay.
         for n in ("iso-nogui", "iso-xfce"):
@@ -240,6 +240,26 @@ class RealTree(unittest.TestCase):
         self.assertNotIn("gui-session", got["iso-hyprland"])
         self.assertNotIn("emptty", got["iso-hyprland"])
         self.assertNotIn("zed", got["iso-hyprland"])
+        self.assertIn("budgie-desktop-session", got["iso-budgie"])
+        self.assertIn("budgie-desktop", got["iso-budgie"])
+        self.assertIn("budgie-control-center", got["iso-budgie"])
+        self.assertIn("budgie-desktop-view", got["iso-budgie"])
+        self.assertIn("labwc", got["iso-budgie"])
+        self.assertIn("lightdm", got["iso-budgie"])
+        self.assertIn("lightdm-gtk-greeter", got["iso-budgie"])
+        self.assertIn("blueman", got["iso-budgie"])
+        self.assertIn("printing", got["iso-budgie"])
+        self.assertIn("faseela-store", got["iso-budgie"])
+        self.assertIn("calamares", got["iso-budgie"])
+        self.assertIn("firefox", got["iso-budgie"])
+        self.assertNotIn("sway", got["iso-budgie"])
+        self.assertNotIn("gui-session", got["iso-budgie"])
+        self.assertNotIn("gnome-shell", got["iso-budgie"])
+        self.assertNotIn("sddm", got["iso-budgie"])
+        self.assertNotIn("gdm", got["iso-budgie"])
+        # Budgie recipes must not leak into the Sway image via @desktop.
+        self.assertNotIn("budgie-desktop", got["iso-sway"])
+        self.assertNotIn("labwc", got["iso-sway"])
         # Hyprland starts from the tty1 text login (start-hyprland): no
         # other flavor's display manager may claim that VT.
         for dm in ("sddm", "lightdm", "lightdm-gtk-greeter", "gdm",
@@ -271,7 +291,7 @@ class RealTree(unittest.TestCase):
         self.assertNotIn("telegram-desktop", got["iso-sway"])
         self.assertEqual(
             set(flavors),
-            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland"},
+            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie"},
         )
 
     def test_desktop_flavors_ship_arabic_and_emoji_fonts(self):

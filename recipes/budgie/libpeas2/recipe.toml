@@ -1,0 +1,36 @@
+# budgie recipe: libpeas2 — libpeas 2.x (Budgie 10.10 plugin engine)
+# desktop/libpeas is 1.36 (libpeas-1.0) for eom/pluma and stays.
+# Budgie 10.10.4 requires libpeas-2 >= 1.99; the two co-install
+# (libpeas-1.so / libpeas-2.so, peas-1.0 / peas-2 dirs). vapi on:
+# Budgie's applets are Vala and link the Peas-2 vapi.
+[package]
+name = "libpeas2"
+version = "2.2.1"
+rel = 2
+arch = ["x86_64"]
+summary = "GObject plugin library 2.x (libpeas-2, for Budgie)"
+license = ["LGPL-2.1-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libpeas2"
+url = "https://download.gnome.org/sources/libpeas/2.2/libpeas-%{version}.tar.xz"
+sha256 = "589eca89b437006edf3755478df037c740a2a84cfa5d202dbad6095e828e2488"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk3", "gobject-introspection", "glib-gir", "vala", "setuptools"]
+run = ["glib", "glib-gir", "gtk3", "gobject-introspection"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dintrospection=true -Dvapi=true -Dgtk_doc=false -Ddemos=false -Dglade_catalog=false"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

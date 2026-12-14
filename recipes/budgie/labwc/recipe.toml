@@ -1,0 +1,39 @@
+# budgie recipe: labwc — wlroots compositor Budgie 10.10 defaults to
+# Budgie 10.10 is Wayland-only and compositor-agnostic; upstream
+# recommends labwc (>=0.9.2) and ships a labwc bridge (rc.xml, keybinds,
+# environment) that startbudgielabwc copies into
+# ~/.config/budgie-desktop/labwc on first login. icon=disabled: window
+# icons need libsfdo, which is not packaged; Budgie's panel/menu draw
+# their own icons, so nothing user-visible is lost. svg stays on
+# (librsvg is in the tree) for the window buttons.
+[package]
+name = "labwc"
+version = "0.20.3"
+rel = 2
+arch = ["x86_64"]
+summary = "Stacking Wayland compositor (wlroots, Openbox-like; Budgie default)"
+license = ["GPL-2.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "labwc"
+url = "https://github.com/labwc/labwc/archive/refs/tags/%{version}.tar.gz"
+sha256 = "1e70a5b74f149c5b47da76063dbdf967c44b2d7b6e94d3fdf65f70fc252f65c9"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "wlroots-0.20", "wayland", "wayland-protocols", "libxkbcommon", "libxml2", "glib", "cairo", "pango", "libinput", "pixman", "libpng", "librsvg", "libdrm", "libxcb", "xcb-util-wm", "xwayland", "systemd"]
+run = ["wlroots-0.20", "wayland", "libxkbcommon", "libxml2", "glib", "cairo", "pango", "libinput", "pixman", "libpng", "librsvg", "libdrm", "libxcb", "xcb-util-wm", "xwayland"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D xwayland=enabled -D svg=enabled -D icon=disabled -D man-pages=disabled -D nls=enabled -D systemd-session=enabled -D test=disabled"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

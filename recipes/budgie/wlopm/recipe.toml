@@ -1,0 +1,34 @@
+# budgie recipe: wlopm — output power management client (Budgie runtime tool)
+# budgie-desktop's daemon shells out to wlopm for display on/off
+# (idle/lock handling); upstream lists it as a runtime dependency.
+[package]
+name = "wlopm"
+version = "1.0.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Wayland output power management client"
+license = ["GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "wlopm"
+url = "https://git.sr.ht/~leon_plickat/wlopm/archive/v%{version}.tar.gz"
+sha256 = "15f31bbd855131943397dded3a26003f2f5056e4c6a1a93d35ff7697b3f1e439"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "wayland", "wayland-protocols"]
+run = ["wayland"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

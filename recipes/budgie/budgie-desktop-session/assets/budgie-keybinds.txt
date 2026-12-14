@@ -1,0 +1,22 @@
+Faseela Budgie — keyboard shortcuts / اختصارات لوحة المفاتيح
+==============================================================
+
+Alt+Shift        Switch keyboard layout (English / Arabic)
+                 تبديل لغة لوحة المفاتيح (إنجليزي / عربي)
+Super            Open the Budgie menu
+                 فتح قائمة Budgie
+Alt+Tab          Switch between windows
+                 التنقل بين النوافذ
+Alt+F2           Run dialog
+                 تشغيل أمر
+Print            Screenshot
+                 لقطة شاشة
+Ctrl+Alt+T       Terminal
+                 الطرفية
+Super+L          Lock the screen
+                 قفل الشاشة
+Volume / media   Media keys control sound and playback
+                 مفاتيح الوسائط تتحكم في الصوت والتشغيل
+
+Change shortcuts in Budgie Control Center > Keyboard.
+تغيير الاختصارات من مركز تحكم Budgie > لوحة المفاتيح.

@@ -1,0 +1,37 @@
+# budgie recipe: budgie-session — session manager (gnome-session fork)
+# Upstream session leader for Budgie 10.10: budgie-desktop execs
+# `budgie-session --builtin --session=org.buddiesofbudgie.BudgieDesktop`
+# once budgie-session-compositor-ready sees the labwc socket.
+# systemd_session=default so the session components run as systemd
+# user units where upstream provides them.
+[package]
+name = "budgie-session"
+version = "1.0.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Budgie session manager"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "budgie-session"
+url = "https://github.com/BuddiesOfBudgie/budgie-session/releases/download/v%{version}/budgie-session-v%{version}.tar.xz"
+sha256 = "e6d0bf94979af5ab8aa478fd99fcd38bff51616ecdee4b36e5c9ddcb4af8f604"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "glib", "gtk3", "gnome-desktop", "json-glib", "xtrans", "libICE", "libSM", "libX11", "systemd", "dbus-glib", "gobject-introspection", "glib-gir", "setuptools", "itstool"]
+run = ["glib", "glib-gir", "gtk3", "gnome-desktop", "json-glib", "xtrans", "libICE", "libSM", "libX11", "systemd", "dbus-glib"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --buildtype=release -Dsystemd=true -Dsystemd_session=default -Dsystemd_journal=true -Dsession_selector=false -Ddocbook=false -Dman=false"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

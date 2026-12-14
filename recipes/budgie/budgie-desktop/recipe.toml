@@ -1,0 +1,45 @@
+# budgie recipe: budgie-desktop — Budgie 10.10 (Wayland, labwc)
+# Panel, Raven, daemon (notifications/background/locker), dialogs
+# (polkit agent included: with-polkit=true ships the BudgiePolkit
+# session component, so no mate-polkit in this flavor), labwc bridge
+# (Python: psutil + pygobject + dbus-python at runtime).
+# with-runtime-dependencies=false: the build-time find_program gate
+# also demands eglinfo (mesa-demos, not packaged); startbudgielabwc
+# already guards eglinfo with `command -v`, and every other tool it
+# names (wlopm, swayidle, gammastep, grim, slurp, swaybg, swaylock)
+# is a run dep below. with-oo7=false: gnome-keyring is the Secret
+# Service provider, as in every other Faseela flavor.
+# gnome-desktop-3.0 comes from gnome-desktop's legacy_library (GTK3)
+# build; libxfce4windowing/accountsservice Vala bindings are enabled
+# in their recipes for this stack.
+[package]
+name = "budgie-desktop"
+version = "10.10.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Budgie Desktop 10.10 (Wayland panel, Raven and daemon)"
+license = ["GPL-2.0-only", "LGPL-2.1-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "budgie-desktop"
+url = "https://github.com/BuddiesOfBudgie/budgie-desktop/releases/download/v%{version}/budgie-desktop-v%{version}.tar.xz"
+sha256 = "0b2d480186d306d21427d5fbf11d47bc6e8e401ceb68940eed3b1d1fce92b32b"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "intltool", "sassc", "vala", "glib", "gtk3", "libgee", "libpeas2", "util-linux", "gstreamer", "cairo", "gtk-layer-shell", "libgtop", "libnotify", "gnome-desktop", "gsettings-desktop-schemas", "gnome-settings-daemon", "accountsservice", "libcanberra", "libxfce4windowing", "upower", "gobject-introspection", "glib-gir", "setuptools", "libpulse", "alsa-lib", "libwacom", "gnome-menus", "polkit", "bluez", "zenity", "mutter"]
+run = ["glib", "glib-gir", "gtk3", "libgee", "libpeas2", "util-linux", "gstreamer", "cairo", "gtk-layer-shell", "libgtop", "libnotify", "gnome-desktop", "gsettings-desktop-schemas", "gnome-settings-daemon", "accountsservice", "libcanberra", "libxfce4windowing", "upower", "libpulse", "alsa-lib", "gnome-menus", "polkit", "bluez", "zenity", "mutter", "budgie-session", "budgie-desktop-services", "labwc", "wlopm", "gammastep", "swayidle", "swaybg", "swaylock", "grim", "slurp", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "python", "psutil", "pygobject", "dbus-python", "network-manager-applet", "gnome-keyring"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --buildtype=release -Dwith-polkit=true -Dwith-bluetooth=true -Dwith-hibernate=false -Dwith-oo7=false -Dwith-runtime-dependencies=false -Dwith-gtk-doc=false -Dwith-stateless=false"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

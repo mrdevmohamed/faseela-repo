@@ -1,0 +1,35 @@
+# budgie recipe: gammastep — night-light colour temperature (Budgie runtime)
+# budgie-desktop's daemon drives gammastep for the night-light feature;
+# upstream lists it as a runtime dependency. Debian .orig tarball as
+# the source (same substitution class as desktop/wlroots).
+[package]
+name = "gammastep"
+version = "2.0.11"
+rel = 2
+arch = ["x86_64"]
+summary = "Adjust display colour temperature (Wayland night light)"
+license = ["GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "gammastep"
+url = "https://deb.debian.org/debian/pool/main/g/gammastep/gammastep_%{version}.orig.tar.gz"
+sha256 = "f540070cc5d3797e8f0814beab491dca6b161f574fbcaadbc33deb60bce92de2"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "wayland", "wayland-protocols", "libdrm", "libxcb", "libX11", "libXrandr", "libXxf86vm", "glib", "gtk3", "libnotify", "libgeoclue"]
+run = ["wayland", "libdrm", "libxcb", "libX11", "libXrandr", "libXxf86vm", "glib", "gtk3", "libnotify", "libgeoclue"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dwith-randr=true -Dwith-vidmode=true -Dwith-drm=true -Dwith-wayland=true -Dwith-geoclue=true -Dwith-gui=true -Dapparmor=false -Dsystemduserunitdir=/usr/lib/systemd/user"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

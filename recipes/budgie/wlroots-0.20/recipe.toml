@@ -1,0 +1,40 @@
+# budgie recipe: wlroots-0.20 — wlroots 0.20 for labwc (Budgie 10.10)
+# Lives under recipes/budgie/, NOT recipes/desktop/: iso-sway includes
+# @desktop wholesale, so a second wlroots there would be absorbed into
+# the Sway image. The 0.18 wlroots in desktop/ stays for sway 1.10;
+# labwc 0.20 needs wlroots-0.20 (>=0.20.1 <0.21). The two co-install:
+# libwlroots-0.18.so / libwlroots-0.20.so and versioned .pc names.
+# Same configure shape as desktop/wlroots (drm+libinput backends,
+# gles2 renderer, gbm allocator, session support, Xwayland on).
+[package]
+name = "wlroots-0.20"
+version = "0.20.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Modular Wayland compositor library 0.20 (for labwc/Budgie)"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "wlroots-0.20"
+url = "https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/%{version}/wlroots-%{version}.tar.gz"
+sha256 = "972c7ac44b17828f4702bfae7cd8347346a3fb5b2c1076cfa2c3fcedac5ec343"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "wayland", "wayland-protocols", "libdrm", "libxkbcommon", "libinput", "pixman", "seatd", "libdisplay-info", "mesa", "systemd", "libxcb", "xcb-util-wm", "xwayland", "hwdata", "lcms2"]
+# xcb-util-wm is a RUN dep too: libwlroots links libxcb-icccm + libxcb-ewmh.
+run = ["wayland", "libdrm", "libxkbcommon", "libinput", "pixman", "seatd", "libdisplay-info", "mesa", "systemd", "libxcb", "xcb-util-wm", "xwayland", "hwdata", "lcms2"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D xwayland=enabled -D examples=false -D backends=drm,libinput -D renderers=gles2 -D allocators=gbm -D session=enabled -D xcb-errors=disabled -D color-management=enabled -D libliftoff=disabled"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

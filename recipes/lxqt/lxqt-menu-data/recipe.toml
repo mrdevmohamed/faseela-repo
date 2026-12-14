@@ -1,0 +1,32 @@
+# lxqt recipe: lxqt-menu-data — lxqt-menu-data — freedesktop menu files for LXQt
+[package]
+name = "lxqt-menu-data"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-menu-data — freedesktop menu files for LXQt"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-menu-data"
+url = "https://github.com/lxqt/lxqt-menu-data/releases/download/%{version}/lxqt-menu-data-%{version}.tar.xz"
+sha256 = "74983c6d27d9b79ba5a20db645a554ea8065cc7e9faa657363a77988a7228a74"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "lxqt-build-tools"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

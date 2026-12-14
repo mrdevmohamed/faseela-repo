@@ -1,0 +1,32 @@
+# lxqt recipe: libqtxdg — QtXdg — freedesktop.org XDG specifications library for Qt
+[package]
+name = "libqtxdg"
+version = "4.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "QtXdg — freedesktop.org XDG specifications library for Qt"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libqtxdg"
+url = "https://github.com/lxqt/libqtxdg/releases/download/%{version}/libqtxdg-%{version}.tar.xz"
+sha256 = "64edfa2bc219366be099ed37115be9a440f53800974cbc967bca0f7080bca1e5"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "qtsvg", "glib"]
+run = ["qtbase", "qtsvg", "glib"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,32 @@
+# lxqt recipe: lxqt-policykit — lxqt-policykit — LXQt PolicyKit authentication agent
+[package]
+name = "lxqt-policykit"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-policykit — LXQt PolicyKit authentication agent"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-policykit"
+url = "https://github.com/lxqt/lxqt-policykit/releases/download/%{version}/lxqt-policykit-%{version}.tar.xz"
+sha256 = "a8c2e57c8c1952d327f945b3dd3725dbdf85dafc853e8d9bcae4f269362017e7"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt", "polkit-qt-1"]
+run = ["qtbase", "liblxqt", "polkit-qt-1", "polkit"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

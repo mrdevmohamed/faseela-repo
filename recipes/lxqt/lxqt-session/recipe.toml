@@ -1,0 +1,73 @@
+# lxqt recipe: lxqt-session — lxqt-session — LXQt session manager (startlxqt, lxqt-leave)
+# faseela-icons/papirus/adwaita run deps: the patched defaults name
+# icon_theme=Faseela (inherits Papirus-Dark) and cursor Adwaita, so the
+# themes must be installed with the session (lightdm-gtk-greeter
+# precedent). openbox itself is pulled by lxqt-desktop-session.
+[package]
+name = "lxqt-session"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-session — LXQt session manager (startlxqt, lxqt-leave)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-session"
+url = "https://github.com/lxqt/lxqt-session/releases/download/%{version}/lxqt-session-%{version}.tar.xz"
+sha256 = "a9b65cb5ebe0ab9461f01d5810d9ccbd6ca849b60623a149113921b520c66e3f"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt", "qtxdg-tools", "kwindowsystem", "layer-shell-qt", "libX11", "xorg-xprop", "xdg-user-dirs", "systemd", "procps-ng"]
+run = ["qtbase", "liblxqt", "qtxdg-tools", "kwindowsystem", "layer-shell-qt", "libX11", "xorg-xprop", "xdg-user-dirs", "systemd", "procps-ng", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+
+prepare = '''# Faseela defaults: config/lxqt.conf + config/session.conf are installed
+# to /etc/xdg/lxqt/ and are the system defaults QSettings falls back to
+# when the user has no ~/.config/lxqt/*.conf yet — the first boot must
+# already be dark with Faseela icons, no config editing (xfce4-settings
+# precedent: patch the shipped defaults, grep-guard every change).
+# theme=dark selects lxqt-themes' dark QSS (panel/runner/notifications);
+# the [Palette] section is what lxqt-qtplugin applies to QtWidgets apps
+# (Fusion style + dark palette, gold highlight = brand accent).
+sed -i 's|^theme=Clearlooks$|theme=dark|' config/lxqt.conf
+sed -i 's|^icon_theme=breeze$|icon_theme=Faseela|' config/lxqt.conf
+cat >> config/lxqt.conf <<'PALETTE'
+
+[Palette]
+window_color=#2b2b2b
+base_color=#1e1e1e
+text_color=#e8e8e8
+window_text_color=#f2f2f2
+highlight_color=#EBC156
+highlighted_text_color=#1a1a1a
+link_color=#8ab4f8
+link_visited_color=#c58af9
+tooltip_base_color=#2b2b2b
+tooltip_text_color=#f2f2f2
+PALETTE
+grep -Fqx 'theme=dark' config/lxqt.conf
+grep -Fqx 'icon_theme=Faseela' config/lxqt.conf
+grep -Fqx 'window_color=#2b2b2b' config/lxqt.conf
+grep -Fqx 'highlight_color=#EBC156' config/lxqt.conf
+# session.conf: Adwaita cursor (whiteglass is not in the tree) and pin
+# the window manager to openbox — without window_manager the first login
+# stops at LXQt's WM-select dialog instead of a usable desktop.
+sed -i 's|^cursor_theme=whiteglass$|cursor_theme=Adwaita|' config/session.conf
+sed -i 's|^leave_confirmation=true$|leave_confirmation=true\nwindow_manager=openbox|' config/session.conf
+grep -Fqx 'cursor_theme=Adwaita' config/session.conf
+grep -Fqx 'window_manager=openbox' config/session.conf
+'''
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

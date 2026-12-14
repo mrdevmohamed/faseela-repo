@@ -1,0 +1,32 @@
+# lxqt recipe: lxqt-archiver — lxqt-archiver — LXQt archive manager
+[package]
+name = "lxqt-archiver"
+version = "1.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-archiver — LXQt archive manager"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-archiver"
+url = "https://github.com/lxqt/lxqt-archiver/releases/download/%{version}/lxqt-archiver-%{version}.tar.xz"
+sha256 = "da09ac7e80cdf5ced408c500e1de58196798ff583eded5385ac9da11dae82c78"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "libfm-qt", "glib", "json-glib"]
+run = ["qtbase", "libfm-qt", "glib", "json-glib", "libarchive", "p7zip"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF -DUSE_7Z=ON"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

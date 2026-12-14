@@ -1,0 +1,45 @@
+# lxqt recipe: lxqt-globalkeys — lxqt-globalkeys — global keyboard shortcuts daemon and UI library
+# Default shortcuts are upstream's; only the lock action is repointed
+# (see prepare). The bilingual shortcut help shipped by
+# lxqt-desktop-session documents exactly these bindings.
+[package]
+name = "lxqt-globalkeys"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-globalkeys — global keyboard shortcuts daemon and UI library"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-globalkeys"
+url = "https://github.com/lxqt/lxqt-globalkeys/releases/download/%{version}/lxqt-globalkeys-%{version}.tar.xz"
+sha256 = "9f02427103526d24c4eb1e1dd2199421b76f2c8a6705e037232a5a6f49a2316b"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt"]
+run = ["qtbase", "liblxqt"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+
+prepare = '''# Faseela defaults: the shipped globalkeyshortcuts.conf already binds
+# Ctrl+Alt+T (QTerminal), Ctrl+Alt+E (PCManFM-Qt), Ctrl+Alt+I (browser),
+# Print (screengrab) and brightness keys. The lock binding calls
+# xdg-screensaver, which needs a screensaver daemon Faseela does not
+# ship; lxqt-leave --lock goes through lxqt-powermanagement instead.
+sed -i 's|^Exec=xdg-screensaver, lock$|Exec=lxqt-leave, --lock|' xdg/globalkeyshortcuts.conf
+grep -Fqx 'Exec=lxqt-leave, --lock' xdg/globalkeyshortcuts.conf
+grep -Fqx 'Exec=qterminal' xdg/globalkeyshortcuts.conf
+'''
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

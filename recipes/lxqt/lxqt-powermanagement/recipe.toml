@@ -1,0 +1,32 @@
+# lxqt recipe: lxqt-powermanagement — lxqt-powermanagement — LXQt power management (battery, idle, lock)
+[package]
+name = "lxqt-powermanagement"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-powermanagement — LXQt power management (battery, idle, lock)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-powermanagement"
+url = "https://github.com/lxqt/lxqt-powermanagement/releases/download/%{version}/lxqt-powermanagement-%{version}.tar.xz"
+sha256 = "3d4a884ef0fc115f153fc631b3d0af811cb0201bc1ce1dcbb1919959f3429625"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt", "lxqt-globalkeys", "kidletime", "solid", "qtsvg", "libxcb"]
+run = ["qtbase", "liblxqt", "lxqt-globalkeys", "kidletime", "solid", "qtsvg", "libxcb", "upower"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

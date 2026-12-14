@@ -1,0 +1,32 @@
+# lxqt recipe: lxqt-notificationd — lxqt-notificationd — LXQt notification daemon
+[package]
+name = "lxqt-notificationd"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-notificationd — LXQt notification daemon"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-notificationd"
+url = "https://github.com/lxqt/lxqt-notificationd/releases/download/%{version}/lxqt-notificationd-%{version}.tar.xz"
+sha256 = "d45a21024aad071e0b364c50a7e78b3fbb3f5145dd58a4762b50fde905d0ba2a"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt", "kwindowsystem", "layer-shell-qt"]
+run = ["qtbase", "liblxqt", "kwindowsystem", "layer-shell-qt"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

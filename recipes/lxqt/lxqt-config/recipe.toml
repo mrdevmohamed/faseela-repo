@@ -1,0 +1,32 @@
+# lxqt recipe: lxqt-config — lxqt-config — LXQt configuration center (appearance, input, monitor)
+[package]
+name = "lxqt-config"
+version = "2.5.1"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-config — LXQt configuration center (appearance, input, monitor)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-config"
+url = "https://github.com/lxqt/lxqt-config/releases/download/%{version}/lxqt-config-%{version}.tar.xz"
+sha256 = "e46d6ec711a928ba1dc202bc5eac58c025decf84fe85ff01a4b2128e17e88917"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt", "lxqt-menu-data", "libkscreen", "qtsvg", "libinput", "xf86-input-libinput", "systemd", "libX11", "libxcb", "zlib"]
+run = ["qtbase", "liblxqt", "lxqt-menu-data", "libkscreen", "qtsvg", "libinput", "xf86-input-libinput", "systemd", "libX11", "libxcb", "zlib"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,49 @@
+# lxqt recipe: openbox — Openbox window manager (the LXQt X11 WM)
+# Upstream is dormant (3.6.1, 2015) but it is LXQt's reference WM and
+# what lxqt-session's window_manager default names. Imlib2 is not in
+# the tree, so icon loading in menus is disabled; everything else
+# (pango/xft fonts, startup-notification, xcursor) is enabled.
+[package]
+name = "openbox"
+version = "3.6.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Openbox — standards-compliant, fast, light-weight window manager"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "openbox"
+url = "https://openbox.org/dist/openbox/openbox-%{version}.tar.gz"
+sha256 = "8b4ac0760018c77c0044fab06a4f0c510ba87eae934d9983b10878483bde7ef7"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "gettext", "glib", "pango", "cairo", "libxml2", "startup-notification", "libX11", "libXext", "libXft", "libXinerama", "libXrandr", "libXcursor", "libXt", "xorgproto"]
+run = ["glib", "pango", "cairo", "libxml2", "startup-notification", "libX11", "libXext", "libXft", "libXinerama", "libXrandr", "libXcursor", "libXt", "faseela-themes"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+prepare = '''# Faseela defaults: data/rc.xml installs to /etc/xdg/openbox/rc.xml, the
+# config a first login gets. Point the window decoration at the
+# Faseela-Dark openbox-3 theme shipped by lxqt-desktop-session (dark
+# title bars, gold focus accent — see that recipe). The Super+E
+# binding upstream launches Konqueror (kfmclient), which Faseela does
+# not ship; repoint it at PCManFM-Qt. Everything else (4 desktops,
+# Alt+Tab, Ctrl+Alt+arrows, Super+D show-desktop) is upstream's.
+sed -i 's|<name>Clearlooks</name>|<name>Faseela-Dark</name>|' data/rc.xml
+sed -i 's|<command>kfmclient openProfile filemanagement</command>|<command>pcmanfm-qt</command>|' data/rc.xml
+sed -i 's|<name>Konqueror</name>|<name>PCManFM-Qt</name>|' data/rc.xml
+grep -Fq '<name>Faseela-Dark</name>' data/rc.xml
+grep -Fq '<command>pcmanfm-qt</command>' data/rc.xml
+'''
+configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static --disable-imlib2 --enable-startup-notification"
+compile = "make -j%{jobs}"
+install = "make DESTDIR=%{pkgdir} install"

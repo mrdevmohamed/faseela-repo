@@ -1,0 +1,32 @@
+# lxqt recipe: qps — qps — Qps process manager (LXQt task manager)
+[package]
+name = "qps"
+version = "2.14.0"
+rel = 2
+arch = ["x86_64"]
+summary = "qps — Qps process manager (LXQt task manager)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qps"
+url = "https://github.com/lxqt/qps/releases/download/%{version}/qps-%{version}.tar.xz"
+sha256 = "a988317c68c177ffb50ae51c1a1fd099ab8f2361763073e1d9b79770e9eb090f"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt"]
+run = ["qtbase", "liblxqt"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

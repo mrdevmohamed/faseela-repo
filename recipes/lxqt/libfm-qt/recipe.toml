@@ -1,0 +1,32 @@
+# lxqt recipe: libfm-qt — libfm-qt — file management library (Qt) used by PCManFM-Qt
+[package]
+name = "libfm-qt"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "libfm-qt — file management library (Qt) used by PCManFM-Qt"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libfm-qt"
+url = "https://github.com/lxqt/libfm-qt/releases/download/%{version}/libfm-qt-%{version}.tar.xz"
+sha256 = "866204267d6d0e66c8abe0f14e874cad41645ad92b90660b428c8e4dd64722af"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "glib", "lxqt-menu-data", "libexif", "libxcb", "xcb-util-wm", "menu-cache", "libfm-extra"]
+run = ["qtbase", "glib", "lxqt-menu-data", "libexif", "libxcb", "xcb-util-wm", "menu-cache", "libfm-extra", "shared-mime-info"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

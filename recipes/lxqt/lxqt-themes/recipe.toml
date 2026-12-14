@@ -1,0 +1,32 @@
+# lxqt recipe: lxqt-themes — lxqt-themes — LXQt themes and palettes (dark theme is the Faseela default)
+[package]
+name = "lxqt-themes"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-themes — LXQt themes and palettes (dark theme is the Faseela default)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-themes"
+url = "https://github.com/lxqt/lxqt-themes/releases/download/%{version}/lxqt-themes-%{version}.tar.xz"
+sha256 = "35217f4b4cdcea8e7804e6f52d948587a3079eed94015992b6dea0f98dca1194"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "lxqt-build-tools"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

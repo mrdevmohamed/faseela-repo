@@ -1,0 +1,34 @@
+# lxqt recipe: lxqt-build-tools — LXQt CMake build tools (lxqt2-build-tools)
+# qtbase is a build dep: FindInstallConfigPath.cmake find_package(Qt6)
+# at configure time even though only CMake modules are installed.
+[package]
+name = "lxqt-build-tools"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "LXQt CMake build tools (lxqt2-build-tools)"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-build-tools"
+url = "https://github.com/lxqt/lxqt-build-tools/releases/download/%{version}/lxqt-build-tools-%{version}.tar.xz"
+sha256 = "eeeeb7dbc2271238306139e660acabe4124b3ebab5434e1e40b1f08cf5bcd4ce"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "qtbase"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,49 @@
+Faseela LXQt — Keyboard shortcuts / اختصارات لوحة المفاتيح
+============================================================
+
+English
+-------
+Alt+Shift          Switch keyboard layout (English / Arabic)
+Alt+F2             Application launcher (type to search)
+Ctrl+Alt+T         Terminal (QTerminal)
+Ctrl+Alt+E         File manager (PCManFM-Qt)
+Ctrl+Alt+I         Web browser
+Print              Screenshot (ScreenGrab)
+Ctrl+Alt+L         Lock the screen
+Super              Open the application menu (panel menu button)
+Alt+Tab            Switch between windows
+Alt+F4             Close the active window
+Super+D            Show / hide the desktop
+Super+E            File manager
+Ctrl+Alt+Left/Right  Switch workspace
+Shift+Ctrl+F6/F7   Brightness down / up
+
+The panel (bottom bar) holds: menu, workspace switcher, pinned apps
+(Firefox, Files, Terminal, Faseela Store), open windows, tray,
+network/Bluetooth/volume, keyboard layout indicator (click to switch
+English/Arabic), clock, and show-desktop. Right-click the panel to
+customize it. Settings: menu > Preferences > LXQt Settings.
+
+العربية
+-------
+Alt+Shift          تبديل لغة لوحة المفاتيح (إنجليزي / عربي)
+Alt+F2             مشغّل التطبيقات (اكتب للبحث)
+Ctrl+Alt+T         الطرفية (QTerminal)
+Ctrl+Alt+E         مدير الملفات (PCManFM-Qt)
+Ctrl+Alt+I         متصفح الويب
+Print              لقطة شاشة (ScreenGrab)
+Ctrl+Alt+L         قفل الشاشة
+Super              فتح قائمة التطبيقات (زر القائمة في الشريط)
+Alt+Tab            التبديل بين النوافذ
+Alt+F4             إغلاق النافذة الحالية
+Super+D            إظهار / إخفاء سطح المكتب
+Super+E            مدير الملفات
+Ctrl+Alt+Left/Right  التبديل بين مساحات العمل
+Shift+Ctrl+F6/F7   خفض / رفع السطوع
+
+الشريط السفلي يحتوي على: القائمة، مبدّل مساحات العمل، التطبيقات
+المثبتة (Firefox، الملفات، الطرفية، متجر فسيلة)، النوافذ المفتوحة،
+صينية النظام، الشبكة/البلوتوث/الصوت، مؤشر لغة لوحة المفاتيح (اضغط
+عليه للتبديل بين الإنجليزية والعربية)، الساعة، وإظهار سطح المكتب.
+اضغط بزر الفأرة الأيمن على الشريط لتخصيصه. الإعدادات: القائمة >
+التفضيلات > إعدادات LXQt.

@@ -1,0 +1,32 @@
+# lxqt recipe: lxqt-qtplugin — lxqt-qtplugin — LXQt platform theme plugin for Qt (QT_QPA_PLATFORMTHEME=lxqt)
+[package]
+name = "lxqt-qtplugin"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-qtplugin — LXQt platform theme plugin for Qt (QT_QPA_PLATFORMTHEME=lxqt)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-qtplugin"
+url = "https://github.com/lxqt/lxqt-qtplugin/releases/download/%{version}/lxqt-qtplugin-%{version}.tar.xz"
+sha256 = "451b891d5adb946bd785e34f785dff3efc0487f92effb927f9294efee1704d22"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "libqtxdg", "libdbusmenu-lxqt", "libfm-qt"]
+run = ["qtbase", "libqtxdg", "libdbusmenu-lxqt", "libfm-qt"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

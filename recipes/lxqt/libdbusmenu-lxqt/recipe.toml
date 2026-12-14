@@ -1,0 +1,32 @@
+# lxqt recipe: libdbusmenu-lxqt — libdbusmenu-lxqt — DBusMenu implementation for LXQt (status notifier)
+[package]
+name = "libdbusmenu-lxqt"
+version = "0.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "libdbusmenu-lxqt — DBusMenu implementation for LXQt (status notifier)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libdbusmenu-lxqt"
+url = "https://github.com/lxqt/libdbusmenu-lxqt/releases/download/%{version}/libdbusmenu-lxqt-%{version}.tar.xz"
+sha256 = "64083c3cd606bda18adb50d5e8bbdec79fffdd2df485b153037d8e235ae33390"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools"]
+run = ["qtbase"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

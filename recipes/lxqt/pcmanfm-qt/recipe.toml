@@ -1,0 +1,53 @@
+# lxqt recipe: pcmanfm-qt — pcmanfm-qt — PCManFM-Qt file manager and LXQt desktop (wallpaper, icons)
+# faseela-branding run dep: the patched default wallpaper is its
+# /usr/share/backgrounds/faseela/default.png. gvfs/udisks2: trash,
+# mounts and removable media in the file manager.
+[package]
+name = "pcmanfm-qt"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "pcmanfm-qt — PCManFM-Qt file manager and LXQt desktop (wallpaper, icons)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "pcmanfm-qt"
+url = "https://github.com/lxqt/pcmanfm-qt/releases/download/%{version}/pcmanfm-qt-%{version}.tar.xz"
+sha256 = "b70d65e83f14aac2b58ebc8dd7653061c6a58083869e0b1a2d43dd7f65464c9d"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "libfm-qt", "layer-shell-qt"]
+run = ["qtbase", "libfm-qt", "layer-shell-qt", "faseela-branding", "faseela-icons", "papirus-icon-theme", "gvfs", "udisks2"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+
+prepare = '''# Faseela defaults: config/pcmanfm-qt/lxqt/settings.conf.in installs to
+# /etc/xdg/pcmanfm-qt/lxqt/settings.conf — the desktop a first login
+# gets (pcmanfm-qt --desktop draws wallpaper + ~/Desktop icons, so the
+# skel "Install Faseela" icon shows on the live desktop directly).
+# Wallpaper: the shipped lapis image, zoomed. Icons: Faseela with
+# Papirus-Dark fallback (elementary/breeze are not the Faseela look).
+# SuCommand: lxsudo is not shipped; pkexec + the lxqt-policykit agent
+# is the Faseela path for "open as root".
+sed -i 's|^IconThemeName=elementary$|IconThemeName=Faseela|' config/pcmanfm-qt/lxqt/settings.conf.in
+sed -i 's|^FallbackIconThemeName=breeze$|FallbackIconThemeName=Papirus-Dark|' config/pcmanfm-qt/lxqt/settings.conf.in
+sed -i 's|^SuCommand=.*$|SuCommand=pkexec env DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY %s|' config/pcmanfm-qt/lxqt/settings.conf.in
+sed -i 's|^WallpaperMode=stretch$|WallpaperMode=zoom|' config/pcmanfm-qt/lxqt/settings.conf.in
+sed -i 's|^Wallpaper=.*$|Wallpaper=/usr/share/backgrounds/faseela/default.png|' config/pcmanfm-qt/lxqt/settings.conf.in
+grep -Fqx 'IconThemeName=Faseela' config/pcmanfm-qt/lxqt/settings.conf.in
+grep -Fqx 'Wallpaper=/usr/share/backgrounds/faseela/default.png' config/pcmanfm-qt/lxqt/settings.conf.in
+grep -Fqx 'WallpaperMode=zoom' config/pcmanfm-qt/lxqt/settings.conf.in
+'''
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,32 @@
+# lxqt recipe: qtermwidget — qtermwidget — terminal emulator widget for Qt (QTerminal)
+[package]
+name = "qtermwidget"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "qtermwidget — terminal emulator widget for Qt (QTerminal)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtermwidget"
+url = "https://github.com/lxqt/qtermwidget/releases/download/%{version}/qtermwidget-%{version}.tar.xz"
+sha256 = "4d29fec9c3d1974278bf64f2daf8e879b3696a29d2cc35f23894340be64c51ff"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "utf8proc"]
+run = ["qtbase", "utf8proc"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF -DUSE_UTF8PROC=ON"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

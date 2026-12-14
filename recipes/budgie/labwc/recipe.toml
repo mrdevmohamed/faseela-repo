@@ -9,7 +9,7 @@
 [package]
 name = "labwc"
 version = "0.9.8"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Stacking Wayland compositor (wlroots, Openbox-like; Budgie default)"
 license = ["GPL-2.0-only"]
@@ -34,6 +34,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D xwayland=enabled -D svg=enabled -D icon=disabled -D man-pages=disabled -D nls=enabled -D systemd-session=enabled -D test=disabled"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D xwayland=enabled -D svg=enabled -D icon=disabled -D man-pages=disabled -D nls=enabled -D test=disabled"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

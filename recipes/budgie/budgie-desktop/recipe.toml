@@ -15,7 +15,7 @@
 [package]
 name = "budgie-desktop"
 version = "10.10.4"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Budgie Desktop 10.10 (Wayland panel, Raven and daemon)"
 license = ["GPL-2.0-only", "LGPL-2.1-only"]
@@ -29,7 +29,7 @@ strip_components = 1
 
 [depends]
 build = ["meson", "ninja", "pkgconf", "gettext", "intltool", "sassc", "vala", "glib", "gtk3", "libgee", "libpeas2", "util-linux", "gstreamer", "cairo", "gtk-layer-shell", "libgtop", "libnotify", "gnome-desktop", "gsettings-desktop-schemas", "gnome-settings-daemon", "accountsservice", "libcanberra", "libxfce4windowing", "upower", "gobject-introspection", "glib-gir", "setuptools", "libpulse", "alsa-lib", "libwacom", "gnome-menus", "polkit", "bluez", "zenity", "mutter"]
-run = ["glib", "glib-gir", "gtk3", "libgee", "libpeas2", "util-linux", "gstreamer", "cairo", "gtk-layer-shell", "libgtop", "libnotify", "gnome-desktop", "gsettings-desktop-schemas", "gnome-settings-daemon", "accountsservice", "libcanberra", "libxfce4windowing", "upower", "libpulse", "alsa-lib", "gnome-menus", "polkit", "bluez", "zenity", "mutter", "budgie-session", "budgie-desktop-services", "labwc", "wlopm", "gammastep", "swayidle", "swaybg", "swaylock", "grim", "slurp", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "python", "psutil", "pygobject", "dbus-python", "network-manager-applet", "gnome-keyring"]
+run = ["glib", "glib-gir", "gtk3", "gdk-pixbuf", "pango", "libgee", "libpeas2", "util-linux", "gstreamer", "cairo", "gtk-layer-shell", "libgtop", "libnotify", "gnome-desktop", "gsettings-desktop-schemas", "gnome-settings-daemon", "accountsservice", "libcanberra", "libxfce4windowing", "upower", "libpulse", "alsa-lib", "gnome-menus", "polkit", "bluez", "zenity", "mutter", "budgie-session", "budgie-desktop-services", "labwc", "wlopm", "gammastep", "swayidle", "swaybg", "swaylock", "grim", "slurp", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "python", "psutil", "pygobject", "dbus-python", "network-manager-applet", "gnome-keyring"]
 
 [capabilities]
 provides = []
@@ -42,4 +42,4 @@ replaces = []
 [build]
 configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --buildtype=release -Dwith-polkit=true -Dwith-bluetooth=true -Dwith-hibernate=false -Dwith-oo7=false -Dwith-runtime-dependencies=false -Dwith-gtk-doc=false -Dwith-stateless=false"
 compile = "ninja -C build"
-install = "DESTDIR=%{pkgdir} meson install -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build && sed -i 's|/build/src|/usr|g' %{pkgdir}/usr/include/budgie-desktop/budgie-enums.h && ! grep -q '/build/src' %{pkgdir}/usr/include/budgie-desktop/budgie-enums.h"

@@ -6,7 +6,7 @@
 [package]
 name = "gammastep"
 version = "2.0.11"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Adjust display colour temperature (Wayland night light)"
 license = ["GPL-3.0-only"]
@@ -19,7 +19,7 @@ sha256 = "f540070cc5d3797e8f0814beab491dca6b161f574fbcaadbc33deb60bce92de2"
 strip_components = 1
 
 [depends]
-build = ["autoconf", "automake", "libtool", "pkgconf", "gettext", "wayland", "wayland-protocols", "libdrm", "libxcb", "libX11", "libXrandr", "libXxf86vm", "glib", "gtk3", "libnotify", "libgeoclue", "python"]
+build = ["autoconf", "automake", "libtool", "pkgconf", "gettext", "intltool", "wayland", "wayland-protocols", "libdrm", "libxcb", "libX11", "libXrandr", "libXxf86vm", "glib", "gtk3", "libnotify", "libgeoclue", "python"]
 run = ["wayland", "libdrm", "libxcb", "libX11", "libXrandr", "libXxf86vm", "glib", "gtk3", "libnotify", "libgeoclue"]
 
 [capabilities]

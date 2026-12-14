@@ -3,12 +3,14 @@
 # with: fonts render emoji in foot, waybar, mako and the browsers without a
 # per-engine emoji implementation. The upstream repository release tag
 # (v2.051) carries fonts/NotoColorEmoji.ttf; the tar.gz is a normal archive
-# nawa extracts itself. Installed into its own directory so the monochrome
-# symbol fallbacks never shadow it in fontconfig.
+# nawa extracts itself. rel 3 ships a fontconfig preference
+# (assets/fonts/): upstream fontconfig has no generic "emoji" preference,
+# so emoji resolved to monochrome DejaVu and rendered black-and-white
+# (Jana, 2026-12-14).
 [package]
 name = "noto-color-emoji"
 version = "2.051"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Noto Color Emoji — color emoji font (CBDT/CBLC)"
 license = ["OFL-1.1"]
@@ -19,6 +21,9 @@ name = "noto-color-emoji"
 url = "https://github.com/googlefonts/noto-emoji/archive/refs/tags/v%{version}.tar.gz"
 sha256 = "04f3d1e5605edebebac00a7a0becb390a4a3ead015066905b27935b30c18e745"
 strip_components = 1
+
+[assets]
+include = ["assets/fonts/75-noto-color-emoji.conf"]
 
 [depends]
 build = []
@@ -38,6 +43,11 @@ install -d %{pkgdir}/usr/share/fonts/noto-emoji
 install -m644 fonts/NotoColorEmoji.ttf %{pkgdir}/usr/share/fonts/noto-emoji/
 install -d %{pkgdir}/usr/share/licenses/noto-color-emoji
 install -m644 fonts/LICENSE %{pkgdir}/usr/share/licenses/noto-color-emoji/OFL.txt
+# Prefer the color font for generic emoji (see the conf): without it
+# emoji fall back to monochrome DejaVu glyphs.
+install -d %{pkgdir}/etc/fonts/conf.d
+install -Dm644 %{assetsdir}/assets/fonts/75-noto-color-emoji.conf %{pkgdir}/etc/fonts/conf.d/75-noto-color-emoji.conf
+test -s %{pkgdir}/etc/fonts/conf.d/75-noto-color-emoji.conf
 '''
 
 [hooks]

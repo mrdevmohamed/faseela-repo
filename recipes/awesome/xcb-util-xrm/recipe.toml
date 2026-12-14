@@ -2,7 +2,11 @@
 # xcb-xrm). AwesomeWM 4.3 requires it for Xresources theme support; it
 # was not in the tree before AwesomeWM. The GitHub archive ships no
 # generated configure and an empty m4/, so autoreconf takes the XCB
-# macros from xorg-util-macros' aclocal dir (ido precedent).
+# macros from xorg-util-macros' aclocal dir — explicitly, with -I:
+# the sandbox aclocal does not search /usr/share/aclocal by default,
+# and without XCB_UTIL_COMMON expanding, automake fails with
+# "Libtool library used but 'LIBTOOL' is undefined" (packages run
+# 49369290928).
 [package]
 name = "xcb-util-xrm"
 version = "1.3"
@@ -32,7 +36,7 @@ replaces = []
 
 [build]
 configure = '''
-autoreconf -fi
+autoreconf -fi -I /usr/share/aclocal
 ./configure --prefix=/usr --libdir=/usr/lib --disable-static
 '''
 compile = "make -j%{jobs}"

@@ -5,7 +5,7 @@
 [package]
 name = "feh"
 version = "3.13.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Image viewer and X11 wallpaper setter (for the suckless flavor)"
 license = ["MIT"]
@@ -18,7 +18,9 @@ sha256 = "785cd3bf51e05f6bb86ab0d649b7ed20e31892eb635bc5a25c963bf934088445"
 strip_components = 1
 
 [depends]
-build = ["imlib2", "libX11", "libXinerama", "libpng"]
+# libXt is header-only here (wallpaper.h includes X11/Intrinsic.h);
+# feh does not link it, so it is not a run dep.
+build = ["imlib2", "libX11", "libXinerama", "libXt", "libpng"]
 run = ["imlib2", "libX11", "libXinerama", "libpng"]
 
 [capabilities]

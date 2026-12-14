@@ -1,10 +1,11 @@
 # suckless recipe: st — simple terminal, Faseela configuration
 # (dark lapis-tinted background, gold cursor). Upstream st has no
 # scrollback buffer; the flavor ships tmux for that.
+# CC=cc: upstream defaults to c99, which the build root does not ship.
 [package]
 name = "st"
 version = "0.9.3"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Simple terminal (suckless), Faseela dark/gold configuration"
 license = ["MIT"]
@@ -39,10 +40,10 @@ grep -Fq 'EBC156' "$root/config.h"
 '''
 compile = '''set -eu
 root=.; [ -f st.c ] || root=$(dirname "$(find . -maxdepth 2 -name st.c | head -n 1)")
-make -C "$root" -j%{jobs} PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib PKG_CONFIG=pkg-config'''
+make -C "$root" -j%{jobs} PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib PKG_CONFIG=pkg-config CC=cc'''
 install = '''set -eu
 root=.; [ -f st.c ] || root=$(dirname "$(find . -maxdepth 2 -name st.c | head -n 1)")
-make -C "$root" PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib PKG_CONFIG=pkg-config DESTDIR=%{pkgdir} install
+make -C "$root" PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib PKG_CONFIG=pkg-config CC=cc DESTDIR=%{pkgdir} install
 test -x %{pkgdir}/usr/bin/st
 '''
 

@@ -10,7 +10,7 @@
 [package]
 name = "budgie-control-center"
 version = "2.1.3"
-rel = 8
+rel = 9
 arch = ["x86_64"]
 summary = "Budgie Control Center (system settings)"
 license = ["GPL-2.0-or-later"]

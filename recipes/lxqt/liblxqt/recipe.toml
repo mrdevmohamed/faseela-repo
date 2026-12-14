@@ -1,0 +1,32 @@
+# lxqt recipe: liblxqt — liblxqt — core library of the LXQt desktop
+[package]
+name = "liblxqt"
+version = "2.5.1"
+rel = 2
+arch = ["x86_64"]
+summary = "liblxqt — core library of the LXQt desktop"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "liblxqt"
+url = "https://github.com/lxqt/liblxqt/releases/download/%{version}/liblxqt-%{version}.tar.xz"
+sha256 = "5afcd6093733434e8c91d4fea583fc3597f35f1b751eed750e5e31e1beed063d"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "libqtxdg", "kwindowsystem", "polkit-qt-1", "libX11"]
+run = ["qtbase", "libqtxdg", "kwindowsystem", "polkit-qt-1", "libX11"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

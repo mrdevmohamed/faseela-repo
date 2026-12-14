@@ -1,0 +1,32 @@
+# lxqt recipe: obconf-qt — obconf-qt — Openbox configuration tool (Qt)
+[package]
+name = "obconf-qt"
+version = "0.16.6"
+rel = 2
+arch = ["x86_64"]
+summary = "obconf-qt — Openbox configuration tool (Qt)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "obconf-qt"
+url = "https://github.com/lxqt/obconf-qt/releases/download/%{version}/obconf-qt-%{version}.tar.xz"
+sha256 = "23cc8d16fa639871a2087644527afddcdbac9553a65768f7847f598de29d0715"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "glib", "openbox"]
+run = ["qtbase", "glib", "openbox"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

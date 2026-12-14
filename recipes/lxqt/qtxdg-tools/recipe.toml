@@ -1,0 +1,32 @@
+# lxqt recipe: qtxdg-tools — qtxdg-tools — command line tools for libqtxdg (lxqt-session dependency)
+[package]
+name = "qtxdg-tools"
+version = "4.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "qtxdg-tools — command line tools for libqtxdg (lxqt-session dependency)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qtxdg-tools"
+url = "https://github.com/lxqt/qtxdg-tools/releases/download/%{version}/qtxdg-tools-%{version}.tar.xz"
+sha256 = "4532035802a8b08d5475ed8b054e417366327e85f43dd3c1bf1ab1864e422701"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "libqtxdg"]
+run = ["qtbase", "libqtxdg"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

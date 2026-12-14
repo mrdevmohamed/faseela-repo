@@ -112,6 +112,22 @@ default = ["sddm", "bluedevil", "dolphin", "konsole", "kate", "gwenview", "okula
 
 [[group]]
 schema = 1
+id = "lxqt"
+name = "LXQt Desktop (X11)"
+description = "The LXQt 2.5 X11 session with Openbox. LightDM and desktop applications are selectable defaults; the panel, file manager, terminal and core applications come with lxqt-desktop-session."
+name_en = "LXQt Desktop (X11)"
+description_en = "The LXQt 2.5 X11 session with Openbox. LightDM and desktop applications are selectable defaults; the panel, file manager, terminal and core applications come with lxqt-desktop-session."
+name_ar = "سطح مكتب LXQt (X11)"
+description_ar = "جلسة LXQt 2.5 على X11 مع Openbox. LightDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد؛ وتأتي اللوحة ومدير الملفات والطرفية والتطبيقات الأساسية مع lxqt-desktop-session."
+mandatory = ["lxqt-desktop-session"]
+default = ["lightdm", "lightdm-gtk-greeter", "mousepad", "network-manager-applet", "blueman", "pavucontrol-qt", "firefox", "mpv", "atril", "flatpak", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
+# No optional LXQt packages yet: every LXQt component in the repository is
+# already in lxqt-desktop-session's run closure (panel, session, config,
+# notification daemon, polkit agent, power management, runner, file
+# manager, terminal, image viewer, archiver, screenshot, task manager).
+
+[[group]]
+schema = 1
 id = "gnome"
 name = "GNOME Desktop"
 description = "The GNOME 51 Wayland desktop, its session applications, and GDM login greeter."

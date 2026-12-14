@@ -1,0 +1,32 @@
+# lxqt recipe: pavucontrol-qt — pavucontrol-qt — PulseAudio volume control (Qt, PipeWire-compatible)
+[package]
+name = "pavucontrol-qt"
+version = "2.5.1"
+rel = 2
+arch = ["x86_64"]
+summary = "pavucontrol-qt — PulseAudio volume control (Qt, PipeWire-compatible)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "pavucontrol-qt"
+url = "https://github.com/lxqt/pavucontrol-qt/releases/download/%{version}/pavucontrol-qt-%{version}.tar.xz"
+sha256 = "a4c3839571f3d1bb556fe10c8f53316d6cc6374a98af49b1506a6aca2c5b7316"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "glib", "libpulse"]
+run = ["qtbase", "glib", "libpulse"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

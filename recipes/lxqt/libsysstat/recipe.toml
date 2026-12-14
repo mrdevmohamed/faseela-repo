@@ -1,0 +1,32 @@
+# lxqt recipe: libsysstat — libsysstat — system statistics library (LXQt panel sysstat plugin)
+[package]
+name = "libsysstat"
+version = "1.2.0"
+rel = 2
+arch = ["x86_64"]
+summary = "libsysstat — system statistics library (LXQt panel sysstat plugin)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libsysstat"
+url = "https://github.com/lxqt/libsysstat/releases/download/%{version}/libsysstat-%{version}.tar.xz"
+sha256 = "dc552c39aeeba772cd4a5fa2902a368f70420e4408eb834d834ec5125d6c931e"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools"]
+run = ["qtbase"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

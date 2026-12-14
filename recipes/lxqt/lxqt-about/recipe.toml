@@ -1,0 +1,32 @@
+# lxqt recipe: lxqt-about — lxqt-about — About LXQt dialog
+[package]
+name = "lxqt-about"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-about — About LXQt dialog"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-about"
+url = "https://github.com/lxqt/lxqt-about/releases/download/%{version}/lxqt-about-%{version}.tar.xz"
+sha256 = "9ad20edb62b177a6149c5d9f15550944339a938801a9a11b2fc3ac11d9c6fc7c"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt"]
+run = ["qtbase", "liblxqt"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

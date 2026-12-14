@@ -1,0 +1,195 @@
+# lxqt recipe: lxqt-desktop-session — LXQt desktop session: LightDM + Xorg,
+# LXQt 2.5 core, Openbox WM and apps
+# meta package in the xfce-session/mate-session style: no upstream source,
+# only configuration and service wiring on top of the real packages. The
+# name follows cinnamon-desktop-session (upstream already owns the plain
+# lxqt-session name). Recipes live in recipes/lxqt/, NOT recipes/desktop/,
+# so iso-sway's @desktop does not absorb them.
+#
+# Faseela standards wired here + in the component recipes' prepare steps:
+# dark theme (lxqt-themes dark QSS + dark Qt palette in lxqt-session,
+# Faseela-Dark GTK, Faseela-Dark Openbox theme below), Faseela gold icons,
+# lapis wallpaper (pcmanfm-qt), Arabic+English (us,ara Alt+Shift below,
+# kbindicator in the panel, Arabic fonts + upstream ar translations),
+# faseela-store (flavor + panel pin), printing + blueman, installer icon
+# on the live desktop (pcmanfm-qt draws ~/Desktop, so the calamares skel
+# copy shows directly), LightDM greeter wallpaper/theme (shared
+# lightdm-gtk-greeter config), lxqt-policykit agent, PipeWire audio.
+[package]
+name = "lxqt-desktop-session"
+version = "0.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "LXQt 2.5 X11 session integration and core desktop components"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[assets]
+include = ["assets/themerc", "assets/shortcuts.txt", "assets/faseela-lxqt-shortcuts.desktop"]
+
+[depends]
+build = []
+run = ["appimage-support", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xorg-xprop", "xkeyboard-config", "xkbcomp", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "lxqt-session", "lxqt-panel", "lxqt-config", "lxqt-qtplugin", "lxqt-globalkeys", "lxqt-notificationd", "lxqt-policykit", "lxqt-powermanagement", "lxqt-runner", "lxqt-about", "lxqt-themes", "openbox", "obconf-qt", "pcmanfm-qt", "qterminal", "lximage-qt", "lxqt-archiver", "pavucontrol-qt", "screengrab", "qps", "xdg-desktop-portal-lxqt", "gvfs", "udisks2", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "network-manager", "network-manager-applet", "bluez", "blueman", "polkit", "systemd", "dbus-system", "shadow", "base-files", "coreutils", "audio-session", "alsa-utils", "brightnessctl", "upower", "gnome-keyring", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "printing", "system-config-printer", "less"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+# --- Xorg keyboard layout: US + Arabic, Alt+Shift toggles --------------------
+# Same 01- file the Xfce/MATE sessions ship, so the Calamares installer's
+# 00-keyboard.conf (us only) does not win over it on installed systems.
+install -d -m755 %{pkgdir}/etc/X11/xorg.conf.d
+cat > %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf <<'KBD'
+Section "InputClass"
+    Identifier "faseela-keyboard"
+    MatchIsKeyboard "on"
+    Option "XkbLayout" "us,ara"
+    Option "XkbOptions" "grp:alt_shift_toggle"
+EndSection
+KBD
+chmod 644 %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+grep -Fq 'us,ara' %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+
+# --- per-session audio: PipeWire/WirePlumber via the shared helper -----------
+install -d -m755 %{pkgdir}/etc/xdg/autostart
+cat > %{pkgdir}/etc/xdg/autostart/faseela-audio-session-lxqt.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Faseela Audio Session
+Comment=Start PipeWire audio services for this desktop session
+Exec=/usr/bin/faseela-audio-session
+TryExec=/usr/bin/faseela-audio-session
+OnlyShowIn=LXQt;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 644 %{pkgdir}/etc/xdg/autostart/faseela-audio-session-lxqt.desktop
+
+# --- LightDM default session: lxqt, not xfce ---------------------------------
+# The shared fragment from lightdm-gtk-greeter says user-session=xfce;
+# this override (lexically later, mate/cinnamon precedent) selects the
+# lxqt session (/usr/share/xsessions/lxqt.desktop from lxqt-session)
+# while leaving greeter-session untouched. The greeter itself already
+# paints the Faseela wallpaper + Faseela-Dark theme from that package.
+install -d -m755 %{pkgdir}/etc/lightdm/lightdm.conf.d
+cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-lxqt.conf <<'LIGHTDM'
+[Seat:*]
+user-session=lxqt
+LIGHTDM
+chmod 644 %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-lxqt.conf
+grep -Fqx 'user-session=lxqt' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-lxqt.conf
+
+# --- Faseela defaults for GTK apps: theme, icons, cursor ---------------------
+# LXQt/QSettings defaults live in the component recipes; GTK apps
+# (Firefox, blueman, nm-applet, system-config-printer) read
+# /etc/xdg/gtk-3.0/settings.ini and the gsettings schema instead. Both
+# places, hyprland-session/kde-session precedent.
+install -d -m755 %{pkgdir}/etc/xdg/gtk-3.0
+cat > %{pkgdir}/etc/xdg/gtk-3.0/settings.ini <<'GTKINI'
+[Settings]
+gtk-theme-name=Faseela-Dark
+gtk-icon-theme-name=Faseela
+gtk-cursor-theme-name=Adwaita
+gtk-application-prefer-dark-theme=true
+GTKINI
+chmod 644 %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-icon-theme-name=Faseela' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-lxqt.gschema.override <<'GSCHEMA'
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Faseela'
+cursor-theme='Adwaita'
+color-scheme='prefer-dark'
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-lxqt.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-lxqt.gschema.override
+
+# --- Openbox Faseela-Dark theme ----------------------------------------------
+# data/rc.xml in the openbox recipe names this theme; the themerc asset
+# is the dark/gold decoration. It lands beside faseela-themes'
+# Faseela-Dark GTK/metacity/xfwm4 parts (different files, same theme
+# directory — no ownership conflict).
+install -d -m755 %{pkgdir}/usr/share/themes/Faseela-Dark/openbox-3
+install -m644 "%{assetsdir}/assets/themerc" \
+    "%{pkgdir}/usr/share/themes/Faseela-Dark/openbox-3/themerc"
+grep -Fq 'window.active.border.color: #EBC156' %{pkgdir}/usr/share/themes/Faseela-Dark/openbox-3/themerc
+
+# --- Keyboard-shortcut help (English + Arabic) --------------------------------
+# First boot must be usable without config editing, and the bindings
+# must be discoverable: a menu entry (Preferences) opening the
+# bilingual shortcut/panel guide in QTerminal.
+install -d -m755 %{pkgdir}/usr/share/doc/faseela-lxqt
+install -m644 "%{assetsdir}/assets/shortcuts.txt" \
+    "%{pkgdir}/usr/share/doc/faseela-lxqt/shortcuts.txt"
+install -d -m755 %{pkgdir}/usr/share/applications
+install -m644 "%{assetsdir}/assets/faseela-lxqt-shortcuts.desktop" \
+    "%{pkgdir}/usr/share/applications/faseela-lxqt-shortcuts.desktop"
+grep -Fq 'Alt+Shift' %{pkgdir}/usr/share/doc/faseela-lxqt/shortcuts.txt
+grep -Fq 'Exec=qterminal' %{pkgdir}/usr/share/applications/faseela-lxqt-shortcuts.desktop
+
+# --- Default applications: wire the flavor's apps as the system defaults -----
+install -d -m755 %{pkgdir}/usr/share/applications
+cat > %{pkgdir}/etc/xdg/mimeapps.list <<'MIMEAPPS'
+[Default Applications]
+inode/directory=pcmanfm-qt.desktop
+text/plain=org.xfce.mousepad.desktop
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+image/png=lximage-qt.desktop
+image/jpeg=lximage-qt.desktop
+image/gif=lximage-qt.desktop
+image/svg+xml=lximage-qt.desktop
+image/webp=lximage-qt.desktop
+image/bmp=lximage-qt.desktop
+image/tiff=lximage-qt.desktop
+image/*=lximage-qt.desktop
+application/pdf=atril.desktop
+application/zip=lxqt-archiver.desktop
+application/x-tar=lxqt-archiver.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/*=mpv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/*=mpv.desktop
+MIMEAPPS
+chmod 644 %{pkgdir}/etc/xdg/mimeapps.list
+cp %{pkgdir}/etc/xdg/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+chmod 644 %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=pcmanfm-qt.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'image/png=lximage-qt.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+'''
+
+[hooks]
+post_install = '''
+for socket_dir in /tmp/.X11-unix /tmp/.ICE-unix; do
+    mkdir -p "$socket_dir"
+    chown root:root "$socket_dir"
+    chmod 1777 "$socket_dir"
+done
+
+for group in video render input audio; do
+    /usr/libexec/faseela/ensure-system-account group "$group"
+done
+
+# The Faseela gschema override only takes effect once schemas compile.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+
+echo "lxqt-desktop-session: add your user to video,render,input,audio for Xorg device access."
+echo "lxqt-desktop-session: LightDM is optional; install lightdm and lightdm-gtk-greeter for a graphical login."
+'''

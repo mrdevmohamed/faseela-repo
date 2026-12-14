@@ -1,0 +1,32 @@
+# lxqt recipe: lximage-qt — lximage-qt — LXQt image viewer
+[package]
+name = "lximage-qt"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lximage-qt — LXQt image viewer"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lximage-qt"
+url = "https://github.com/lxqt/lximage-qt/releases/download/%{version}/lximage-qt-%{version}.tar.xz"
+sha256 = "c3408312c75529d8dcd000d8fe91e0b02b076eb8f55ca01ae67f17449037579d"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "libfm-qt", "qtsvg", "libexif", "libX11"]
+run = ["qtbase", "libfm-qt", "qtsvg", "libexif", "libX11"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

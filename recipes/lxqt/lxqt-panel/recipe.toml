@@ -1,0 +1,70 @@
+# lxqt recipe: lxqt-panel — lxqt-panel — LXQt desktop panel (menu, taskbar, tray, clock)
+# faseela-branding run dep: the patched panel.conf names its palm
+# icon for the menu button. The quicklaunch pins name desktop files
+# from firefox/pcmanfm-qt/qterminal/faseela-store, all pulled by
+# lxqt-desktop-session / the iso-lxqt flavor.
+[package]
+name = "lxqt-panel"
+version = "2.5.1"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-panel — LXQt desktop panel (menu, taskbar, tray, clock)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-panel"
+url = "https://github.com/lxqt/lxqt-panel/releases/download/%{version}/lxqt-panel-%{version}.tar.xz"
+sha256 = "7a96abec41355d2e42d4e4d8a03cfb064647729e9e292781c126f12e2a699e7d"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt", "lxqt-globalkeys", "lxqt-menu-data", "kwindowsystem", "layer-shell-qt", "qtwayland", "libdbusmenu-lxqt", "libsysstat", "solid", "libpulse", "alsa-lib", "lm-sensors", "libxkbcommon", "libxcb", "libXtst"]
+run = ["qtbase", "liblxqt", "lxqt-globalkeys", "lxqt-menu-data", "kwindowsystem", "layer-shell-qt", "qtwayland", "libdbusmenu-lxqt", "libsysstat", "solid", "libpulse", "alsa-lib", "lm-sensors", "libxkbcommon", "libxcb", "libXtst", "faseela-branding"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+
+prepare = '''# Faseela defaults: panel/resources/panel.conf installs to
+# /etc/xdg/lxqt/panel.conf, the panel a first login gets. Changes:
+#   * kbindicator plugin: shows the us/ara layout and lets the user
+#     switch by click as well as Alt+Shift (Arabic+English support must
+#     be visible, not a hidden keybinding);
+#   * quicklaunch pins: Firefox, PCManFM-Qt, QTerminal, Faseela Store
+#     (QSettings array format apps\\N\\desktop=...);
+#   * fancymenu icon: the gold Faseela palm instead of the LXQt helix;
+#   * panelSize/iconSize: a comfortable 40px bar with 24px icons.
+# CPULOAD/NETWORKMONITOR plugins are disabled at configure time: both
+# hard-require libstatgrab, which is not in the tree; sysstat covers
+# the same need.
+sed -i 's|^plugins=fancymenu,desktopswitch,quicklaunch,taskbar,statusnotifier,tray,mount,volume,worldclock,showdesktop$|plugins=fancymenu,desktopswitch,quicklaunch,taskbar,statusnotifier,tray,mount,volume,kbindicator,worldclock,showdesktop|' panel/resources/panel.conf
+sed -i 's|^desktop=0$|desktop=0\npanelSize=40\niconSize=24|' panel/resources/panel.conf
+cat >> panel/resources/panel.conf <<'PANEL'
+
+[kbindicator]
+type=kbindicator
+alignment=Right
+
+[quicklaunch]
+apps\\size=4
+apps\\1\\desktop=/usr/share/applications/firefox.desktop
+apps\\2\\desktop=/usr/share/applications/pcmanfm-qt.desktop
+apps\\3\\desktop=/usr/share/applications/qterminal.desktop
+apps\\4\\desktop=/usr/share/applications/org.faseela.Store.desktop
+PANEL
+sed -i 's|^\[fancymenu\]$|[fancymenu]\nicon=/usr/share/icons/hicolor/scalable/apps/faseela.svg|' panel/resources/panel.conf
+grep -Fq 'kbindicator,worldclock' panel/resources/panel.conf
+grep -Fqx 'panelSize=40' panel/resources/panel.conf
+grep -Fqx 'icon=/usr/share/icons/hicolor/scalable/apps/faseela.svg' panel/resources/panel.conf
+grep -Fq 'org.faseela.Store.desktop' panel/resources/panel.conf
+'''
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF -DCPULOAD_PLUGIN=No -DNETWORKMONITOR_PLUGIN=No"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,32 @@
+# lxqt recipe: lxqt-runner — lxqt-runner — LXQt application launcher (Alt+F2)
+[package]
+name = "lxqt-runner"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "lxqt-runner — LXQt application launcher (Alt+F2)"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lxqt-runner"
+url = "https://github.com/lxqt/lxqt-runner/releases/download/%{version}/lxqt-runner-%{version}.tar.xz"
+sha256 = "f9c6b9eb9e1f91f6669436e5cf5e1fd5bcfe279eca75c2f9779b9115aad8108c"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt", "lxqt-globalkeys", "kwindowsystem", "layer-shell-qt", "muparser"]
+run = ["qtbase", "liblxqt", "lxqt-globalkeys", "kwindowsystem", "layer-shell-qt", "muparser"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Keyboard Shortcuts
+Name[ar]=اختصارات لوحة المفاتيح
+Comment=LXQt keyboard shortcuts and panel guide (English / Arabic)
+Comment[ar]=اختصارات لوحة مفاتيح LXQt ودليل الشريط (إنجليزي / عربي)
+Exec=qterminal -e less /usr/share/doc/faseela-lxqt/shortcuts.txt
+TryExec=qterminal
+Icon=input-keyboard
+Terminal=false
+Categories=Documentation;Settings;DesktopSettings;
+OnlyShowIn=LXQt;

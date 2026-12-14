@@ -1,0 +1,32 @@
+# lxqt recipe: xdg-desktop-portal-lxqt — xdg-desktop-portal-lxqt — LXQt backend for xdg-desktop-portal
+[package]
+name = "xdg-desktop-portal-lxqt"
+version = "1.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "xdg-desktop-portal-lxqt — LXQt backend for xdg-desktop-portal"
+license = ["LGPL-2.1-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "xdg-desktop-portal-lxqt"
+url = "https://github.com/lxqt/xdg-desktop-portal-lxqt/releases/download/%{version}/xdg-desktop-portal-lxqt-%{version}.tar.xz"
+sha256 = "ce8c222e0849ad581d86f22609f37ac0cd391443313807bf9a2e0b3b894e971f"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "libfm-qt", "kwindowsystem"]
+run = ["qtbase", "libfm-qt", "kwindowsystem", "xdg-desktop-portal"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

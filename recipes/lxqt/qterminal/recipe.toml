@@ -1,0 +1,32 @@
+# lxqt recipe: qterminal — qterminal — QTerminal, the LXQt terminal emulator
+[package]
+name = "qterminal"
+version = "2.5.0"
+rel = 2
+arch = ["x86_64"]
+summary = "qterminal — QTerminal, the LXQt terminal emulator"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "qterminal"
+url = "https://github.com/lxqt/qterminal/releases/download/%{version}/qterminal-%{version}.tar.xz"
+sha256 = "19e6ce82b4b99b92d412f3d8fcf3bff93f776e1886b6701b85707e4d2bd2e329"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "qtermwidget", "layer-shell-qt", "libX11"]
+run = ["qtbase", "qtermwidget", "layer-shell-qt", "libX11"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DBUILD_TESTING=OFF -DBUILD_TESTS=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

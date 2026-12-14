@@ -74,6 +74,7 @@ cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -S . -B build -G Ninja \
     -DSYSCONFDIR=/etc \
     -DLUA_INCLUDE_DIR=/usr/include/lua5.3 \
     -DLUA_LIBRARY=/usr/lib/liblua5.3.so \
+    -DLUA_EXECUTABLE=/usr/bin/lua5.3 \
     -DCONVERT_EXECUTABLE=$PWD/convert-shim.py \
     -DGENERATE_MANPAGES=OFF \
     -DGENERATE_DOC=OFF \

@@ -53,7 +53,9 @@ replaces = []
 
 [build]
 configure = '''
-chmod 755 %{assetsdir}/assets/convert-shim.py
+# Assets are mounted read-only in the sandbox: copy the shim out.
+cp %{assetsdir}/assets/convert-shim.py ./convert-shim.py
+chmod 755 ./convert-shim.py
 cmake -S . -B build -G Ninja \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_INSTALL_LIBDIR=lib \
@@ -61,7 +63,7 @@ cmake -S . -B build -G Ninja \
     -DSYSCONFDIR=/etc \
     -DLUA_INCLUDE_DIR=/usr/include/lua5.3 \
     -DLUA_LIBRARY=/usr/lib/liblua5.3.so \
-    -DCONVERT_EXECUTABLE=%{assetsdir}/assets/convert-shim.py \
+    -DCONVERT_EXECUTABLE=$PWD/convert-shim.py \
     -DGENERATE_MANPAGES=OFF \
     -DGENERATE_DOC=OFF \
     -DWITH_DBUS=ON \

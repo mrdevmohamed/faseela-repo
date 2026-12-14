@@ -109,14 +109,14 @@ class RealTree(unittest.TestCase):
         flavors = flavor.load_flavors(root / "flavors.toml")
         recipes = flavor.load_recipes(root / "recipes")
         got = {n: flavor.resolve(flavors, recipes, n) for n in flavors}
-        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt", "iso-openbox", "rootfs-min"):
+        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt", "iso-openbox", "iso-awesome", "rootfs-min"):
             # nawa must be installable into every image
             self.assertIn("nawa", got[n], n)
         self.assertIn("base-devel", got["rootfs-min"])
         # Live images ship prebuilt packages, not the build toolchain.
         heavy = {"base-devel", "rust", "binutils", "make", "linux-headers", "cmake", "meson",
                  "ninja", "autoconf", "automake", "libtool", "gdb", "valgrind"}
-        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt", "iso-openbox"):
+        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt", "iso-openbox", "iso-awesome"):
             self.assertFalse(heavy & set(got[n]), f"{n}: {sorted(heavy & set(got[n]))}")
         # ... but what installed packages load at run time must stay.
         for n in ("iso-nogui", "iso-xfce"):
@@ -342,6 +342,21 @@ class RealTree(unittest.TestCase):
             flavor.resolve_services(flavors, "iso-hyprland"),
             [],
         )
+        # AwesomeWM: X11 tiling session on LightDM, recipes under
+        # recipes/awesome/ so iso-sway's @desktop never absorbs them.
+        for pkg in ("awesome", "awesome-session", "lua53", "lgi",
+                    "lightdm", "lightdm-gtk-greeter", "blueman",
+                    "mate-polkit", "printing", "system-config-printer",
+                    "firefox", "mpv", "atril", "eom", "engrampa",
+                    "flatpak", "faseela-store", "calamares"):
+            self.assertIn(pkg, got["iso-awesome"], pkg)
+        for pkg in ("sway", "gui-session", "hyprland", "hyprland-session",
+                    "xfce-session", "greetd", "cosmic-greeter", "gdm",
+                    "sddm", "zed"):
+            self.assertNotIn(pkg, got["iso-awesome"], pkg)
+        # The AwesomeWM stack must not leak into the Sway image.
+        self.assertNotIn("awesome", got["iso-sway"])
+        self.assertNotIn("awesome-session", got["iso-sway"])
         self.assertNotIn("cosmic-desktop", got["iso-sway"])
         # Sway starts from the tty1 text login: no other flavor's display
         # manager may claim that VT (sddm under recipes/desktop/ leaked in
@@ -364,7 +379,7 @@ class RealTree(unittest.TestCase):
         self.assertNotIn("telegram-desktop", got["iso-sway"])
         self.assertEqual(
             set(flavors),
-            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt", "iso-openbox"},
+            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt", "iso-openbox", "iso-awesome"},
         )
 
     def test_desktop_flavors_ship_arabic_and_emoji_fonts(self):
@@ -376,7 +391,7 @@ class RealTree(unittest.TestCase):
         flavors = flavor.load_flavors(root / "flavors.toml")
         for name in ("iso-sway", "iso-hyprland", "iso-xfce", "iso-cinnamon",
                      "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome",
-                     "iso-kde", "iso-lxqt", "iso-openbox"):
+                     "iso-kde", "iso-lxqt", "iso-openbox", "iso-awesome"):
             got = flavor.resolve(flavors, recipes, name)
             for pkg in ("noto-fonts-arabic", "noto-color-emoji",
                         "calamares", "faseela-calamares-config"):

@@ -1,0 +1,56 @@
+Faseela AwesomeWM — keybinds / اختصارات لوحة المفاتيح
+======================================================
+Mod4 is the Super/Windows key. Press Mod4+s inside AwesomeWM for the
+same help as a popup. / Mod4 هو زر Super. اضغط Mod4+s داخل AwesomeWM
+لعرض نفس المساعدة في نافذة منبثقة.
+
+Launcher / التشغيل
+  Mod4+Return        Terminal / الطرفية
+  Mod4+d             Launch application by name / تشغيل تطبيق بالاسم
+  Mod4+r             Run command / تنفيذ أمر
+  Mod4+e             Files (Thunar) / الملفات
+  Mod4+b             Browser (Firefox) / المتصفح
+  Mod4+Shift+s       Faseela Store / متجر فسيلة
+
+Windows / النوافذ
+  Mod4+q or Mod4+Shift+c   Close window / إغلاق النافذة
+  Mod4+j / Mod4+k          Focus next/previous window / التركيز على النافذة التالية/السابقة
+  Mod4+Shift+j / k         Swap windows / تبديل النوافذ
+  Mod4+Tab                 Previous window / النافذة السابقة
+  Mod4+f                   Fullscreen / ملء الشاشة
+  Mod4+m                   Maximize / تكبير النافذة
+  Mod4+n                   Minimize / تصغير النافذة
+  Mod4+Control+n           Restore minimized / استعادة نافذة مصغرة
+  Mod4+Control+Space       Toggle floating / النافذة العائمة
+  Mod4+Control+Return      Make main window / جعلها النافذة الرئيسية
+  Mod4+t                   Keep on top / البقاء في الأعلى
+  Mod4+drag (left)         Move window / تحريك النافذة
+  Mod4+drag (right)        Resize window / تغيير حجم النافذة
+
+Workspaces / مساحات العمل
+  Mod4+1..9            View workspace / عرض مساحة العمل
+  Mod4+Shift+1..9      Move window to workspace / نقل النافذة لمساحة العمل
+  Mod4+Left / Right    Previous/next workspace / مساحة العمل السابقة/التالية
+
+Layout / التخطيط
+  Mod4+Space           Next layout / التخطيط التالي
+  Mod4+Shift+Space     Previous layout / التخطيط السابق
+  Mod4+h / Mod4+l      Narrow/widen main area / تضييق/توسيع المنطقة الرئيسية
+  Mod4+Shift+h / l     Fewer/more main windows / نوافذ رئيسية أقل/أكثر
+
+Session and tools / الجلسة والأدوات
+  Alt+Shift            English/Arabic keyboard / لوحة مفاتيح عربي/إنجليزي
+  Mod4+Escape          Lock screen / قفل الشاشة
+  Mod4+Control+r       Restart AwesomeWM / إعادة تشغيل AwesomeWM
+  Mod4+Shift+q         Log out / تسجيل الخروج
+  Print                Screenshot (full screen) / لقطة شاشة كاملة
+  Mod4+Print           Screenshot (region) / لقطة منطقة
+  Volume keys          Raise/lower/mute / رفع/خفض/كتم الصوت
+  Brightness keys      Raise/lower brightness / رفع/خفض الإضاءة
+  Right-click desktop  Main menu / القائمة الرئيسية
+
+Customise / التخصيص
+  Copy /usr/share/faseela/awesome/rc.lua to ~/.config/awesome/rc.lua
+  and edit the copy; your copy always wins over the system defaults.
+  انسخ /usr/share/faseela/awesome/rc.lua إلى ~/.config/awesome/rc.lua
+  وعدّل النسخة؛ نسختك لها الأولوية دائماً على إعدادات النظام.

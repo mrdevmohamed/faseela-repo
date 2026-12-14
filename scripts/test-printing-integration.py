@@ -74,7 +74,7 @@ stack = {"cups", "cups-filters", "cups-browsed", "avahi", "printing"}
 for flavor in (
     "iso-sway", "iso-hyprland", "iso-xfce", "iso-cinnamon",
     "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-lxqt",
-    "iso-openbox",
+    "iso-openbox", "iso-awesome",
 ):
     out = subprocess.run(
         [sys.executable, "-I", str(ROOT / "scripts" / "flavor.py"), "resolve", flavor],

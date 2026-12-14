@@ -1,0 +1,42 @@
+# awesome recipe: libxdg-basedir — XDG base-directory lookup library.
+# AwesomeWM 4.3 requires it (pkg-config libxdg-basedir>=1.0.0) to find
+# its configuration. The GitHub archive ships no generated configure,
+# so autoreconf runs first (ido precedent); the doxygen m4 macro is in
+# the tree (m4/doxygen.m4) and doxygen itself is not needed to build.
+[package]
+name = "libxdg-basedir"
+version = "1.2.3"
+rel = 2
+arch = ["x86_64"]
+summary = "XDG base directory specification library (AwesomeWM dependency)"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libxdg-basedir"
+url = "https://github.com/devnev/libxdg-basedir/archive/refs/tags/libxdg-basedir-%{version}.tar.gz"
+sha256 = "ff30c60161f7043df4dcc6e7cdea8e064e382aa06c73dcc3d1885c7d2c77451d"
+strip_components = 1
+
+[depends]
+build = ["autoconf", "automake", "libtool"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = '''
+autoreconf -fi
+./configure --prefix=/usr --libdir=/usr/lib --disable-static
+'''
+compile = "make -j%{jobs}"
+install = '''
+make DESTDIR=%{pkgdir} install
+test -f %{pkgdir}/usr/lib/pkgconfig/libxdg-basedir.pc
+'''

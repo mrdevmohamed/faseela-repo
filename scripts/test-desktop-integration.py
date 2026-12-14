@@ -1931,6 +1931,7 @@ for category, session in (
     ("cinnamon", "cinnamon-desktop-session"),
     ("mate", "mate-session"),
     ("enlightenment", "enlightenment-session"),
+    ("awesome", "awesome-session"),
 ):
     require_deps(category, session, "run", {"bluez", "blueman"})
 # Sway/Hyprland run no XDG autostart: the applet must be exec'd by the
@@ -1938,6 +1939,14 @@ for category, session in (
 assert "exec blueman-applet" in recipe("desktop", "gui-session")["build"]["install"]
 assert 'hl.exec_cmd("blueman-applet")' in recipe(
     "hyprland", "hyprland-session")["build"]["install"]
+# AwesomeWM runs no XDG autostart either: rc.lua execs the applet
+# (and the polkit agent / audio helper) itself.
+_rc = (ROOT / "recipes" / "awesome" / "awesome-session" / "assets"
+       / "awesome" / "rc.lua").read_text(encoding="utf-8")
+assert 'spawn_once("blueman-applet", "blueman-applet")' in _rc
+assert "polkit-mate-authentication-agent-1" in _rc
+assert "faseela-audio-session" in _rc
+assert "grp:alt_shift_toggle" in _rc
 # KDE: native bluedevil + its bluez-qt framework, wired into kde-session.
 require_deps("desktop", "bluez-qt", "build", {"qtbase", "qtdeclarative"})
 require_deps("kde", "bluedevil", "run", {"bluez", "bluez-qt", "kcmutils", "libplasma", "kirigami"})

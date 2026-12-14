@@ -1,0 +1,81 @@
+# awesome recipe: awesome — AwesomeWM 4.3, the tiling X11 window manager.
+# Lives under recipes/awesome/, NOT recipes/desktop/: iso-sway includes
+# @desktop, so an X11 window manager there would be absorbed into the
+# Sway image (hyprland/ precedent). The Faseela session wiring (rc.lua,
+# bar, keybinds, autostart) is awesome-session next door; this package
+# is upstream AwesomeWM only.
+#
+# Lua is pinned to lua53 (headers + liblua5.3.so): AwesomeWM 4.3
+# supports Lua 5.1-5.3, not the tree's `lua` 5.4, and CMake's FindLua
+# would otherwise pick 5.4. lgi is a runtime dependency (AwesomeWM's
+# Lua library loads it for Pango/cairo/GdkPixbuf).
+#
+# cairo-xcb is required, which is why the cairo recipe now builds its
+# xcb backend. ImageMagick's `convert` is a hard CMake requirement but
+# only derives _normal/_inactive theme icons; assets/convert-shim.py
+# (Pillow) implements exactly those two operations instead of
+# packaging ImageMagick for six PNGs.
+#
+# The upstream /etc/xdg/awesome/rc.lua and xsessions/awesome.desktop
+# are removed at install: awesome-session owns the Faseela rc.lua and
+# the session entry (start-awesome wrapper), and two packages may not
+# own the same path. GENERATE_MANPAGES/DOC are off (no asciidoctor or
+# ldoc in the tree); the keybind help ships with awesome-session.
+[package]
+name = "awesome"
+version = "4.3"
+rel = 2
+arch = ["x86_64"]
+summary = "AwesomeWM — tiling window manager for X11 (Lua-configured)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "awesome"
+url = "https://github.com/awesomeWM/awesome/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "b8a509464fb964acfc0cfaa4c689beaceb0f720de3983053d54d440158c281dd"
+strip_components = 1
+
+[assets]
+include = ["assets/convert-shim.py"]
+
+[depends]
+build = ["cmake", "ninja", "pkgconf", "lua53", "glib", "gdk-pixbuf", "cairo", "pango", "dbus", "libX11", "libxcb", "xcb-util", "xcb-util-wm", "xcb-util-keysyms", "xcb-util-cursor", "xcb-util-xrm", "libxkbcommon", "startup-notification", "libxdg-basedir", "xorgproto", "python", "python-pillow"]
+run = ["lua53", "lgi", "glib", "gdk-pixbuf", "cairo", "pango", "dbus", "libX11", "libxcb", "xcb-util", "xcb-util-wm", "xcb-util-keysyms", "xcb-util-cursor", "xcb-util-xrm", "libxkbcommon", "startup-notification", "libxdg-basedir"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = '''
+chmod 755 %{assetsdir}/assets/convert-shim.py
+cmake -S . -B build -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DSYSCONFDIR=/etc \
+    -DLUA_INCLUDE_DIR=/usr/include/lua5.3 \
+    -DLUA_LIBRARY=/usr/lib/liblua5.3.so \
+    -DCONVERT_EXECUTABLE=%{assetsdir}/assets/convert-shim.py \
+    -DGENERATE_MANPAGES=OFF \
+    -DGENERATE_DOC=OFF \
+    -DWITH_DBUS=ON \
+    -DOVERRIDE_VERSION=%{version}
+'''
+compile = "cmake --build build -j%{jobs}"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+# awesome-session owns the Faseela rc.lua and the xsessions entry.
+rm -f %{pkgdir}/etc/xdg/awesome/rc.lua
+rm -f %{pkgdir}/usr/share/xsessions/awesome.desktop
+test -x %{pkgdir}/usr/bin/awesome
+test -x %{pkgdir}/usr/bin/awesome-client
+test -f %{pkgdir}/usr/share/awesome/lib/awful/init.lua
+test ! -e %{pkgdir}/etc/xdg/awesome/rc.lua
+test ! -e %{pkgdir}/usr/share/xsessions/awesome.desktop
+'''

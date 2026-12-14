@@ -1,0 +1,73 @@
+# awesome recipe: lua53 — Lua 5.3 (shared library + headers), what
+# AwesomeWM 4.3 and lgi need. Parallel to `lua` 5.4 (devtools), `lua52`
+# and `lua55`: everything is installed under a 5.3 name (lua5.3.pc,
+# /usr/include/lua5.3, liblua5.3.so, lua5.3/luac5.3) so it never owns a
+# file of `lua` 5.4 — nawa refuses file conflicts. Unlike lua52/lua55
+# (static, linked into one binary) this one is a SHARED library: lgi's
+# corelgilua51.so is dlopened by AwesomeWM and must resolve its Lua
+# symbols from the same liblua the window manager uses.
+[package]
+name = "lua53"
+version = "5.3.6"
+rel = 2
+arch = ["x86_64"]
+summary = "Lua 5.3 — shared liblua5.3 + headers (for AwesomeWM and lgi), parallel to lua 5.4"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lua53"
+url = "https://www.lua.org/ftp/lua-%{version}.tar.gz"
+sha256 = "fc5fd69bb8736323f026672b1b7235da613d7177e72558893a0bdcd320466d60"
+strip_components = 1
+
+[depends]
+build = ["readline", "ncurses"]
+run = ["readline", "ncurses"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# LUA_ROOT defaults to /usr/local/, which would put package.path /
+# package.cpath under /usr/local/share/lua/5.3 and /usr/local/lib/lua/5.3
+# — lgi installs into /usr/share/lua/5.3 + /usr/lib/lua/5.3, so AwesomeWM
+# would never find it. Point the root at /usr before compiling.
+prepare = '''
+sed -i 's|#define LUA_ROOT[[:space:]]*"/usr/local/"|#define LUA_ROOT "/usr/"|' src/luaconf.h
+grep -Fq '#define LUA_ROOT "/usr/"' src/luaconf.h
+'''
+compile = '''
+make -j%{jobs} linux MYCFLAGS=-fPIC
+# Shared liblua from the same objects (lua.o/luac.o are the two
+# programs, not part of the library).
+gcc -shared -Wl,-soname,liblua5.3.so -o src/liblua5.3.so \
+    $(ls src/*.o | grep -vE 'src/(lua|luac)\.o$') -lm -ldl
+'''
+install = '''
+install -d %{pkgdir}/usr/include/lua5.3 %{pkgdir}/usr/lib/pkgconfig \
+    %{pkgdir}/usr/bin %{pkgdir}/usr/lib/lua/5.3 %{pkgdir}/usr/share/lua/5.3
+install -m644 src/lua.h src/luaconf.h src/lualib.h src/lauxlib.h src/lua.hpp %{pkgdir}/usr/include/lua5.3/
+install -m755 src/liblua5.3.so %{pkgdir}/usr/lib/liblua5.3.so
+install -m755 src/lua %{pkgdir}/usr/bin/lua5.3
+install -m755 src/luac %{pkgdir}/usr/bin/luac5.3
+cat > %{pkgdir}/usr/lib/pkgconfig/lua5.3.pc <<'PC'
+prefix=/usr
+libdir=${prefix}/lib
+includedir=${prefix}/include/lua5.3
+
+Name: Lua
+Description: An extensible extension language
+Version: %{version}
+Libs: -L${libdir} -llua5.3 -lm -ldl
+Cflags: -I${includedir}
+PC
+ln -s lua5.3.pc %{pkgdir}/usr/lib/pkgconfig/lua53.pc
+test -f %{pkgdir}/usr/lib/liblua5.3.so
+grep -Fq 'Version: %{version}' %{pkgdir}/usr/lib/pkgconfig/lua5.3.pc
+'''

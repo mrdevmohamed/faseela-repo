@@ -175,6 +175,18 @@ default = ["lightdm", "lightdm-gtk-greeter", "thunar", "xfce4-terminal", "mousep
 
 [[group]]
 schema = 1
+id = "awesome"
+name = "AwesomeWM Desktop (X11)"
+description = "The AwesomeWM 4.3 tiling X11 session with Faseela defaults (dark/gold bar, EN/AR keybind help). LightDM and desktop applications are selectable defaults; the window manager, bar widgets and session wiring come with awesome-session."
+name_en = "AwesomeWM Desktop (X11)"
+description_en = "The AwesomeWM 4.3 tiling X11 session with Faseela defaults (dark/gold bar, EN/AR keybind help). LightDM and desktop applications are selectable defaults; the window manager, bar widgets and session wiring come with awesome-session."
+name_ar = "سطح مكتب AwesomeWM (X11)"
+description_ar = "جلسة AwesomeWM 4.3 على X11 بإعدادات فسيلة الافتراضية (شريط داكن بلمسة ذهبية ومساعدة اختصارات بالعربية والإنجليزية). LightDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد؛ ويأتي مدير النوافذ وعناصر الشريط وتكامل الجلسة مع awesome-session."
+mandatory = ["awesome-session"]
+default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "thunar", "mousepad", "ristretto", "xfce4-taskmanager", "xfce4-screenshooter", "network-manager-applet", "blueman", "xarchiver", "pavucontrol", "firefox", "mpv", "atril", "eom", "engrampa", "flatpak", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
+
+[[group]]
+schema = 1
 id = "multimedia"
 name = "Multimedia"
 description = "Audio services, media playback, codecs, and media download utilities."

@@ -1,0 +1,47 @@
+# awesome recipe: lgi — Lua bindings for GObject introspection.
+# AwesomeWM 4.3 requires lgi at runtime (its Lua library loads
+# lgi.Pango / lgi.cairo / lgi.GdkPixbuf for text and image rendering);
+# without it AwesomeWM starts with a broken config. Built for Lua 5.3
+# (lua53): the Makefile defaults to LUA_VERSION=5.1 and /usr/local, so
+# both are pinned here. LUA_CFLAGS points at the lua53 headers; the
+# core module resolves its Lua symbols from liblua5.3 at load time.
+# Pinned to a master snapshot, not the 0.9.2 release: 0.9.2 fails
+# AwesomeWM's lgi-check against the tree's current glib/GI
+# (ffi.lua: bad argument #1 to 'fromarray', packages run
+# 49376248608); upstream master carries the newer-GLib fixes.
+[package]
+name = "lgi"
+version = "0.9.2+git20260728"
+rel = 2
+arch = ["x86_64"]
+summary = "Lua bindings for GObject introspection (AwesomeWM runtime dependency)"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "lgi"
+url = "https://github.com/lgi-devs/lgi/archive/7a2276f9657a50ee548a636f2e646f96ec748bbd.tar.gz"
+sha256 = "438fd9efcbfafa796dea7ea38b07177a13023e3ef4487465bd9e13a7467a0ae7"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "lua53", "gobject-introspection", "glib", "libffi"]
+# pango/gdk-pixbuf/cairo typelibs are what AwesomeWM actually loads
+# through lgi; glib-gir carries the GLib/GObject/Gio typelibs.
+run = ["lua53", "gobject-introspection", "glib", "glib-gir", "libffi", "pango", "gdk-pixbuf", "cairo"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+compile = "make -j%{jobs} PREFIX=/usr LUA_VERSION=5.3 LUA_CFLAGS=-I/usr/include/lua5.3"
+install = '''
+make install DESTDIR=%{pkgdir} PREFIX=/usr LUA_VERSION=5.3 LUA_CFLAGS=-I/usr/include/lua5.3
+test -f %{pkgdir}/usr/lib/lua/5.3/lgi/corelgilua51.so
+test -f %{pkgdir}/usr/share/lua/5.3/lgi.lua
+'''

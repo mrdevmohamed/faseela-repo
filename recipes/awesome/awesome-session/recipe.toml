@@ -1,0 +1,229 @@
+# awesome recipe: awesome-session — AwesomeWM session wiring, the
+# xfce-session (X11) / hyprland-session counterpart. Lives under
+# recipes/awesome/, NOT recipes/desktop/: iso-sway includes @desktop,
+# so a session package in desktop/ would be absorbed into the Sway
+# image (and this package owns the same /etc/xdg/mimeapps.list,
+# defaults.list and gtk settings.ini as every other Faseela session —
+# flavors never co-install two sessions).
+#
+# LightDM + lightdm-gtk-greeter give the greeter (Faseela wallpaper /
+# Faseela-Dark / Faseela icons come from the greeter package); the
+# 60-faseela-awesome.conf fragment below points user-session at
+# awesome instead of the shared fragment's xfce. The session entry
+# runs start-awesome, which passes the Faseela rc.lua with `awesome -c`
+# only when the user has no ~/.config/awesome/rc.lua (hyprland-session
+# precedent), so the desktop is usable on first boot with no config
+# editing and a user config always wins.
+[package]
+name = "awesome-session"
+version = "0.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "AwesomeWM X11 session: Faseela rc.lua, bar, keybinds (EN/AR), LightDM wiring"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[assets]
+include = ["assets/awesome/rc.lua", "assets/keybinds.txt"]
+
+[depends]
+build = []
+run = ["appimage-support", "awesome", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "hicolor-icon-theme", "xfce4-terminal", "thunar", "thunar-volman", "gvfs", "tumbler", "thunar-archive-plugin", "xarchiver", "mousepad", "ristretto", "xfce4-taskmanager", "xfce4-screenshooter", "xfce4-screensaver", "udisks2", "shared-mime-info", "desktop-file-utils", "network-manager", "network-manager-applet", "bluez", "blueman", "polkit", "mate-polkit", "systemd", "dbus", "dbus-system", "shadow", "base-files", "coreutils", "audio-session", "alsa-utils", "brightnessctl", "upower", "gnome-keyring", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "printing", "system-config-printer"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+# No conflicts declared, mirroring the other session packages: the
+# shared mimeapps/settings.ini paths already make nawa refuse
+# co-installing two session packages with a file conflict.
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+# --- Faseela AwesomeWM config + keybind help (EN/AR) ---------------------------
+install -d -m755 %{pkgdir}/usr/share/faseela/awesome
+install -m644 %{assetsdir}/assets/awesome/rc.lua %{pkgdir}/usr/share/faseela/awesome/rc.lua
+install -d -m755 %{pkgdir}/usr/share/doc/faseela-awesome
+install -m644 %{assetsdir}/assets/keybinds.txt %{pkgdir}/usr/share/doc/faseela-awesome/keybinds.txt
+grep -Fq 'Mod4+s' %{pkgdir}/usr/share/faseela/awesome/rc.lua
+grep -Fq 'grp:alt_shift_toggle' %{pkgdir}/usr/share/faseela/awesome/rc.lua
+grep -Fq '/usr/share/backgrounds/faseela/default.png' %{pkgdir}/usr/share/faseela/awesome/rc.lua
+grep -Fq 'faseela-install.desktop' %{pkgdir}/usr/share/faseela/awesome/rc.lua
+grep -Fq 'polkit-mate-authentication-agent-1' %{pkgdir}/usr/share/faseela/awesome/rc.lua
+grep -Fq 'blueman-applet' %{pkgdir}/usr/share/faseela/awesome/rc.lua
+grep -Fq 'faseela-audio-session' %{pkgdir}/usr/share/faseela/awesome/rc.lua
+
+# --- start-awesome: session entry point (LightDM and tty) ---------------------
+install -d -m755 %{pkgdir}/usr/bin
+cat > %{pkgdir}/usr/bin/start-awesome <<'EOF'
+#!/bin/sh
+# start-awesome — start the Faseela AwesomeWM session.
+# AwesomeWM reads ~/.config/awesome/rc.lua by itself and falls back to
+# an upstream-default config when it is missing, so pass the Faseela
+# system config explicitly unless the user has their own.
+export XDG_SESSION_TYPE=x11
+export XDG_CURRENT_DESKTOP=Awesome
+export XDG_SESSION_DESKTOP=awesome
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+if [ -f "$config_home/awesome/rc.lua" ]; then
+    exec awesome "$@"
+else
+    exec awesome -c /usr/share/faseela/awesome/rc.lua "$@"
+fi
+EOF
+chmod 755 %{pkgdir}/usr/bin/start-awesome
+grep -Fq 'awesome -c /usr/share/faseela/awesome/rc.lua' %{pkgdir}/usr/bin/start-awesome
+grep -Fqx 'export XDG_CURRENT_DESKTOP=Awesome' %{pkgdir}/usr/bin/start-awesome
+
+# --- LightDM session entry ------------------------------------------------------
+# The awesome package removes upstream's xsessions/awesome.desktop so
+# this Faseela entry (start-awesome, DesktopNames=Awesome) is the only
+# "awesome" session LightDM can pick.
+install -d -m755 %{pkgdir}/usr/share/xsessions
+cat > %{pkgdir}/usr/share/xsessions/awesome.desktop <<'DESKTOP'
+[Desktop Entry]
+Name=AwesomeWM
+Name[ar]=AwesomeWM
+Comment=Faseela AwesomeWM tiling desktop
+Comment[ar]=سطح مكتب فسيلة AwesomeWM
+Exec=start-awesome
+TryExec=awesome
+Type=Application
+DesktopNames=Awesome
+DESKTOP
+chmod 644 %{pkgdir}/usr/share/xsessions/awesome.desktop
+grep -Fqx 'Exec=start-awesome' %{pkgdir}/usr/share/xsessions/awesome.desktop
+
+# --- LightDM default session: awesome, not xfce ---------------------------------
+# The shared fragment installed by lightdm-gtk-greeter
+# (/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf) says
+# user-session=xfce, but /usr/share/xsessions/ in the AwesomeWM image
+# has only awesome.desktop; on the greeter-login path LightDM would
+# fail to find session 'xfce' and fall back to the greeter (MATE
+# precedent). LightDM reads conf.d in lexical order, later files
+# overriding earlier keys, so 60- wins for user-session while leaving
+# greeter-session (and its Faseela wallpaper/theme) untouched.
+install -d -m755 %{pkgdir}/etc/lightdm/lightdm.conf.d
+cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-awesome.conf <<'LIGHTDM'
+[Seat:*]
+user-session=awesome
+LIGHTDM
+chmod 644 %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-awesome.conf
+grep -Fqx 'user-session=awesome' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-awesome.conf
+
+# --- Xorg keyboard layout: US + Arabic, Alt+Shift toggles ------------------------
+# Same 01- drop-in as xfce-session: Xorg applies InputClass sections in
+# lexical order, last value wins, and the Calamares installer writes a
+# single-layout 00-keyboard.conf into the installed system — at 01- the
+# Faseela dual layout wins there too.
+install -d -m755 %{pkgdir}/etc/X11/xorg.conf.d
+cat > %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf <<'KBD'
+Section "InputClass"
+    Identifier "faseela-keyboard"
+    MatchIsKeyboard "on"
+    Option "XkbLayout" "us,ara"
+    Option "XkbOptions" "grp:alt_shift_toggle"
+EndSection
+KBD
+chmod 644 %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+grep -Fq 'Option "XkbLayout" "us,ara"' %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+
+# --- GTK defaults: Faseela-Dark / Faseela icons ----------------------------------
+# AwesomeWM has no settings daemon, so the theme is set in BOTH places
+# (hyprland-session precedent): settings.ini for GTK's own fallback and
+# the gschema override dconf actually reads. The post_install hook
+# compiles the schemas.
+install -d -m755 %{pkgdir}/etc/xdg/gtk-3.0
+cat > %{pkgdir}/etc/xdg/gtk-3.0/settings.ini <<'GTKINI'
+[Settings]
+gtk-theme-name=Faseela-Dark
+gtk-icon-theme-name=Faseela
+gtk-cursor-theme-name=Adwaita
+GTKINI
+chmod 644 %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-icon-theme-name=Faseela' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-awesome.gschema.override <<'GSCHEMA'
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Faseela'
+cursor-theme='Adwaita'
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-awesome.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-awesome.gschema.override
+grep -Fqx "icon-theme='Faseela'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-awesome.gschema.override
+
+# --- XDG Desktop Portal: GTK backend ---------------------------------------------
+install -d -m755 %{pkgdir}/usr/share/xdg-desktop-portal
+cat > %{pkgdir}/usr/share/xdg-desktop-portal/awesome-portals.conf <<'PORTALS'
+[preferred]
+default=gtk
+org.freedesktop.impl.portal.Secret=<redacted>
+PORTALS
+chmod 644 %{pkgdir}/usr/share/xdg-desktop-portal/awesome-portals.conf
+grep -Fqx 'default=gtk' %{pkgdir}/usr/share/xdg-desktop-portal/awesome-portals.conf
+
+# --- Default applications ----------------------------------------------------------
+install -d -m755 %{pkgdir}/etc/xdg
+install -d -m755 %{pkgdir}/usr/share/applications
+cat > %{pkgdir}/etc/xdg/mimeapps.list <<'MIMEAPPS'
+[Default Applications]
+inode/directory=thunar.desktop
+text/plain=org.xfce.mousepad.desktop
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+image/png=org.xfce.ristretto.desktop
+image/jpeg=org.xfce.ristretto.desktop
+image/gif=org.xfce.ristretto.desktop
+image/svg+xml=org.xfce.ristretto.desktop
+image/webp=org.xfce.ristretto.desktop
+image/bmp=org.xfce.ristretto.desktop
+image/tiff=org.xfce.ristretto.desktop
+image/*=org.xfce.ristretto.desktop
+application/pdf=atril.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/*=mpv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/*=mpv.desktop
+MIMEAPPS
+chmod 644 %{pkgdir}/etc/xdg/mimeapps.list
+cp %{pkgdir}/etc/xdg/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+chmod 644 %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=thunar.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'text/plain=org.xfce.mousepad.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'inode/directory=thunar.desktop' %{pkgdir}/usr/share/applications/defaults.list
+'''
+
+[hooks]
+post_install = '''
+for socket_dir in /tmp/.X11-unix /tmp/.ICE-unix; do
+    mkdir -p "$socket_dir"
+    chown root:root "$socket_dir"
+    chmod 1777 "$socket_dir"
+done
+
+for group in video render input audio; do
+    /usr/libexec/faseela/ensure-system-account group "$group"
+done
+
+# The Faseela gschema override only takes effect once schemas are
+# compiled (same hook the gtk3 recipe runs); never fail on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+
+echo "awesome-session: add your user to video,render,input,audio for Xorg device access."
+echo "awesome-session: LightDM is optional; install lightdm and lightdm-gtk-greeter for a graphical login."
+'''

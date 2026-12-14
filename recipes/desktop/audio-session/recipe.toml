@@ -9,7 +9,7 @@
 [package]
 name = "audio-session"
 version = "0.1"
-rel = 9
+rel = 10
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Shared per-user PipeWire, WirePlumber and PulseAudio-compatible session startup"
@@ -125,6 +125,9 @@ case "${XDG_CURRENT_DESKTOP:-}" in
     *XFCE*) session_process=xfce4-session ;;
     *sway*|*Sway*) session_process=sway ;;
     *Hyprland*|*hyprland*) session_process=Hyprland ;;
+    # AwesomeWM: XDG_CURRENT_DESKTOP=Awesome (start-awesome); the WM
+    # binary is `awesome` and runs for the whole session.
+    *Awesome*|*awesome*) session_process=awesome ;;
     # Cinnamon: bind to the shell, not the session manager. The session
     # manager binary is cinnamon-session-binary, longer than the kernel's
     # 15-character comm limit, so `pgrep -x` can never match it (pgrep

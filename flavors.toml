@@ -22,6 +22,7 @@
 #   iso-budgie  common base + Budgie 10.10 Wayland desktop (LightDM, labwc)
 #   iso-lxqt    common base + LXQt desktop on Xorg
 #   iso-openbox common base + standalone Openbox desktop on Xorg (tint2 panel)
+#   iso-awesome common base + AwesomeWM tiling desktop on Xorg
 #
 # Optional applications (media players, editors, messaging, VPN clients,
 # peripherals, developer tools) are installed separately through Nawa.
@@ -368,6 +369,31 @@ include = [
     "eom",
     "engrampa",
     "xfce4-screenshooter",
+    "flatpak",
+    "firefox",
+    "ibus",
+    "faseela-store",
+    "calamares",
+    "faseela-calamares-config"
+]
+
+# AwesomeWM desktop image. Recipes live in recipes/awesome/, NOT
+# recipes/desktop/, so iso-sway's @desktop does not absorb them
+# (hyprland precedent). awesome-session pulls the WM, Xorg stack, apps,
+# PipeWire session, printing and blueman; LightDM + the GTK greeter
+# (Faseela wallpaper/theme) are flavor-level, like iso-xfce.
+[flavor.iso-awesome]
+summary = "Live system with AwesomeWM on Xorg and LightDM"
+extends = ["iso-nogui"]
+include = [
+    "awesome-session",
+    "lightdm",
+    "lightdm-gtk-greeter",
+    "pavucontrol",
+    "mpv",
+    "atril",
+    "eom",
+    "engrampa",
     "flatpak",
     "firefox",
     "ibus",

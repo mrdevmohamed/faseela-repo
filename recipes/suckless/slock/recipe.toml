@@ -1,0 +1,53 @@
+# suckless recipe: slock — simple screen locker, Faseela
+# configuration (lapis screen, gold while typing). slock must be
+# setuid root to read /etc/shadow and drop privileges; the
+# post_install hook re-applies it after nawa's slim/install phase
+# (polkit/fuse precedent).
+[package]
+name = "slock"
+version = "1.6"
+rel = 2
+arch = ["x86_64"]
+summary = "Simple screen locker (suckless), Faseela lapis/gold configuration"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "slock"
+url = "https://dl.suckless.org/tools/slock-%{version}.tar.gz"
+sha256 = "233d22b8fa65fbdf8a05302863ee5b768ef425c57c88d12059ff15133ebc0e5c"
+strip_components = 1
+
+[assets]
+include = ["assets/config.h"]
+
+[depends]
+build = ["libX11", "libXext", "libXrandr", "libxcrypt"]
+run = ["libX11", "libXext", "libXrandr", "libxcrypt"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+prepare = '''set -eu
+root=.; [ -f slock.c ] || root=$(dirname "$(find . -maxdepth 2 -name slock.c | head -n 1)")
+cp %{assetsdir}/assets/config.h "$root/config.h"
+grep -Fq 'EBC156' "$root/config.h"
+'''
+compile = '''set -eu
+root=.; [ -f slock.c ] || root=$(dirname "$(find . -maxdepth 2 -name slock.c | head -n 1)")
+make -C "$root" -j%{jobs} PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib '''
+install = '''set -eu
+root=.; [ -f slock.c ] || root=$(dirname "$(find . -maxdepth 2 -name slock.c | head -n 1)")
+make -C "$root" PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib  DESTDIR=%{pkgdir} install
+test -x %{pkgdir}/usr/bin/slock
+chmod 4755 %{pkgdir}/usr/bin/slock'''
+
+
+[hooks]
+post_install = '''chmod 4755 /usr/bin/slock'''

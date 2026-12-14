@@ -1,0 +1,13 @@
+#!/bin/sh
+# install-faseela — live-only installer entry for the suckless
+# flavor (Super+Shift+i, and searchable in dmenu). dwm has no
+# desktop icons or panel button, so this is the installer entry
+# point. It keys off the live installer desktop file exactly like
+# the Sway/Hyprland Waybar button: Calamares finalize removes that
+# file on the installed system, so this becomes a quiet no-op
+# there instead of launching an installer that should not exist.
+if [ ! -f /usr/share/applications/faseela-install.desktop ]; then
+    echo "install-faseela: live installer entry not present (installed system?)" >&2
+    exit 0
+fi
+exec pkexec calamares

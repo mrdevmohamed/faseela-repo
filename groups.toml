@@ -52,6 +52,19 @@ optional = ["i3lock", "xclip"]
 
 [[group]]
 schema = 1
+id = "suckless"
+name = "Suckless Desktop (X11)"
+description = "The suckless dwm X11 session with st, dmenu and slstatus. LightDM and desktop applications are selectable defaults; wallpaper, notifications, polkit agent, PipeWire, printing and Bluetooth come with suckless-session."
+name_en = "Suckless Desktop (X11)"
+description_en = "The suckless dwm X11 session with st, dmenu and slstatus. LightDM and desktop applications are selectable defaults; wallpaper, notifications, polkit agent, PipeWire, printing and Bluetooth come with suckless-session."
+name_ar = "سطح مكتب Suckless (X11)"
+description_ar = "جلسة dwm من suckless على X11 مع st وdmenu وslstatus. LightDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد؛ وتأتي الخلفية والإشعارات ووكيل Polkit وPipeWire والطباعة والبلوتوث مع suckless-session."
+mandatory = ["suckless-session"]
+default = ["lightdm", "lightdm-gtk-greeter", "mousepad", "ristretto", "pavucontrol", "blueman", "firefox", "mpv", "atril", "eom", "engrampa", "xfce4-screenshooter", "tmux", "flatpak", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
+optional = ["ibus"]
+
+[[group]]
+schema = 1
 id = "cosmic"
 name = "COSMIC Desktop"
 description = "System76 COSMIC Wayland desktop, its session applications, and optional login greeter."

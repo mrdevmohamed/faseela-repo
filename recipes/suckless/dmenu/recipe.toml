@@ -1,0 +1,48 @@
+# suckless recipe: dmenu — dynamic menu, Faseela configuration
+# (dark, gold selection). dmenu_run is the suckless flavor launcher
+# (Super+d in dwm).
+[package]
+name = "dmenu"
+version = "5.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Dynamic menu for X11 (suckless), Faseela dark/gold configuration"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "dmenu"
+url = "https://dl.suckless.org/tools/dmenu-%{version}.tar.gz"
+sha256 = "8fbace2a0847aa80fe861066b118252dcc7b4ca0a0a8f3a93af02da8fb6cd453"
+strip_components = 1
+
+[assets]
+include = ["assets/config.h"]
+
+[depends]
+build = ["libX11", "libXinerama", "libXft", "fontconfig", "freetype"]
+run = ["libX11", "libXinerama", "libXft", "fontconfig", "freetype"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+prepare = '''set -eu
+root=.; [ -f dmenu.c ] || root=$(dirname "$(find . -maxdepth 2 -name dmenu.c | head -n 1)")
+cp %{assetsdir}/assets/config.h "$root/config.h"
+grep -Fq 'EBC156' "$root/config.h"
+'''
+compile = '''set -eu
+root=.; [ -f dmenu.c ] || root=$(dirname "$(find . -maxdepth 2 -name dmenu.c | head -n 1)")
+make -C "$root" -j%{jobs} PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib '''
+install = '''set -eu
+root=.; [ -f dmenu.c ] || root=$(dirname "$(find . -maxdepth 2 -name dmenu.c | head -n 1)")
+make -C "$root" PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib  DESTDIR=%{pkgdir} install
+test -x %{pkgdir}/usr/bin/dmenu
+test -x %{pkgdir}/usr/bin/dmenu_run'''
+

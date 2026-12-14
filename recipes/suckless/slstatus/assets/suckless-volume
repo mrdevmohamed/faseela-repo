@@ -1,0 +1,14 @@
+#!/bin/sh
+# suckless-volume — ALSA Master volume for slstatus ("50%" / "muted").
+# slstatus' vol_perc reads the OSS mixer (/dev/mixer), which a
+# PipeWire system does not have; amixer talks to pipewire-alsa.
+out=$(amixer get Master 2>/dev/null) || { echo "--"; exit 0; }
+case "$out" in
+    *"[off]"*) echo "muted"; exit 0 ;;
+esac
+pct=$(printf '%s\n' "$out" | sed -n 's/.*\[\([0-9][0-9]*\)%\].*/\1/p' | head -n 1)
+if [ -n "$pct" ]; then
+    echo "$pct%"
+else
+    echo "--"
+fi

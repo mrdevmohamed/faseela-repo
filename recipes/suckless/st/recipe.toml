@@ -1,0 +1,48 @@
+# suckless recipe: st — simple terminal, Faseela configuration
+# (dark lapis-tinted background, gold cursor). Upstream st has no
+# scrollback buffer; the flavor ships tmux for that.
+[package]
+name = "st"
+version = "0.9.3"
+rel = 2
+arch = ["x86_64"]
+summary = "Simple terminal (suckless), Faseela dark/gold configuration"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "st"
+url = "https://dl.suckless.org/st/st-%{version}.tar.gz"
+sha256 = "9ed9feabcded713d4ded38c8cebf36a3b08f0042ef7934a0e2b2409da56e649b"
+strip_components = 1
+
+[assets]
+include = ["assets/config.h"]
+
+[depends]
+build = ["pkgconf", "libX11", "libXft", "fontconfig", "freetype"]
+run = ["libX11", "libXft", "fontconfig", "freetype"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+prepare = '''set -eu
+root=.; [ -f st.c ] || root=$(dirname "$(find . -maxdepth 2 -name st.c | head -n 1)")
+cp %{assetsdir}/assets/config.h "$root/config.h"
+grep -Fq 'EBC156' "$root/config.h"
+'''
+compile = '''set -eu
+root=.; [ -f st.c ] || root=$(dirname "$(find . -maxdepth 2 -name st.c | head -n 1)")
+make -C "$root" -j%{jobs} PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib PKG_CONFIG=pkg-config'''
+install = '''set -eu
+root=.; [ -f st.c ] || root=$(dirname "$(find . -maxdepth 2 -name st.c | head -n 1)")
+make -C "$root" PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib PKG_CONFIG=pkg-config DESTDIR=%{pkgdir} install
+test -x %{pkgdir}/usr/bin/st
+'''
+

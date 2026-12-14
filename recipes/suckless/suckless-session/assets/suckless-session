@@ -1,0 +1,79 @@
+#!/bin/sh
+# suckless-session — Faseela dwm session, started by LightDM from
+# /usr/share/xsessions/suckless.desktop. dwm itself starts nothing:
+# wallpaper, status bar, notifications, polkit agent, tray applets
+# and audio are started here, and stopped when dwm exits.
+export XDG_CURRENT_DESKTOP=dwm
+export XDG_SESSION_DESKTOP=dwm
+export XDG_SESSION_TYPE=x11
+
+# Keyboard: US + Arabic, Alt+Shift toggles. The Xorg drop-in
+# (01-faseela-keyboard.conf) sets this for the server; setxkbmap
+# re-asserts it for the session in case LightDM's X server started
+# before the drop-in applied.
+setxkbmap -layout us,ara -option grp:alt_shift_toggle 2>/dev/null || true
+
+# Make the session visible to D-Bus-activated services (portals).
+dbus-update-activation-environment DISPLAY XDG_CURRENT_DESKTOP \
+    XDG_SESSION_DESKTOP XDG_SESSION_TYPE 2>/dev/null || true
+
+xdg-user-dirs-update 2>/dev/null || true
+
+# Wallpaper: the Faseela lapis/gold image, filled to the screen.
+# feh also records the choice in ~/.fehbg for later sessions.
+feh --bg-fill /usr/share/backgrounds/faseela/default.png 2>/dev/null &
+
+# Status bar text (coloured segments; dwm parses the colour codes).
+slstatus &
+
+# Notifications: Faseela dark/gold config unless the user has
+# their own ~/.config/dunst/dunstrc (dunst reads exactly one file,
+# and /etc/xdg/dunst/dunstrc is the shared dunst package's).
+if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/dunst/dunstrc" ]; then
+    dunst &
+else
+    dunst -config /usr/share/faseela/suckless-dunstrc &
+fi
+
+# PolicyKit authentication agent: without one, pkexec from the GUI
+# (Faseela Store install/remove, Calamares) shows no password
+# dialog at all. mate-polkit is the desktop-neutral GTK3 agent the
+# other Faseela flavors use; dwm runs no XDG autostart, so start
+# it here. Its Authenticate button stays sensitive with an empty
+# entry, so the passwordless live user can confirm.
+if [ -x /usr/libexec/polkit-mate-authentication-agent-1 ]; then
+    /usr/libexec/polkit-mate-authentication-agent-1 &
+fi
+
+# Tray applets: Bluetooth and NetworkManager. dwm has no system
+# tray of its own, so these run for their menus/notifications and
+# for when a tray is present; both are also reachable from dmenu
+# (blueman-manager, nm-connection-editor).
+blueman-applet 2>/dev/null &
+nm-applet 2>/dev/null &
+
+# PipeWire stack. faseela-audio-session.service is the primary
+# starter at login; this is the idempotent fallback (the helper
+# binds to the dwm process and exits with it).
+/usr/bin/faseela-audio-session 2>/dev/null &
+
+# First boot: show the keybinds help once. dwm on an empty desktop
+# gives a new user nothing to click, so the help window is the
+# welcome. It never opens again after the marker exists; Super+F1
+# reopens it any time.
+marker="${XDG_CONFIG_HOME:-$HOME/.config}/faseela/suckless-welcomed"
+if [ ! -e "$marker" ]; then
+    mkdir -p "$(dirname "$marker")" 2>/dev/null || true
+    touch "$marker" 2>/dev/null || true
+    faseela-keys &
+fi
+
+dwm &
+dwm_pid=$!
+wait "$dwm_pid"
+status=$?
+
+# dwm exited (Super+Shift+q): stop the helpers this script started
+# so they do not linger into the greeter or the next session.
+kill %1 %2 %3 %4 %5 %6 2>/dev/null || true
+exit "$status"

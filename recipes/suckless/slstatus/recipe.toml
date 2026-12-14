@@ -1,0 +1,53 @@
+# suckless recipe: slstatus — status bar text for dwm, Faseela
+# configuration: coloured segments (status2d codes dwm parses),
+# keymap us/ara indicator, volume/battery through the helpers this
+# package ships (see assets/config.h for why).
+[package]
+name = "slstatus"
+version = "1.1"
+rel = 2
+arch = ["x86_64"]
+summary = "Status bar text for dwm (suckless), Faseela coloured configuration"
+license = ["ISC"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "slstatus"
+url = "https://dl.suckless.org/tools/slstatus-%{version}.tar.gz"
+sha256 = "7dc7140de5de61fc551c4e0feb6410afd44d78e0cdcaee45d06e5701f34eac14"
+strip_components = 1
+
+[assets]
+include = ["assets/config.h", "assets/suckless-volume", "assets/suckless-battery"]
+
+[depends]
+# alsa-utils: suckless-volume reads the Master mixer with amixer
+# (pipewire-alsa). coreutils/sed come with the base system.
+build = ["libX11"]
+run = ["libX11", "alsa-utils"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+prepare = '''set -eu
+root=.; [ -f slstatus.c ] || root=$(dirname "$(find . -maxdepth 2 -name slstatus.c | head -n 1)")
+cp %{assetsdir}/assets/config.h "$root/config.h"
+grep -Fq 'EBC156' "$root/config.h"
+'''
+compile = '''set -eu
+root=.; [ -f slstatus.c ] || root=$(dirname "$(find . -maxdepth 2 -name slstatus.c | head -n 1)")
+make -C "$root" -j%{jobs} PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib '''
+install = '''set -eu
+root=.; [ -f slstatus.c ] || root=$(dirname "$(find . -maxdepth 2 -name slstatus.c | head -n 1)")
+make -C "$root" PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib  DESTDIR=%{pkgdir} install
+test -x %{pkgdir}/usr/bin/slstatus
+install -Dm755 %{assetsdir}/assets/suckless-volume %{pkgdir}/usr/libexec/faseela/suckless-volume
+install -Dm755 %{assetsdir}/assets/suckless-battery %{pkgdir}/usr/libexec/faseela/suckless-battery
+grep -Fq 'keymap' "$root/config.h"'''
+

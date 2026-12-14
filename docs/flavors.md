@@ -19,6 +19,7 @@ Nawa; they do not create separate ISO variants.
 | `iso-mate` | Common base plus MATE on Xorg and the LightDM packages. |
 | `iso-cosmic` | Common base plus COSMIC and COSMIC Greeter (greetd). |
 | `iso-i3` | Common base plus the i3 tiling window manager on Xorg and the LightDM packages. |
+| `iso-suckless` | Common base plus the suckless dwm desktop (st, dmenu, slstatus) on Xorg and LightDM. |
 
 The desktop images extend `iso-nogui`, so core packages, boot support,
 networking and command-line tools remain shared. Desktop-specific packages

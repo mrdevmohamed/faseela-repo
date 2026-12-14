@@ -41,6 +41,7 @@ sessions = {
     ("mate", "mate-session"): {"printing", "system-config-printer"},
     ("icewm", "icewm-session"): {"printing", "system-config-printer"},
     ("i3", "i3-session"): {"printing", "system-config-printer"},
+    ("suckless", "suckless-session"): {"printing", "system-config-printer"},
     # cosmic-settings has no printers page yet: system-config-printer is
     # the COSMIC printer UI until the native panel lands.
     ("cosmic", "cosmic-desktop"): {"printing", "system-config-printer"},
@@ -76,7 +77,7 @@ stack = {"cups", "cups-filters", "cups-browsed", "avahi", "printing"}
 for flavor in (
     "iso-sway", "iso-hyprland", "iso-xfce", "iso-cinnamon",
     "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-lxqt",
-    "iso-openbox", "iso-awesome", "iso-icewm", "iso-i3",
+    "iso-openbox", "iso-awesome", "iso-icewm", "iso-i3", "iso-suckless",
 ):
     out = subprocess.run(
         [sys.executable, "-I", str(ROOT / "scripts" / "flavor.py"), "resolve", flavor],

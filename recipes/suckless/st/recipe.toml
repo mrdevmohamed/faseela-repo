@@ -5,7 +5,7 @@
 [package]
 name = "st"
 version = "0.9.3"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Simple terminal (suckless), Faseela dark/gold configuration"
 license = ["MIT"]
@@ -43,7 +43,13 @@ root=.; [ -f st.c ] || root=$(dirname "$(find . -maxdepth 2 -name st.c | head -n
 make -C "$root" -j%{jobs} PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib PKG_CONFIG=pkg-config CC=cc'''
 install = '''set -eu
 root=.; [ -f st.c ] || root=$(dirname "$(find . -maxdepth 2 -name st.c | head -n 1)")
-make -C "$root" PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib PKG_CONFIG=pkg-config CC=cc DESTDIR=%{pkgdir} install
+# Upstream install runs `tic -sx st.info` against the system
+# terminfo database (not DESTDIR) and the sandbox refuses it.
+# Point TERMINFO into the package, then drop the result: ncurses
+# already ships the st/st-256color entries, and one owner per file
+# (the foot precedent).
+TERMINFO=%{pkgdir}/usr/share/terminfo make -C "$root" PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib PKG_CONFIG=pkg-config CC=cc DESTDIR=%{pkgdir} install
+rm -rf %{pkgdir}/usr/share/terminfo
 test -x %{pkgdir}/usr/bin/st
 '''
 

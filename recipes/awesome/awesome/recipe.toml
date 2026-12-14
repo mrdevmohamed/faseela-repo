@@ -5,6 +5,8 @@
 # bar, keybinds, autostart) is awesome-session next door; this package
 # is upstream AwesomeWM only.
 #
+# lgi is a build dependency too: the build runs an lgi-check binary
+# that loads lgi.version and fails without it.
 # Lua is pinned to lua53 (headers + liblua5.3.so): AwesomeWM 4.3
 # supports Lua 5.1-5.3, not the tree's `lua` 5.4, and CMake's FindLua
 # would otherwise pick 5.4. lgi is a runtime dependency (AwesomeWM's
@@ -40,7 +42,7 @@ strip_components = 1
 include = ["assets/convert-shim.py"]
 
 [depends]
-build = ["cmake", "ninja", "pkgconf", "lua53", "glib", "gdk-pixbuf", "cairo", "pango", "dbus", "libX11", "libxcb", "xcb-util", "xcb-util-wm", "xcb-util-keysyms", "xcb-util-cursor", "xcb-util-xrm", "libxkbcommon", "startup-notification", "libxdg-basedir", "xorgproto", "python", "python-pillow"]
+build = ["cmake", "ninja", "pkgconf", "lua53", "lgi", "glib", "gdk-pixbuf", "cairo", "pango", "dbus", "libX11", "libxcb", "xcb-util", "xcb-util-wm", "xcb-util-keysyms", "xcb-util-cursor", "xcb-util-xrm", "libxkbcommon", "startup-notification", "libxdg-basedir", "xorgproto", "python", "python-pillow"]
 run = ["lua53", "lgi", "glib", "gdk-pixbuf", "cairo", "pango", "dbus", "libX11", "libxcb", "xcb-util", "xcb-util-wm", "xcb-util-keysyms", "xcb-util-cursor", "xcb-util-xrm", "libxkbcommon", "startup-notification", "libxdg-basedir"]
 
 [capabilities]

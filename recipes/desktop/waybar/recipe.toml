@@ -26,7 +26,7 @@
 [package]
 name = "waybar"
 version = "0.16.0"
-rel = 9
+rel = 10
 arch = ["x86_64"]
 summary = "waybar — highly customizable status bar for Wayland compositors"
 license = ["MIT"]
@@ -69,34 +69,34 @@ cat > %{pkgdir}/etc/xdg/waybar/config.jsonc <<'WBCFG'
     "modules-right": ["pulseaudio", "network", "cpu", "memory", "temperature", "sway/language", "battery", "clock", "tray"],
     "sway/workspaces": { "disable-scroll": true },
     "custom/faseela-install": {
-        "format": "Install Faseela",
+        "format": "<span color=\"#ebc156\">Install Faseela</span>",
         "exec-if": "test -f /usr/share/applications/faseela-install.desktop",
         "on-click": "pkexec calamares",
         "tooltip": false
     },
     "sway/window": { "max-length": 60 },
-    "sway/language": { "format": "\uf11c  {short}" },
+    "sway/language": { "format": "<span color=\"#2dd4bf\">\uf11c</span>  {short}" },
     "pulseaudio": {
-        "format": "\uf028  {volume}%",
-        "format-muted": "\uf026  muted",
+        "format": "<span color=\"#7dd3fc\">\uf028</span>  {volume}%",
+        "format-muted": "<span color=\"#f87171\">\uf026</span>  muted",
         "on-click": "pavucontrol"
     },
     "network": {
-        "format-ethernet": "\uf0e8  {ipaddr}/{cidr}",
-        "format-wifi": "\uf1eb  {essid} {signalStrength}%",
-        "format-disconnected": "\uf071  no network",
+        "format-ethernet": "<span color=\"#4ade80\">\uf0e8</span>  {ipaddr}/{cidr}",
+        "format-wifi": "<span color=\"#4ade80\">\uf1eb</span>  {essid} {signalStrength}%",
+        "format-disconnected": "<span color=\"#f87171\">\uf071</span>  no network",
         "tooltip-format": "{ifname}: {ipaddr}"
     },
-    "cpu": { "format": "\uf2db  {usage}%" },
-    "memory": { "format": "\uf0a0  {percentage}%" },
-    "temperature": { "format": "\uf2c9  {temperatureC}°C" },
+    "cpu": { "format": "<span color=\"#c4b5fd\">\uf2db</span>  {usage}%" },
+    "memory": { "format": "<span color=\"#f9a8d4\">\uf0a0</span>  {percentage}%" },
+    "temperature": { "format": "<span color=\"#fb923c\">\uf2c9</span>  {temperatureC}°C" },
     "battery": {
-        "format": "\uf240  {capacity}%",
-        "format-charging": "\uf0e7  {capacity}%",
+        "format": "<span color=\"#a3e635\">\uf240</span>  {capacity}%",
+        "format-charging": "<span color=\"#facc15\">\uf0e7</span>  {capacity}%",
         "states": { "warning": 30, "critical": 15 }
     },
     "clock": {
-        "format": "\uf017  {:%H:%M}",
+        "format": "<span color=\"#ebc156\">\uf017</span>  {:%H:%M}",
         "tooltip-format": "{:%Y-%m-%d %A}"
     },
     "tray": { "spacing": 8 }
@@ -127,5 +127,12 @@ window#waybar {
 }
 #battery.warning { color: #f1c40f; }
 #battery.critical { color: #e74c3c; }
+/* Icon glyphs are colored per-module via Pango spans in config.jsonc
+   (volume sky, network green, cpu violet, memory pink, temperature
+   orange, language teal, battery lime, clock Faseela gold); the
+   values stay light for readability. Whole-module state colors: */
+#pulseaudio.muted { color: #f87171; }
+#network.disconnected { color: #f87171; }
 WBCSS
+grep -Fq '<span color=' %{pkgdir}/etc/xdg/waybar/config.jsonc
 '''

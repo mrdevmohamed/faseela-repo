@@ -1899,7 +1899,7 @@ assert "papirus-icon-theme" not in nogui_resolved, "iso-nogui must not pull in P
 # install test (F2). The slideshow is empty in v1 (QML is off), but the
 # key must be present.
 calamares_config = recipe("desktop", "faseela-calamares-config")
-assert calamares_config["package"]["rel"] >= 4, "Bump faseela-calamares-config rel when changing its shipped files"
+assert calamares_config["package"]["rel"] >= 9, "Bump faseela-calamares-config rel when changing its shipped files"
 assert "assets/calamares/branding/faseela/branding.desc" in calamares_config["assets"]["include"]
 assert "branding/faseela/branding.desc" in calamares_config["build"]["install"]
 _branding_desc = (ROOT / "recipes" / "desktop" / "faseela-calamares-config" / "assets" / "calamares" / "branding" / "faseela" / "branding.desc").read_text(encoding="utf-8")
@@ -1945,5 +1945,21 @@ require_deps("kde", "kde-session", "run", {"bluez", "bluedevil"})
 assert "blueman" not in recipe("gnome", "gnome-desktop-session")["depends"]["run"]
 require_deps("gnome", "gnome-desktop-session", "run", {"gnome-control-center", "bluez"})
 require_deps("cosmic", "cosmic-desktop", "run", {"cosmic-settings", "bluez"})
+
+# The welcome/locale language choice (Arabic/English) must reach the
+# installed system: localecfg is the only module that writes it to the
+# target /etc/locale.conf, so it must be built (not in SKIP_MODULES) and
+# run in the exec sequence after unpackfs has copied the live root.
+_calamares = recipe("desktop", "calamares")
+assert _calamares["package"]["rel"] >= 4, "Bump calamares rel when changing its shipped files"
+assert "localecfg" not in _calamares["build"]["configure"].split("SKIP_MODULES=")[1], (
+    "localecfg must not be skipped: it writes the chosen language to the target"
+)
+_settings = (ROOT / "recipes" / "desktop" / "faseela-calamares-config" / "assets" / "calamares" / "settings.conf").read_text(encoding="utf-8")
+_exec = _settings.split("- exec:")[1].split("- show:")[0]
+assert "  - localecfg" in _exec, "settings.conf exec sequence must run localecfg"
+assert _exec.index("  - unpackfs") < _exec.index("  - localecfg"), (
+    "localecfg writes into the target root, so it must run after unpackfs"
+)
 
 print("DESKTOP INTEGRATION VALIDATION PASSED")

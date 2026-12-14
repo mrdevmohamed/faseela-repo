@@ -41,7 +41,7 @@ def recipe(category: str, name: str) -> dict:
 # --- Recipe pins: the patch is declared, applied from the source root -----
 calamares = recipe("desktop", "calamares")
 assert calamares["package"]["version"] == "3.3.14"
-assert calamares["package"]["rel"] >= 3, "Bump calamares rel when changing its shipped files"
+assert calamares["package"]["rel"] >= 4, "Bump calamares rel when changing its shipped files"
 patch_rel = "patches/unpackfs-do-count-tolerate-find-errors.patch"
 assert patch_rel in calamares["assets"]["include"], "calamares is missing the unpackfs patch asset"
 patch_path = ROOT / "recipes" / "desktop" / "calamares" / patch_rel

@@ -5,7 +5,7 @@
 [package]
 name = "base-files"
 version = "0.4"
-rel = 17
+rel = 18
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "FHS skeleton, merged-usr symlinks and core /etc files"
@@ -178,7 +178,9 @@ EOF
 cat > %{pkgdir}/etc/locale.conf <<'EOF'
 # /etc/locale.conf - system-wide locale, read by /etc/profile.
 # UTF-8 is required by foot and most Wayland/terminal software.
-LANG=C.UTF-8
+# en_US.UTF-8, ar_EG.UTF-8 (Arabic) and C.UTF-8 are compiled by the glibc
+# package; the installer / user can switch LANG to ar_EG.UTF-8.
+LANG=en_US.UTF-8
 EOF
 
 cat > %{pkgdir}/etc/skel/.bashrc <<'EOF'

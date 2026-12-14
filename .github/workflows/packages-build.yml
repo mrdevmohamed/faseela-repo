@@ -496,6 +496,20 @@ jobs:
               install -m 0644 "$earlier/$asset" "$T/build/out/$asset"
               n=$((n + 1))
             done < "$RUNNER_TEMP/needed-assets.txt"
+            # Wave 0's toolchain-archives.txt can list archives beyond the
+            # TOOLCHAIN_PKGS themselves (a glibc Stage 3 also produces
+            # linux-headers): the build step installs every archive it
+            # lists (toolchain-restored.txt below), so copy them all, not
+            # only the named packages — otherwise that install dies with
+            # "archive not found: /build/out/linux-headers-….nawa.tar.zst".
+            if [[ -s "$earlier/toolchain-archives.txt" ]]; then
+              while IFS= read -r asset; do
+                [[ -n "$asset" && -s "$earlier/$asset" ]] || continue
+                [[ -s "$T/build/out/$asset" ]] && continue
+                install -m 0644 "$earlier/$asset" "$T/build/out/$asset"
+                n=$((n + 1))
+              done < "$earlier/toolchain-archives.txt"
+            fi
             echo "$n archive(s) from earlier waves"
           fi
           # The Toolchain that wave 0 built (or that is already published) replaces

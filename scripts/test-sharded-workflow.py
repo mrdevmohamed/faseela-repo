@@ -177,6 +177,21 @@ class ShardedWorkflowTests(unittest.TestCase):
         self.assertLess(snapshot, index)
         self.assertEqual(index, len(names) - 1)
 
+    def test_toolchain_archives_beyond_the_named_packages_are_copied(self):
+        # Wave 0's toolchain-archives.txt can list archives beyond
+        # TOOLCHAIN_PKGS (a glibc Stage 3 also produces linux-headers) and
+        # the build step installs every archive it lists, so the copy step
+        # must copy those too — copying only the named packages' assets
+        # made wave 1 die with "archive not found: linux-headers-…".
+        step = next(
+            s for s in steps
+            if s.get("name") == "Add the earlier waves' archives to the build directory"
+        )
+        run = step["run"]
+        self.assertIn('"$earlier/toolchain-archives.txt"', run)
+        # the copy loop reads the list, it does not only cp it to restored
+        self.assertIn('done < "$earlier/toolchain-archives.txt"', run)
+
     def test_build_step_stays_inside_the_job_limit(self):
         build = called["jobs"]["build"]
         step = next(s for s in build["steps"] if s.get("id") == "build")

@@ -69,6 +69,10 @@ configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --bu
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build
+# exactness_play/record are upstream test tools embedding the build
+# sandbox path (/build/src) — nawa lint rejects them, and nothing in
+# the session uses them.
+rm -f %{pkgdir}/usr/bin/exactness_play %{pkgdir}/usr/bin/exactness_record
 # Guards: the libraries, tools and modules the session and the
 # Enlightenment/Terminology builds link against must be present.
 test -e %{pkgdir}/usr/lib/libelementary.so

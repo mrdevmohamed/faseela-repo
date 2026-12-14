@@ -10,7 +10,7 @@
 [package]
 name = "budgie-control-center"
 version = "2.1.3"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "Budgie Control Center (system settings)"
 license = ["GPL-2.0-or-later"]
@@ -47,7 +47,7 @@ hits = sorted(Path(".").rglob("panels/printers/pp-samba.c"))
 if len(hits) != 1:
     sys.exit("budgie-control-center: expected one pp-samba.c")
 root = hits[0].parents[2]
-Path(".faseela-source-root").write_text(str(root.resolve()) + "\n", encoding="utf-8")
+Path(".faseela-source-root").write_text(str(root.resolve()) + "\\n", encoding="utf-8")
 PY
 SOURCE_ROOT="$(cat .faseela-source-root)"
 cp "%{assetsdir}/assets/pp-samba-stub.c" "$SOURCE_ROOT/panels/printers/pp-samba.c"

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Openbox Keyboard Shortcuts
+Name[ar]=اختصارات لوحة مفاتيح Openbox
+Comment=Keyboard shortcuts and panel guide (English / Arabic)
+Comment[ar]=اختصارات لوحة المفاتيح ودليل الشريط (English / العربية)
+Exec=xfce4-terminal --title="Faseela Openbox shortcuts" -e "less /usr/share/doc/faseela-openbox/shortcuts.txt"
+TryExec=xfce4-terminal
+Icon=input-keyboard
+Categories=Settings;Documentation;
+Terminal=false

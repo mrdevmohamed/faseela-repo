@@ -1,0 +1,301 @@
+# openbox recipe: openbox-session — standalone Openbox desktop session
+# meta package in the xfce-session/mate-session style: no upstream
+# source, only configuration and service wiring. Recipes live in
+# recipes/openbox/, NOT recipes/desktop/, so iso-sway's @desktop does
+# not absorb them. NOT LXQt: Openbox is the window manager, tint2 the
+# panel, pcmanfm the desktop (wallpaper + icons), xfce4-appfinder the
+# launcher; no lxqt-* package is involved.
+#
+# Faseela standards wired here: dark (Faseela-Dark GTK + openbox-3
+# themerc from the openbox package + dark tint2), Faseela gold icons,
+# lapis wallpaper (pcmanfm
+# desktop), Arabic+English (us,ara Alt+Shift, Arabic fonts, bilingual
+# menu/shortcut help), faseela-store (flavor + panel launcher),
+# printing + blueman, installer icon on the live desktop only
+# (pcmanfm draws ~/Desktop; Calamares removes the skel icon on the
+# installed system), LightDM greeter wallpaper/theme (shared
+# lightdm-gtk-greeter config), mate-polkit agent, PipeWire audio.
+[package]
+name = "openbox-session"
+version = "0.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "Openbox X11 session integration: tint2 panel, pcmanfm desktop, Faseela defaults"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[assets]
+include = ["assets/rc.xml", "assets/menu.xml", "assets/autostart", "assets/tint2rc", "assets/shortcuts.txt", "assets/faseela-openbox-shortcuts.desktop"]
+
+[depends]
+build = []
+run = ["appimage-support", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xorg-xprop", "xkeyboard-config", "xkbcomp", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "openbox", "tint2", "pcmanfm", "xfce4-appfinder", "xfce4-terminal", "xfce4-notifyd", "xfce4-power-manager", "xfce4-screensaver", "xfce4-screenshooter", "xfce4-taskmanager", "mousepad", "ristretto", "gvfs", "udisks2", "shared-mime-info", "desktop-file-utils", "hicolor-icon-theme", "network-manager", "network-manager-applet", "bluez", "blueman", "polkit", "mate-polkit", "systemd", "dbus-system", "shadow", "base-files", "coreutils", "audio-session", "alsa-utils", "brightnessctl", "upower", "gnome-keyring", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "printing", "system-config-printer", "less"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+# --- Xorg keyboard layout: US + Arabic, Alt+Shift toggles --------------------
+# Same 01- file the Xfce/MATE sessions ship, so the Calamares installer's
+# 00-keyboard.conf (us only) does not win over it on installed systems.
+install -d -m755 %{pkgdir}/etc/X11/xorg.conf.d
+cat > %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf <<'KBD'
+Section "InputClass"
+    Identifier "faseela-keyboard"
+    MatchIsKeyboard "on"
+    Option "XkbLayout" "us,ara"
+    Option "XkbOptions" "grp:alt_shift_toggle"
+EndSection
+KBD
+chmod 644 %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+grep -Fq 'us,ara' %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+
+# --- LightDM default session: faseela-openbox, not xfce ----------------------
+# The shared fragment from lightdm-gtk-greeter says user-session=xfce;
+# this override (lexically later, mate/cinnamon precedent) selects the
+# session desktop file below while leaving greeter-session untouched.
+# The greeter itself already paints the Faseela wallpaper + Faseela-Dark
+# theme from that package. The session file is faseela-openbox.desktop,
+# not openbox.desktop: upstream openbox owns the plain name (and its
+# Exec runs openbox-session with upstream defaults, no Faseela seeding).
+install -d -m755 %{pkgdir}/etc/lightdm/lightdm.conf.d
+cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-openbox.conf <<'LIGHTDM'
+[Seat:*]
+user-session=faseela-openbox
+LIGHTDM
+chmod 644 %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-openbox.conf
+grep -Fqx 'user-session=faseela-openbox' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-openbox.conf
+
+install -d -m755 %{pkgdir}/usr/share/xsessions
+cat > %{pkgdir}/usr/share/xsessions/faseela-openbox.desktop <<'XSESSION'
+[Desktop Entry]
+Name=Openbox (Faseela)
+Name[ar]=Openbox (فسيلة)
+Comment=Standalone Openbox desktop with tint2 panel and Faseela defaults
+Comment[ar]=سطح مكتب Openbox مستقل مع شريط tint2 وإعدادات فسيلة
+Exec=/usr/bin/faseela-openbox-session
+TryExec=/usr/bin/faseela-openbox-session
+Type=Application
+DesktopNames=Openbox
+XSESSION
+chmod 644 %{pkgdir}/usr/share/xsessions/faseela-openbox.desktop
+grep -Fqx 'Exec=/usr/bin/faseela-openbox-session' %{pkgdir}/usr/share/xsessions/faseela-openbox.desktop
+
+# --- Session wrapper: seed first-login defaults, then run Openbox ------------
+# Openbox reads ~/.config/openbox/{rc.xml,menu.xml,autostart}; tint2
+# reads ~/.config/tint2/tint2rc; pcmanfm --desktop reads
+# ~/.config/pcmanfm/default/. Seeding only-if-absent means first boot
+# is fully usable (panel, menu, wallpaper, installer icon, keybinds)
+# with zero config editing, and user edits are never overwritten.
+# System copies live in /usr/share/faseela/openbox/ (not /etc/xdg/openbox:
+# the openbox package owns upstream's files there).
+install -d -m755 %{pkgdir}/usr/share/faseela/openbox
+install -m644 "%{assetsdir}/assets/rc.xml" %{pkgdir}/usr/share/faseela/openbox/rc.xml
+install -m644 "%{assetsdir}/assets/menu.xml" %{pkgdir}/usr/share/faseela/openbox/menu.xml
+install -m755 "%{assetsdir}/assets/autostart" %{pkgdir}/usr/share/faseela/openbox/autostart
+install -m644 "%{assetsdir}/assets/tint2rc" %{pkgdir}/usr/share/faseela/openbox/tint2rc
+grep -Fq '<name>Faseela-Dark</name>' %{pkgdir}/usr/share/faseela/openbox/rc.xml
+grep -Fq 'W-Return' %{pkgdir}/usr/share/faseela/openbox/rc.xml
+grep -Fq 'root-menu' %{pkgdir}/usr/share/faseela/openbox/menu.xml
+grep -Fq 'tint2 &' %{pkgdir}/usr/share/faseela/openbox/autostart
+grep -Fq 'pcmanfm --desktop' %{pkgdir}/usr/share/faseela/openbox/autostart
+grep -Fq 'polkit-mate-authentication-agent-1' %{pkgdir}/usr/share/faseela/openbox/autostart
+grep -Fq 'launcher_icon_theme = Faseela' %{pkgdir}/usr/share/faseela/openbox/tint2rc
+
+install -d -m755 %{pkgdir}/usr/bin
+cat > %{pkgdir}/usr/bin/faseela-openbox-session <<'WRAPPER'
+#!/bin/sh
+# faseela-openbox-session — seed Faseela defaults (first login only),
+# run autostart, exec Openbox. LightDM runs this via
+# /usr/share/xsessions/faseela-openbox.desktop.
+export XDG_CURRENT_DESKTOP=Openbox
+export XDG_SESSION_DESKTOP=faseela-openbox
+export XDG_SESSION_TYPE=x11
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+seed() { # seed <system-copy> <user-copy> <mode>
+    if [ ! -e "$2" ] && [ -f "$1" ]; then
+        mkdir -p "$(dirname "$2")"
+        cp "$1" "$2" && chmod "$3" "$2"
+    fi
+}
+seed /usr/share/faseela/openbox/rc.xml    "$config_home/openbox/rc.xml"    644
+seed /usr/share/faseela/openbox/menu.xml  "$config_home/openbox/menu.xml"  644
+seed /usr/share/faseela/openbox/autostart "$config_home/openbox/autostart" 755
+seed /usr/share/faseela/openbox/tint2rc   "$config_home/tint2/tint2rc"     644
+# pcmanfm desktop: Faseela wallpaper, icons from ~/Desktop (the live
+# installer icon; removed by Calamares on the installed system).
+if [ ! -e "$config_home/pcmanfm/default/desktop-items-0.conf" ]; then
+    mkdir -p "$config_home/pcmanfm/default"
+    cat > "$config_home/pcmanfm/default/desktop-items-0.conf" <<'PCMANFM'
+[*]
+wallpaper_mode=crop
+wallpaper_common=1
+wallpaper=/usr/share/backgrounds/faseela/default.png
+desktop_bg=#0F196C
+desktop_fg=#ffffff
+desktop_shadow=#000000
+show_wm_menu=0
+sort=mtime;ascending;
+show_documents=0
+show_trash=1
+show_mounts=1
+PCMANFM
+fi
+if [ ! -e "$config_home/pcmanfm/default/pcmanfm.conf" ]; then
+    mkdir -p "$config_home/pcmanfm/default"
+    cat > "$config_home/pcmanfm/default/pcmanfm.conf" <<'PCMANFM'
+[config]
+bm_open_method=0
+su_cmd=pkexec %s
+
+[volume]
+mount_on_startup=1
+mount_removable=1
+autorun=0
+
+[ui]
+always_show_tabs=0
+max_tab_chars=32
+win_width=900
+win_height=560
+splitter_pos=170
+media_in_new_tab=0
+desktop_folder_new_win=0
+change_tab_on_drop=1
+close_on_unmount=1
+focus_previous=0
+side_pane_mode=places
+view_mode=icon
+show_hidden=0
+sort=name;ascending;
+toolbar=newtab;navigation;home;
+show_statusbar=1
+pathbar_mode_buttons=0
+
+[desktop]
+wallpaper_mode=crop
+wallpaper_common=1
+wallpaper=/usr/share/backgrounds/faseela/default.png
+desktop_bg=#0F196C
+desktop_fg=#ffffff
+desktop_shadow=#000000
+show_wm_menu=0
+sort=mtime;ascending;
+show_documents=0
+show_trash=1
+show_mounts=1
+PCMANFM
+fi
+# Autostart in the background, then Openbox owns the session.
+if [ -x "$config_home/openbox/autostart" ]; then
+    "$config_home/openbox/autostart" &
+fi
+exec openbox --config-file "$config_home/openbox/rc.xml"
+WRAPPER
+chmod 755 %{pkgdir}/usr/bin/faseela-openbox-session
+grep -Fq 'exec openbox --config-file' %{pkgdir}/usr/bin/faseela-openbox-session
+grep -Fq 'default.png' %{pkgdir}/usr/bin/faseela-openbox-session
+
+# --- Faseela defaults for GTK apps: theme, icons, cursor ---------------------
+# Openbox has no settings daemon, so GTK apps read
+# /etc/xdg/gtk-3.0/settings.ini and the gsettings schema. Both places,
+# hyprland-session precedent. These paths are owned by every Faseela
+# session package; flavors never co-install two sessions.
+install -d -m755 %{pkgdir}/etc/xdg/gtk-3.0
+cat > %{pkgdir}/etc/xdg/gtk-3.0/settings.ini <<'GTKINI'
+[Settings]
+gtk-theme-name=Faseela-Dark
+gtk-icon-theme-name=Faseela
+gtk-cursor-theme-name=Adwaita
+gtk-application-prefer-dark-theme=true
+GTKINI
+chmod 644 %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-icon-theme-name=Faseela' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-openbox.gschema.override <<'GSCHEMA'
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Faseela'
+cursor-theme='Adwaita'
+color-scheme='prefer-dark'
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-openbox.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-openbox.gschema.override
+
+# The Faseela-Dark Openbox theme (openbox-3/themerc) that rc.xml names
+# is owned by the openbox package itself (shared with LXQt), so this
+# session gets it through its openbox dependency — no copy here.
+
+# --- Keyboard-shortcut help (English + Arabic) --------------------------------
+install -d -m755 %{pkgdir}/usr/share/doc/faseela-openbox
+install -m644 "%{assetsdir}/assets/shortcuts.txt" \
+    "%{pkgdir}/usr/share/doc/faseela-openbox/shortcuts.txt"
+install -d -m755 %{pkgdir}/usr/share/applications
+install -m644 "%{assetsdir}/assets/faseela-openbox-shortcuts.desktop" \
+    "%{pkgdir}/usr/share/applications/faseela-openbox-shortcuts.desktop"
+grep -Fq 'Alt+Shift' %{pkgdir}/usr/share/doc/faseela-openbox/shortcuts.txt
+grep -Fq 'Exec=xfce4-terminal' %{pkgdir}/usr/share/applications/faseela-openbox-shortcuts.desktop
+
+# --- Default applications: wire the flavor's apps as the system defaults -----
+install -d -m755 %{pkgdir}/etc/xdg
+cat > %{pkgdir}/etc/xdg/mimeapps.list <<'MIMEAPPS'
+[Default Applications]
+inode/directory=pcmanfm.desktop
+text/plain=org.xfce.mousepad.desktop
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+image/png=org.xfce.ristretto.desktop
+image/jpeg=org.xfce.ristretto.desktop
+image/gif=org.xfce.ristretto.desktop
+image/svg+xml=org.xfce.ristretto.desktop
+image/webp=org.xfce.ristretto.desktop
+image/bmp=org.xfce.ristretto.desktop
+image/tiff=org.xfce.ristretto.desktop
+image/*=org.xfce.ristretto.desktop
+application/pdf=atril.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/*=mpv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/*=mpv.desktop
+MIMEAPPS
+chmod 644 %{pkgdir}/etc/xdg/mimeapps.list
+cp %{pkgdir}/etc/xdg/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+chmod 644 %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/usr/share/applications/defaults.list
+'''
+
+[hooks]
+post_install = '''
+for socket_dir in /tmp/.X11-unix /tmp/.ICE-unix; do
+    mkdir -p "$socket_dir"
+    chown root:root "$socket_dir"
+    chmod 1777 "$socket_dir"
+done
+
+for group in video render input audio; do
+    /usr/libexec/faseela/ensure-system-account group "$group"
+done
+
+# The Faseela gschema override only takes effect once schemas compile.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+
+echo "openbox-session: add your user to video,render,input,audio for Xorg device access."
+echo "openbox-session: LightDM is optional; install lightdm and lightdm-gtk-greeter for a graphical login."
+'''

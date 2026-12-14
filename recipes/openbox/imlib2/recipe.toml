@@ -1,0 +1,37 @@
+# openbox recipe: imlib2 — image loading/rendering library.
+# tint2 hard-requires imlib2>=1.4.2 and Openbox uses it for menu
+# icons; it was not in the tree when LXQt merged (PR #440 disabled it
+# in openbox for exactly that reason), so adding it here also lets the
+# shared openbox recipe enable menu icons for LXQt. Loaders kept to formats Faseela ships:
+# png/jpeg/tiff/gif/webp via existing libs; no id3/exif extras.
+[package]
+name = "imlib2"
+version = "1.12.5"
+rel = 2
+arch = ["x86_64"]
+summary = "Imlib2 — image loading and rendering library"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "imlib2"
+url = "https://downloads.sourceforge.net/enlightenment/imlib2-%{version}.tar.xz"
+sha256 = "fa2315f28379b430a6e6605b4284b07be06a3ef422d4f5e1c9bb24714c4cf6dd"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "freetype", "libpng", "libjpeg-turbo", "libtiff", "giflib", "libwebp", "libX11", "libXext", "xorgproto"]
+run = ["freetype", "libpng", "libjpeg-turbo", "libtiff", "giflib", "libwebp", "libX11", "libXext"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --disable-static --without-id3"
+compile = "make -j%{jobs}"
+install = "make DESTDIR=%{pkgdir} install"

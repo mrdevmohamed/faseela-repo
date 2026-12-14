@@ -1,0 +1,36 @@
+# openbox recipe: tint2 — lightweight panel (launcher, taskbar,
+# systray, clock, battery) for the standalone Openbox flavor.
+# tint2conf is a GTK+2 configurator; Faseela has no GTK2, and the
+# session package ships a ready tint2rc, so it is not built.
+# ENABLE_RSVG gives SVG launcher icons (Faseela/Papirus icons).
+[package]
+name = "tint2"
+version = "17.0.2"
+rel = 2
+arch = ["x86_64"]
+summary = "tint2 — lightweight panel/taskbar for Openbox"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "tint2"
+url = "https://gitlab.com/o9000/tint2/-/archive/%{version}/tint2-%{version}.tar.gz"
+sha256 = "f87f147e176d32f31f12fc1737f75f54c4c6f77961c6a2615ef9d64cb29ce24c"
+strip_components = 1
+
+[depends]
+build = ["cmake", "pkgconf", "glib", "pango", "cairo", "imlib2", "librsvg", "startup-notification", "libX11", "libXcomposite", "libXdamage", "libXinerama", "libXext", "libXrender", "libXrandr", "xorgproto"]
+run = ["glib", "pango", "cairo", "imlib2", "librsvg", "startup-notification", "libX11", "libXcomposite", "libXdamage", "libXinerama", "libXext", "libXrender", "libXrandr"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DENABLE_TINT2CONF=OFF -DENABLE_RSVG=ON -DENABLE_SN=ON -DENABLE_BATTERY=ON"
+compile = "cmake --build build -j%{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

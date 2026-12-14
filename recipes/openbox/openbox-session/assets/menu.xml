@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Faseela Openbox root menu (right-click desktop). Bilingual
+     labels EN / AR. Seeded to ~/.config/openbox/menu.xml on first
+     login; never overwritten afterwards. -->
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+  <menu id="root-menu" label="Faseela Openbox">
+    <item label="All Applications / كل التطبيقات">
+      <action name="Execute"><command>xfce4-appfinder</command></action>
+    </item>
+    <item label="Terminal / الطرفية">
+      <action name="Execute"><command>xfce4-terminal</command></action>
+    </item>
+    <item label="Files / الملفات">
+      <action name="Execute"><command>pcmanfm</command></action>
+    </item>
+    <item label="Web Browser / المتصفح">
+      <action name="Execute"><command>firefox</command></action>
+    </item>
+    <item label="Faseela Store / متجر فسيلة">
+      <action name="Execute"><command>faseela-store</command></action>
+    </item>
+    <item label="Text Editor / محرر النصوص">
+      <action name="Execute"><command>mousepad</command></action>
+    </item>
+    <separator/>
+    <menu id="settings-menu" label="Settings / الإعدادات">
+      <item label="Audio / الصوت">
+        <action name="Execute"><command>pavucontrol</command></action>
+      </item>
+      <item label="Bluetooth / البلوتوث">
+        <action name="Execute"><command>blueman-manager</command></action>
+      </item>
+      <item label="Printers / الطابعات">
+        <action name="Execute"><command>system-config-printer</command></action>
+      </item>
+      <item label="Network / الشبكة">
+        <action name="Execute"><command>nm-connection-editor</command></action>
+      </item>
+      <item label="Power / الطاقة">
+        <action name="Execute"><command>xfce4-power-manager-settings</command></action>
+      </item>
+      <item label="Task Manager / مدير المهام">
+        <action name="Execute"><command>xfce4-taskmanager</command></action>
+      </item>
+      <item label="Screenshot / لقطة شاشة">
+        <action name="Execute"><command>xfce4-screenshooter</command></action>
+      </item>
+    </menu>
+    <item label="Keyboard Shortcuts / اختصارات لوحة المفاتيح">
+      <action name="Execute"><command>xfce4-terminal --title="Faseela Openbox shortcuts" -e "less /usr/share/doc/faseela-openbox/shortcuts.txt"</command></action>
+    </item>
+    <separator/>
+    <item label="Lock Screen / قفل الشاشة">
+      <action name="Execute"><command>xfce4-screensaver-command -l</command></action>
+    </item>
+    <item label="Reconfigure Openbox / إعادة تحميل الإعدادات">
+      <action name="Reconfigure"/>
+    </item>
+    <item label="Log Out / تسجيل الخروج">
+      <action name="Exit"/>
+    </item>
+  </menu>
+</openbox_menu>

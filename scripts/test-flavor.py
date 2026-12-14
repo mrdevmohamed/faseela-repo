@@ -109,14 +109,14 @@ class RealTree(unittest.TestCase):
         flavors = flavor.load_flavors(root / "flavors.toml")
         recipes = flavor.load_recipes(root / "recipes")
         got = {n: flavor.resolve(flavors, recipes, n) for n in flavors}
-        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt", "rootfs-min"):
+        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt", "iso-openbox", "rootfs-min"):
             # nawa must be installable into every image
             self.assertIn("nawa", got[n], n)
         self.assertIn("base-devel", got["rootfs-min"])
         # Live images ship prebuilt packages, not the build toolchain.
         heavy = {"base-devel", "rust", "binutils", "make", "linux-headers", "cmake", "meson",
                  "ninja", "autoconf", "automake", "libtool", "gdb", "valgrind"}
-        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt"):
+        for n in ("iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt", "iso-openbox"):
             self.assertFalse(heavy & set(got[n]), f"{n}: {sorted(heavy & set(got[n]))}")
         # ... but what installed packages load at run time must stay.
         for n in ("iso-nogui", "iso-xfce"):
@@ -194,6 +194,27 @@ class RealTree(unittest.TestCase):
         self.assertNotIn("gdm", got["iso-lxqt"])
         self.assertNotIn("lxqt-panel", got["iso-sway"])
         self.assertNotIn("openbox", got["iso-sway"])
+        # The shared openbox recipe (recipes/openbox/) now carries
+        # imlib2 for both flavors; LXQt must not absorb the standalone
+        # session/panel, and vice versa.
+        self.assertIn("imlib2", got["iso-lxqt"])
+        self.assertNotIn("openbox-session", got["iso-lxqt"])
+        self.assertNotIn("tint2", got["iso-lxqt"])
+        # Standalone Openbox (not LXQt): WM + tint2 + pcmanfm desktop,
+        # LightDM greeter, store, printing/bluetooth; no lxqt/sway.
+        self.assertIn("openbox-session", got["iso-openbox"])
+        self.assertIn("openbox", got["iso-openbox"])
+        self.assertIn("imlib2", got["iso-openbox"])
+        self.assertIn("tint2", got["iso-openbox"])
+        self.assertIn("pcmanfm", got["iso-openbox"])
+        self.assertIn("lightdm", got["iso-openbox"])
+        self.assertIn("lightdm-gtk-greeter", got["iso-openbox"])
+        self.assertIn("faseela-store", got["iso-openbox"])
+        self.assertIn("blueman", got["iso-openbox"])
+        self.assertIn("printing", got["iso-openbox"])
+        self.assertIn("firefox", got["iso-openbox"])
+        self.assertNotIn("sway", got["iso-openbox"])
+        self.assertFalse(any(x.startswith("lxqt") for x in got["iso-openbox"]))
         self.assertIn("lightdm", got["iso-xfce"])
         self.assertIn("lightdm-gtk-greeter", got["iso-xfce"])
         self.assertIn("mpv", got["iso-xfce"])
@@ -343,7 +364,7 @@ class RealTree(unittest.TestCase):
         self.assertNotIn("telegram-desktop", got["iso-sway"])
         self.assertEqual(
             set(flavors),
-            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt"},
+            {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland", "iso-budgie", "iso-lxqt", "iso-openbox"},
         )
 
     def test_desktop_flavors_ship_arabic_and_emoji_fonts(self):
@@ -355,7 +376,7 @@ class RealTree(unittest.TestCase):
         flavors = flavor.load_flavors(root / "flavors.toml")
         for name in ("iso-sway", "iso-hyprland", "iso-xfce", "iso-cinnamon",
                      "iso-mate", "iso-enlightenment", "iso-cosmic", "iso-gnome",
-                     "iso-kde", "iso-lxqt"):
+                     "iso-kde", "iso-lxqt", "iso-openbox"):
             got = flavor.resolve(flavors, recipes, name)
             for pkg in ("noto-fonts-arabic", "noto-color-emoji",
                         "calamares", "faseela-calamares-config"):

@@ -263,3 +263,19 @@ description_ar = "طباعة CUPS مع دعم IPP Everywhere بدون تعريف
 mandatory = ["printing"]
 default = ["system-config-printer"]
 optional = ["print-manager"]
+
+[[group]]
+schema = 1
+id = "openbox"
+name = "Openbox Desktop (X11)"
+description = "The standalone Openbox X11 session with tint2 panel and pcmanfm desktop (not LXQt). LightDM and desktop applications are selectable defaults; the window manager, panel and session wiring come with openbox-session."
+name_en = "Openbox Desktop (X11)"
+description_en = "The standalone Openbox X11 session with tint2 panel and pcmanfm desktop (not LXQt). LightDM and desktop applications are selectable defaults; the window manager, panel and session wiring come with openbox-session."
+name_ar = "سطح مكتب Openbox (X11)"
+description_ar = "جلسة Openbox المستقلة على X11 مع شريط tint2 وسطح مكتب pcmanfm (ليست LXQt). LightDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد؛ ويأتي مدير النوافذ والشريط وتكامل الجلسة مع openbox-session."
+mandatory = ["openbox-session"]
+default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "mousepad", "ristretto", "xfce4-taskmanager", "network-manager-applet", "blueman", "xarchiver", "pavucontrol", "firefox", "mpv", "atril", "eom", "engrampa", "xfce4-screenshooter", "flatpak", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
+# No optional Openbox packages yet: every Openbox component in the
+# repository is already in openbox-session's run closure (window
+# manager, tint2 panel, pcmanfm desktop, appfinder, notifications,
+# power manager, screensaver).

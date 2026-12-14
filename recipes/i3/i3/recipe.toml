@@ -1,0 +1,50 @@
+# i3 recipe: i3 — tiling window manager (i3bar included). Recipes
+# live in recipes/i3/, NOT recipes/desktop/, so iso-sway's @desktop
+# does not absorb them (hyprland precedent).
+# --sysconfdir=/etc: upstream installs etc/config + config.keycodes
+# into <sysconfdir>/i3 and SYSCONFDIR is compiled in as the last
+# config search path; with meson's default that would be /usr/etc.
+# The Faseela session config in /etc/xdg/i3/config (i3-session)
+# outranks it, and a user ~/.config/i3/config outranks both.
+# The upstream xsessions entries are removed at install: i3-session
+# owns /usr/share/xsessions/i3.desktop (its Exec is the Faseela
+# session wrapper that sets XDG_CURRENT_DESKTOP=i3), and the
+# i3-with-shmlog debug session is not a user-facing login choice.
+[package]
+name = "i3"
+version = "4.25.1"
+rel = 2
+arch = ["x86_64"]
+summary = "i3 tiling window manager for X11 (with i3bar)"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "i3"
+url = "https://i3wm.org/downloads/i3-%{version}.tar.xz"
+sha256 = "4a742bbe81b9e5ee6057f42a8e3c691d88894e93f1a5d81fe239128512ac05c0"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "libev", "yajl", "pcre2", "cairo", "pango", "glib", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-keysyms", "xcb-util-wm", "xcb-util-xrm", "libxkbcommon", "startup-notification", "perl"]
+run = ["libev", "yajl", "pcre2", "cairo", "pango", "glib", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-keysyms", "xcb-util-wm", "xcb-util-xrm", "libxkbcommon", "startup-notification", "perl", "xorg-xrandr"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D docs=false -D mans=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+rm %{pkgdir}/usr/share/xsessions/i3.desktop %{pkgdir}/usr/share/xsessions/i3-with-shmlog.desktop
+test -x %{pkgdir}/usr/bin/i3
+test -x %{pkgdir}/usr/bin/i3bar
+test -x %{pkgdir}/usr/bin/i3-msg
+test -f %{pkgdir}/etc/i3/config
+'''

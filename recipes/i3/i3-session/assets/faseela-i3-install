@@ -1,0 +1,11 @@
+#!/bin/sh
+# faseela-i3-install — Super+I / welcome-notification action.
+# Live-only: Calamares' finalize removes faseela-install.desktop
+# from the installed system, so its presence is the live marker
+# (same rule as the Sway/Hyprland waybar installer button). i3 has
+# no desktop surface for an installer icon, so the entry points
+# are this bind, the welcome notification and the rofi launcher.
+if [ -f /usr/share/applications/faseela-install.desktop ]; then
+    exec pkexec calamares
+fi
+exec notify-send "Faseela" "Faseela is already installed / فسيلة مثبّتة بالفعل"

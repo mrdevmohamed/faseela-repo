@@ -1,0 +1,4 @@
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Faseela'
+cursor-theme='Adwaita'

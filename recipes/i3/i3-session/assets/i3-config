@@ -1,0 +1,195 @@
+# Faseela i3 defaults (system config; copy to ~/.config/i3/config to
+# customise — a user config always wins over this file, which i3
+# finds through XDG_CONFIG_DIRS). First boot must be usable with no
+# config editing: wallpaper, bar, launcher, notifications, polkit
+# agent, Bluetooth/network tray, audio and US+Arabic keyboard are
+# all wired here. Press Super+F1 for the keybind help (EN/AR).
+
+set $mod Mod4
+set $term xfce4-terminal
+set $menu rofi -show drun -show-icons
+set $fm pcmanfm
+set $browser firefox
+set $lock i3lock -i /usr/share/backgrounds/faseela/default.png -t --color=0f196c
+
+# Font: DejaVu for Latin, Noto Sans Arabic so Arabic window titles
+# and workspace names render instead of tofu.
+font pango:DejaVu Sans, Noto Sans Arabic 10
+
+# --- Look: Faseela gold on dark lapis ---------------------------------
+#            border  background text    indicator child_border
+client.focused          #ebc156 #0f196c #f4ebd3 #ebc156 #ebc156
+client.focused_inactive #333333 #1d2330 #c0c5d0 #333333 #333333
+client.unfocused        #222222 #1d2330 #888888 #222222 #222222
+client.urgent           #e74c3c #e74c3c #ffffff #e74c3c #e74c3c
+client.placeholder      #000000 #0c0c0c #ffffff #000000 #0c0c0c
+client.background       #0f196c
+
+gaps inner 8
+gaps outer 4
+smart_gaps on
+default_border pixel 2
+default_floating_border pixel 2
+hide_edge_borders smart
+focus_follows_mouse yes
+mouse_warping output
+workspace_auto_back_and_forth yes
+popup_during_fullscreen smart
+
+# --- Autostart ---------------------------------------------------------
+# Wallpaper (i3 paints none by itself)
+exec --no-startup-id xwallpaper --zoom /usr/share/backgrounds/faseela/default.png
+# Keyboard: US + Arabic, Alt+Shift toggles. The Xorg drop-in
+# (01-faseela-keyboard.conf) already sets this at server start;
+# setxkbmap re-asserts it in case the greeter changed the layout.
+exec --no-startup-id setxkbmap -layout us,ara -option grp:alt_shift_toggle
+# Notification daemon (org.freedesktop.Notifications)
+exec --no-startup-id /usr/libexec/faseela/faseela-dunst
+# PolicyKit authentication agent: without one, pkexec from the GUI
+# (Faseela Store install/remove, Calamares) fails with no password
+# dialog at all. mate-polkit is the desktop-neutral GTK3 agent the
+# other Faseela flavors use; i3 runs no XDG autostart, so start it
+# here. Its Authenticate button stays sensitive with an empty
+# entry, so the passwordless live user can confirm (PAM nullok).
+exec --no-startup-id /usr/libexec/polkit-mate-authentication-agent-1
+# Network + Bluetooth tray applets (i3bar tray)
+exec --no-startup-id nm-applet
+exec --no-startup-id blueman-applet
+# Create the XDG user directories (~/Desktop, ~/Downloads, ...) once
+exec --no-startup-id xdg-user-dirs-update
+# Make the session visible to D-Bus-activated portals
+exec --no-startup-id dbus-update-activation-environment DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+# Per-user PipeWire stack (idempotent; the systemd user service is
+# the primary starter at login, this is the fallback)
+exec --no-startup-id /usr/bin/faseela-audio-session
+# First-boot welcome + live-only "Install Faseela" notification
+exec --no-startup-id /usr/libexec/faseela/faseela-i3-welcome
+
+# --- Keybindings --------------------------------------------------------
+# Help first: Super+F1 lists every bind below in English or Arabic
+# (chosen from the session language).
+bindsym $mod+F1 exec --no-startup-id faseela-i3-help
+bindsym $mod+Return exec --no-startup-id $term
+bindsym $mod+d exec --no-startup-id $menu
+bindsym $mod+Shift+d exec --no-startup-id rofi -show run
+bindsym $mod+Tab exec --no-startup-id rofi -show window -show-icons
+bindsym $mod+e exec --no-startup-id $fm
+bindsym $mod+b exec --no-startup-id $browser
+bindsym $mod+s exec --no-startup-id faseela-store
+# Install Faseela (live only: the helper is a no-op with a notice
+# once installed, when Calamares has removed the installer entry)
+bindsym $mod+i exec --no-startup-id /usr/libexec/faseela/faseela-i3-install
+bindsym $mod+q kill
+bindsym $mod+Shift+q kill
+bindsym $mod+Escape exec --no-startup-id $lock
+bindsym $mod+Shift+e exec --no-startup-id "i3-nagbar -t warning -m 'Exit i3? / الخروج من i3؟' -B 'Yes, exit / نعم' 'i3-msg exit'"
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+r restart
+
+# Focus / move (arrows and vim keys)
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+
+# Splits and layouts
+bindsym $mod+v split v
+bindsym $mod+Shift+v split h
+bindsym $mod+f fullscreen toggle
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+bindsym $mod+a focus parent
+bindsym $mod+w layout tabbed
+bindsym $mod+t layout toggle split
+bindsym $mod+Shift+s layout stacking
+
+# Workspaces 1-10
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+bindsym $mod+grave workspace back_and_forth
+
+# Resize mode
+mode "resize" {
+    bindsym Left resize shrink width 10 px or 10 ppt
+    bindsym Down resize grow height 10 px or 10 ppt
+    bindsym Up resize shrink height 10 px or 10 ppt
+    bindsym Right resize grow width 10 px or 10 ppt
+    bindsym h resize shrink width 10 px or 10 ppt
+    bindsym j resize grow height 10 px or 10 ppt
+    bindsym k resize shrink height 10 px or 10 ppt
+    bindsym l resize grow width 10 px or 10 ppt
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+    bindsym $mod+r mode "default"
+}
+bindsym $mod+r mode "resize"
+
+# Screenshots: Print = full screen to clipboard, Super+Print = region
+bindsym Print exec --no-startup-id xfce4-screenshooter -f -c
+bindsym $mod+Print exec --no-startup-id xfce4-screenshooter -r -c
+bindsym $mod+Shift+Print exec --no-startup-id xfce4-screenshooter -w -c
+
+# Brightness (group video) and volume (group audio)
+bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set 5%+
+bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 5%-
+bindsym XF86AudioRaiseVolume exec --no-startup-id amixer -q sset Master 5%+ unmute
+bindsym XF86AudioLowerVolume exec --no-startup-id amixer -q sset Master 5%- unmute
+bindsym XF86AudioMute exec --no-startup-id amixer -q sset Master toggle
+
+# --- Window rules -------------------------------------------------------
+# Dialogs and small tools float instead of tiling awkwardly.
+for_window [class="Pavucontrol"] floating enable
+for_window [class="Blueman-manager"] floating enable
+for_window [class="Nm-connection-editor"] floating enable
+for_window [class="calamares"] floating enable
+for_window [window_role="pop-up"] floating enable
+for_window [window_role="dialog"] floating enable
+for_window [title="^Authentication Required"] floating enable
+
+# --- Status bar: i3bar + i3status, Faseela colors ----------------------
+bar {
+    status_command i3status
+    position top
+    tray_output primary
+    font pango:DejaVu Sans, Noto Sans Arabic 10
+    colors {
+        background #1d2330
+        statusline #e6e6e6
+        separator  #666666
+        focused_workspace  #ebc156 #0f196c #ebc156
+        active_workspace   #333333 #1d2330 #c0c5d0
+        inactive_workspace #222222 #1d2330 #888888
+        urgent_workspace   #e74c3c #e74c3c #ffffff
+        binding_mode       #ebc156 #0f196c #ebc156
+    }
+}

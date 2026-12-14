@@ -1,0 +1,41 @@
+# i3 recipe: i3status — status line generator for i3bar. PulseAudio
+# support stays ON: PipeWire's pipewire-pulse answers libpulse, so
+# the volume module tracks the Faseela audio stack (audio-session).
+# --sysconfdir=/etc puts the upstream i3status.conf at
+# /etc/i3status.conf; the Faseela config in /etc/xdg/i3status/config
+# (i3-session) outranks it, ~/.config/i3status/config outranks both.
+[package]
+name = "i3status"
+version = "2.15"
+rel = 2
+arch = ["x86_64"]
+summary = "Generates a status line for i3bar (volume, network, battery, clock)"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "i3status"
+url = "https://i3wm.org/i3status/i3status-%{version}.tar.xz"
+sha256 = "6c67f52cae4f139df764ad1cc736562be0f97750791bc212b53f34c06eaf2205"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "libconfuse", "yajl", "alsa-lib", "libpulse", "libnl", "libxcb"]
+run = ["libconfuse", "yajl", "alsa-lib", "libpulse", "libnl", "libxcb"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D docs=false -D mans=false -D pulseaudio=true"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -x %{pkgdir}/usr/bin/i3status
+test -f %{pkgdir}/etc/i3status.conf
+'''

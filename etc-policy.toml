@@ -249,6 +249,16 @@ category = "no-vendor-dir"
 reason = "sway reads /etc/sway/config only"
 
 [[allow]]
+pattern = "/etc/i3/*"
+category = "no-vendor-dir"
+reason = "upstream i3 installs its fallback config to <sysconfdir>/i3 and compiles SYSCONFDIR in as the last config search path; the Faseela session config in /etc/xdg/i3/config outranks it"
+
+[[allow]]
+pattern = "/etc/i3status.conf"
+category = "no-vendor-dir"
+reason = "upstream i3status installs its fallback config to <sysconfdir>/i3status.conf, the last path in its search order; the Faseela config in /etc/xdg/i3status/config outranks it"
+
+[[allow]]
 pattern = "/etc/greetd/*"
 category = "no-vendor-dir"
 reason = "greetd reads /etc/greetd only"

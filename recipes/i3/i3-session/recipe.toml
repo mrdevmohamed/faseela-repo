@@ -1,0 +1,161 @@
+# i3 recipe: i3-session — i3 desktop session wiring, the
+# gui-session (Sway) / mate-session (X11) counterpart. Lives under
+# recipes/i3/, NOT recipes/desktop/: iso-sway includes @desktop, so
+# a session package in desktop/ would be absorbed into the Sway
+# image (and this package owns the same /etc/xdg/mimeapps.list,
+# defaults.list and gtk settings.ini as every other Faseela session
+# package — flavors never co-install two sessions).
+# LightDM is the greeter (Faseela wallpaper/theme from
+# lightdm-gtk-greeter); the 60-faseela-i3.conf fragment below
+# overrides the greeter package's user-session=xfce, exactly like
+# mate-session/cinnamon-desktop-session. i3 has no desktop surface,
+# so the live installer entry is Super+I + the welcome notification
+# + the rofi launcher entry (Sway's waybar-button precedent), all
+# keyed off faseela-install.desktop, which Calamares finalize
+# removes from the installed system.
+[package]
+name = "i3-session"
+version = "0.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "i3 X11 session: LightDM login, Faseela defaults, i3bar/i3status, rofi, dunst"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[assets]
+include = [
+    "assets/i3-config",
+    "assets/i3status-config",
+    "assets/dunstrc",
+    "assets/rofi-config.rasi",
+    "assets/keybinds-en.txt",
+    "assets/keybinds-ar.txt",
+    "assets/faseela-i3-session",
+    "assets/faseela-i3-help",
+    "assets/faseela-dunst",
+    "assets/faseela-i3-install",
+    "assets/faseela-i3-welcome",
+    "assets/i3.desktop",
+    "assets/01-faseela-keyboard.conf",
+    "assets/60-faseela-i3.conf",
+    "assets/gtk-settings.ini",
+    "assets/90-faseela-i3.gschema.override",
+    "assets/i3-portals.conf",
+    "assets/mimeapps.list",
+]
+
+[depends]
+build = []
+run = ["appimage-support", "i3", "i3status", "i3lock", "rofi", "dunst", "xwallpaper", "xclip", "xorg-server", "xf86-input-libinput", "mesa", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "hicolor-icon-theme", "network-manager", "network-manager-applet", "bluez", "blueman", "polkit", "mate-polkit", "dbus", "dbus-system", "systemd", "shadow", "base-files", "coreutils", "audio-session", "pipewire", "wireplumber", "alsa-utils", "brightnessctl", "upower", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "pcmanfm", "pavucontrol", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "printing", "system-config-printer"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+# No conflicts declared, mirroring the other session packages: the
+# shared mimeapps/settings.ini paths already make nawa refuse
+# co-installing two session packages with a file conflict.
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+# i3 config: /etc/xdg/i3/config is in i3's search path
+# (XDG_CONFIG_DIRS) below ~/.config/i3/config, so Faseela defaults
+# apply on first boot with no config editing and a user config
+# always wins. Same rule for i3status (/etc/xdg/i3status/config)
+# and rofi (/etc/xdg/rofi/config.rasi).
+install -Dm0644 %{assetsdir}/assets/i3-config %{pkgdir}/etc/xdg/i3/config
+install -Dm0644 %{assetsdir}/assets/i3status-config %{pkgdir}/etc/xdg/i3status/config
+install -Dm0644 %{assetsdir}/assets/rofi-config.rasi %{pkgdir}/etc/xdg/rofi/config.rasi
+grep -Fq 'xwallpaper --zoom /usr/share/backgrounds/faseela/default.png' %{pkgdir}/etc/xdg/i3/config
+grep -Fq 'polkit-mate-authentication-agent-1' %{pkgdir}/etc/xdg/i3/config
+grep -Fq 'exec --no-startup-id blueman-applet' %{pkgdir}/etc/xdg/i3/config
+grep -Fq 'setxkbmap -layout us,ara -option grp:alt_shift_toggle' %{pkgdir}/etc/xdg/i3/config
+grep -Fq 'status_command i3status' %{pkgdir}/etc/xdg/i3/config
+grep -Fqx '    colors = true' %{pkgdir}/etc/xdg/i3status/config
+grep -Fq 'icon-theme: "Faseela"' %{pkgdir}/etc/xdg/rofi/config.rasi
+
+# dunst config: dunst reads one file and /etc/xdg/dunst/dunstrc is
+# owned by the dunst package, so the Faseela config lives under
+# /usr/share/faseela and faseela-dunst passes it with -config only
+# when the user has no ~/.config/dunst/dunstrc.
+install -Dm0644 %{assetsdir}/assets/dunstrc %{pkgdir}/usr/share/faseela/dunstrc
+install -Dm0755 %{assetsdir}/assets/faseela-dunst %{pkgdir}/usr/libexec/faseela/faseela-dunst
+grep -Fqx '    frame_color = "#ebc156"' %{pkgdir}/usr/share/faseela/dunstrc
+
+# Keybind help (Super+F1), English + Arabic.
+install -Dm0644 %{assetsdir}/assets/keybinds-en.txt %{pkgdir}/usr/share/faseela/i3/keybinds-en.txt
+install -Dm0644 %{assetsdir}/assets/keybinds-ar.txt %{pkgdir}/usr/share/faseela/i3/keybinds-ar.txt
+install -Dm0755 %{assetsdir}/assets/faseela-i3-help %{pkgdir}/usr/bin/faseela-i3-help
+
+# Session entry: this package owns xsessions/i3.desktop (the i3
+# recipe removes upstream's), Exec is the wrapper that sets
+# XDG_CURRENT_DESKTOP=i3 before exec'ing i3.
+install -Dm0755 %{assetsdir}/assets/faseela-i3-session %{pkgdir}/usr/bin/faseela-i3-session
+install -Dm0644 %{assetsdir}/assets/i3.desktop %{pkgdir}/usr/share/xsessions/i3.desktop
+grep -Fqx 'Exec=faseela-i3-session' %{pkgdir}/usr/share/xsessions/i3.desktop
+grep -Fqx 'export XDG_CURRENT_DESKTOP=i3' %{pkgdir}/usr/bin/faseela-i3-session
+
+# Live installer entry (Super+I) + first-boot welcome. Both key off
+# faseela-install.desktop, removed by Calamares finalize on the
+# installed system, so neither nags after install.
+install -Dm0755 %{assetsdir}/assets/faseela-i3-install %{pkgdir}/usr/libexec/faseela/faseela-i3-install
+install -Dm0755 %{assetsdir}/assets/faseela-i3-welcome %{pkgdir}/usr/libexec/faseela/faseela-i3-welcome
+grep -Fq 'faseela-install.desktop' %{pkgdir}/usr/libexec/faseela/faseela-i3-install
+
+# Xorg keyboard: US + Arabic, Alt+Shift toggles. 01- sorts after
+# the Calamares-written 00-keyboard.conf so the dual layout wins on
+# the installed system too (xfce-session precedent, finding F8).
+install -Dm0644 %{assetsdir}/assets/01-faseela-keyboard.conf %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+grep -Fq '"us,ara"' %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+
+# LightDM default session: i3, not xfce. The greeter package's
+# 50-faseela-xfce.conf says user-session=xfce; LightDM reads conf.d
+# in lexical order, so 60- wins for user-session while leaving
+# greeter-session untouched (mate-session precedent).
+install -Dm0644 %{assetsdir}/assets/60-faseela-i3.conf %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-i3.conf
+grep -Fqx 'user-session=i3' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-i3.conf
+
+# GTK defaults: Faseela-Dark / Faseela icons, in settings.ini and
+# the gschema override dconf actually reads (hyprland-session
+# precedent; i3 has no settings daemon).
+install -Dm0644 %{assetsdir}/assets/gtk-settings.ini %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+install -Dm0644 %{assetsdir}/assets/90-faseela-i3.gschema.override %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-i3.gschema.override
+grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-icon-theme-name=Faseela' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-i3.gschema.override
+
+# XDG Desktop Portal: GTK backend (file chooser etc.); X11 has no
+# wlr screencast, ScreenCast goes through PipeWire + X11 capture
+# in the apps themselves.
+install -Dm0644 %{assetsdir}/assets/i3-portals.conf %{pkgdir}/usr/share/xdg-desktop-portal/i3-portals.conf
+grep -Fqx 'default=gtk' %{pkgdir}/usr/share/xdg-desktop-portal/i3-portals.conf
+
+# Default applications, same defaults as gui-session/hyprland.
+install -Dm0644 %{assetsdir}/assets/mimeapps.list %{pkgdir}/etc/xdg/mimeapps.list
+install -Dm0644 %{assetsdir}/assets/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+'''
+
+[hooks]
+post_install = '''
+for socket_dir in /tmp/.X11-unix /tmp/.ICE-unix; do
+    mkdir -p "$socket_dir"
+    chown root:root "$socket_dir"
+    chmod 1777 "$socket_dir"
+done
+
+for group in video render input audio; do
+    /usr/libexec/faseela/ensure-system-account group "$group"
+done
+
+# The Faseela gschema override only takes effect once the schemas
+# are compiled; never fail the install on it.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+
+echo "i3-session: add your user to video,render,input,audio for Xorg device access."
+echo "i3-session: LightDM is optional; install lightdm and lightdm-gtk-greeter for a graphical login."
+'''

@@ -1,0 +1,39 @@
+# i3 recipe: xwallpaper — sets the X11 root-window wallpaper (the
+# i3 session execs `xwallpaper --zoom
+# /usr/share/backgrounds/faseela/default.png`; i3 itself paints no
+# wallpaper). GitHub tag archive ships no configure, hence
+# autoreconf. PNG/JPEG support comes from libpng/libjpeg-turbo.
+[package]
+name = "xwallpaper"
+version = "0.7.6"
+rel = 2
+arch = ["x86_64"]
+summary = "Set the X11 root window wallpaper"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "xwallpaper"
+url = "https://github.com/stoeckmann/xwallpaper/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "380aae8762a296f5e0284eff87ac92babd9c68e3e7612a8208f86b0dea814750"
+strip_components = 1
+
+[depends]
+build = ["autoconf", "automake", "libtool", "pkgconf", "pixman", "libxcb", "xcb-util", "xcb-util-image", "libpng", "libjpeg-turbo"]
+run = ["pixman", "libxcb", "xcb-util", "xcb-util-image", "libpng", "libjpeg-turbo"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "autoreconf -fi && ./configure --prefix=/usr --libdir=/usr/lib"
+compile = "make -j%{jobs}"
+install = '''
+make DESTDIR=%{pkgdir} install
+test -x %{pkgdir}/usr/bin/xwallpaper
+'''

@@ -1,0 +1,34 @@
+# i3 recipe: libconfuse — configuration file parser; i3status
+# dependency('libconfuse') parses i3status.conf with it. Upstream
+# tarball is confuse-3.4 (project renamed, tarball name kept).
+[package]
+name = "libconfuse"
+version = "3.4"
+rel = 2
+arch = ["x86_64"]
+summary = "Configuration file parser library"
+license = ["ISC"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "libconfuse"
+url = "https://github.com/libconfuse/libconfuse/releases/download/v%{version}/confuse-%{version}.tar.xz"
+sha256 = "36bfa3928f9c323914c7c8317e8722cb22f41db69d7c9d4c24b4689fa955445d"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "flex"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-nls --disable-examples"
+compile = "make -j%{jobs}"
+install = "make DESTDIR=%{pkgdir} install"

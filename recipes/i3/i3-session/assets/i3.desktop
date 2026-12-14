@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=i3
+Name[ar]=i3
+Comment=Faseela i3 tiling desktop
+Comment[ar]=سطح مكتب فسيلة i3
+Exec=faseela-i3-session
+TryExec=faseela-i3-session
+Type=Application
+DesktopNames=i3
+Keywords=tiling;window manager;فسيلة;

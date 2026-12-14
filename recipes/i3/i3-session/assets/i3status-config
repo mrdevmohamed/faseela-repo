@@ -1,0 +1,80 @@
+# Faseela i3status defaults (system config in /etc/xdg/i3status/;
+# copy to ~/.config/i3status/config to customise — a user config
+# always wins). Colored output: i3bar renders the good/degraded/bad
+# colors below; module labels carry the same accent palette as the
+# Sway/Hyprland waybar.
+
+general {
+    colors = true
+    color_good = "#4ade80"
+    color_degraded = "#facc15"
+    color_bad = "#f87171"
+    interval = 5
+    output_format = "i3bar"
+}
+
+order += "keyboard_layout"
+order += "ethernet _first_"
+order += "wireless _first_"
+order += "volume master"
+order += "cpu_usage"
+order += "memory"
+order += "disk /"
+order += "battery all"
+order += "tztime local"
+
+# US/Arabic layout indicator (Alt+Shift toggles; see i3 config)
+keyboard_layout {
+    format = "⌨ %layout"
+    layouts = ["us", "ara"]
+}
+
+ethernet _first_ {
+    format_up = "🌐 %ip"
+    format_down = "🌐 down"
+}
+
+wireless _first_ {
+    format_up = "📶 %essid %quality"
+    format_down = "📶 down"
+}
+
+# PulseAudio module talks to pipewire-pulse (Faseela audio stack)
+volume master {
+    format = "🔊 %volume"
+    format_muted = "🔇 muted"
+    device = "default"
+    mixer = "Master"
+    mixer_idx = 0
+}
+
+cpu_usage {
+    format = "CPU %usage"
+    max_threshold = 75
+    degraded_threshold = 50
+}
+
+memory {
+    format = "RAM %percentage_used"
+    threshold_degraded = "10%"
+    threshold_critical = "5%"
+    format_degraded = "RAM %available"
+}
+
+disk "/" {
+    format = "💾 %avail"
+}
+
+battery all {
+    format = "%status %percentage %remaining"
+    format_down = "No battery"
+    status_chr = "⚡"
+    status_bat = "🔋"
+    status_full = "🔋"
+    low_threshold = 15
+    threshold_type = percentage
+}
+
+tztime local {
+    format = "🕐 %Y-%m-%d %H:%M"
+}

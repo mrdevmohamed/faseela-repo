@@ -1,0 +1,53 @@
+# i3 recipe: yajl — JSON parser; i3 (IPC) and i3status (i3bar protocol)
+# both dependency('yajl'). CMake upstream; the GitHub tag archive is
+# the release (2.1.0 is the last upstream release).
+[package]
+name = "yajl"
+version = "2.1.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Yet Another JSON Library (streaming JSON parser)"
+license = ["ISC"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "yajl"
+url = "https://github.com/lloyd/yajl/archive/refs/tags/%{version}.tar.gz"
+sha256 = "3fb73364a5a30efe615046d07e6db9d09fd2b41c763c5f7d3bfb121cd5c5ac5a"
+strip_components = 1
+
+[depends]
+build = ["cmake", "pkgconf"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+# CMake 4 removed reading the LOCATION target property, which
+# yajl 2.1.0's reformatter/verify CMakeLists still do; rewrite to
+# the $<TARGET_FILE> generator expression before configuring.
+# nawa runs build steps in the source root's parent, hence rglob.
+prepare = '''
+python3 - <<'PY'
+from pathlib import Path
+for name, target in (("reformatter", "json_reformat"),
+                     ("verify", "json_verify")):
+    hits = sorted(Path(".").rglob(name + "/CMakeLists.txt"))
+    assert len(hits) == 1, (name, hits)
+    text = hits[0].read_text(encoding="utf-8")
+    old = f"GET_TARGET_PROPERTY(binPath {target} LOCATION)"
+    assert old in text, hits[0]
+    hits[0].write_text(
+        text.replace(old, f"set(binPath $<TARGET_FILE:{target}>)"),
+        encoding="utf-8")
+PY
+'''
+configure = "cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DBUILD_STATIC_LIBS=OFF"
+compile = "cmake --build build -j%{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

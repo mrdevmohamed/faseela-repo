@@ -1,0 +1,13 @@
+#!/bin/sh
+# faseela-i3-help — Super+F1 keybind help, English or Arabic from
+# the session language. Shown in a terminal pager (q closes);
+# mousepad is the fallback when no terminal is available.
+case "${LANG:-} ${LANGUAGE:-}" in
+    *ar*) file=/usr/share/faseela/i3/keybinds-ar.txt ;;
+    *)    file=/usr/share/faseela/i3/keybinds-en.txt ;;
+esac
+if command -v xfce4-terminal >/dev/null 2>&1; then
+    exec xfce4-terminal --title="Faseela i3 — Super+F1" \
+        -e "less -R $file"
+fi
+exec mousepad "$file"

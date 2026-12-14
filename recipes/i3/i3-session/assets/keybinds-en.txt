@@ -1,0 +1,63 @@
+Faseela i3 — keyboard shortcuts
+================================
+Super is the Windows/Command key. Press q to close this help.
+Arabic version: Super+F1 in an Arabic session, or read
+/usr/share/faseela/i3/keybinds-ar.txt
+
+Start here
+----------
+Super + F1          This help
+Super + D           Open an application (launcher, with icons)
+Super + Return      Terminal
+Super + E           File manager
+Super + B           Web browser (Firefox)
+Super + S           Faseela Store (install/remove apps)
+Super + I           Install Faseela to disk (live session only)
+Super + Q           Close the focused window
+Super + Escape      Lock the screen
+Super + Shift + E   Exit i3 (asks first)
+Alt + Shift         Switch keyboard layout: English / Arabic
+
+Windows
+-------
+Super + arrows      Move focus (or Super + H/J/K/L)
+Super + Shift + arrows  Move the window (or Shift + H/J/K/L)
+Super + F           Fullscreen on/off
+Super + Shift + Space   Floating window on/off
+Super + Space       Switch focus: tiling / floating
+Super + V           Split vertically (next window below)
+Super + Shift + V   Split horizontally (next window right)
+Super + W           Tabbed layout
+Super + T           Toggle split layout
+Super + Shift + S   Stacking layout
+Super + A           Focus the parent container
+Super + R           Resize mode (arrows or H/J/K/L, Esc to leave)
+Super + mouse drag  Move a floating window
+
+Workspaces
+----------
+Super + 1..9, 0         Go to workspace 1..10
+Super + Shift + 1..9, 0 Move window to workspace 1..10
+Super + ` (grave)       Back to the previous workspace
+Super + Tab             Switch window (launcher list)
+
+Screenshots, sound, brightness
+------------------------------
+Print               Full screen screenshot to clipboard
+Super + Print       Region screenshot to clipboard
+Super + Shift + Print   Window screenshot to clipboard
+Volume keys         Raise / lower / mute
+Brightness keys     Brighter / darker
+
+Session
+-------
+Super + Shift + C   Reload the i3 config
+Super + Shift + R   Restart i3 (windows stay open)
+Super + Shift + D   Run a command by name
+
+Customising
+-----------
+Defaults live in /etc/xdg/i3/config. Copy it to
+~/.config/i3/config and edit the copy — your copy always wins.
+Status bar: /etc/xdg/i3status/config -> ~/.config/i3status/config
+Launcher:   /etc/xdg/rofi/config.rasi -> ~/.config/rofi/config.rasi

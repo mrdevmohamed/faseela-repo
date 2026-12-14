@@ -1,0 +1,82 @@
+/* Faseela rofi defaults (system config in /etc/xdg/rofi/; copy to
+ * ~/.config/rofi/config.rasi to customise — a user config wins).
+ * Dark lapis, gold selection, Faseela icons. */
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Faseela";
+    font: "DejaVu Sans, Noto Sans Arabic 11";
+    drun-display-format: "{name}";
+    display-drun: "Apps / التطبيقات";
+    display-run: "Run / تشغيل";
+    display-window: "Windows / النوافذ";
+    kb-cancel: "Escape";
+}
+
+* {
+    bg: #1d2330;
+    bg-alt: #0f196c;
+    fg: #e6e6e6;
+    fg-dim: #c0c5d0;
+    accent: #ebc156;
+    background-color: transparent;
+    text-color: @fg;
+}
+
+window {
+    width: 640px;
+    border: 2px;
+    border-color: @accent;
+    border-radius: 10px;
+    background-color: @bg;
+    padding: 16px;
+}
+
+mainbox {
+    spacing: 12px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    spacing: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: @bg-alt;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent;
+    font: "DejaVu Sans, Noto Sans Arabic Bold 11";
+}
+
+entry {
+    placeholder: "Search / ابحث…";
+    placeholder-color: @fg-dim;
+}
+
+listview {
+    lines: 10;
+    columns: 1;
+    spacing: 4px;
+    scrollbar: false;
+}
+
+element {
+    padding: 8px 10px;
+    border-radius: 6px;
+    spacing: 10px;
+}
+
+element selected {
+    background-color: @bg-alt;
+    text-color: @accent;
+}
+
+element-icon {
+    size: 28px;
+}
+
+element-text {
+    vertical-align: 0.5;
+}

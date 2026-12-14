@@ -52,6 +52,13 @@ conflicts = []
 replaces = []
 
 [build]
+# check-examples is only defined when GENERATE_DOC is on, but the
+# `check` target depends on it unconditionally — CMake generate
+# fails with docs off. Drop that one dependency.
+prepare = '''
+sed -i 's/add_dependencies(check check-qa check-examples)/add_dependencies(check check-qa)/' CMakeLists.txt
+grep -Fqx 'add_dependencies(check check-qa)' CMakeLists.txt
+'''
 configure = '''
 # Assets are mounted read-only in the sandbox: copy the shim out.
 cp %{assetsdir}/assets/convert-shim.py ./convert-shim.py

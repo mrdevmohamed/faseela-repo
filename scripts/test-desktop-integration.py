@@ -1907,4 +1907,43 @@ assert "slideshow:" in _branding_desc, (
     "branding.desc must carry a slideshow key (empty in v1) — Calamares 3.3.14 exits FATAL without it"
 )
 
+# --- Bluetooth UI for every flavor -----------------------------------------
+# bluez (bluetoothd) ships everywhere, but a pairing UI did not: GNOME
+# (gnome-control-center) and COSMIC (cosmic-settings) have native panels,
+# KDE gets bluedevil, and XFCE/Cinnamon/MATE/Sway/Hyprland get blueman.
+# blueman lives in peripherals, not desktop, so iso-sway's @desktop does
+# not absorb it implicitly — each session run-depends on it explicitly.
+# Modern blueman uses GDBus: dbus-python/libnotify must not creep back in.
+blueman = recipe("peripherals", "blueman")
+assert blueman["package"]["rel"] >= 2
+require_deps("peripherals", "blueman", "build", {"cython", "pygobject", "bluez"})
+require_deps("peripherals", "blueman", "run", {
+    "python", "pygobject", "pycairo", "gtk3", "bluez", "polkit",
+    "network-manager", "libpulse",
+})
+assert "dbus-python" not in blueman["depends"]["run"]
+assert "libnotify" not in blueman["depends"]["run"]
+assert "etc/xdg/autostart/blueman.desktop" in blueman["build"]["install"]
+for category, session in (
+    ("desktop", "gui-session"),
+    ("hyprland", "hyprland-session"),
+    ("xfce", "xfce-session"),
+    ("cinnamon", "cinnamon-desktop-session"),
+    ("mate", "mate-session"),
+):
+    require_deps(category, session, "run", {"bluez", "blueman"})
+# Sway/Hyprland run no XDG autostart: the applet must be exec'd by the
+# session config itself (XFCE/Cinnamon/MATE use the autostart entry).
+assert "exec blueman-applet" in recipe("desktop", "gui-session")["build"]["install"]
+assert 'hl.exec_cmd("blueman-applet")' in recipe(
+    "hyprland", "hyprland-session")["build"]["install"]
+# KDE: native bluedevil + its bluez-qt framework, wired into kde-session.
+require_deps("desktop", "bluez-qt", "build", {"qtbase", "qtdeclarative"})
+require_deps("kde", "bluedevil", "run", {"bluez", "bluez-qt", "kcmutils", "libplasma", "kirigami"})
+require_deps("kde", "kde-session", "run", {"bluez", "bluedevil"})
+# GNOME/COSMIC already ship a Bluetooth panel; they must not gain blueman.
+assert "blueman" not in recipe("gnome", "gnome-desktop-session")["depends"]["run"]
+require_deps("gnome", "gnome-desktop-session", "run", {"gnome-control-center", "bluez"})
+require_deps("cosmic", "cosmic-desktop", "run", {"cosmic-settings", "bluez"})
+
 print("DESKTOP INTEGRATION VALIDATION PASSED")

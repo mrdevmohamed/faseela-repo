@@ -1,0 +1,42 @@
+# KF6 Frameworks 6.32.0 — bluez-qt: async BlueZ wrapper library
+# Required by bluedevil (KDE's Bluetooth applet/KCM). qtdeclarative is a
+# build dep so the org.kde.bluezqt QML imports are built — bluedevil's
+# applet and KCM load them at runtime; without it CMake silently skips
+# src/imports. DocTools/QDoc is optional upstream and stays off.
+[package]
+name = "bluez-qt"
+version = "6.32.0"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Frameworks 6 async BlueZ wrapper library"
+license = ["LGPL-2.1-only", "LGPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "bluez-qt"
+# KDE publishes frameworks tarballs under major.minor (6.32/), not the full version.
+url = "https://download.kde.org/stable/frameworks/6.32/bluez-qt-%{version}.tar.xz"
+sha256 = "53f9705366f1e142e921f3ec314d673d51341bd20d358c33ebe8fe4218d2cd6b"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtdeclarative", "gettext"]
+run = ["qtbase", "qtdeclarative"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+# Guard: the QML module bluedevil imports must be staged (Qt's QML dir
+# in this tree is /usr/qml, as for kirigami/kcmutils).
+test -s %{pkgdir}/usr/qml/org/kde/bluezqt/qmldir
+'''

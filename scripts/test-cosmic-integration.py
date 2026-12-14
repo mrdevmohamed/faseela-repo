@@ -374,5 +374,9 @@ assert "loginctl suspend" in daemon_install
 desktop = recipe("cosmic", "cosmic-desktop")
 assert "CosmicComp/v1/xkb_config" in desktop["build"]["install"]
 assert "grp:alt_shift_toggle" in desktop["build"]["install"]
+# US + Arabic layouts with the Alt+Shift toggle, same as every other
+# flavor, plus the Arabic/emoji fonts in the session closure.
+assert 'layout: "us,ara"' in desktop["build"]["install"]
+assert {"noto-fonts-arabic", "noto-color-emoji"} <= set(desktop["depends"]["run"])
 
 print(f"test-cosmic-integration: {len(EXPECTED)} COSMIC recipes, 2 optional greeter recipes and Faseela integration checks passed")

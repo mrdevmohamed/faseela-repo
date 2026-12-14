@@ -15,7 +15,7 @@
 [package]
 name = "calamares"
 version = "3.3.14"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Calamares system installer (Qt6 widgets UI, Python modules)"
 license = ["GPL-3.0-or-later"]
@@ -95,8 +95,16 @@ PY
 '''
 # SKIP_MODULES: everything Faseela does not use in v1. Kept modules are
 # welcome, locale, keyboard, partition, users, summary, finished (show)
-# and partition, mount, unpackfs, machineid, locale, keyboard, fstab,
-# users, networkcfg, hwclock, shellprocess, removeuser, umount (exec).
+# and partition, mount, unpackfs, machineid, locale, localecfg, keyboard,
+# fstab, users, networkcfg, hwclock, shellprocess, removeuser, umount
+# (exec). localecfg is the ONLY module that writes the chosen language to
+# the target (/etc/locale.conf from the localeConf global storage; the
+# locale view module's own job only sets the timezone) — it was skipped
+# until rel 4, so the welcome/locale language choice (Arabic/English)
+# never reached the installed system, which always booted C.UTF-8.
+# localecfg runs locale-gen only when the live system has /etc/locale.gen;
+# Faseela ships precompiled locales and no locale.gen, so it just writes
+# locale.conf. If a locale.gen is ever shipped, locale-gen must ship too.
 # Skipped on purpose: bootloader + grubcfg (Faseela writes GRUB itself,
 # see faseela-calamares-config), displaymanager + services-systemd (the
 # display-manager story is unresolved until the greeter diagnosis lands),
@@ -105,7 +113,13 @@ PY
 # QML variants (WITH_QML=OFF), dummies/tests, tracking (no telemetry),
 # license (no license page in v1), interactiveterminal (needs KF6
 # Service/Parts, not in the tree), contextualprocess + preservefiles +
-# hostinfo + localecfg (not needed for this module set).
-configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_INSTALL_LIBDIR=lib -DWITH_QT6=ON -DWITH_QML=OFF -DWITH_PYTHON=ON -DWITH_PYBIND11=ON -DINSTALL_POLKIT=ON -DBUILD_TESTING=OFF -DCALAMARES_RELEASE_MODE=ON -DSKIP_MODULES=\"bootloader grubcfg displaymanager services-systemd packagechooser fsresizer dracut dracutlukscfg initcpio initcpiocfg initramfs initramfscfg mkinitfs netinstall openrcdmcryptcfg plasmalnf plymouthcfg zfs zfshostid luksbootkeyfile luksopenswaphookcfg dummycpp dummypython dummyprocess tracking license interactiveterminal rawfs oemid contextualprocess preservefiles hostinfo localecfg keyboardq localeq usersq welcomeq finishedq summaryq packagechooserq notesqml\""
+# hostinfo (not needed for this module set).
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_INSTALL_LIBDIR=lib -DWITH_QT6=ON -DWITH_QML=OFF -DWITH_PYTHON=ON -DWITH_PYBIND11=ON -DINSTALL_POLKIT=ON -DBUILD_TESTING=OFF -DCALAMARES_RELEASE_MODE=ON -DSKIP_MODULES=\"bootloader grubcfg displaymanager services-systemd packagechooser fsresizer dracut dracutlukscfg initcpio initcpiocfg initramfs initramfscfg mkinitfs netinstall openrcdmcryptcfg plasmalnf plymouthcfg zfs zfshostid luksbootkeyfile luksopenswaphookcfg dummycpp dummypython dummyprocess tracking license interactiveterminal rawfs oemid contextualprocess preservefiles hostinfo keyboardq localeq usersq welcomeq finishedq summaryq packagechooserq notesqml\""
 compile = "cmake --build build --parallel %{jobs}"
-install = "DESTDIR=%{pkgdir} cmake --install build"
+install = """
+DESTDIR=%{pkgdir} cmake --install build
+# localecfg must be built (see the SKIP_MODULES note above): without it the
+# installer's language choice is silently dropped.
+test -f %{pkgdir}/usr/lib/calamares/modules/localecfg/main.py
+test -f %{pkgdir}/usr/lib/calamares/modules/localecfg/module.desc
+"""

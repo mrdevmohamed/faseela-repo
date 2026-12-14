@@ -274,6 +274,20 @@ class RealTree(unittest.TestCase):
             {"bootstrap", "seed", "rootfs-min", "iso-nogui", "iso-sway", "iso-xfce", "iso-cinnamon", "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde", "iso-hyprland"},
         )
 
+    def test_desktop_flavors_ship_arabic_and_emoji_fonts(self):
+        # Every desktop flavor (explicit lists and @desktop/@cosmic alike)
+        # must carry the Arabic UI font and the color emoji font, and the
+        # installer, so Arabic text and emoji render everywhere.
+        root = Path(__file__).resolve().parent.parent
+        recipes = flavor.load_recipes(root / "recipes")
+        flavors = flavor.load_flavors(root / "flavors.toml")
+        for name in ("iso-sway", "iso-hyprland", "iso-xfce", "iso-cinnamon",
+                     "iso-mate", "iso-cosmic", "iso-gnome", "iso-kde"):
+            got = flavor.resolve(flavors, recipes, name)
+            for pkg in ("noto-fonts-arabic", "noto-color-emoji",
+                        "calamares", "faseela-calamares-config"):
+                self.assertIn(pkg, got, f"{name} is missing {pkg}")
+
     def test_base_files_first_everywhere(self):
         # base-files owns the merged-/usr symlinks (/sbin -> usr/bin ...). If glibc
         # lands first it owns /sbin and base-files fails with "file conflicts

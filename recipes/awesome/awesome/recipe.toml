@@ -62,8 +62,9 @@ sed -i 's/add_dependencies(check check-qa check-examples)/add_dependencies(check
 grep -Fqx 'add_dependencies(check check-qa)' CMakeLists.txt
 # The awesomerc generation hardcodes a bare `lua` command; the build
 # root has lua5.3 (lua53), not `lua` (that is 5.4, devtools).
-sed -i 's/COMMAND lua /COMMAND lua5.3 /' CMakeLists.txt
-grep -Fq 'COMMAND lua5.3 ' CMakeLists.txt
+sed -i 's/COMMAND lua /COMMAND lua5.3 /g' awesomeConfig.cmake
+grep -Fq 'COMMAND lua5.3 ' awesomeConfig.cmake
+if grep -Fq 'COMMAND lua ' awesomeConfig.cmake; then exit 1; fi
 '''
 configure = '''
 # Assets are mounted read-only in the sandbox: copy the shim out.

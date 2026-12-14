@@ -1,27 +1,36 @@
-# openbox recipe: imlib2 — image loading/rendering library.
+# openbox recipe: imlib2 — image loading/rendering library, shared by
+# the Openbox, LXQt and IceWM flavors (exactly one imlib2 recipe in
+# the tree; it lives here because the Openbox flavor merged first).
 # tint2 hard-requires imlib2>=1.4.2 and Openbox uses it for menu
-# icons; it was not in the tree when LXQt merged (PR #440 disabled it
-# in openbox for exactly that reason), so adding it here also lets the
-# shared openbox recipe enable menu icons for LXQt. Loaders kept to formats Faseela ships:
-# png/jpeg/tiff/gif/webp via existing libs; no id3/exif extras.
+# icons; IceWM uses it for icons, taskbar pixmaps and the desktop
+# background. IceWM's other loaders do not fit this tree:
+# gdk-pixbuf-xlib is not packaged, and the XPM+PNG loader path cannot
+# render SVG, so the Faseela and Papirus icon themes (SVG) would show
+# as blanks in the IceWM menu/taskbar — Imlib2 + librsvg
+# (CONFIG_LIBRSVG in the icewm recipe) covers both. Loaders are
+# pinned explicitly: png/jpeg/gif/tiff/webp/svg on (all libraries
+# exist in the tree), avif/heif/j2k/jxl/ps/raw/y4m off (no
+# libavif/libheif/openjpeg/jxl/spectre/raw/yuv recipes;
+# auto-detection would silently change the loader set with the build
+# root), and no id3 extras.
 [package]
 name = "imlib2"
-version = "1.12.5"
+version = "1.13.0"
 rel = 2
 arch = ["x86_64"]
 summary = "Imlib2 — image loading and rendering library"
-license = ["GPL-2.0-or-later"]
+license = ["BSD-3-Clause"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
 name = "imlib2"
-url = "https://downloads.sourceforge.net/enlightenment/imlib2-%{version}.tar.xz"
-sha256 = "fa2315f28379b430a6e6605b4284b07be06a3ef422d4f5e1c9bb24714c4cf6dd"
+url = "https://downloads.sourceforge.net/project/enlightenment/imlib2-src/%{version}/imlib2-%{version}.tar.xz"
+sha256 = "97d06c64f576de8a28b7e1ed78de0f7d11ec24db1823f1a0398b349515ff7216"
 strip_components = 1
 
 [depends]
-build = ["pkgconf", "freetype", "libpng", "libjpeg-turbo", "libtiff", "giflib", "libwebp", "libX11", "libXext", "xorgproto"]
-run = ["freetype", "libpng", "libjpeg-turbo", "libtiff", "giflib", "libwebp", "libX11", "libXext"]
+build = ["pkgconf", "libX11", "libXext", "libxcb", "xorgproto", "freetype", "libpng", "libjpeg-turbo", "giflib", "libtiff", "libwebp", "librsvg", "zlib", "bzip2", "xz"]
+run = ["libX11", "libXext", "libxcb", "freetype", "libpng", "libjpeg-turbo", "giflib", "libtiff", "libwebp", "librsvg", "zlib", "bzip2", "xz"]
 
 [capabilities]
 provides = []
@@ -32,6 +41,14 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --disable-static --without-id3"
+configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --disable-static --disable-progs --without-id3 --with-png --with-jpeg --with-gif --with-tiff --with-webp --with-svg --without-avif --without-heif --without-j2k --without-jxl --without-ps --without-raw --without-y4m"
 compile = "make -j%{jobs}"
-install = "make DESTDIR=%{pkgdir} install"
+install = '''
+make DESTDIR=%{pkgdir} install
+# The SVG loader is the whole point for IceWM (Faseela/Papirus icons
+# are SVG): fail the build if it did not land, instead of shipping
+# blank icons.
+ls %{pkgdir}/usr/lib/imlib2/loaders/svg.so >/dev/null
+ls %{pkgdir}/usr/lib/imlib2/loaders/png.so >/dev/null
+test -f %{pkgdir}/usr/lib/pkgconfig/imlib2.pc
+'''

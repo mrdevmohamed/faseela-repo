@@ -1,0 +1,5 @@
+# Faseela IceWM taskbar launchers (/etc/icewm/toolbar).
+prog "Firefox" firefox firefox
+prog "Files" pcmanfm pcmanfm
+prog "Terminal" xfce4-terminal xfce4-terminal
+prog "Faseela Store" org.faseela.Store faseela-store

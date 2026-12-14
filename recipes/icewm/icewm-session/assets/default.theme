@@ -1,0 +1,96 @@
+# Faseela IceWM theme — dark lapis + gold, flat look (no pixmaps to
+# go stale). Palette: lapis #0F196C, gold #EBC156, cream #F4EBD3 on
+# the Faseela-Dark neutrals (#2E2E2E content, #F5F5F7 text).
+ThemeDescription="Faseela dark lapis and gold"
+ThemeAuthor="Faseela"
+
+Look=flat
+TitleBarHeight=26
+TitleBarJustify=50
+TitleButtonsLeft="s"
+TitleButtonsRight="xmi"
+TitleButtonsSupported="xmis"
+BorderSizeX=4
+BorderSizeY=4
+CornerSizeX=16
+CornerSizeY=16
+DlgBorderSizeX=4
+DlgBorderSizeY=4
+
+TitleFontNameXft="Noto Sans:size=11:bold"
+MenuFontNameXft="Noto Sans:size=11"
+NormalTaskBarFontNameXft="Noto Sans:size=11"
+ActiveTaskBarFontNameXft="Noto Sans:size=11:bold"
+NormalWorkspaceFontNameXft="Noto Sans:size=11"
+ActiveWorkspaceFontNameXft="Noto Sans:size=11:bold"
+ClockFontNameXft="Noto Sans:size=11"
+ToolTipFontNameXft="Noto Sans:size=10"
+QuickSwitchFontNameXft="Noto Sans:size=11"
+LabelFontNameXft="Noto Sans:size=11"
+ListBoxFontNameXft="Noto Sans:size=11"
+NormalButtonFontNameXft="Noto Sans:size=11"
+ActiveButtonFontNameXft="Noto Sans:size=11:bold"
+
+ColorActiveBorder="rgb:EB/C1/56"
+ColorNormalBorder="rgb:3A/3A/3C"
+ColorActiveTitleBar="rgb:0F/19/6C"
+ColorActiveTitleBarText="rgb:F4/EB/D3"
+ColorNormalTitleBar="rgb:2E/2E/2E"
+ColorNormalTitleBarText="rgb:9A/9A/9E"
+ColorNormalButton="rgb:3A/3A/3C"
+ColorNormalButtonText="rgb:F5/F5/F7"
+ColorActiveButton="rgb:0F/19/6C"
+ColorActiveButtonText="rgb:F4/EB/D3"
+ColorDialog="rgb:2E/2E/2E"
+ColorLabel="rgb:2E/2E/2E"
+ColorLabelText="rgb:F5/F5/F7"
+ColorListBox="rgb:24/24/26"
+ColorListBoxText="rgb:F5/F5/F7"
+ColorListBoxSelection="rgb:0F/19/6C"
+ColorListBoxSelectionText="rgb:F4/EB/D3"
+ColorNormalMenu="rgb:2E/2E/2E"
+ColorNormalMenuItemText="rgb:F5/F5/F7"
+ColorActiveMenuItem="rgb:0F/19/6C"
+ColorActiveMenuItemText="rgb:EB/C1/56"
+ColorDisabledMenuItemText="rgb:6E/6E/73"
+ColorDefaultTaskBar="rgb:1C/1C/1E"
+ColorNormalTaskBarApp="rgb:2E/2E/2E"
+ColorNormalTaskBarAppText="rgb:F5/F5/F7"
+ColorActiveTaskBarApp="rgb:0F/19/6C"
+ColorActiveTaskBarAppText="rgb:EB/C1/56"
+ColorMinimizedTaskBarApp="rgb:24/24/26"
+ColorMinimizedTaskBarAppText="rgb:9A/9A/9E"
+ColorNormalWorkspaceButton="rgb:2E/2E/2E"
+ColorNormalWorkspaceButtonText="rgb:9A/9A/9E"
+ColorActiveWorkspaceButton="rgb:0F/19/6C"
+ColorActiveWorkspaceButtonText="rgb:EB/C1/56"
+ColorClock="rgb:1C/1C/1E"
+ColorClockText="rgb:F4/EB/D3"
+ColorToolButton="rgb:1C/1C/1E"
+ColorToolButtonText="rgb:F5/F5/F7"
+ColorToolTip="rgb:0F/19/6C"
+ColorToolTipText="rgb:F4/EB/D3"
+ColorQuickSwitch="rgb:2E/2E/2E"
+ColorQuickSwitchText="rgb:F5/F5/F7"
+ColorQuickSwitchActive="rgb:0F/19/6C"
+ColorMoveSizeStatus="rgb:0F/19/6C"
+ColorMoveSizeStatusText="rgb:F4/EB/D3"
+ColorScrollBar="rgb:2E/2E/2E"
+ColorScrollBarSlider="rgb:48/48/4A"
+ColorScrollBarButtonArrow="rgb:F5/F5/F7"
+ColorInput="rgb:24/24/26"
+ColorInputText="rgb:F5/F5/F7"
+ColorInputSelection="rgb:0F/19/6C"
+ColorInputSelectionText="rgb:F4/EB/D3"
+
+MenuIconSize=24
+SmallIconSize=16
+LargeIconSize=32
+HugeIconSize=48
+TaskBarClockLeds=0
+TrayDrawBevel=0
+
+DesktopBackgroundColor="rgb:0F/19/6C"
+DesktopBackgroundImage="/usr/share/backgrounds/faseela/default.png"
+DesktopBackgroundCenter=1
+DesktopBackgroundScaled=1

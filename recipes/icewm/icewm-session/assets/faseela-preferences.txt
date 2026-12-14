@@ -1,0 +1,63 @@
+# Faseela IceWM system defaults (/etc/icewm/preferences).
+# A user's ~/.icewm/preferences overrides this file wholesale; the
+# Faseela theme below is also the fallback look for new users.
+Theme="Faseela/default.theme"
+
+# Faseela icons first, Papirus-Dark fallback (the Faseela theme's
+# Inherits chain), then hicolor for anything else.
+IconThemes="Faseela:Papirus-Dark:Papirus:hicolor"
+IconPath="/usr/share/icons:/usr/share/pixmaps"
+
+# Taskbar: bottom, start menu, workspaces, window buttons, tray
+# (nm-applet/blueman), clock. No CPU/net/mail monitors — first boot
+# should look calm, not like a cockpit.
+ShowTaskBar=1
+TaskBarAtTop=0
+TaskBarAutoHide=0
+TaskBarShowStartMenu=1
+TaskBarShowWindowListMenu=1
+TaskBarShowShowDesktopButton=1
+TaskBarShowWorkspaces=1
+TaskBarShowWindows=1
+TaskBarShowWindowIcons=1
+TaskBarShowWindowTitles=1
+TaskBarShowTray=1
+TaskBarEnableSystemTray=1
+TaskBarShowClock=1
+TaskBarClockLeds=0
+TaskBarShowCPUStatus=0
+TaskBarShowMEMStatus=0
+TaskBarShowNetStatus=0
+TaskBarShowMailboxStatus=0
+TaskBarShowAPMAuto=1
+TimeFormat="%H:%M"
+DateFormat="%A %d %B %Y"
+
+WorkspaceNames="1","2","3","4"
+ShowWorkspaceStatus=1
+
+# Super key opens the start menu (Win95Keys), Alt+Tab switches.
+Win95Keys=1
+QuickSwitch=1
+QuickSwitchToAllWorkspaces=0
+
+# Friendly window behaviour: click to focus, opaque move/resize,
+# snap to edges, smart placement, no manual placement prompt.
+ClickToFocus=1
+FocusOnMap=1
+OpaqueMove=1
+OpaqueResize=1
+SnapMove=1
+SmartPlacement=1
+ManualPlacement=0
+LimitSize=1
+LimitPosition=1
+ShowMoveSizeStatus=1
+AutoReloadMenus=1
+
+# Wallpaper fallback if PCManFM's desktop layer is not running:
+# the Faseela lapis image, scaled, on the lapis brand colour.
+DesktopBackgroundColor="rgb:0F/19/6C"
+DesktopBackgroundImage="/usr/share/backgrounds/faseela/default.png"
+DesktopBackgroundCenter=1
+DesktopBackgroundScaled=1

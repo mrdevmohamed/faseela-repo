@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=XSession
+Name=IceWM
+Name[ar]=IceWM
+GenericName=Window Manager
+GenericName[ar]=مدير النوافذ
+Comment=Faseela IceWM session
+Comment[ar]=جلسة IceWM من فسيلة
+Exec=/usr/libexec/faseela/faseela-icewm-session
+TryExec=/usr/libexec/faseela/faseela-icewm-session
+Icon=icewm
+DesktopNames=ICEWM
+X-LightDM-DesktopName=faseela-icewm

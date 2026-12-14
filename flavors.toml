@@ -23,6 +23,7 @@
 #   iso-lxqt    common base + LXQt desktop on Xorg
 #   iso-openbox common base + standalone Openbox desktop on Xorg (tint2 panel)
 #   iso-awesome common base + AwesomeWM tiling desktop on Xorg
+#   iso-icewm   common base + IceWM X11 desktop (LightDM)
 #
 # Optional applications (media players, editors, messaging, VPN clients,
 # peripherals, developer tools) are installed separately through Nawa.
@@ -389,6 +390,39 @@ include = [
     "awesome-session",
     "lightdm",
     "lightdm-gtk-greeter",
+    "pavucontrol",
+    "mpv",
+    "atril",
+    "eom",
+    "engrampa",
+    "flatpak",
+    "firefox",
+    "ibus",
+    "faseela-store",
+    "calamares",
+    "faseela-calamares-config"
+]
+
+# IceWM desktop image. Recipes live in recipes/icewm/, NOT
+# recipes/desktop/, so iso-sway's @desktop does not absorb them.
+# icewm-session pulls the window manager, PCManFM desktop icons,
+# polkit agent, tray applets and Faseela defaults; the apps below
+# are the flavor's everyday set (same family as Xfce/MATE).
+[flavor.iso-icewm]
+summary = "Live system with IceWM on Xorg and LightDM"
+extends = ["iso-nogui"]
+include = [
+    "icewm-session",
+    "lightdm",
+    "lightdm-gtk-greeter",
+    "xfce4-terminal",
+    "pcmanfm",
+    "mousepad",
+    "ristretto",
+    "xfce4-screenshooter",
+    "network-manager-applet",
+    "blueman",
+    "xarchiver",
     "pavucontrol",
     "mpv",
     "atril",

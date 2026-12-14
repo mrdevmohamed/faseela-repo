@@ -292,3 +292,8 @@ reason = "cupsd, cups-browsed and the filter chain read their configuration from
 pattern = "/etc/avahi/*"
 category = "no-vendor-dir"
 reason = "avahi-daemon reads /etc/avahi only (daemon config and static service files)"
+
+[[allow]]
+pattern = "/etc/icewm/*"
+category = "no-vendor-dir"
+reason = "IceWM reads system defaults from its compiled-in CFGDIR (/etc/icewm) between ~/.icewm and /usr/share/icewm; the /usr copies are upstream's example files owned by the icewm package, so Faseela defaults cannot live there without a file conflict"

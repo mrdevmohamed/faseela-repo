@@ -19,8 +19,8 @@ sha256 = "a9b65cb5ebe0ab9461f01d5810d9ccbd6ca849b60623a149113921b520c66e3f"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt", "qtxdg-tools", "kwindowsystem", "layer-shell-qt", "libX11", "xorg-xprop", "xdg-user-dirs", "systemd"]
-run = ["qtbase", "liblxqt", "qtxdg-tools", "kwindowsystem", "layer-shell-qt", "libX11", "xorg-xprop", "xdg-user-dirs", "systemd", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme"]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt", "qtxdg-tools", "kwindowsystem", "layer-shell-qt", "libX11", "xorg-xprop", "xdg-user-dirs", "systemd", "procps-ng"]
+run = ["qtbase", "liblxqt", "qtxdg-tools", "kwindowsystem", "layer-shell-qt", "libX11", "xorg-xprop", "xdg-user-dirs", "systemd", "procps-ng", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme"]
 
 [capabilities]
 provides = []

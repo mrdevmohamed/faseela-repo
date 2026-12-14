@@ -15,8 +15,8 @@ sha256 = "e46d6ec711a928ba1dc202bc5eac58c025decf84fe85ff01a4b2128e17e88917"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt", "lxqt-menu-data", "libkscreen", "qtsvg", "libinput", "systemd", "libX11", "libxcb", "zlib"]
-run = ["qtbase", "liblxqt", "lxqt-menu-data", "libkscreen", "qtsvg", "libinput", "systemd", "libX11", "libxcb", "zlib"]
+build = ["cmake", "ninja", "pkgconf", "lxqt-build-tools", "qtbase", "qttools", "liblxqt", "lxqt-menu-data", "libkscreen", "qtsvg", "libinput", "xf86-input-libinput", "systemd", "libX11", "libxcb", "zlib"]
+run = ["qtbase", "liblxqt", "lxqt-menu-data", "libkscreen", "qtsvg", "libinput", "xf86-input-libinput", "systemd", "libX11", "libxcb", "zlib"]
 
 [capabilities]
 provides = []

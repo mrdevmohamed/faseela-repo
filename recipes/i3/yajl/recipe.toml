@@ -29,6 +29,25 @@ conflicts = []
 replaces = []
 
 [build]
+# CMake 4 removed reading the LOCATION target property, which
+# yajl 2.1.0's reformatter/verify CMakeLists still do; rewrite to
+# the $<TARGET_FILE> generator expression before configuring.
+# nawa runs build steps in the source root's parent, hence rglob.
+prepare = '''
+python3 - <<'PY'
+from pathlib import Path
+for name, target in (("reformatter", "json_reformat"),
+                     ("verify", "json_verify")):
+    hits = sorted(Path(".").rglob(name + "/CMakeLists.txt"))
+    assert len(hits) == 1, (name, hits)
+    text = hits[0].read_text(encoding="utf-8")
+    old = f"GET_TARGET_PROPERTY(binPath {target} LOCATION)"
+    assert old in text, hits[0]
+    hits[0].write_text(
+        text.replace(old, f"set(binPath $<TARGET_FILE:{target}>)"),
+        encoding="utf-8")
+PY
+'''
 configure = "cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DBUILD_STATIC_LIBS=OFF"
 compile = "cmake --build build -j%{jobs}"
 install = "DESTDIR=%{pkgdir} cmake --install build"

@@ -1,0 +1,93 @@
+# budgie recipe: budgie-desktop-session — Budgie 10.10 Wayland session
+# integration for Faseela (meta package in the gnome-desktop-session /
+# cinnamon-desktop-session style: no upstream source, only defaults
+# and wiring). Lives under recipes/budgie/, NOT recipes/desktop/:
+# iso-sway includes @desktop wholesale and this package owns the same
+# mimeapps.list / defaults.list as every other session package.
+#
+# Stack: LightDM (greeter wallpaper/theme from lightdm-gtk-greeter,
+# user-session overridden below) -> startbudgielabwc -> labwc ->
+# budgie-session -> budgie-panel/daemon + gsd components + the
+# built-in BudgiePolkit agent (no mate-polkit needed).
+# First boot needs no config editing: dark Faseela theme/icons,
+# wallpaper, us/ara Alt+Shift, pinned panel launchers and default
+# apps all come from the gschema override + mimeapps in assets/.
+[package]
+name = "budgie-desktop-session"
+version = "0.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "Budgie 10.10 Wayland session integration for Faseela (LightDM + labwc)"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[depends]
+build = []
+run = ["budgie-desktop", "budgie-control-center", "budgie-desktop-view", "budgie-session", "labwc", "thunar", "thunar-volman", "tumbler", "xfce4-terminal", "mousepad", "ristretto", "firefox", "mpv", "atril", "eom", "engrampa", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "hicolor-icon-theme", "audio-session", "network-manager", "network-manager-applet", "bluez", "blueman", "polkit", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "mesa", "libdrm", "upower", "ibus", "pavucontrol", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "xkeyboard-config", "printing", "system-config-printer", "base-files", "shadow", "systemd", "dbus-system"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = [
+    "assets/90-faseela-budgie.gschema.override",
+    "assets/mimeapps.list",
+    "assets/budgie-keybinds.txt",
+    "assets/faseela-budgie-keybinds.desktop",
+    "assets/faseela-audio-session-budgie.desktop",
+    "assets/60-faseela-budgie.conf",
+    "assets/01-faseela-keyboard.conf",
+]
+
+[build]
+install = '''
+# Faseela defaults: dark theme, gold/Faseela icons, wallpaper,
+# us/ara Alt+Shift, pinned panel launchers (assets override; the
+# filename is per-package, file-ownership rule).
+install -Dm644 %{assetsdir}/assets/90-faseela-budgie.gschema.override %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-budgie.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-budgie.gschema.override
+grep -Fqx "icon-theme='Faseela'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-budgie.gschema.override
+grep -Fqx "sources=[('xkb', 'us'), ('xkb', 'ara')]" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-budgie.gschema.override
+
+# Default applications (same two XDG spots as every session package).
+install -Dm644 %{assetsdir}/assets/mimeapps.list %{pkgdir}/etc/xdg/mimeapps.list
+install -Dm644 %{assetsdir}/assets/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=thunar.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+
+# PipeWire/WirePlumber per session via the shared helper.
+install -Dm644 %{assetsdir}/assets/faseela-audio-session-budgie.desktop %{pkgdir}/etc/xdg/autostart/faseela-audio-session-budgie.desktop
+
+# LightDM default session: budgie-desktop, not the shared xfce
+# fragment (60- wins over lightdm-gtk-greeter's 50-; cinnamon/mate
+# precedent). Greeter wallpaper/theme stay the greeter package's.
+install -Dm644 %{assetsdir}/assets/60-faseela-budgie.conf %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-budgie.conf
+grep -Fqx 'user-session=budgie-desktop' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-budgie.conf
+
+# XWayland keyboard: same dual layout for X11 apps (01- beats the
+# installer's 00-keyboard.conf; see xfce-session).
+install -Dm644 %{assetsdir}/assets/01-faseela-keyboard.conf %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+
+# Keybinds help, in the menu (Arabic + English), no config editing.
+install -Dm644 %{assetsdir}/assets/budgie-keybinds.txt %{pkgdir}/usr/share/faseela/budgie-keybinds.txt
+install -Dm644 %{assetsdir}/assets/faseela-budgie-keybinds.desktop %{pkgdir}/usr/share/applications/faseela-budgie-keybinds.desktop
+
+# The labwc bridge's terminal keybind looks for x-terminal-emulator;
+# point it at the flavor's terminal so Ctrl+Alt+T works first boot.
+install -d -m755 %{pkgdir}/usr/bin
+ln -s xfce4-terminal %{pkgdir}/usr/bin/x-terminal-emulator
+'''
+
+[hooks]
+post_install = '''
+for group in video render input audio; do
+    /usr/libexec/faseela/ensure-system-account group "$group"
+done
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+echo "budgie-desktop-session: LightDM is the login greeter; Budgie session on Wayland (labwc)."
+'''

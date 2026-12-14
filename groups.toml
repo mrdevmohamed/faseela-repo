@@ -128,6 +128,21 @@ default = ["gdm", "nautilus", "gnome-console", "gnome-control-center", "gnome-ca
 
 [[group]]
 schema = 1
+id = "budgie"
+name = "Budgie Desktop (Wayland)"
+description = "The Budgie 10.10 Wayland session (labwc compositor). LightDM and desktop applications are selectable defaults; the panel, Raven, control center and desktop icons come with budgie-desktop-session."
+name_en = "Budgie Desktop (Wayland)"
+description_en = "The Budgie 10.10 Wayland session (labwc compositor). LightDM and desktop applications are selectable defaults; the panel, Raven, control center and desktop icons come with budgie-desktop-session."
+name_ar = "سطح مكتب Budgie (Wayland)"
+description_ar = "جلسة Budgie 10.10 على Wayland (مُركِّب labwc). LightDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد؛ وتأتي اللوحة وRaven ومركز التحكم وأيقونات سطح المكتب مع budgie-desktop-session."
+mandatory = ["budgie-desktop-session"]
+default = ["lightdm", "lightdm-gtk-greeter", "thunar", "xfce4-terminal", "mousepad", "ristretto", "network-manager-applet", "blueman", "xarchiver", "pavucontrol", "firefox", "mpv", "atril", "eom", "engrampa", "flatpak", "ibus", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
+# No optional Budgie packages yet: every Budgie component in the repository
+# is already in budgie-desktop-session's run closure (panel/daemon,
+# control center, desktop view, session manager, services, labwc).
+
+[[group]]
+schema = 1
 id = "multimedia"
 name = "Multimedia"
 description = "Audio services, media playback, codecs, and media download utilities."

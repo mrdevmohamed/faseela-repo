@@ -1,0 +1,32 @@
+# budgie recipe: toml11 — header-only TOML parser (budgie-desktop-services)
+[package]
+name = "toml11"
+version = "4.4.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Header-only TOML parser for C++"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "toml11"
+url = "https://github.com/ToruNiina/toml11/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "815bfe6792aa11a13a133b86e7f0f45edc5d71eb78f5fb6686c49c7f792b9049"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja"]
+run = []
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DTOML11_BUILD_TESTS=OFF -DTOML11_BUILD_EXAMPLES=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

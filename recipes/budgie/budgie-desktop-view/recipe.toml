@@ -1,0 +1,34 @@
+# budgie recipe: budgie-desktop-view — desktop icons for Budgie (Wayland)
+# Layer-shell desktop surface showing ~/Desktop (the live installer's
+# skel icon shows through this, like XFCE/Cinnamon's desktop icons).
+[package]
+name = "budgie-desktop-view"
+version = "10.10.3"
+rel = 2
+arch = ["x86_64"]
+summary = "Desktop icons view for Budgie Desktop"
+license = ["GPL-3.0-only"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "budgie-desktop-view"
+url = "https://github.com/BuddiesOfBudgie/budgie-desktop-view/releases/download/v%{version}/budgie-desktop-view-v%{version}.tar.xz"
+sha256 = "22bfebcb8a2377b17264c03e4f23f686c3217166b83381f1136e49da6f785be7"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "intltool", "glib", "gtk3", "gtk-layer-shell", "libxfce4windowing", "vala", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "gtk3", "gtk-layer-shell", "libxfce4windowing"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

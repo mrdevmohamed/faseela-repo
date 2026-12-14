@@ -1,0 +1,60 @@
+# budgie recipe: budgie-control-center — Budgie settings (GNOME CC fork)
+# 2.1.3 pairs with Budgie Desktop 10.10 (upstream: ship BCC >= 2.0
+# with 10.10). wayland=true for the display/keyboard panels under
+# labwc; ibus on (Arabic input methods); snap/malcontent off (not
+# packaged, not Faseela features). libhandy/tecla are system deps so
+# no wrap subproject is fetched; gvc is vendored in the tarball.
+# SMB printer discovery is stubbed (assets/pp-samba-stub.c): samba
+# is not packaged and the printers panel hard-requires smbclient;
+# CUPS/IPP printing is unaffected.
+[package]
+name = "budgie-control-center"
+version = "2.1.3"
+rel = 9
+arch = ["x86_64"]
+summary = "Budgie Control Center (system settings)"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "budgie-control-center"
+url = "https://github.com/BuddiesOfBudgie/budgie-control-center/releases/download/v%{version}/budgie-control-center-%{version}.tar.xz"
+sha256 = "ad173a72bc8e06b9e256589593a9c2853bc46746e74076d0052af0150d14600a"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "itstool", "glib", "gtk3", "gdk-pixbuf", "accountsservice", "colord", "gnome-desktop", "gnome-settings-daemon", "gsettings-desktop-schemas", "libxml2", "libpulse", "upower", "libgudev", "libX11", "libXi", "libepoxy", "gcr", "pwquality", "polkit", "cups", "ibus", "network-manager", "libnma", "modemmanager", "libhandy", "tecla", "udisks2", "libgtop", "libsecret", "gnome-online-accounts", "libwacom", "gsound", "colord-gtk", "fontconfig", "gnutls", "cairo", "gobject-introspection", "glib-gir", "setuptools", "wayland", "libxkbcommon", "iso-codes"]
+run = ["glib", "glib-gir", "gtk3", "gdk-pixbuf", "accountsservice", "colord", "gnome-desktop", "gnome-settings-daemon", "gsettings-desktop-schemas", "libxml2", "libpulse", "upower", "libgudev", "libX11", "libXi", "libepoxy", "gcr", "pwquality", "polkit", "cups", "ibus", "network-manager", "libnma", "modemmanager", "libhandy", "tecla", "udisks2", "libgtop", "libsecret", "gnome-online-accounts", "libwacom", "gsound", "colord-gtk", "fontconfig", "gnutls", "cairo", "wayland", "libxkbcommon", "iso-codes"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = ["assets/pp-samba-stub.c"]
+
+[build]
+prepare = """
+set -eu
+python3 - <<'PY'
+import sys
+from pathlib import Path
+hits = sorted(Path(".").rglob("panels/printers/pp-samba.c"))
+if len(hits) != 1:
+    sys.exit("budgie-control-center: expected one pp-samba.c")
+root = hits[0].parents[2]
+Path(".faseela-source-root").write_text(str(root.resolve()) + "\\n", encoding="utf-8")
+PY
+SOURCE_ROOT="$(cat .faseela-source-root)"
+cp "%{assetsdir}/assets/pp-samba-stub.c" "$SOURCE_ROOT/panels/printers/pp-samba.c"
+sed -i "s/dependency('smbclient')/dependency('smbclient', required: false)/" "$SOURCE_ROOT/panels/printers/meson.build"
+grep -Fq "required: false" "$SOURCE_ROOT/panels/printers/meson.build"
+grep -Fq "Faseela stub" "$SOURCE_ROOT/panels/printers/pp-samba.c"
+"""
+configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --buildtype=release -Dwayland=true -Dibus=true -Dsnap=false -Dmalcontent=false -Ddocumentation=false -Dprivileged_group=wheel"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

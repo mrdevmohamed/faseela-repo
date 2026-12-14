@@ -1,0 +1,37 @@
+# budgie recipe: budgie-desktop-services — org.buddiesofbudgie.Services
+# Supplemental service for Budgie 10.10: Wayland output management
+# (wlr-output-management) behind Budgie Control Center's display
+# panel. budgie-desktop's session script starts it by name
+# (@bindir@/org.buddiesofbudgie.Services), so it is a hard runtime
+# part of the session, not an optional extra.
+[package]
+name = "budgie-desktop-services"
+version = "1.0.3"
+rel = 2
+arch = ["x86_64"]
+summary = "Budgie Desktop services (Wayland output management)"
+license = ["MPL-2.0"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "budgie-desktop-services"
+url = "https://forge.moderndesktop.dev/BuddiesOfBudgie/budgie-desktop-services/archive/%{version}.tar.gz"
+sha256 = "d62e7815afb089ac7a3fb664516500dadce90d102c24fcf8e0ffaada2a13097e"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "qtbase", "qtwayland", "kwayland", "wayland", "wayland-protocols", "toml11", "gettext"]
+run = ["qtbase", "qtwayland", "kwayland", "wayland"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build --parallel %{jobs}"
+install = "DESTDIR=%{pkgdir} cmake --install build"

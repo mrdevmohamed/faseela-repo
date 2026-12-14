@@ -4,10 +4,12 @@
 # (js/ui/polkitAuthenticationAgent.js:25) — without the typelib the shell dies
 # with "Typelib file for namespace 'AccountsService' (any version) not found"
 # (QEMU Cinnamon ISO test 2026-12-01). Same treatment PR #252 gave ibus.
+# rel 4: vapi=true — Budgie 10.10's panel/daemon are Vala and link
+# the AccountsService vapi (Gentoo's [vala] use flag on this package).
 [package]
 name = "accountsservice"
 version = "26.27.3"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "D-Bus interface for querying and manipulating user accounts"
 license = ["GPL-3.0-or-later"]
@@ -20,7 +22,7 @@ sha256 = "77e26080fd644df3e339fef561bb77f901e43557dc73e620afb6c10789b9a9e8"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "glib", "polkit", "systemd", "json-c", "libxcrypt", "dbus", "gettext", "base-files", "gobject-introspection", "glib-gir", "setuptools"]
+build = ["meson", "ninja", "pkgconf", "glib", "polkit", "systemd", "json-c", "libxcrypt", "dbus", "gettext", "base-files", "gobject-introspection", "glib-gir", "setuptools", "vala"]
 run = ["glib", "polkit", "systemd", "json-c", "libxcrypt", "dbus", "glib-gir"]
 
 [capabilities]
@@ -36,7 +38,7 @@ prepare = '''set -eu
 # the version script needs a git checkout or a specially named directory
 printf '#!/bin/sh\necho %{version}\n' > generate-version.sh
 '''
-configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --localstatedir=/var --buildtype=release -Dintrospection=true -Dvapi=false -Dtests=false -Dgtk_doc=false -Ddocbook=false -Dsystemdsystemunitdir=/usr/lib/systemd/system -Dadmin_group=wheel -Dlibxcrypt=true -Dminimum_uid=1000"
+configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --localstatedir=/var --buildtype=release -Dintrospection=true -Dvapi=true -Dtests=false -Dgtk_doc=false -Ddocbook=false -Dsystemdsystemunitdir=/usr/lib/systemd/system -Dadmin_group=wheel -Dlibxcrypt=true -Dminimum_uid=1000"
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build

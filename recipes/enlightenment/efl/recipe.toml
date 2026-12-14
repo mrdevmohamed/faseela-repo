@@ -26,8 +26,11 @@
 #                                (libavif/libheif/libjxl/rlottie absent)
 #   ecore-imf: scim off, ibus on Arabic/English input methods; upstream
 #                                disables ibus by default, we need it
-#   physics/avahi/glib off       bullet/avahi-client not needed; the
-#                                glib mainloop integration is unused
+#   physics/avahi off, glib on   bullet/avahi-client not needed;
+#                                glib integration is required by the
+#                                ecore-imf ibus module (upstream
+#                                errors 'Need glib enabled if ibus
+#                                is enabled'), g-mainloop stays off
 #   pipewire + pulseaudio on     audio-session's PipeWire stack, with
 #                                the PulseAudio API Enlightenment's
 #                                mixer also speaks
@@ -62,7 +65,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dx11=true -Dxpresent=true -Dxinput2=true -Dxinput22=true -Dwl=false -Ddrm=false -Dfb=false -Dsdl=false -Dcocoa=false -Dopengl=es-egl -Dlua-interpreter=luajit -Dbuild-tests=false -Dbuild-examples=false -Ddocs=false -Dnative-arch-optimization=false -Dphysics=false -Davahi=false -Dglib=false -Dg-mainloop=false -Dgstreamer=true -Dsystemd=true -Dpulseaudio=true -Dpipewire=true -Daudio=true -Deeze=true -Dinput=true -Dlibmount=true -Dharfbuzz=true -Dfribidi=true -Dfontconfig=true -Dembedded-lz4=false -Dnetwork-backend=none -Devas-loaders-disabler=json,avif,heif,jxl,ps,raw -Decore-imf-loaders-disabler=scim -Dnls=true"
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dx11=true -Dxpresent=true -Dxinput2=true -Dxinput22=true -Dwl=false -Ddrm=false -Dfb=false -Dsdl=false -Dcocoa=false -Dopengl=es-egl -Dlua-interpreter=luajit -Dbuild-tests=false -Dbuild-examples=false -Ddocs=false -Dnative-arch-optimization=false -Dphysics=false -Davahi=false -Dglib=true -Dg-mainloop=false -Dgstreamer=true -Dsystemd=true -Dpulseaudio=true -Dpipewire=true -Daudio=true -Deeze=true -Dinput=true -Dlibmount=true -Dharfbuzz=true -Dfribidi=true -Dfontconfig=true -Dembedded-lz4=false -Dnetwork-backend=none -Devas-loaders-disabler=json,avif,heif,jxl,ps,raw -Decore-imf-loaders-disabler=scim -Dnls=true"
 compile = "ninja -C build"
 install = '''
 DESTDIR=%{pkgdir} meson install -C build

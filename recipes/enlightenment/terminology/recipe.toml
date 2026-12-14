@@ -1,0 +1,42 @@
+# enlightenment recipe: terminology — the EFL terminal emulator
+# The Enlightenment flavor's terminal (Super+Return, ibar, driver
+# checks): native EFL, Arabic text shaping via EFL/HarfBuzz/FriBidi,
+# dark theme by default. Lives under recipes/enlightenment/, NOT
+# recipes/desktop/ (iso-sway @desktop wholesale trap).
+[package]
+name = "terminology"
+version = "1.14.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Terminology terminal emulator (EFL)"
+license = ["BSD-2-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "terminology"
+url = "https://download.enlightenment.org/rel/apps/terminology/terminology-%{version}.tar.xz"
+sha256 = "f354057051b05cffb699e33836a1135db1d4ed8bf954f9b57dc0e93bc307514d"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "efl"]
+run = ["efl"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dnls=true -Dtests=false -Dfuzzing=false"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+# Guards: binary and desktop entry the session/ibar/keybinds name.
+test -x %{pkgdir}/usr/bin/terminology
+test -s %{pkgdir}/usr/share/applications/terminology.desktop
+grep -Eq '^Exec=terminology' %{pkgdir}/usr/share/applications/terminology.desktop
+'''

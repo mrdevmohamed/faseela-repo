@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Keyboard Shortcuts
+Name[ar]=اختصارات لوحة المفاتيح
+Comment=Faseela Enlightenment keyboard shortcuts
+Comment[ar]=اختصارات لوحة المفاتيح في فسيلة Enlightenment
+Exec=mousepad /usr/share/faseela/enlightenment-keybinds.txt
+TryExec=mousepad
+Icon=input-keyboard
+Terminal=false
+Categories=Settings;Documentation;
+Keywords=keyboard;shortcuts;keybinds;help;

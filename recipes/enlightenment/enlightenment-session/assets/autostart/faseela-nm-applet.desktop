@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=NetworkManager Applet
+Name[ar]=أيقونة الشبكة
+Comment=Network tray applet for the Enlightenment shelf systray
+Exec=nm-applet
+TryExec=nm-applet
+Icon=nm-device-wired
+OnlyShowIn=Enlightenment;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

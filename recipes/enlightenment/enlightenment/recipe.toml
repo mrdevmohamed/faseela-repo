@@ -1,0 +1,132 @@
+# enlightenment recipe: enlightenment — Enlightenment 0.28 X11 desktop
+# Lives under recipes/enlightenment/, NOT recipes/desktop/: iso-sway
+# includes @desktop wholesale, so a new desktop stack there would be
+# absorbed into the Sway image (hyprland precedent).
+#
+# Faseela defaults come from assets/patches/faseela-profile.patch:
+#   profile.src "default" -> "standard"  first boot is the full
+#     desktop (shelf, pager, ibar, systray, mixer, battery, clock,
+#     network, bluetooth, xkbswitch), NOT the first-run wizard —
+#     usable with no config editing, per Jana's UX directive. The
+#     wizard module stays built for users who reset their profile.
+#   Faseela wallpaper as desktop_default_background, Faseela icon
+#     theme, no forced language (the installer's ar_EG/en_US choice
+#     wins), Terminology as the exebuf terminal, 10-minute
+#     screensaver/DPMS timeouts with no autolock, USB auto-mount,
+#     upstream update check off (Faseela Store owns updates).
+#   Shelf cleanup: connman/temperature/cpufreq/music-control
+#     gadgets and modules removed (NetworkManager is the Faseela
+#     stack; the rest is clutter), msgbus + clipboard-history
+#     modules enabled.
+#   XKB us+ara with grp:alt_shift_toggle seeded in the profile:
+#     Enlightenment reconfigures the keyboard itself
+#     (src/bin/e_xkb.c runs setxkbmap from the profile), so the
+#     Xorg drop-in alone would be wiped back to us-only.
+#   Super-key bindings (WIN modifier): Super menu, Super+Return
+#     Terminology, Super+E PCManFM, Super+B Firefox, Super+S
+#     Faseela Store, Super+L lock, Super+F fullscreen, Super+D
+#     show desktop, Super+Q close, Super+Space Everything,
+#     Ctrl+Alt+Left/Right virtual desktops. Documented in the
+#     session's keybinds help.
+#
+# Module choices, explicit so a missing dependency fails configure
+# instead of silently dropping a feature:
+#   wl=false            X11 session on Xorg like XFCE/MATE; no
+#                       Wayland compositor session in this flavor
+#   connman=false       no connman in the tree; NetworkManager
+#   packagekit=false    no packagekit in the tree; Faseela Store
+#   geolocation=false   no geoclue consumer need in the shelf
+#   polkit=true         Enlightenment's own polkit agent module,
+#                       enabled in the standard profile — the
+#                       session must NOT autostart a second agent
+#   mixer backends      alsa-lib + libpulse + pipewire are build
+#                       deps so the shelf mixer speaks PipeWire
+# The source tarball is large (392 MiB, mostly data/backgrounds
+# .edj wallpapers); the install step trims those to a small set —
+# the Faseela wallpaper is the default anyway.
+[package]
+name = "enlightenment"
+version = "0.28.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Enlightenment desktop environment (X11 session)"
+license = ["BSD-2-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "enlightenment"
+url = "https://download.enlightenment.org/rel/apps/enlightenment/enlightenment-%{version}.tar.xz"
+sha256 = "8ab2d8a76c4009d142561f5136048b969796f4a79df8af6018713d1d163a5c6b"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "gettext", "efl", "libexif", "linux-pam", "libxcrypt", "systemd", "util-linux", "udisks2", "bluez", "network-manager", "bc", "alsa-lib", "libpulse", "pipewire", "xkeyboard-config", "libinput"]
+run = ["efl", "libexif", "linux-pam", "libxcrypt", "systemd", "util-linux", "udisks2", "bluez", "network-manager", "bc", "alsa-lib", "libpulse", "pipewire", "xkeyboard-config", "libinput"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[assets]
+include = [
+  "assets/patches/faseela-profile.patch",
+]
+
+[build]
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/assets/patches/faseela-profile.patch
+# Build-time guards: the Faseela profile must be in the patched source.
+grep -Fqx 'standard' data/config/profile.src
+grep -Fq 'desktop_default_background' data/config/standard/e.src
+grep -Fq '/usr/share/backgrounds/faseela/default.png' data/config/standard/e.src
+grep -Fq 'grp:alt_shift_toggle' data/config/standard/e.src
+grep -Fq 'org.faseela.Store.desktop' data/config/standard/e_bindings.src
+if grep -q '"connman"' data/config/standard/e.src; then
+    echo "connman gadget/module still in standard profile" >&2
+    exit 1
+fi
+'''
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dwl=false -Dxwayland=false -Dconnman=false -Dpackagekit=false -Dgeolocation=false -Dpolkit=true -Dnetworkmanager=true -Dbluez5=true -Dsystemd=true -Dpam=true -Dlibexif=true -Delput=true -Ddevice-udev=true -Dmount-udisks=true -Dnls=true"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+# Trim the shipped .edj wallpapers (~389 MiB in the tarball): keep a
+# small dark-friendly set, the Faseela wallpaper is the default.
+bg=%{pkgdir}/usr/share/enlightenment/data/backgrounds
+for f in "$bg"/*.edj; do
+    case "$(basename "$f")" in
+        Squiggle-Dark.edj|Flat-Stone-Pattern.edj|Dunes.edj|Paper-Flower.edj) ;;
+        *) rm -f "$f" ;;
+    esac
+done
+# SUID helpers (lock-screen password check, system actions): upstream's
+# install script chmods them u+xs; make it explicit so packaging keeps
+# the setuid bit, and restore it in post_install like polkit/shadow do.
+chmod 4755 %{pkgdir}/usr/lib/enlightenment/utils/enlightenment_sys
+chmod 4755 %{pkgdir}/usr/lib/enlightenment/utils/enlightenment_ckpasswd
+# Guards: session entry, binaries, profile and the modules the
+# Faseela shelf/polkit/keyboard defaults rely on.
+test -x %{pkgdir}/usr/bin/enlightenment
+test -x %{pkgdir}/usr/bin/enlightenment_start
+test -x %{pkgdir}/usr/bin/enlightenment_remote
+test -s %{pkgdir}/usr/share/xsessions/enlightenment.desktop
+grep -Fq 'Exec=/usr/bin/enlightenment_start' %{pkgdir}/usr/share/xsessions/enlightenment.desktop
+test -s %{pkgdir}/usr/share/enlightenment/data/config/profile.cfg
+test -d %{pkgdir}/usr/share/enlightenment/data/config/standard
+for mod in polkit networkmanager bluez5 mixer systray ibar pager start clock battery xkbswitch notification everything shot fileman lokker syscon msgbus clipboard; do
+    test -d %{pkgdir}/usr/lib/enlightenment/modules/$mod
+done
+test ! -d %{pkgdir}/usr/lib/enlightenment/modules/connman
+test ! -d %{pkgdir}/usr/lib/enlightenment/modules/packagekit
+test -s "$bg/Squiggle-Dark.edj"
+'''
+
+[hooks]
+post_install = '''
+chmod 4755 /usr/lib/enlightenment/utils/enlightenment_sys 2>/dev/null || true
+chmod 4755 /usr/lib/enlightenment/utils/enlightenment_ckpasswd 2>/dev/null || true
+'''

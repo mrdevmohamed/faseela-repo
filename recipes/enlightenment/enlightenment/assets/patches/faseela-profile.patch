@@ -1,0 +1,350 @@
+--- a/data/config/profile.src
++++ b/data/config/profile.src
+@@ -1 +1 @@
+-default
+\ No newline at end of file
++standard
+\ No newline at end of file
+--- a/data/config/standard/e.src
++++ b/data/config/standard/e.src
+@@ -2,6 +2,7 @@
+     value "config_version" int: 1000035;
+     value "config_type" uint: 3;
+     value "desktop_default_name" string: "%i-%i";
++    value "desktop_default_background" string: "/usr/share/backgrounds/faseela/default.png";
+     value "menus_scroll_speed" double: 1000.0;
+     value "menus_fast_mouse_move_threshhold" double: 300.0;
+     value "menus_click_drag_timeout" double: 0.25;
+@@ -18,7 +19,6 @@
+     value "show_desktop_icons" int: 1;
+     value "edge_flip_dragging" int: 1;
+     value "use_shaped_win" int: 0;
+-    value "language" string: "en_US.UTF-8";
+     value "window_placement_policy" int: 0;
+     value "window_grouping" int: 0;
+     value "focus_policy" int: 2;
+@@ -90,7 +90,7 @@
+     value "menu_eap_comment_show" int: 0;
+     value "menu_gadcon_client_toplevel" int: 0;
+     value "fullscreen_policy" int: 0;
+-    value "exebuf_term_cmd" string: "xterm -hold -e";
++    value "exebuf_term_cmd" string: "terminology -H -e";
+     value "use_app_icon" int: 0;
+     value "cnfmdlg_disabled" int: 0;
+     value "cfgdlg_auto_apply" int: 0;
+@@ -111,7 +111,7 @@
+     value "display_res_hz" int: 0;
+     value "display_res_rotation" int: 0;
+     value "screensaver_enable" int: 1;
+-    value "screensaver_timeout" int: 300;
++    value "screensaver_timeout" int: 600;
+     value "screensaver_interval" int: 5;
+     value "screensaver_blanking" int: 2;
+     value "screensaver_expose" int: 2;
+@@ -124,9 +124,9 @@
+     value "dpms_standby_enable" int: 1;
+     value "dpms_suspend_enable" int: 1;
+     value "dpms_off_enable" int: 1;
+-    value "dpms_standby_timeout" int: 300;
+-    value "dpms_suspend_timeout" int: 300;
+-    value "dpms_off_timeout" int: 300;
++    value "dpms_standby_timeout" int: 600;
++    value "dpms_suspend_timeout" int: 600;
++    value "dpms_off_timeout" int: 600;
+     value "clientlist_group_by" int: 0;
+     value "clientlist_include_all_zones" int: 0;
+     value "clientlist_separate_with" int: 0;
+@@ -156,7 +156,7 @@
+     value "border_raise_on_mouse_action" int: 1;
+     value "desk_flip_wrap" int: 0;
+     value "fullscreen_flip" int: 1;
+-    value "icon_theme" string: "hicolor";
++    value "icon_theme" string: "Faseela";
+     value "icon_theme_overrides" uchar: 0;
+     value "desk_flip_animate_mode" int: 1;
+     value "desk_flip_animate_type" string: "auto/pane";
+@@ -210,14 +210,14 @@
+     value "deskenv.load_gnome" uchar: 0;
+     value "deskenv.load_kde" uchar: 0;
+     value "device_desktop" int: 1;
+-    value "device_auto_mount" int: 0;
++    value "device_auto_mount" int: 1;
+     value "device_auto_open" int: 0;
+     value "xsettings.enabled" uchar: 1;
+     value "xsettings.match_e17_theme" uchar: 1;
+     value "xsettings.match_e17_icon_theme" uchar: 1;
+     value "xsettings.xft_antialias" int: 0;
+     value "xsettings.xft_hinting" int: 0;
+-    value "update.check" uchar: 1;
++    value "update.check" uchar: 0;
+     value "update.later" uchar: 0;
+     value "powersave.none" double: 0.25;
+     value "powersave.low" double: 5.0;
+@@ -711,38 +711,6 @@
+                     value "resizable" uchar: 0;
+                 }
+                 group "E_Config_Gadcon_Client" struct {
+-                    value "name" string: "temperature";
+-                    value "id" string: "temperature.1";
+-                    value "geom.pos" int: 192;
+-                    value "geom.size" int: 32;
+-                    value "geom.res" int: 800;
+-                    value "geom.pos_x" double: 0.0;
+-                    value "geom.pos_y" double: 0.0;
+-                    value "geom.size_w" double: 0.0;
+-                    value "geom.size_h" double: 0.0;
+-                    value "state_info.seq" int: 7;
+-                    value "state_info.flags" int: 0;
+-                    value "style" string: "plain";
+-                    value "autoscroll" uchar: 0;
+-                    value "resizable" uchar: 0;
+-                }
+-                group "E_Config_Gadcon_Client" struct {
+-                    value "name" string: "cpufreq";
+-                    value "id" string: "cpufreq";
+-                    value "geom.pos" int: 224;
+-                    value "geom.size" int: 32;
+-                    value "geom.res" int: 800;
+-                    value "geom.pos_x" double: 0.0;
+-                    value "geom.pos_y" double: 0.0;
+-                    value "geom.size_w" double: 0.0;
+-                    value "geom.size_h" double: 0.0;
+-                    value "state_info.seq" int: 8;
+-                    value "state_info.flags" int: 0;
+-                    value "style" string: "plain";
+-                    value "autoscroll" uchar: 0;
+-                    value "resizable" uchar: 0;
+-                }
+-                group "E_Config_Gadcon_Client" struct {
+                     value "name" string: "battery";
+                     value "id" string: "battery";
+                     value "geom.pos" int: 256;
+@@ -785,38 +753,6 @@
+                     value "geom.size_w" double: 0.0;
+                     value "geom.size_h" double: 0.0;
+                     value "state_info.seq" int: 11;
+-                    value "state_info.flags" int: 0;
+-                    value "style" string: "plain";
+-                    value "autoscroll" uchar: 0;
+-                    value "resizable" uchar: 0;
+-                }
+-                group "E_Config_Gadcon_Client" struct {
+-                    value "name" string: "music-control";
+-                    value "id" string: "music-control.0";
+-                    value "geom.pos" int: 330;
+-                    value "geom.size" int: 32;
+-                    value "geom.res" int: 800;
+-                    value "geom.pos_x" double: 0.0;
+-                    value "geom.pos_y" double: 0.0;
+-                    value "geom.size_w" double: 0.0;
+-                    value "geom.size_h" double: 0.0;
+-                    value "state_info.seq" int: 12;
+-                    value "state_info.flags" int: 0;
+-                    value "style" string: "plain";
+-                    value "autoscroll" uchar: 0;
+-                    value "resizable" uchar: 0;
+-                }
+-                group "E_Config_Gadcon_Client" struct {
+-                    value "name" string: "connman";
+-                    value "id" string: "connman";
+-                    value "geom.pos" int: 352;
+-                    value "geom.size" int: 32;
+-                    value "geom.res" int: 800;
+-                    value "geom.pos_x" double: 0.0;
+-                    value "geom.pos_y" double: 0.0;
+-                    value "geom.size_w" double: 0.0;
+-                    value "geom.size_h" double: 0.0;
+-                    value "state_info.seq" int: 13;
+                     value "state_info.flags" int: 0;
+                     value "style" string: "plain";
+                     value "autoscroll" uchar: 0;
+@@ -948,10 +884,6 @@
+             value "enabled" uchar: 1;
+         }
+         group "E_Config_Module" struct {
+-            value "name" string: "music-control";
+-            value "enabled" uchar: 1;
+-        }
+-        group "E_Config_Module" struct {
+             value "name" string: "conf_window_remembers";
+             value "enabled" uchar: 1;
+         }
+@@ -1032,14 +964,6 @@
+             value "enabled" uchar: 1;
+         }
+         group "E_Config_Module" struct {
+-            value "name" string: "temperature";
+-            value "enabled" uchar: 1;
+-        }
+-        group "E_Config_Module" struct {
+-            value "name" string: "cpufreq";
+-            value "enabled" uchar: 1;
+-        }
+-        group "E_Config_Module" struct {
+             value "name" string: "battery";
+             value "enabled" uchar: 1;
+         }
+@@ -1084,10 +1008,6 @@
+             value "enabled" uchar: 1;
+         }
+         group "E_Config_Module" struct {
+-            value "name" string: "connman";
+-            value "enabled" uchar: 1;
+-        }
+-        group "E_Config_Module" struct {
+             value "name" string: "networkmanager";
+             value "enabled" uchar: 1;
+         }
+@@ -1101,6 +1021,14 @@
+         }
+         group "E_Config_Module" struct {
+             value "name" string: "systray";
++            value "enabled" uchar: 1;
++        }
++        group "E_Config_Module" struct {
++            value "name" string: "clipboard";
++            value "enabled" uchar: 1;
++        }
++        group "E_Config_Module" struct {
++            value "name" string: "msgbus";
+             value "enabled" uchar: 1;
+         }
+     }
+@@ -1109,6 +1037,16 @@
+            value "name" string: "us";
+            value "model" string: "default";
+            value "variant" string: "basic";
++        }
++        group "E_Config_XKB_Layout" struct {
++           value "name" string: "ara";
++           value "model" string: "default";
++           value "variant" string: "basic";
++        }
++    }
++    group "xkb.used_options" list {
++        group "E_Config_XKB_Option" struct {
++           value "name" string: "grp:alt_shift_toggle";
+         }
+     }
+     value "xkb.only_label" int: 0;
+--- a/data/config/standard/e_bindings.src
++++ b/data/config/standard/e_bindings.src
+@@ -949,6 +949,97 @@
+             value "action" string: "backlight";
+             value "any_mod" uchar: 0;
+         }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 0;
++            value "key" string: "Super_L";
++            value "action" string: "menu_show";
++            value "params" string: "main";
++            value "any_mod" uchar: 0;
++        }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 8;
++            value "key" string: "Return";
++            value "action" string: "app";
++            value "params" string: "file:terminology.desktop";
++            value "any_mod" uchar: 0;
++        }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 8;
++            value "key" string: "e";
++            value "action" string: "app";
++            value "params" string: "file:pcmanfm.desktop";
++            value "any_mod" uchar: 0;
++        }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 8;
++            value "key" string: "b";
++            value "action" string: "app";
++            value "params" string: "file:firefox.desktop";
++            value "any_mod" uchar: 0;
++        }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 8;
++            value "key" string: "s";
++            value "action" string: "app";
++            value "params" string: "file:org.faseela.Store.desktop";
++            value "any_mod" uchar: 0;
++        }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 8;
++            value "key" string: "l";
++            value "action" string: "desk_lock";
++            value "any_mod" uchar: 0;
++        }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 8;
++            value "key" string: "f";
++            value "action" string: "window_fullscreen";
++            value "any_mod" uchar: 0;
++        }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 8;
++            value "key" string: "d";
++            value "action" string: "desk_deskshow_toggle";
++            value "any_mod" uchar: 0;
++        }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 8;
++            value "key" string: "q";
++            value "action" string: "window_close";
++            value "any_mod" uchar: 0;
++        }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 8;
++            value "key" string: "space";
++            value "action" string: "everything";
++            value "any_mod" uchar: 0;
++        }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 6;
++            value "key" string: "Left";
++            value "action" string: "desk_flip_by";
++            value "params" string: "-1 0";
++            value "any_mod" uchar: 0;
++        }
++        group "E_Config_Binding_Key" struct {
++            value "context" int: 9;
++            value "modifiers" int: 6;
++            value "key" string: "Right";
++            value "action" string: "desk_flip_by";
++            value "params" string: "1 0";
++            value "any_mod" uchar: 0;
++        }
+     }
+     group "mouse_bindings" list {
+         group "E_Config_Binding_Mouse" struct {
+--- a/src/modules/wizard/data/def-ibar.txt
++++ b/src/modules/wizard/data/def-ibar.txt
+@@ -2,11 +2,10 @@
+ # each line is 1 entry in ibar and it is a list of desktop files to
+ # look for in order of preference - first found is put in to ibar
+ 
+-terminology xterm rxvt urxvt gnome-terminal konsole xfce4-terminal exo-terminal-emulator lxde-x-terminal-emulator lxterminal mlterm roxterm Terminal terminator vala-terminal
+-sylpheed claws-mail thunderbird evolution KMail
+-firefox iceweasel chromium-browser chromium eve epiphany midori konqueror opera rekonq dooble
+-xchat pidgin konversation kvirc loqui lostirc quassel qutim
+-enjoy banshee rhythmbox amarok listen audacious xmms2
+-gimp
+-inkscape
+-libreoffice-startcenter openoffice.org-startcenter koffice
++terminology
++pcmanfm
++firefox
++org.faseela.Store
++org.xfce.mousepad
++eom
++engrampa

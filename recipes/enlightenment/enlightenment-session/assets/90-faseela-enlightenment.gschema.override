@@ -1,0 +1,8 @@
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Faseela'
+cursor-theme='Adwaita'
+color-scheme='prefer-dark'
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/faseela/default.png'
+picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'

@@ -1,0 +1,11 @@
+#!/bin/sh
+# faseela-dunst — start dunst with the Faseela config unless the
+# user has their own ~/.config/dunst/dunstrc (dunst reads exactly
+# one file, and /etc/xdg/dunst/dunstrc is owned by the dunst
+# package, so the Faseela config is passed with -config instead —
+# the start-hyprland -c rule).
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+if [ -f "$config_home/dunst/dunstrc" ]; then
+    exec dunst
+fi
+exec dunst -config /usr/share/faseela/dunstrc

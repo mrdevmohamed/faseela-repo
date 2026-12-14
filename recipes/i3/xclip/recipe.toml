@@ -1,0 +1,38 @@
+# i3 recipe: xclip — X11 clipboard CLI; the session's screenshot
+# binds pipe xfce4-screenshooter output through it and users expect
+# it next to wl-clipboard on the Wayland flavors. GitHub tag archive
+# ships no configure, hence autoreconf.
+[package]
+name = "xclip"
+version = "0.13"
+rel = 2
+arch = ["x86_64"]
+summary = "Command line interface to the X11 clipboard"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "xclip"
+url = "https://github.com/astrand/xclip/archive/refs/tags/%{version}.tar.gz"
+sha256 = "ca5b8804e3c910a66423a882d79bf3c9450b875ac8528791fb60ec9de667f758"
+strip_components = 1
+
+[depends]
+build = ["autoconf", "automake", "libtool", "pkgconf", "libX11", "libXmu", "libXt"]
+run = ["libX11", "libXmu", "libXt"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "autoreconf -fi && ./configure --prefix=/usr --libdir=/usr/lib"
+compile = "make -j%{jobs}"
+install = '''
+make DESTDIR=%{pkgdir} install
+test -x %{pkgdir}/usr/bin/xclip
+'''

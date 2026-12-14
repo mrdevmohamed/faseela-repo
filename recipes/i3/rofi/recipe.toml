@@ -1,0 +1,39 @@
+# i3 recipe: rofi — application launcher / window switcher (Super+D
+# in the Faseela i3 config). 1.7.5 is the last X11-only release line
+# (2.x merged the Wayland fork and its extra deps); it is what the
+# session config and theme in i3-session target. check is disabled:
+# the libcheck test suite is not packaged.
+[package]
+name = "rofi"
+version = "1.7.5"
+rel = 2
+arch = ["x86_64"]
+summary = "Window switcher, application launcher and dmenu replacement"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "rofi"
+url = "https://github.com/davatorium/rofi/releases/download/%{version}/rofi-%{version}.tar.gz"
+sha256 = "2fa9a8959e09116e0d4ad4314e4b1904a96ccce51ed6d5a7ef533af3364b9651"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "flex", "bison", "glib", "cairo", "pango", "gdk-pixbuf", "libxkbcommon", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-wm", "startup-notification"]
+run = ["glib", "cairo", "pango", "gdk-pixbuf", "libxkbcommon", "libxcb", "xcb-util", "xcb-util-cursor", "xcb-util-wm", "startup-notification", "xdg-utils"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -D check=disabled"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -x %{pkgdir}/usr/bin/rofi
+'''

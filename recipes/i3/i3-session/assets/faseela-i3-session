@@ -1,0 +1,14 @@
+#!/bin/sh
+# faseela-i3-session — LightDM session entry for Faseela i3.
+# Sets the desktop identity (portals, audio-session dispatch and
+# GTK all key off XDG_CURRENT_DESKTOP) and execs i3, which finds
+# the Faseela defaults in /etc/xdg/i3/config unless the user has
+# ~/.config/i3/config.
+export XDG_SESSION_TYPE=x11
+export XDG_CURRENT_DESKTOP=i3
+export XDG_SESSION_DESKTOP=i3
+# Qt apps (Calamares) follow the GTK theme instead of a bare Fusion
+# look; the GTK theme itself is Faseela-Dark via settings.ini and
+# the gschema override i3-session ships.
+export QT_QPA_PLATFORMTHEME=gtk3
+exec i3 "$@"

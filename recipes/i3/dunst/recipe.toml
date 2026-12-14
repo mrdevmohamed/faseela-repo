@@ -1,0 +1,47 @@
+# i3 recipe: dunst — notification daemon for the i3 session (i3 runs
+# no XDG autostart, so i3-session's config execs it; it owns
+# org.freedesktop.Notifications, which the portal frontend routes
+# to). WAYLAND=0: this is the X11 flavor's daemon, mako covers
+# Wayland. SYSCONFDIR=/etc/xdg so the upstream dunstrc lands at
+# /etc/xdg/dunst/dunstrc; i3-session ships the Faseela dunstrc at
+# /etc/xdg/dunst/dunstrc.d/faseela.conf — no: dunst reads ONE file,
+# ~/.config/dunst/dunstrc else /etc/xdg/dunst/dunstrc, so the
+# session package cannot also own that path. The Faseela config is
+# therefore applied here as a patch-free overwrite of the installed
+# upstream file is NOT done either (ownership): i3-session passes
+# `dunst -config /usr/share/faseela/dunstrc` only when the user has
+# no ~/.config/dunst/dunstrc, mirroring start-hyprland's -c rule.
+[package]
+name = "dunst"
+version = "1.12.2"
+rel = 2
+arch = ["x86_64"]
+summary = "Lightweight notification daemon for X11"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "dunst"
+url = "https://github.com/dunst-project/dunst/archive/refs/tags/v%{version}.tar.gz"
+sha256 = "8f7664bd4e6083e9604e282145fe5b8dee7655fa0b099a5b682a2549e1f33d32"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "glib", "gdk-pixbuf", "pango", "libnotify", "libX11", "libXinerama", "libXext", "libXrandr", "libXScrnSaver"]
+run = ["glib", "gdk-pixbuf", "pango", "libnotify", "libX11", "libXinerama", "libXext", "libXrandr", "libXScrnSaver", "dbus"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+compile = "make -j%{jobs} WAYLAND=0 PREFIX=/usr SYSCONFDIR=/etc/xdg"
+install = '''
+make install WAYLAND=0 PREFIX=/usr SYSCONFDIR=/etc/xdg DESTDIR=%{pkgdir}
+test -x %{pkgdir}/usr/bin/dunst
+test -x %{pkgdir}/usr/bin/dunstify
+'''

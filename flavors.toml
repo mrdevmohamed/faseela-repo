@@ -24,6 +24,7 @@
 #   iso-openbox common base + standalone Openbox desktop on Xorg (tint2 panel)
 #   iso-awesome common base + AwesomeWM tiling desktop on Xorg
 #   iso-icewm   common base + IceWM X11 desktop (LightDM)
+#   iso-i3      common base + i3 tiling desktop on Xorg and LightDM
 #
 # Optional applications (media players, editors, messaging, VPN clients,
 # peripherals, developer tools) are installed separately through Nawa.
@@ -422,6 +423,37 @@ include = [
     "xfce4-screenshooter",
     "network-manager-applet",
     "blueman",
+    "xarchiver",
+    "pavucontrol",
+    "mpv",
+    "atril",
+    "eom",
+    "engrampa",
+    "flatpak",
+    "firefox",
+    "ibus",
+    "faseela-store",
+    "calamares",
+    "faseela-calamares-config"
+]
+
+# i3 desktop image. Recipes live in recipes/i3/, NOT recipes/desktop/,
+# so iso-sway's @desktop does not absorb them. LightDM + GTK greeter
+# like Xfce/Cinnamon/MATE (Faseela wallpaper/theme, user-session=i3
+# from i3-session's 60- fragment); the session package pulls i3,
+# i3bar/i3status, rofi, dunst, xwallpaper, mate-polkit, blueman,
+# printing and the PipeWire stack.
+[flavor.iso-i3]
+summary = "Live system with i3 tiling window manager on Xorg and LightDM"
+extends = ["iso-nogui"]
+include = [
+    "i3-session",
+    "lightdm",
+    "lightdm-gtk-greeter",
+    "xfce4-terminal",
+    "mousepad",
+    "ristretto",
+    "xfce4-screenshooter",
     "xarchiver",
     "pavucontrol",
     "mpv",

@@ -1933,6 +1933,7 @@ for category, session in (
     ("enlightenment", "enlightenment-session"),
     ("awesome", "awesome-session"),
     ("icewm", "icewm-session"),
+    ("i3", "i3-session"),
 ):
     require_deps(category, session, "run", {"bluez", "blueman"})
 # Sway/Hyprland run no XDG autostart: the applet must be exec'd by the
@@ -1980,5 +1981,44 @@ assert "  - localecfg" in _exec, "settings.conf exec sequence must run localecfg
 assert _exec.index("  - unpackfs") < _exec.index("  - localecfg"), (
     "localecfg writes into the target root, so it must run after unpackfs"
 )
+
+# --- i3 flavor -------------------------------------------------------------
+# The i3 session must wire the same standards as the other flavors:
+# dark Faseela theme/icons, wallpaper, US+Arabic Alt+Shift, polkit
+# agent, blueman, printing, PipeWire audio, live-only installer.
+require_deps("i3", "i3-session", "run", {
+    "i3", "i3status", "i3lock", "rofi", "dunst", "xwallpaper",
+    "mate-polkit", "polkit", "bluez", "blueman", "printing",
+    "system-config-printer", "audio-session", "pipewire",
+    "wireplumber", "faseela-branding", "faseela-themes",
+    "faseela-icons", "papirus-icon-theme", "xorg-server",
+    "xf86-input-libinput",
+})
+_i3_assets = ROOT / "recipes" / "i3" / "i3-session" / "assets"
+_i3_config = (_i3_assets / "i3-config").read_text(encoding="utf-8")
+for needle in (
+    "xwallpaper --zoom /usr/share/backgrounds/faseela/default.png",
+    "setxkbmap -layout us,ara -option grp:alt_shift_toggle",
+    "polkit-mate-authentication-agent-1",
+    "exec --no-startup-id blueman-applet",
+    "exec --no-startup-id nm-applet",
+    "status_command i3status",
+    "bindsym $mod+F1 exec --no-startup-id faseela-i3-help",
+    "bindsym $mod+d exec --no-startup-id $menu",
+    "faseela-i3-install",
+    "#ebc156",
+):
+    assert needle in _i3_config, f"i3 config missing {needle!r}"
+_i3status = (_i3_assets / "i3status-config").read_text(encoding="utf-8")
+assert "colors = true" in _i3status, "i3status must be colored"
+assert "keyboard_layout" in _i3status, "i3status must show US/AR layout"
+for help_file in ("keybinds-en.txt", "keybinds-ar.txt"):
+    assert (_i3_assets / help_file).is_file(), f"missing {help_file}"
+assert "user-session=i3" in (_i3_assets / "60-faseela-i3.conf").read_text(encoding="utf-8")
+assert '"us,ara"' in (_i3_assets / "01-faseela-keyboard.conf").read_text(encoding="utf-8")
+assert "gtk-theme-name=Faseela-Dark" in (_i3_assets / "gtk-settings.ini").read_text(encoding="utf-8")
+assert "gtk-icon-theme-name=Faseela" in (_i3_assets / "gtk-settings.ini").read_text(encoding="utf-8")
+# Audio fallback must recognise the i3 session.
+assert "*i3*) session_process=i3" in recipe("desktop", "audio-session")["build"]["install"]
 
 print("DESKTOP INTEGRATION VALIDATION PASSED")

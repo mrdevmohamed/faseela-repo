@@ -39,6 +39,19 @@ optional = ["grim", "slurp", "swayidle", "swaylock", "wl-clipboard", "mako"]
 
 [[group]]
 schema = 1
+id = "i3"
+name = "i3 Desktop (X11)"
+description = "The i3 tiling window manager session on X11 with i3bar/i3status, rofi launcher, dunst notifications and Faseela defaults; LightDM and desktop applications are selectable defaults."
+name_en = "i3 Desktop (X11)"
+description_en = "The i3 tiling window manager session on X11 with i3bar/i3status, rofi launcher, dunst notifications and Faseela defaults; LightDM and desktop applications are selectable defaults."
+name_ar = "سطح مكتب i3 (X11)"
+description_ar = "جلسة مدير النوافذ المرصوص i3 على X11 مع شريط i3bar/i3status ومشغّل rofi وإشعارات dunst وإعدادات فسيلة الافتراضية؛ LightDM وتطبيقات سطح المكتب خيارات افتراضية قابلة للتحديد."
+mandatory = ["i3-session"]
+default = ["lightdm", "lightdm-gtk-greeter", "xfce4-terminal", "mousepad", "ristretto", "xfce4-screenshooter", "network-manager-applet", "blueman", "xarchiver", "pavucontrol", "firefox", "mpv", "atril", "eom", "engrampa", "flatpak", "ibus", "faseela-store", "calamares", "faseela-calamares-config", "printing", "system-config-printer"]
+optional = ["i3lock", "xclip"]
+
+[[group]]
+schema = 1
 id = "cosmic"
 name = "COSMIC Desktop"
 description = "System76 COSMIC Wayland desktop, its session applications, and optional login greeter."

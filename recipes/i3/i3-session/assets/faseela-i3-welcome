@@ -1,0 +1,42 @@
+#!/bin/sh
+# faseela-i3-welcome — first-boot guidance for the i3 session.
+# i3 has no desktop icons and no start menu, so a new user needs
+# three facts up front: Super+D launches apps, Super+F1 is the
+# help, and (live only) Super+I installs. Shown once per user
+# (stamp in ~/.cache); the live user is recreated every boot, so
+# the live session always shows it. Waits for dunst to own the
+# notification bus before sending.
+stamp="${XDG_CACHE_HOME:-$HOME/.cache}/faseela-i3-welcome-shown"
+[ -f "$stamp" ] && exit 0
+mkdir -p "$(dirname "$stamp")" 2>/dev/null
+i=0
+while [ "$i" -lt 30 ]; do
+    if dbus-send --session --print-reply \
+        --dest=org.freedesktop.DBus /org/freedesktop/DBus \
+        org.freedesktop.DBus.NameHasOwner \
+        string:org.freedesktop.Notifications 2>/dev/null \
+        | grep -q "boolean true"; then
+        break
+    fi
+    i=$((i + 1))
+    sleep 1
+done
+case "${LANG:-} ${LANGUAGE:-}" in
+    *ar*)
+        title="أهلًا بك في فسيلة i3"
+        body="Super+D لفتح التطبيقات، Super+Return للطرفية، Super+F1 للمساعدة. Alt+Shift لتبديل اللغة."
+        install_body="هذه جلسة حية: Super+I لتثبيت فسيلة على القرص."
+        ;;
+    *)
+        title="Welcome to Faseela i3"
+        body="Super+D opens applications, Super+Return a terminal, Super+F1 the help. Alt+Shift switches English/Arabic."
+        install_body="This is a live session: Super+I installs Faseela to disk."
+        ;;
+esac
+notify-send -t 15000 "$title" "$body" 2>/dev/null
+if [ -f /usr/share/applications/faseela-install.desktop ]; then
+    notify-send -t 15000 "Install Faseela / تثبيت فسيلة" \
+        "$install_body" 2>/dev/null
+fi
+touch "$stamp" 2>/dev/null
+exit 0

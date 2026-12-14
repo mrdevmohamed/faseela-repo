@@ -1,0 +1,40 @@
+# i3 recipe: i3lock — screen locker (PAM). The session binds
+# Super+Escape to `i3lock -i /usr/share/backgrounds/faseela/default.png`
+# so the lock screen shows the Faseela wallpaper, like swaylock on
+# Sway. Upstream installs its PAM stack to <sysconfdir>/pam.d/i3lock;
+# --sysconfdir=/etc puts it where PAM reads it.
+[package]
+name = "i3lock"
+version = "2.16"
+rel = 2
+arch = ["x86_64"]
+summary = "Simple X11 screen locker (PAM)"
+license = ["BSD-3-Clause"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "i3lock"
+url = "https://i3wm.org/i3lock/i3lock-%{version}.tar.xz"
+sha256 = "a30a5ebead35cc78e5f337571df8c5de2bdd9141426034c74b17e4d3db15f024"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "cairo", "libev", "libxcb", "xcb-util", "xcb-util-image", "xcb-util-xrm", "libxkbcommon", "linux-pam"]
+run = ["cairo", "libev", "libxcb", "xcb-util", "xcb-util-image", "xcb-util-xrm", "libxkbcommon", "linux-pam"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release"
+compile = "ninja -C build"
+install = '''
+DESTDIR=%{pkgdir} meson install -C build
+test -x %{pkgdir}/usr/bin/i3lock
+test -f %{pkgdir}/etc/pam.d/i3lock
+'''

@@ -1,4 +1,6 @@
 # lxqt recipe: lxqt-build-tools — LXQt CMake build tools (lxqt2-build-tools)
+# qtbase is a build dep: FindInstallConfigPath.cmake find_package(Qt6)
+# at configure time even though only CMake modules are installed.
 [package]
 name = "lxqt-build-tools"
 version = "2.5.0"
@@ -15,7 +17,7 @@ sha256 = "eeeeb7dbc2271238306139e660acabe4124b3ebab5434e1e40b1f08cf5bcd4ce"
 strip_components = 1
 
 [depends]
-build = ["cmake", "ninja"]
+build = ["cmake", "ninja", "qtbase"]
 run = []
 
 [capabilities]

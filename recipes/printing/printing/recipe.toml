@@ -1,0 +1,35 @@
+# printing recipe: printing — meta package for the whole printing stack.
+#
+# Every desktop session run-depends on this one name instead of repeating
+# the stack: cupsd + filters (driverless IPP Everywhere), cups-browsed +
+# Avahi (discovery and auto-queues), and cups-pk-helper (polkit admin for
+# GNOME Settings / system-config-printer). The printer UI itself is
+# per-flavor: system-config-printer for the GTK flavors and COSMIC,
+# gnome-control-center on GNOME, print-manager on KDE.
+[package]
+name = "printing"
+version = "0.1"
+rel = 2
+arch = ["any"]
+source_date_epoch = 1767225600
+summary = "Printing stack: CUPS, driverless filters, discovery and polkit helper"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[depends]
+build = []
+run = ["cups", "cups-filters", "cups-browsed", "avahi", "cups-pk-helper"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+install -d -m755 %{pkgdir}/usr/share/doc/printing
+printf '%s\n' 'CUPS + cups-filters + cups-browsed + Avahi + cups-pk-helper.' > %{pkgdir}/usr/share/doc/printing/README
+'''

@@ -2,7 +2,7 @@
 [package]
 name = "gui-session"
 version = "0.1"
-rel = 39
+rel = 40
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Wayland desktop session: seatd service, start-sway, default fonts/terminal/wallpaper/file manager"
@@ -11,7 +11,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [depends]
 build = ["shadow"]
-run = ["appimage-support", "sway", "swaybg", "foot", "wmenu", "swaylock", "swayidle", "grim", "slurp", "wl-clipboard", "brightnessctl", "alsa-utils", "pipewire", "wireplumber", "audio-session", "network-manager", "bluez", "blueman", "polkit", "mate-polkit", "dbus-system", "seatd-systemd", "mesa", "dejavu-fonts", "nerd-fonts-symbols", "systemd", "shadow", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "coreutils", "xdg-utils", "gnome-keyring", "upower", "rsync", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "mako", "waybar", "xdg-user-dirs", "pavucontrol", "pcmanfm", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji"]
+run = ["appimage-support", "sway", "swaybg", "foot", "wmenu", "swaylock", "swayidle", "grim", "slurp", "wl-clipboard", "brightnessctl", "alsa-utils", "pipewire", "wireplumber", "audio-session", "network-manager", "bluez", "blueman", "polkit", "mate-polkit", "dbus-system", "seatd-systemd", "mesa", "dejavu-fonts", "nerd-fonts-symbols", "systemd", "shadow", "base-files", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "coreutils", "xdg-utils", "gnome-keyring", "upower", "rsync", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "mako", "waybar", "xdg-user-dirs", "pavucontrol", "pcmanfm", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "printing", "system-config-printer"]
 
 [capabilities]
 provides = []

@@ -1,0 +1,46 @@
+# printing recipe: cups-filters — the filter chain between apps and printers.
+#
+# Driverless-first: --enable-driverless installs the PPD generator backend
+# helper that lets cupsd create IPP Everywhere queues, and the individual
+# filters (pdftopdf, pdftoraster, gstoraster, imagetoraster, texttopdf,
+# rastertopdf, ...) convert application output (PDF/PostScript/images)
+# into what the printer accepts. Foomatic is disabled: no foomatic-db in
+# the tree and legacy PPD drivers are out of scope for the minimal stack.
+[package]
+name = "cups-filters"
+version = "2.0.1"
+rel = 2
+arch = ["x86_64"]
+summary = "CUPS filters for driverless IPP Everywhere printing"
+license = ["Apache-2.0"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "cups-filters"
+url = "https://github.com/OpenPrinting/cups-filters/releases/download/%{version}/cups-filters-%{version}.tar.xz"
+sha256 = "39e71de3ce06762b342749f1dc7cba6817738f7bf4d322c1bb9ab10b8569ab80"
+strip_components = 1
+
+[depends]
+build = ["pkgconf", "libcups", "libcupsfilters", "libppd", "fontconfig"]
+run = ["cups", "libcups", "libcupsfilters", "libppd", "ghostscript", "poppler", "qpdf", "fontconfig"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static --enable-driverless --enable-poppler --disable-foomatic --disable-mutool --with-gs-path=/usr/bin/gs"
+compile = "make -j%{jobs}"
+install = '''
+make DESTDIR=%{pkgdir} install
+for f in pdftopdf pdftoraster gstoraster imagetoraster texttopdf pwgtopdf; do
+    test -e "%{pkgdir}/usr/lib/cups/filter/$f" || { echo "cups-filters: filter $f missing" >&2; exit 1; }
+done
+# The driverless PPD generator cupsd calls for IPP Everywhere queues.
+test -e %{pkgdir}/usr/lib/cups/driver/driverless
+'''

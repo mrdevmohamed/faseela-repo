@@ -1,8 +1,10 @@
 # xfce recipe: libnotify — Desktop notification library
+# rel 4: introspection enabled — system-config-printer imports the
+# Notify-0.7 gir unguarded (applet/jobviewer), so it must exist.
 [package]
 name = "libnotify"
 version = "0.8.9"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Desktop notification library (client side of org.freedesktop.Notifications)"
 license = ["LGPL-2.1-or-later"]
@@ -15,8 +17,8 @@ sha256 = "c906bb084027ea512f94a60fbfc0cc8d4f17e4b4d525bed370d07a6d8714c923"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "glib", "gdk-pixbuf"]
-run = ["glib", "gdk-pixbuf"]
+build = ["meson", "ninja", "pkgconf", "glib", "gdk-pixbuf", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["glib", "glib-gir", "gdk-pixbuf"]
 
 [capabilities]
 provides = []
@@ -27,6 +29,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D tests=false -D introspection=disabled -D man=false -D gtk_doc=false -D docbook_docs=disabled"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D tests=false -D introspection=enabled -D man=false -D gtk_doc=false -D docbook_docs=disabled"
 compile = "ninja -C build"
 install = '''DESTDIR=%{pkgdir} meson install -C build'''

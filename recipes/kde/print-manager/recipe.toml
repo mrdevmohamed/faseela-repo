@@ -1,0 +1,47 @@
+# kde recipe: print-manager — KDE Printers settings module and applet.
+#
+# Plasma has no printer panel without this package: System Settings ->
+# Printers is the KCM from here, and the print applet shows job status.
+# It talks IPP to cupsd through libcups and does privileged operations
+# through its own KAuth helper (polkit), so cups-pk-helper is not needed
+# on KDE. Version tracks the Plasma release in the tree (6.8.4).
+# PackageKitQt6 integration is optional and absent (no PackageKit in
+# the tree); driverless setup does not need it.
+[package]
+name = "print-manager"
+version = "6.8.4"
+rel = 2
+arch = ["x86_64"]
+summary = "KDE Plasma printer settings module and print applet"
+license = ["GPL-2.0-or-later"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "print-manager"
+url = "https://download.kde.org/stable/plasma/%{version}/print-manager-%{version}.tar.xz"
+sha256 = "f739ec4991c4caf69f38fffb6ea531ad46ec6244846d34b68db358c717f197d6"
+strip_components = 1
+
+[depends]
+build = ["cmake", "ninja", "extra-cmake-modules", "gettext", "qtbase", "qtdeclarative", "kconfig", "kconfigwidgets", "kcoreaddons", "kdbusaddons", "ki18n", "kcmutils", "kirigami", "kirigami-addons", "kio", "knotifications", "kwidgetsaddons", "kwindowsystem", "libplasma", "kitemmodels", "kdeclarative", "libcups"]
+run = ["qtbase", "qtdeclarative", "kconfig", "kconfigwidgets", "kcoreaddons", "kdbusaddons", "ki18n", "kcmutils", "kirigami", "kirigami-addons", "kio", "knotifications", "kwidgetsaddons", "kwindowsystem", "libplasma", "kitemmodels", "kdeclarative", "libcups", "polkit"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF"
+compile = "cmake --build build -j%{jobs}"
+install = '''
+DESTDIR=%{pkgdir} cmake --install build
+# The System Settings module and the applet must both be staged, or the
+# Printers page silently does not exist in Plasma.
+test -e %{pkgdir}/usr/plugins/plasma/kcms/systemsettings/kcm_printer_manager.so
+test -e %{pkgdir}/usr/plugins/plasma/applets/org.kde.plasma.printmanager.so
+test -s %{pkgdir}/usr/share/applications/kcm_printer_manager.desktop
+'''

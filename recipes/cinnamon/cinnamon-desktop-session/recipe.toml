@@ -6,7 +6,7 @@
 [package]
 name = "cinnamon-desktop-session"
 version = "0.1"
-rel = 10
+rel = 11
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Cinnamon 6.6 X11 session integration and core desktop components"
@@ -25,7 +25,7 @@ build = []
 # installed as a fallback theme; the default is now Faseela (macOS-style
 # icons, faseela-icons), which inherits Papirus-Dark as its fallback — so
 # papirus-icon-theme must stay installed too.
-run = ["cinnamon", "muffin", "nemo", "cinnamon-desktop", "cinnamon-menus", "cinnamon-translations", "cinnamon-control-center", "cinnamon-settings-daemon", "cinnamon-screensaver", "cinnamon-session", "libxapp", "gsound", "accountsservice", "polkit", "network-manager", "network-manager-applet", "bluez", "blueman", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "audio-session", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "dejavu-fonts", "noto-fonts", "noto-fonts-arabic", "noto-color-emoji", "python"]
+run = ["cinnamon", "muffin", "nemo", "cinnamon-desktop", "cinnamon-menus", "cinnamon-translations", "cinnamon-control-center", "cinnamon-settings-daemon", "cinnamon-screensaver", "cinnamon-session", "libxapp", "gsound", "accountsservice", "polkit", "network-manager", "network-manager-applet", "bluez", "blueman", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "audio-session", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "dejavu-fonts", "noto-fonts", "noto-fonts-arabic", "noto-color-emoji", "python", "printing", "system-config-printer"]
 
 [capabilities]
 provides = []

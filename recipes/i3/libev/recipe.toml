@@ -2,10 +2,14 @@
 # (cc.find_library('ev') in both meson.build files). Lives under
 # recipes/i3/, NOT recipes/desktop/, so iso-sway's @desktop does not
 # absorb the i3 stack.
+# The libevent-compat header /usr/include/event.h is removed at
+# install: libevent (pulled into iso-i3 via tmux) owns that path,
+# and shipping both fails the publish file-conflict check. i3 and
+# i3lock only need ev.h.
 [package]
 name = "libev"
 version = "4.33"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "High-performance event loop library"
 license = ["BSD-2-Clause", "GPL-2.0-or-later"]
@@ -32,4 +36,9 @@ replaces = []
 [build]
 configure = "./configure --prefix=/usr --libdir=/usr/lib --disable-static"
 compile = "make -j%{jobs}"
-install = "make DESTDIR=%{pkgdir} install"
+install = '''
+make DESTDIR=%{pkgdir} install
+rm %{pkgdir}/usr/include/event.h
+test -f %{pkgdir}/usr/include/ev.h
+test ! -e %{pkgdir}/usr/include/event.h
+'''

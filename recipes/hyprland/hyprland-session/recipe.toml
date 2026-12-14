@@ -10,7 +10,7 @@
 [package]
 name = "hyprland-session"
 version = "0.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Hyprland desktop session: seatd service, start-hyprland, default fonts/terminal/wallpaper/file manager"
@@ -304,7 +304,7 @@ fi
 # workspace class (Sway uses .focused) and the Faseela gold accent.
 cat > %{pkgdir}/etc/xdg/waybar-hyprland/style.css <<'WBCSS'
 * {
-    font-family: "DejaVu Sans Mono", "Symbols Nerd Font", "Noto Sans", sans-serif;
+    font-family: "DejaVu Sans Mono", "Symbols Nerd Font", "Noto Color Emoji", "Noto Sans", sans-serif;
     font-size: 13px;
 }
 window#waybar {

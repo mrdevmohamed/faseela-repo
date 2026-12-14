@@ -26,7 +26,7 @@
 [package]
 name = "waybar"
 version = "0.16.0"
-rel = 8
+rel = 9
 arch = ["x86_64"]
 summary = "waybar — highly customizable status bar for Wayland compositors"
 license = ["MIT"]
@@ -104,7 +104,7 @@ cat > %{pkgdir}/etc/xdg/waybar/config.jsonc <<'WBCFG'
 WBCFG
 cat > %{pkgdir}/etc/xdg/waybar/style.css <<'WBCSS'
 * {
-    font-family: "DejaVu Sans Mono", "Symbols Nerd Font", "Noto Sans", sans-serif;
+    font-family: "DejaVu Sans Mono", "Symbols Nerd Font", "Noto Color Emoji", "Noto Sans", sans-serif;
     font-size: 13px;
 }
 window#waybar {

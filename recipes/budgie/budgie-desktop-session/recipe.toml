@@ -15,7 +15,7 @@
 [package]
 name = "budgie-desktop-session"
 version = "0.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Budgie 10.10 Wayland session integration for Faseela (LightDM + labwc)"
@@ -66,8 +66,18 @@ install -Dm644 %{assetsdir}/assets/faseela-audio-session-budgie.desktop %{pkgdir
 # LightDM default session: budgie-desktop, not the shared xfce
 # fragment (60- wins over lightdm-gtk-greeter's 50-; cinnamon/mate
 # precedent). Greeter wallpaper/theme stay the greeter package's.
+# sessions-directory is spelled out in the fragment on purpose: the
+# published liblightdm-gobject build's compiled-in default reads
+# /usr/share/waylayland-sessions, so the GTK greeter never lists the
+# Wayland-only budgie-desktop session, authentication succeeds and
+# then no session ever starts (fresh-ISO GUI test 49415357750:
+# "User live authorized", then nothing). Both the daemon and the
+# greeter library read sessions-directory from lightdm.conf.d, so
+# the explicit value fixes the greeter list without touching the
+# daemon's already-correct default.
 install -Dm644 %{assetsdir}/assets/60-faseela-budgie.conf %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-budgie.conf
 grep -Fqx 'user-session=budgie-desktop' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-budgie.conf
+grep -Fqx 'sessions-directory=/usr/share/lightdm/sessions:/usr/share/xsessions:/usr/share/wayland-sessions' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-budgie.conf
 
 # XWayland keyboard: same dual layout for X11 apps (01- beats the
 # installer's 00-keyboard.conf; see xfce-session).

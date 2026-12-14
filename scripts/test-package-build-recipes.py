@@ -143,4 +143,19 @@ assert "supports_schema_v3()" not in workflow
 assert "nawa-transition" not in workflow
 assert workflow.index("cargo fetch --locked") < workflow.index("bash /faseela/bootstrap/build-packages-inner.sh")
 
+# Arabic/English locales: glibc must compile ar_EG.UTF-8 and en_US.UTF-8 (not
+# only C.UTF-8), or an Arabic/English UI or installer choice falls back
+# silently; base-files' default LANG must name a locale glibc actually ships.
+glibc = recipe("recipes/toolchain/glibc/recipe.toml")
+assert glibc["package"]["version"] == "2.40"
+assert glibc["package"]["rel"] >= 6
+glibc_install = glibc["build"]["install"]
+for locale in ("C.UTF-8", "en_US.UTF-8", "ar_EG.UTF-8"):
+    assert locale in glibc_install
+assert "localedef" in glibc_install
+assert "LC_CTYPE" in glibc_install  # guard must not pass on an empty locale dir
+base_files = recipe("recipes/base/base-files/recipe.toml")
+assert base_files["package"]["rel"] >= 18
+assert "LANG=en_US.UTF-8" in base_files["build"]["install"]
+
 print("PACKAGE BUILD RECIPE REGRESSION CHECKS PASSED")

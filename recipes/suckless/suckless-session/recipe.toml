@@ -1,0 +1,201 @@
+# suckless recipe: suckless-session — dwm session wiring, the
+# xfce-session/hyprland-session counterpart. Lives under
+# recipes/suckless/, NOT recipes/desktop/: iso-sway includes
+# @desktop, so a session package in desktop/ would be absorbed into
+# the Sway image (and this package owns the same
+# /etc/xdg/mimeapps.list, defaults.list and gtk settings.ini as the
+# other session packages — flavors never co-install two sessions).
+# Meta package: no upstream source, only configuration and the
+# session script on top of dwm/st/dmenu/slstatus/slock.
+[package]
+name = "suckless-session"
+version = "0.1"
+rel = 2
+arch = ["x86_64"]
+source_date_epoch = 1767225600
+summary = "Suckless desktop session: dwm, st, dmenu, slstatus, wallpaper, notifications and Faseela defaults"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[assets]
+include = [
+  "assets/suckless-session",
+  "assets/faseela-keys",
+  "assets/install-faseela",
+  "assets/suckless-keys.txt",
+  "assets/suckless.desktop",
+  "assets/dunstrc",
+]
+
+[depends]
+build = []
+run = ["appimage-support", "dwm", "st", "dmenu", "slstatus", "slock", "feh", "dunst", "xorg-server", "xf86-input-libinput", "mesa", "libdrm", "libepoxy", "xorg-xauth", "xorg-xrandr", "xorg-xset", "xorg-xrdb", "xorg-xmodmap", "xorg-xhost", "xorg-xprop", "xorg-setxkbmap", "xkeyboard-config", "xkbcomp", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "hicolor-icon-theme", "network-manager", "network-manager-applet", "bluez", "blueman", "polkit", "mate-polkit", "dbus", "dbus-system", "systemd", "shadow", "base-files", "coreutils", "audio-session", "pipewire", "wireplumber", "alsa-utils", "brightnessctl", "upower", "gnome-keyring", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-utils", "xdg-user-dirs", "gvfs", "udisks2", "shared-mime-info", "desktop-file-utils", "pcmanfm", "mousepad", "pavucontrol", "xfce4-screenshooter", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "printing", "system-config-printer"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+# No conflicts declared, mirroring the other session packages: the
+# shared mimeapps/settings.ini paths already make nawa refuse
+# co-installing two session packages with a file conflict.
+conflicts = []
+replaces = []
+
+[build]
+install = '''
+# --- Xorg keyboard layout: US + Arabic, Alt+Shift toggles --------------------
+# Same drop-in as xfce-session/mate-session, including the 01- name:
+# the Calamares installer writes 00-keyboard.conf (us only) into the
+# installed system and Xorg's last value wins, so 01- keeps the dual
+# layout. The session script also runs setxkbmap with the same values.
+install -d -m755 %{pkgdir}/etc/X11/xorg.conf.d
+cat > %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf <<'KBD'
+Section "InputClass"
+    Identifier "faseela-keyboard"
+    MatchIsKeyboard "on"
+    Option "XkbLayout" "us,ara"
+    Option "XkbOptions" "grp:alt_shift_toggle"
+EndSection
+KBD
+chmod 644 %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+grep -Fq 'Option "XkbLayout" "us,ara"' %{pkgdir}/etc/X11/xorg.conf.d/01-faseela-keyboard.conf
+
+# --- LightDM default session: suckless, not xfce ------------------------------
+# The shared fragment from lightdm-gtk-greeter says user-session=xfce,
+# but this image's only xsessions entry is suckless.desktop; without
+# the override LightDM fails to find session 'xfce' at login (the
+# MATE/Cinnamon precedent). 60- sorts after 50-, so this wins for
+# user-session and leaves greeter-session (the Faseela-wallpaper GTK
+# greeter) untouched.
+install -d -m755 %{pkgdir}/etc/lightdm/lightdm.conf.d
+cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-suckless.conf <<'LIGHTDM'
+[Seat:*]
+user-session=suckless
+LIGHTDM
+chmod 644 %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-suckless.conf
+grep -Fqx 'user-session=suckless' %{pkgdir}/etc/lightdm/lightdm.conf.d/60-faseela-suckless.conf
+
+# --- Session entry + session script -------------------------------------------
+install -Dm644 %{assetsdir}/assets/suckless.desktop %{pkgdir}/usr/share/xsessions/suckless.desktop
+install -Dm755 %{assetsdir}/assets/suckless-session %{pkgdir}/usr/libexec/faseela/suckless-session
+grep -Fqx 'Exec=/usr/libexec/faseela/suckless-session' %{pkgdir}/usr/share/xsessions/suckless.desktop
+grep -Fq 'feh --bg-fill /usr/share/backgrounds/faseela/default.png' %{pkgdir}/usr/libexec/faseela/suckless-session
+grep -Fq 'polkit-mate-authentication-agent-1' %{pkgdir}/usr/libexec/faseela/suckless-session
+grep -Fq 'setxkbmap -layout us,ara -option grp:alt_shift_toggle' %{pkgdir}/usr/libexec/faseela/suckless-session
+
+# --- Keybinds help (EN/AR) + live-only installer entry -------------------------
+install -Dm755 %{assetsdir}/assets/faseela-keys %{pkgdir}/usr/bin/faseela-keys
+install -Dm644 %{assetsdir}/assets/suckless-keys.txt %{pkgdir}/usr/share/faseela/suckless-keys.txt
+install -Dm755 %{assetsdir}/assets/install-faseela %{pkgdir}/usr/bin/install-faseela
+grep -Fq 'Super + Enter' %{pkgdir}/usr/share/faseela/suckless-keys.txt
+grep -Fq 'faseela-install.desktop' %{pkgdir}/usr/bin/install-faseela
+
+# --- Notifications: dark/gold dunstrc ------------------------------------------
+# The shared dunst package (recipes/i3) owns /etc/xdg/dunst/dunstrc,
+# so the Faseela config lives under /usr/share/faseela and the session
+# script passes it with -config only when the user has no
+# ~/.config/dunst/dunstrc (the i3-session precedent).
+install -Dm644 %{assetsdir}/assets/dunstrc %{pkgdir}/usr/share/faseela/suckless-dunstrc
+grep -Fq 'frame_color = "#EBC156"' %{pkgdir}/usr/share/faseela/suckless-dunstrc
+grep -Fq 'dunst -config /usr/share/faseela/suckless-dunstrc' %{pkgdir}/usr/libexec/faseela/suckless-session
+
+# --- GTK defaults: Faseela-Dark / Faseela icons --------------------------------
+# dwm has no settings daemon, so nothing writes the theme into
+# dconf — settings.ini plus the gschema override are what make the
+# dark theme and Faseela icons apply to GTK apps (hyprland-session
+# precedent). Per-package override filename (file-ownership rule);
+# the post_install hook compiles the schemas.
+install -d -m755 %{pkgdir}/etc/xdg/gtk-3.0
+cat > %{pkgdir}/etc/xdg/gtk-3.0/settings.ini <<'GTKINI'
+[Settings]
+gtk-theme-name=Faseela-Dark
+gtk-icon-theme-name=Faseela
+gtk-cursor-theme-name=Adwaita
+GTKINI
+chmod 644 %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-theme-name=Faseela-Dark' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+grep -Fqx 'gtk-icon-theme-name=Faseela' %{pkgdir}/etc/xdg/gtk-3.0/settings.ini
+
+install -d -m755 %{pkgdir}/usr/share/glib-2.0/schemas
+cat > %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-suckless.gschema.override <<'GSCHEMA'
+[org.gnome.desktop.interface]
+gtk-theme='Faseela-Dark'
+icon-theme='Faseela'
+cursor-theme='Adwaita'
+GSCHEMA
+chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-suckless.gschema.override
+grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-suckless.gschema.override
+
+# --- XDG Desktop Portal: GTK backend --------------------------------------------
+# XDG_CURRENT_DESKTOP=dwm (session script); the portal frontend
+# lowercases it to find dwm-portals.conf. There is no dwm screencast
+# backend; gtk covers file chooser/settings/etc.
+install -d -m755 %{pkgdir}/usr/share/xdg-desktop-portal
+cat > %{pkgdir}/usr/share/xdg-desktop-portal/dwm-portals.conf <<'PORTALS'
+[preferred]
+default=gtk
+PORTALS
+chmod 644 %{pkgdir}/usr/share/xdg-desktop-portal/dwm-portals.conf
+grep -Fqx 'default=gtk' %{pkgdir}/usr/share/xdg-desktop-portal/dwm-portals.conf
+
+# --- Default applications --------------------------------------------------------
+# Same defaults as the other sessions; the apps named here come from
+# this package's run deps (pcmanfm, mousepad) and the flavor
+# (firefox, mpv, atril, eom).
+install -d -m755 %{pkgdir}/etc/xdg
+install -d -m755 %{pkgdir}/usr/share/applications
+cat > %{pkgdir}/etc/xdg/mimeapps.list <<'MIMEAPPS'
+[Default Applications]
+inode/directory=pcmanfm.desktop
+text/plain=org.xfce.mousepad.desktop
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+image/png=eom.desktop
+image/jpeg=eom.desktop
+image/gif=eom.desktop
+image/svg+xml=eom.desktop
+image/webp=eom.desktop
+image/bmp=eom.desktop
+image/tiff=eom.desktop
+image/*=eom.desktop
+application/pdf=atril.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/*=mpv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/quicktime=mpv.desktop
+video/*=mpv.desktop
+MIMEAPPS
+chmod 644 %{pkgdir}/etc/xdg/mimeapps.list
+cp %{pkgdir}/etc/xdg/mimeapps.list %{pkgdir}/usr/share/applications/defaults.list
+chmod 644 %{pkgdir}/usr/share/applications/defaults.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/etc/xdg/mimeapps.list
+grep -Fqx 'inode/directory=pcmanfm.desktop' %{pkgdir}/usr/share/applications/defaults.list
+'''
+
+[hooks]
+post_install = '''
+for socket_dir in /tmp/.X11-unix /tmp/.ICE-unix; do
+    mkdir -p "$socket_dir"
+    chown root:root "$socket_dir"
+    chmod 1777 "$socket_dir"
+done
+
+for group in video render input audio; do
+    /usr/libexec/faseela/ensure-system-account group "$group"
+done
+
+# The gschema override above only takes effect once the schemas are
+# compiled (same hook the gtk3 recipe runs); never fail the install.
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+
+echo "suckless-session: log in through LightDM and pick the dwm (suckless) session."
+echo "suckless-session: Super+Enter terminal, Super+d launcher, Super+F1 keybinds help."
+'''

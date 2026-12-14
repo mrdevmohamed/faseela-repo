@@ -9,7 +9,7 @@
 [package]
 name = "audio-session"
 version = "0.1"
-rel = 11
+rel = 12
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Shared per-user PipeWire, WirePlumber and PulseAudio-compatible session startup"
@@ -131,6 +131,9 @@ case "${XDG_CURRENT_DESKTOP:-}" in
     # i3: XDG_CURRENT_DESKTOP=i3 (faseela-i3-session wrapper); bind
     # to the window manager, which runs for the whole session.
     *i3*) session_process=i3 ;;
+    # Suckless: XDG_CURRENT_DESKTOP=dwm (suckless-session script);
+    # bind to the window manager, which runs for the whole session.
+    *dwm*) session_process=dwm ;;
     # Cinnamon: bind to the shell, not the session manager. The session
     # manager binary is cinnamon-session-binary, longer than the kernel's
     # 15-character comm limit, so `pgrep -x` can never match it (pgrep

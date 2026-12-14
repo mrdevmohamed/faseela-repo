@@ -1,0 +1,53 @@
+# suckless recipe: dwm — dynamic window manager, Faseela configuration.
+# Lives in recipes/suckless/, NOT recipes/desktop/: iso-sway includes
+# @desktop, so suckless packages there would be absorbed into the
+# Sway image. The Faseela config.h (gold border/selected tag, Super
+# modkey, flavor keybinds) and the status2d colour patch for the
+# slstatus bar are recipe assets, not inline TOML.
+[package]
+name = "dwm"
+version = "6.8"
+rel = 2
+arch = ["x86_64"]
+summary = "Dynamic window manager (suckless), Faseela gold/dark configuration"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "dwm"
+url = "https://dl.suckless.org/dwm/dwm-%{version}.tar.gz"
+sha256 = "bcf540589ad174d4073f4efa658828411e2f5ba63196cfaf6b71363700f590b7"
+strip_components = 1
+
+[assets]
+include = ["assets/config.h", "patches/status2d.patch"]
+
+[depends]
+build = ["libX11", "libXinerama", "libXft", "fontconfig", "freetype"]
+run = ["libX11", "libXinerama", "libXft", "fontconfig", "freetype"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+prepare = '''set -eu
+root=.; [ -f dwm.c ] || root=$(dirname "$(find . -maxdepth 2 -name dwm.c | head -n 1)")
+cp %{assetsdir}/assets/config.h "$root/config.h"
+grep -Fq 'EBC156' "$root/config.h"
+(cd "$root" && patch -p1 < %{assetsdir}/patches/status2d.patch)
+grep -Fq 'drawstatus' "$root/dwm.c"
+grep -Fq 'MODKEY Mod4Mask' "$root/config.h"'''
+compile = '''set -eu
+root=.; [ -f dwm.c ] || root=$(dirname "$(find . -maxdepth 2 -name dwm.c | head -n 1)")
+make -C "$root" -j%{jobs} PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib '''
+install = '''set -eu
+root=.; [ -f dwm.c ] || root=$(dirname "$(find . -maxdepth 2 -name dwm.c | head -n 1)")
+make -C "$root" PREFIX=/usr X11INC=/usr/include X11LIB=/usr/lib  DESTDIR=%{pkgdir} install
+test -x %{pkgdir}/usr/bin/dwm
+'''
+

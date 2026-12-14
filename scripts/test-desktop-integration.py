@@ -1934,6 +1934,7 @@ for category, session in (
     ("awesome", "awesome-session"),
     ("icewm", "icewm-session"),
     ("i3", "i3-session"),
+    ("suckless", "suckless-session"),
 ):
     require_deps(category, session, "run", {"bluez", "blueman"})
 # Sway/Hyprland run no XDG autostart: the applet must be exec'd by the

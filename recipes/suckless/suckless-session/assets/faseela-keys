@@ -1,0 +1,9 @@
+#!/bin/sh
+# faseela-keys — show the suckless keybinds help (English + Arabic).
+# Opened in mousepad, not st: st does no Arabic shaping/bidi, so the
+# Arabic half would render disconnected and reversed in a terminal.
+help=/usr/share/faseela/suckless-keys.txt
+if command -v mousepad >/dev/null 2>&1; then
+    exec mousepad "$help"
+fi
+cat "$help"

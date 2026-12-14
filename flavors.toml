@@ -25,6 +25,7 @@
 #   iso-awesome common base + AwesomeWM tiling desktop on Xorg
 #   iso-icewm   common base + IceWM X11 desktop (LightDM)
 #   iso-i3      common base + i3 tiling desktop on Xorg and LightDM
+#   iso-suckless common base + suckless dwm desktop on Xorg (LightDM login)
 #
 # Optional applications (media players, editors, messaging, VPN clients,
 # peripherals, developer tools) are installed separately through Nawa.
@@ -467,3 +468,36 @@ include = [
     "calamares",
     "faseela-calamares-config"
 ]
+
+# Suckless desktop image: dwm + st + dmenu + slstatus on Xorg with
+# LightDM (Faseela-wallpaper GTK greeter, like Xfce/MATE/Cinnamon).
+# Recipes live in recipes/suckless/, NOT recipes/desktop/, so
+# iso-sway's @desktop does not absorb them. suckless-session pulls
+# the session stack (wallpaper, notifications, polkit agent,
+# PipeWire, printing, Bluetooth); the flavor adds the everyday apps
+# and the installer, mirroring iso-xfce's app set. LightDM is
+# enabled explicitly so the greeter owns the login VT.
+[flavor.iso-suckless]
+summary = "Live system with suckless dwm on Xorg and LightDM"
+extends = ["iso-nogui"]
+include = [
+    "suckless-session",
+    "lightdm",
+    "lightdm-gtk-greeter",
+    "mousepad",
+    "ristretto",
+    "pavucontrol",
+    "mpv",
+    "atril",
+    "eom",
+    "engrampa",
+    "xfce4-screenshooter",
+    "tmux",
+    "flatpak",
+    "firefox",
+    "ibus",
+    "faseela-store",
+    "calamares",
+    "faseela-calamares-config"
+]
+enable_services = ["lightdm"]

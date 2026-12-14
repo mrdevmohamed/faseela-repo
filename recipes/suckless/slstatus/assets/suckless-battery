@@ -1,0 +1,14 @@
+#!/bin/sh
+# suckless-battery — battery segment for slstatus ("bat 80%").
+# Desktops/VMs have no battery: print "bat AC" instead of letting
+# slstatus fall back to its "n/a" unknown string.
+for bat in /sys/class/power_supply/BAT*; do
+    [ -r "$bat/capacity" ] || continue
+    cap=$(cat "$bat/capacity" 2>/dev/null)
+    case "$cap" in
+        ''|*[!0-9]*) continue ;;
+    esac
+    echo "bat $cap%"
+    exit 0
+done
+echo "bat AC"

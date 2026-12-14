@@ -1,0 +1,74 @@
+Faseela suckless — keybinds / اختصارات لوحة المفاتيح
+=====================================================
+
+Super is the main modifier (the Windows key).
+
+English
+-------
+Super + Enter        Terminal (st)
+Super + d            Launcher (dmenu) — type an app name, Enter runs it
+Super + e            Files (PCManFM)
+Super + w            Web browser (Firefox)
+Super + s            Faseela Store
+Super + F1           This help
+Super + Shift + i    Install Faseela (live system only)
+Super + Escape       Lock screen (slock) — type your password, Enter
+Alt + Shift          Switch keyboard: English / Arabic
+Super + q            Close window
+Super + j / k        Focus next / previous window
+Super + h / l        Shrink / grow the master area
+Super + Shift + Enter  Make the focused window the master
+Super + 1..9         Go to tag (workspace) 1..9
+Super + Shift + 1..9 Move window to tag 1..9
+Super + Tab          Previous tag
+Super + t            Tiled layout
+Super + f            Floating layout
+Super + m            Monocle layout (one window full-screen)
+Super + Space        Next layout
+Super + Shift + Space  Toggle floating for the focused window
+Super + b            Show / hide the bar
+Print                Screenshot (full screen)
+Super + Print        Screenshot (select a region)
+Volume / brightness  The laptop media keys work as usual
+Super + Shift + q    Quit dwm (back to the login screen)
+
+The bar shows: keyboard layout, volume, CPU, RAM, battery and the
+clock. The gold tag is the one you are on; the gold border is the
+focused window. st has no scrollback — run tmux inside it when you
+need to scroll back.
+
+العربية
+-------
+زر Super هو الزر الأساسي (زر ويندوز).
+
+Super + Enter        الطرفية (st)
+Super + d            المشغّل (dmenu) — اكتب اسم التطبيق ثم Enter
+Super + e            الملفات (PCManFM)
+Super + w            متصفح الويب (Firefox)
+Super + s            متجر فسيلة
+Super + F1           هذه المساعدة
+Super + Shift + i    تثبيت فسيلة (في النظام الحي فقط)
+Super + Escape       قفل الشاشة (slock) — اكتب كلمة المرور ثم Enter
+Alt + Shift          تبديل لوحة المفاتيح: إنجليزي / عربي
+Super + q            إغلاق النافذة
+Super + j / k        التركيز على النافذة التالية / السابقة
+Super + h / l        تصغير / تكبير منطقة النافذة الرئيسية
+Super + Shift + Enter  جعل النافذة الحالية هي الرئيسية
+Super + 1..9         الانتقال إلى مساحة العمل 1..9
+Super + Shift + 1..9 نقل النافذة إلى مساحة العمل 1..9
+Super + Tab          مساحة العمل السابقة
+Super + t            التخطيط المبلّط
+Super + f            التخطيط العائم
+Super + m            تخطيط النافذة الواحدة بملء الشاشة
+Super + Space        التخطيط التالي
+Super + Shift + Space  تبديل النافذة الحالية بين عائمة ومبلّطة
+Super + b            إظهار / إخفاء الشريط
+Print                لقطة شاشة (الشاشة كاملة)
+Super + Print        لقطة شاشة (تحديد منطقة)
+الصوت والسطوع        مفاتيح الوسائط في اللابتوب تعمل كالمعتاد
+Super + Shift + q    الخروج من dwm (العودة إلى شاشة تسجيل الدخول)
+
+الشريط يعرض: لغة لوحة المفاتيح، الصوت، المعالج، الذاكرة،
+البطارية والساعة. الرقم الذهبي هو مساحة العمل الحالية، والإطار
+الذهبي هو النافذة المركّزة. طرفية st بلا تمرير للخلف — شغّل tmux
+داخلها عندما تحتاج إلى التمرير.

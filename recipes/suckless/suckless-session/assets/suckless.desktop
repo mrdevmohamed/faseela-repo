@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=dwm (suckless)
+Name[ar]=dwm (suckless)
+Comment=Faseela suckless desktop: dwm, st, dmenu and slstatus
+Comment[ar]=سطح مكتب فسيلة suckless: dwm وst وdmenu وslstatus
+Exec=/usr/libexec/faseela/suckless-session
+TryExec=/usr/libexec/faseela/suckless-session
+Icon=faseela
+Type=Application
+DesktopNames=dwm

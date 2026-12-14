@@ -8,7 +8,8 @@
 #
 # Faseela standards wired here + in the component recipes' prepare steps:
 # dark theme (lxqt-themes dark QSS + dark Qt palette in lxqt-session,
-# Faseela-Dark GTK, Faseela-Dark Openbox theme below), Faseela gold icons,
+# Faseela-Dark GTK, Faseela-Dark Openbox theme from the openbox
+# package), Faseela gold icons,
 # lapis wallpaper (pcmanfm-qt), Arabic+English (us,ara Alt+Shift below,
 # kbindicator in the panel, Arabic fonts + upstream ar translations),
 # faseela-store (flavor + panel pin), printing + blueman, installer icon
@@ -18,7 +19,7 @@
 [package]
 name = "lxqt-desktop-session"
 version = "0.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "LXQt 2.5 X11 session integration and core desktop components"
@@ -26,7 +27,7 @@ license = ["MIT"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [assets]
-include = ["assets/themerc", "assets/shortcuts.txt", "assets/faseela-lxqt-shortcuts.desktop"]
+include = ["assets/shortcuts.txt", "assets/faseela-lxqt-shortcuts.desktop"]
 
 [depends]
 build = []
@@ -113,15 +114,10 @@ GSCHEMA
 chmod 644 %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-lxqt.gschema.override
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-lxqt.gschema.override
 
-# --- Openbox Faseela-Dark theme ----------------------------------------------
-# data/rc.xml in the openbox recipe names this theme; the themerc asset
-# is the dark/gold decoration. It lands beside faseela-themes'
-# Faseela-Dark GTK/metacity/xfwm4 parts (different files, same theme
-# directory — no ownership conflict).
-install -d -m755 %{pkgdir}/usr/share/themes/Faseela-Dark/openbox-3
-install -m644 "%{assetsdir}/assets/themerc" \
-    "%{pkgdir}/usr/share/themes/Faseela-Dark/openbox-3/themerc"
-grep -Fq 'window.active.border.color: #EBC156' %{pkgdir}/usr/share/themes/Faseela-Dark/openbox-3/themerc
+# The Faseela-Dark Openbox theme (openbox-3/themerc) is owned by the
+# openbox package itself (recipes/openbox/openbox, shared with the
+# standalone Openbox flavor), so this session gets it through its
+# openbox dependency — no copy here.
 
 # --- Keyboard-shortcut help (English + Arabic) --------------------------------
 # First boot must be usable without config editing, and the bindings

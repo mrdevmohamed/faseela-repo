@@ -1,0 +1,66 @@
+Faseela Openbox — keyboard shortcuts / اختصارات لوحة المفاتيح
+================================================================
+
+Super is the Windows key. / زر Super هو زر ويندوز.
+
+ENGLISH
+-------
+Super+Enter        Terminal
+Super+D            All applications (app finder)
+Super+E            Files (PCManFM)
+Super+H            This shortcut help
+Super+Q            Close window
+Super+F            Fullscreen
+Super+L            Lock screen
+Super+1..4         Go to workspace 1..4
+Super+Shift+1..4   Move window to workspace 1..4
+Ctrl+Alt+Left/Right  Previous / next workspace
+Alt+Tab            Switch window
+Super+Left/Right   Tile window to left / right half
+Super+Up           Maximize        Super+Down  Restore
+Super+Space        Window menu
+Print              Screenshot
+Alt+Shift          Switch keyboard: English (US) / Arabic
+Right-click desktop  Faseela menu (apps, store, settings, log out)
+Middle-click desktop Window / workspace list
+Alt+drag           Move window     Alt+right-drag  Resize
+
+Panel (bottom): app launcher, open windows, network + Bluetooth
+tray icons, clock, battery. Desktop icons come from ~/Desktop —
+"Install Faseela" appears there only on the live system.
+
+Your config (edit freely, never overwritten):
+  ~/.config/openbox/rc.xml      keys, theme, workspaces
+  ~/.config/openbox/menu.xml    right-click menu
+  ~/.config/openbox/autostart   programs started at login
+  ~/.config/tint2/tint2rc       panel
+
+العربية
+-------
+Super+Enter        الطرفية
+Super+D            كل التطبيقات
+Super+E            الملفات
+Super+H            هذه المساعدة
+Super+Q            إغلاق النافذة
+Super+F            ملء الشاشة
+Super+L            قفل الشاشة
+Super+1..4         الانتقال إلى مساحة العمل 1..4
+Super+Shift+1..4   نقل النافذة إلى مساحة عمل أخرى
+Ctrl+Alt+الأسهم    مساحة العمل السابقة / التالية
+Alt+Tab            التبديل بين النوافذ
+Super+يسار/يمين    ترتيب النافذة في النصف الأيسر / الأيمن
+Super+أعلى         تكبير النافذة    Super+أسفل  استعادة
+Print              لقطة شاشة
+Alt+Shift          تبديل اللغة: English / العربية
+النقر الأيمن على سطح المكتب  قائمة فسيلة (التطبيقات، المتجر، الإعدادات)
+النقر الأوسط على سطح المكتب  قائمة النوافذ ومساحات العمل
+
+الشريط السفلي: مشغّل التطبيقات، النوافذ المفتوحة، أيقونات الشبكة
+والبولوتوث، الساعة، البطارية. أيقونة «تثبيت فسيلة» تظهر على سطح
+المكتب في النظام الحي فقط وتختفي بعد التثبيت.
+
+ملفات الإعدادات الخاصة بك (عدّلها بحرية، لن تُستبدل):
+  ~/.config/openbox/rc.xml
+  ~/.config/openbox/menu.xml
+  ~/.config/openbox/autostart
+  ~/.config/tint2/tint2rc

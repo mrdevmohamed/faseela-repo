@@ -1,0 +1,42 @@
+#!/bin/sh
+# Faseela Openbox autostart. Seeded to ~/.config/openbox/autostart on
+# first login; edit that copy freely, it is never overwritten.
+# Everything here is guarded so a missing optional app cannot break
+# the session.
+
+# Keyboard: US + Arabic, Alt+Shift toggles. The Xorg drop-in
+# (01-faseela-keyboard.conf) already sets this; repeat it here so a
+# session started without that drop-in still gets both layouts.
+setxkbmap -layout us,ara -option grp:alt_shift_toggle 2>/dev/null &
+
+# XDG user directories (~/Desktop holds the live installer icon).
+xdg-user-dirs-update 2>/dev/null &
+
+# Desktop: pcmanfm draws the Faseela wallpaper and ~/Desktop icons
+# (Install Faseela on the live system; Calamares removes that icon
+# on the installed system). Config seeded by the session wrapper.
+pcmanfm --desktop &
+
+# Panel: launcher, taskbar, systray, clock, battery.
+tint2 &
+
+# PipeWire/WirePlumber per-user audio (idempotent helper; the user
+# service is the primary starter, this is the fallback).
+/usr/bin/faseela-audio-session &
+
+# PolicyKit agent: without one, pkexec from the GUI (Faseela Store
+# install/remove, Calamares) shows no password dialog at all.
+# mate-polkit is the desktop-neutral GTK3 agent other flavors use;
+/usr/libexec/polkit-mate-authentication-agent-1 &
+
+# Tray applets: network + Bluetooth (blueman).
+nm-applet &
+blueman-applet &
+
+# Notifications (org.freedesktop.Notifications), power, keyring.
+xfce4-notifyd &
+xfce4-power-manager &
+gnome-keyring-daemon --start --components=secrets,ssh 2>/dev/null &
+
+# Screensaver/lock (Super+L).
+xfce4-screensaver &

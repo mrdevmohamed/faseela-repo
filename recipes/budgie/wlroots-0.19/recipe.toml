@@ -1,24 +1,27 @@
-# budgie recipe: wlroots-0.20 — wlroots 0.20 for labwc (Budgie 10.10)
+# budgie recipe: wlroots-0.19 — wlroots 0.19 for labwc (Budgie 10.10)
 # Lives under recipes/budgie/, NOT recipes/desktop/: iso-sway includes
 # @desktop wholesale, so a second wlroots there would be absorbed into
 # the Sway image. The 0.18 wlroots in desktop/ stays for sway 1.10;
-# labwc 0.20 needs wlroots-0.20 (>=0.20.1 <0.21). The two co-install:
-# libwlroots-0.18.so / libwlroots-0.20.so and versioned .pc names.
+# labwc 0.9.8 needs wlroots-0.19 (>=0.19 <0.20); labwc 0.20/wlroots
+# 0.20 cannot build here: its pixman renderer requires pixman>=0.46
+# and the tree pins pixman 0.43.4 (0.46 breaks Sway text, see
+# desktop/pixman). labwc 0.9.8 still meets Budgie's >=0.9.2
+# recommendation. The wlroots co-install: versioned .so/.pc names.
 # Same configure shape as desktop/wlroots (drm+libinput backends,
 # gles2 renderer, gbm allocator, session support, Xwayland on).
 [package]
-name = "wlroots-0.20"
-version = "0.20.2"
-rel = 2
+name = "wlroots-0.19"
+version = "0.19.3"
+rel = 3
 arch = ["x86_64"]
-summary = "Modular Wayland compositor library 0.20 (for labwc/Budgie)"
+summary = "Modular Wayland compositor library 0.19 (for labwc/Budgie)"
 license = ["MIT"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [[package.sources]]
-name = "wlroots-0.20"
+name = "wlroots-0.19"
 url = "https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/%{version}/wlroots-%{version}.tar.gz"
-sha256 = "972c7ac44b17828f4702bfae7cd8347346a3fb5b2c1076cfa2c3fcedac5ec343"
+sha256 = "a6ff89b64ea15e424d1b0db4a22145fccf5ec2ff2e7b8af0fa35e2ac8975986f"
 strip_components = 1
 
 [depends]
@@ -35,6 +38,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D xwayland=enabled -D examples=false -D backends=drm,libinput -D renderers=gles2 -D allocators=gbm -D session=enabled -D xcb-errors=disabled -D color-management=enabled -D libliftoff=disabled"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D xwayland=enabled -D examples=false -D backends=drm,libinput -D renderers=gles2 -D allocators=gbm -D session=enabled -D xcb-errors=disabled"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

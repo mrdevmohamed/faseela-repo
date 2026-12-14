@@ -6,7 +6,7 @@
 [package]
 name = "libpeas2"
 version = "2.2.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "GObject plugin library 2.x (libpeas-2, for Budgie)"
 license = ["LGPL-2.1-only"]
@@ -31,6 +31,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dintrospection=true -Dvapi=true -Dgtk_doc=false -Ddemos=false -Dglade_catalog=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dintrospection=true -Dvapi=true -Dgtk_doc=false -Dgjs=false -Dlua51=false -Dpython3=false"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

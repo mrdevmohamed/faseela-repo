@@ -1,11 +1,11 @@
 # gui recipe: gtk-layer-shell — GTK 3 layer-shell library for Wayland panels
-# What waybar anchors itself to a sway output edge with. Introspection and
-# vapi are off (gobject-introspection / vala are not packaged); examples,
-# docs and tests are off too.
+# What waybar anchors itself to a sway output edge with. rel 3:
+# introspection + vapi on — Budgie 10.10 (panel, desktop-view,
+# polkit dialog) is Vala and links the gtk-layer-shell-0 vapi.
 [package]
 name = "gtk-layer-shell"
 version = "0.10.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "gtk-layer-shell — a GTK 3 library for the Wayland layer-shell protocol (waybar dependency)"
 license = ["MIT"]
@@ -18,8 +18,8 @@ sha256 = "88c3a3e0a5300532f3d368d5df64838a87f1fb85273f22d41df0a6b8d0ec59c6"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "gtk3", "wayland", "wayland-protocols"]
-run = ["gtk3", "wayland"]
+build = ["meson", "ninja", "pkgconf", "gtk3", "wayland", "wayland-protocols", "vala", "gobject-introspection", "glib-gir", "setuptools"]
+run = ["gtk3", "wayland", "glib-gir"]
 
 [capabilities]
 provides = []
@@ -30,6 +30,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D examples=false -D docs=false -D tests=false -D introspection=false -D vapi=false"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D examples=false -D docs=false -D tests=false -D introspection=true -D vapi=true"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

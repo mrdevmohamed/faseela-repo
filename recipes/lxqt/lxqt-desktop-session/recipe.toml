@@ -19,7 +19,7 @@
 [package]
 name = "lxqt-desktop-session"
 version = "0.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "LXQt 2.5 X11 session integration and core desktop components"
@@ -123,13 +123,17 @@ grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-fas
 # First boot must be usable without config editing, and the bindings
 # must be discoverable: a menu entry (Preferences) opening the
 # bilingual shortcut/panel guide in QTerminal.
-install -d -m755 %{pkgdir}/usr/share/doc/faseela-lxqt
+# NOT /usr/share/doc: nawa splits that into a -doc subpackage the
+# ISO does not install, so the help entry opened a missing file
+# (iso-openbox GUI 49599722861, 17/18). /usr/share/faseela/ ships
+# in the session package itself.
+install -d -m755 %{pkgdir}/usr/share/faseela/lxqt
 install -m644 "%{assetsdir}/assets/shortcuts.txt" \
-    "%{pkgdir}/usr/share/doc/faseela-lxqt/shortcuts.txt"
+    "%{pkgdir}/usr/share/faseela/lxqt/shortcuts.txt"
 install -d -m755 %{pkgdir}/usr/share/applications
 install -m644 "%{assetsdir}/assets/faseela-lxqt-shortcuts.desktop" \
     "%{pkgdir}/usr/share/applications/faseela-lxqt-shortcuts.desktop"
-grep -Fq 'Alt+Shift' %{pkgdir}/usr/share/doc/faseela-lxqt/shortcuts.txt
+grep -Fq 'Alt+Shift' %{pkgdir}/usr/share/faseela/lxqt/shortcuts.txt
 grep -Fq 'Exec=qterminal' %{pkgdir}/usr/share/applications/faseela-lxqt-shortcuts.desktop
 
 # --- Default applications: wire the flavor's apps as the system defaults -----

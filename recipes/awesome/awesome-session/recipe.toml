@@ -17,7 +17,7 @@
 [package]
 name = "awesome-session"
 version = "0.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "AwesomeWM X11 session: Faseela rc.lua, bar, keybinds (EN/AR), LightDM wiring"
@@ -47,8 +47,11 @@ install = '''
 # --- Faseela AwesomeWM config + keybind help (EN/AR) ---------------------------
 install -d -m755 %{pkgdir}/usr/share/faseela/awesome
 install -m644 %{assetsdir}/assets/awesome/rc.lua %{pkgdir}/usr/share/faseela/awesome/rc.lua
-install -d -m755 %{pkgdir}/usr/share/doc/faseela-awesome
-install -m644 %{assetsdir}/assets/keybinds.txt %{pkgdir}/usr/share/doc/faseela-awesome/keybinds.txt
+# NOT /usr/share/doc: nawa splits that into a -doc subpackage the
+# ISO does not install, so the help entry opened a missing file
+# (iso-openbox GUI 49599722861, 17/18). /usr/share/faseela/ ships
+# in the session package itself.
+install -m644 %{assetsdir}/assets/keybinds.txt %{pkgdir}/usr/share/faseela/awesome/keybinds.txt
 grep -Fq 'Mod4+s' %{pkgdir}/usr/share/faseela/awesome/rc.lua
 grep -Fq 'grp:alt_shift_toggle' %{pkgdir}/usr/share/faseela/awesome/rc.lua
 grep -Fq '/usr/share/backgrounds/faseela/default.png' %{pkgdir}/usr/share/faseela/awesome/rc.lua

@@ -18,7 +18,7 @@
 [package]
 name = "openbox-session"
 version = "0.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Openbox X11 session integration: tint2 panel, pcmanfm desktop, Faseela defaults"
@@ -235,13 +235,17 @@ grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-fas
 # session gets it through its openbox dependency — no copy here.
 
 # --- Keyboard-shortcut help (English + Arabic) --------------------------------
-install -d -m755 %{pkgdir}/usr/share/doc/faseela-openbox
+# NOT /usr/share/doc: nawa splits that into a -doc subpackage the
+# ISO does not install, so the help entry opened a missing file
+# (iso-openbox GUI 49599722861, 17/18). /usr/share/faseela/ ships
+# in the session package itself.
+install -d -m755 %{pkgdir}/usr/share/faseela/openbox
 install -m644 "%{assetsdir}/assets/shortcuts.txt" \
-    "%{pkgdir}/usr/share/doc/faseela-openbox/shortcuts.txt"
+    "%{pkgdir}/usr/share/faseela/openbox/shortcuts.txt"
 install -d -m755 %{pkgdir}/usr/share/applications
 install -m644 "%{assetsdir}/assets/faseela-openbox-shortcuts.desktop" \
     "%{pkgdir}/usr/share/applications/faseela-openbox-shortcuts.desktop"
-grep -Fq 'Alt+Shift' %{pkgdir}/usr/share/doc/faseela-openbox/shortcuts.txt
+grep -Fq 'Alt+Shift' %{pkgdir}/usr/share/faseela/openbox/shortcuts.txt
 grep -Fq 'Exec=xfce4-terminal' %{pkgdir}/usr/share/applications/faseela-openbox-shortcuts.desktop
 
 # --- Default applications: wire the flavor's apps as the system defaults -----

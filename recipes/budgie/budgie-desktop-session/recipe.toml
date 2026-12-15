@@ -17,13 +17,22 @@
 # 49427578077, 49430591248, 49432389227; MATE precedent, run
 # 46387543086). Every X11 session package depends on it explicitly;
 # Budgie must too, for its greeter.
+# seatd-systemd is required for the Wayland session itself: libseat in
+# this tree is built seatd-only (logind backend disabled, see
+# desktop/seatd), and wlroots-0.19 only pulls the seatd library/daemon
+# binary, not an enabled service. Without seatd.service running,
+# labwc dies at startup with "libseat: No backend was able to open a
+# seat / Unable to create seat: Function not implemented" and LightDM
+# falls back to the greeter (iso-budgie GUI run 49445142602, after the
+# greeter-input fix let login reach startbudgielabwc). Sway
+# (gui-session) and Hyprland depend on seatd-systemd for exactly this.
 # First boot needs no config editing: dark Faseela theme/icons,
 # wallpaper, us/ara Alt+Shift, pinned panel launchers and default
 # apps all come from the gschema override + mimeapps in assets/.
 [package]
 name = "budgie-desktop-session"
 version = "0.1"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Budgie 10.10 Wayland session integration for Faseela (LightDM + labwc)"
@@ -32,7 +41,7 @@ source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
 [depends]
 build = []
-run = ["budgie-desktop", "budgie-control-center", "budgie-desktop-view", "budgie-session", "labwc", "thunar", "thunar-volman", "tumbler", "xfce4-terminal", "mousepad", "ristretto", "firefox", "mpv", "atril", "eom", "engrampa", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "hicolor-icon-theme", "audio-session", "network-manager", "network-manager-applet", "bluez", "blueman", "polkit", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "mesa", "libdrm", "upower", "ibus", "pavucontrol", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "xkeyboard-config", "printing", "system-config-printer", "base-files", "shadow", "systemd", "dbus-system", "xf86-input-libinput"]
+run = ["budgie-desktop", "budgie-control-center", "budgie-desktop-view", "budgie-session", "labwc", "thunar", "thunar-volman", "tumbler", "xfce4-terminal", "mousepad", "ristretto", "firefox", "mpv", "atril", "eom", "engrampa", "faseela-branding", "faseela-themes", "faseela-icons", "papirus-icon-theme", "adwaita-icon-theme", "hicolor-icon-theme", "audio-session", "network-manager", "network-manager-applet", "bluez", "blueman", "polkit", "gnome-keyring", "udisks2", "gvfs", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-wlr", "xdg-utils", "xdg-user-dirs", "shared-mime-info", "desktop-file-utils", "mesa", "libdrm", "upower", "ibus", "pavucontrol", "dejavu-fonts", "nerd-fonts-symbols", "noto-fonts", "noto-fonts-arabic", "noto-naskh-arabic", "noto-color-emoji", "xkeyboard-config", "printing", "system-config-printer", "base-files", "shadow", "systemd", "dbus-system", "xf86-input-libinput", "seatd-systemd"]
 
 [capabilities]
 provides = []

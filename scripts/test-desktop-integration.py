@@ -2137,15 +2137,17 @@ for _cat, _name, _rel, _flavor, _help in (
                 f"{_asset} still points at the -doc help-file path"
             )
 
-# AwesomeWM spawn.lua must resolve UnixInputStream from GioUnix:
+# AwesomeWM spawn.lua must resolve UnixInputStream from GioUnix
+# (as GioUnix.InputStream — GioUnix drops the Unix prefix; rel 3
+# used GioUnix.UnixInputStream and stayed nil, GUI 49647247118):
 # GLib >= 2.87 removed Gio.UnixInputStream from the introspection
 # namespace, so awful.widget.watch crashed the Awesome session at
 # login on GLib 2.90 (iso-awesome GUI 49634669503).
 _awesome = recipe("awesome", "awesome")
-assert _awesome["package"]["rel"] >= 3
+assert _awesome["package"]["rel"] >= 4
 assert "assets/patches/giounix-unixinputstream.patch" in \
     _awesome["assets"]["include"]
 assert "giounix-unixinputstream.patch" in _awesome["build"]["prepare"]
-assert "GioUnix.UnixInputStream" in _awesome["build"]["install"]
+assert "GioUnix.InputStream" in _awesome["build"]["install"]
 
 print("DESKTOP INTEGRATION VALIDATION PASSED")

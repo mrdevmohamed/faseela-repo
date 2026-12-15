@@ -12,10 +12,20 @@
 # gnome-desktop-3.0 comes from gnome-desktop's legacy_library (GTK3)
 # build; libxfce4windowing/accountsservice Vala bindings are enabled
 # in their recipes for this stack.
+# The budgie-desktop launcher is patched to pass
+# --disable-acceleration-check to budgie-session: that check is a
+# GNOME Shell-era GL gate, and when it fails (software rendering,
+# e.g. QEMU virtio-gpu without a GLES config: "Failed to get GTK
+# GLES renderer", then "software acceleration check failed")
+# budgie-session stays alive but never starts any session component
+# — black desktop, no panel/daemon/polkit (iso-budgie GUI runs
+# 49455113043, 49460427795). Budgie's panel/daemon are GTK +
+# layer-shell on labwc and render fine in software, so the gate
+# only breaks the session; disabling it is the root-cause fix.
 [package]
 name = "budgie-desktop"
 version = "10.10.4"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Budgie Desktop 10.10 (Wayland panel, Raven and daemon)"
 license = ["GPL-2.0-only", "LGPL-2.1-only"]
@@ -42,4 +52,4 @@ replaces = []
 [build]
 configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=/usr/libexec --sysconfdir=/etc --buildtype=release -Dwith-polkit=true -Dwith-bluetooth=true -Dwith-hibernate=false -Dwith-oo7=false -Dwith-runtime-dependencies=false -Dwith-gtk-doc=false -Dwith-stateless=false"
 compile = "ninja -C build"
-install = "DESTDIR=%{pkgdir} meson install -C build && sed -i 's|/build/src|/usr|g' %{pkgdir}/usr/include/budgie-desktop/budgie-enums.h && ! grep -q '/build/src' %{pkgdir}/usr/include/budgie-desktop/budgie-enums.h"
+install = "DESTDIR=%{pkgdir} meson install -C build && sed -i 's|/build/src|/usr|g' %{pkgdir}/usr/include/budgie-desktop/budgie-enums.h && ! grep -q '/build/src' %{pkgdir}/usr/include/budgie-desktop/budgie-enums.h && sed -i 's|exec budgie-session --builtin|exec budgie-session --builtin --disable-acceleration-check|' %{pkgdir}/usr/bin/budgie-desktop && grep -Fq 'exec budgie-session --builtin --disable-acceleration-check' %{pkgdir}/usr/bin/budgie-desktop"

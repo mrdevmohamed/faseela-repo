@@ -862,6 +862,23 @@ assert "cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf" not in 
     "mate/mate-session: must not own or rewrite the shared fragment"
 )
 
+# Budgie greeter input driver (iso-budgie GUI runs 49415357750,
+# 49427578077, 49430591248, 49432389227): the Budgie session is
+# Wayland-only (labwc), so its session package omitted
+# xf86-input-libinput — but the LightDM GTK greeter runs on Xorg and
+# xorg-server ships no input driver. The greeter painted and
+# authenticated the passwordless live user ("User live authorized"),
+# yet Enter, Alt+L, Tab+Enter and an OCR-located click on Log In all
+# did nothing and no start-session request ever reached the daemon:
+# no input event could reach the greeter. Same bug class as MATE
+# above; the session package must depend on the driver for its
+# greeter even though the desktop itself never uses Xorg.
+budgie_session = recipe("budgie", "budgie-desktop-session")
+assert budgie_session["package"]["rel"] >= 4, (
+    "Bump budgie-desktop-session rel when adding the greeter input driver"
+)
+require_deps("budgie", "budgie-desktop-session", "run", {"xf86-input-libinput"})
+
 # The IBus typelib only exists when the ibus recipe builds with introspection.
 ibus = recipe("desktop", "ibus")
 assert "-Dintrospection=true" in ibus["build"]["configure"], (

@@ -12,10 +12,18 @@
 # runtime_deps_check is off: it probes for ip/ifconfig in the build root,
 # while iproute2 is a run dep. PulseAudio profile support stays on: it
 # dlopens libpulse (media/libpulse) and talks to PipeWire's Pulse server.
+# GLib >= 2.87 split its unix APIs into GLibUnix: GLib.unix_signal_source_new
+# no longer exists in the GLib introspection namespace, so every blueman
+# app (applet, tray, manager, adapters, services) died at startup with
+# AttributeError on Faseela's GLib 2.90 — iso-enlightenment GUI 49560688530
+# + diagnostics run 49568578214 (manual launch traceback in serial.log).
+# assets/patches/glibunix-signal-source.patch routes SIGINT through
+# GLibUnix.signal_source_new with fallbacks, and KillSwitch watches the
+# raw /dev/rfkill fd instead of the removed IOChannel unix APIs.
 [package]
 name = "blueman"
 version = "2.4.6"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "GTK Bluetooth manager: tray applet and device manager"
 license = ["GPL-3.0-or-later"]
@@ -39,7 +47,21 @@ schema = 1
 conflicts = []
 replaces = []
 
+[assets]
+include = ["assets/patches/glibunix-signal-source.patch"]
+
 [build]
+prepare = '''set -eu
+patch -p1 < %{assetsdir}/assets/patches/glibunix-signal-source.patch
+# Guards: no app may call the removed GLib unix API directly again;
+# the only unix_signal_source_new left is the guarded fallback in
+# Functions.install_sigint_handler.
+grep -Fq 'GLibUnix.signal_source_new' blueman/Functions.py
+if grep -rn 'GLib.unix_signal_source_new' blueman/main blueman/plugins; then
+    echo "removed GLib.unix_signal_source_new still called" >&2
+    exit 1
+fi
+'''
 configure = "meson setup build --prefix=/usr --libdir=lib --libexecdir=libexec --sysconfdir=/etc --buildtype=release -Druntime_deps_check=false"
 compile = "ninja -C build"
 install = '''
@@ -53,6 +75,9 @@ test -s %{pkgdir}/etc/xdg/autostart/blueman.desktop
 grep -Eq '^Exec=blueman-applet([[:space:]]|$)' %{pkgdir}/etc/xdg/autostart/blueman.desktop
 test -s %{pkgdir}/usr/share/applications/blueman-manager.desktop
 test -s %{pkgdir}/usr/share/glib-2.0/schemas/org.blueman.gschema.xml
+# The GLibUnix SIGINT fix must be in the staged python package.
+grep -rq 'GLibUnix.signal_source_new' %{pkgdir}/usr/lib/python3*/site-packages/blueman/Functions.py
+grep -rq 'install_sigint_handler' %{pkgdir}/usr/lib/python3*/site-packages/blueman/main/Applet.py
 '''
 
 [hooks]

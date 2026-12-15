@@ -1,0 +1,188 @@
+diff --git a/blueman/Functions.py b/blueman/Functions.py
+index 018ffae..2e05a3c 100644
+--- a/blueman/Functions.py
++++ b/blueman/Functions.py
+@@ -26,6 +26,7 @@ from gettext import gettext as _
+ import logging
+ import logging.handlers
+ import argparse
++import signal
+ from ctypes import cdll, byref, create_string_buffer, sizeof, c_long
+ import traceback
+ import fcntl
+@@ -46,10 +47,35 @@ from gi.repository import Gtk
+ from gi.repository import Gdk
+ from gi.repository import GdkPixbuf
+ from gi.repository import Gio
++from gi.repository import GLib
+ 
+ __all__ = ["check_bluetooth_status", "launch", "setup_icon_path", "adapter_path_to_name", "e_", "bmexit",
+            "format_bytes", "create_menuitem", "have", "set_proc_title", "create_logger", "create_parser", "open_rfcomm",
+-           "get_local_interfaces"]
++           "get_local_interfaces", "install_sigint_handler"]
++
++
++def install_sigint_handler(callback: Callable[[object], bool]) -> None:
++    """Quit cleanly on SIGINT via a GLib signal source.
++
++    GLib split its unix-specific APIs into the separate GLibUnix
++    library (2.87+): GLib.unix_signal_source_new no longer exists
++    in the GLib introspection namespace, so calling it raises
++    AttributeError and every blueman app dies at startup on
++    GLib >= 2.87 (Faseela ships GLib 2.90). Prefer
++    GLibUnix.signal_source_new, fall back to the old GLib name,
++    and finally to a plain Python signal handler so the app at
++    least starts."""
++    try:
++        from gi.repository import GLibUnix
++        source = GLibUnix.signal_source_new(signal.SIGINT)
++    except (ImportError, ValueError, AttributeError):
++        try:
++            source = GLib.unix_signal_source_new(signal.SIGINT)
++        except AttributeError:
++            signal.signal(signal.SIGINT, lambda *_: callback(None))
++            return
++    source.set_callback(callback)
++    source.attach()
+ 
+ 
+ def check_bluetooth_status(message: str, exitfunc: Callable[[], Any]) -> None:
+diff --git a/blueman/main/Adapter.py b/blueman/main/Adapter.py
+index 4998a7a..0be993c 100644
+--- a/blueman/main/Adapter.py
++++ b/blueman/main/Adapter.py
+@@ -36,9 +36,7 @@ class BluemanAdapters(Gtk.Application):
+             self.quit()
+             return False
+ 
+-        s = GLib.unix_signal_source_new(signal.SIGINT)
+-        s.set_callback(do_quit)
+-        s.attach()
++        install_sigint_handler(do_quit)
+ 
+         self.socket_id = socket_id
+         self.selected_hci_dev = selected_hci_dev
+diff --git a/blueman/main/Applet.py b/blueman/main/Applet.py
+index 9986c64..113538e 100644
+--- a/blueman/main/Applet.py
++++ b/blueman/main/Applet.py
+@@ -31,9 +31,7 @@ class BluemanApplet(Gtk.Application):
+             self.quit()
+             return False
+ 
+-        s = GLib.unix_signal_source_new(signal.SIGINT)
+-        s.set_callback(do_quit)
+-        s.attach()
++        install_sigint_handler(do_quit)
+ 
+         self.plugin_run_state_changed = False
+         self.manager_state = False
+diff --git a/blueman/main/Manager.py b/blueman/main/Manager.py
+index 0e855bd..4bd266d 100644
+--- a/blueman/main/Manager.py
++++ b/blueman/main/Manager.py
+@@ -35,9 +35,7 @@ class Blueman(Gtk.Application):
+             self.quit()
+             return False
+ 
+-        s = GLib.unix_signal_source_new(signal.SIGINT)
+-        s.set_callback(do_quit)
+-        s.attach()
++        install_sigint_handler(do_quit)
+ 
+     window: Optional[Gtk.ApplicationWindow]
+ 
+diff --git a/blueman/main/Services.py b/blueman/main/Services.py
+index 71b9fd1..ee03a92 100644
+--- a/blueman/main/Services.py
++++ b/blueman/main/Services.py
+@@ -4,6 +4,7 @@ import importlib
+ import signal
+ from typing import Optional
+ 
++from blueman.Functions import install_sigint_handler
+ from blueman.main.Builder import Builder
+ import blueman.plugins.services
+ from blueman.plugins.ServicePlugin import ServicePlugin
+@@ -26,9 +27,7 @@ class BluemanServices(Gtk.Application):
+             self.quit()
+             return False
+ 
+-        s = GLib.unix_signal_source_new(signal.SIGINT)
+-        s.set_callback(do_quit)
+-        s.attach()
++        install_sigint_handler(do_quit)
+ 
+         close_action = Gio.SimpleAction.new("quit", None)
+         close_action.connect("activate", lambda x, y: self.quit())
+diff --git a/blueman/main/Tray.py b/blueman/main/Tray.py
+index 43ba467..e130860 100644
+--- a/blueman/main/Tray.py
++++ b/blueman/main/Tray.py
+@@ -3,6 +3,7 @@ import logging
+ import os
+ import signal
+ import sys
++from blueman.Functions import install_sigint_handler
+ from blueman.main.DBusProxies import AppletService
+ from gi.repository import Gio, GLib
+ 
+@@ -18,9 +19,7 @@ class BluemanTray(Gio.Application):
+             self.quit()
+             return False
+ 
+-        s = GLib.unix_signal_source_new(signal.SIGINT)
+-        s.set_callback(do_quit)
+-        s.attach()
++        install_sigint_handler(do_quit)
+ 
+     def do_activate(self) -> None:
+         if self._active:
+diff --git a/blueman/plugins/applet/KillSwitch.py b/blueman/plugins/applet/KillSwitch.py
+index 721ded6..ceef896 100644
+--- a/blueman/plugins/applet/KillSwitch.py
++++ b/blueman/plugins/applet/KillSwitch.py
+@@ -58,17 +58,27 @@ class KillSwitch(AppletPlugin, PowerStateHandler, StatusIconVisibilityHandler):
+         self._connman_watch_id = Gio.bus_watch_name(Gio.BusType.SYSTEM, "net.connman", Gio.BusNameWatcherFlags.NONE,
+                                                     self._on_connman_appeared, self._on_connman_vanished)
+ 
+-        channel = GLib.IOChannel.new_file("/dev/rfkill", "r")
+-        if channel is None:
++        # GLib >= 2.87 moved the IOChannel unix APIs
++        # (g_io_channel_new_file, unix_get_fd) into GLibUnix;
++        # watch the raw fd instead, which needs neither.
++        try:
++            self._rfkill_fd = os.open("/dev/rfkill",
++                                      os.O_RDONLY | os.O_NONBLOCK)
++        except OSError:
+             raise ImportError('Could not access RF kill switch')
+ 
+-        self._iom = GLib.io_add_watch(channel, GLib.IO_IN | GLib.IO_ERR | GLib.IO_HUP, self.io_event)
++        self._iom = GLib.io_add_watch(self._rfkill_fd,
++                                      GLib.IO_IN | GLib.IO_ERR | GLib.IO_HUP,
++                                      self.io_event)
+ 
+     def on_unload(self) -> None:
+         Gio.bus_unwatch_name(self._connman_watch_id)
+         self._connman_proxy = None
+         if self._iom:
+             GLib.source_remove(self._iom)
++        if getattr(self, "_rfkill_fd", None) is not None:
++            os.close(self._rfkill_fd)
++            self._rfkill_fd = None
+ 
+     def _on_connman_appeared(self, connection: Gio.DBusConnection, name: str, owner: str) -> None:
+         logging.info(f"{name} appeared")
+@@ -85,11 +95,10 @@ class KillSwitch(AppletPlugin, PowerStateHandler, StatusIconVisibilityHandler):
+         logging.info(f"{name} vanished")
+         self._connman_proxy = None
+ 
+-    def io_event(self, channel: GLib.IOChannel, condition: GLib.IOCondition) -> bool:
++    def io_event(self, fd: int, condition: GLib.IOCondition) -> bool:
+         if condition & GLib.IO_ERR or condition & GLib.IO_HUP:
+             return False
+ 
+-        fd = channel.unix_get_fd()
+         data = os.read(fd, RFKILL_EVENT_SIZE_V1)
+ 
+         if len(data) != RFKILL_EVENT_SIZE_V1:

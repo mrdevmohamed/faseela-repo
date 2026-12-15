@@ -1993,7 +1993,14 @@ assert "slideshow:" in _branding_desc, (
 # not absorb it implicitly — each session run-depends on it explicitly.
 # Modern blueman uses GDBus: dbus-python/libnotify must not creep back in.
 blueman = recipe("peripherals", "blueman")
-assert blueman["package"]["rel"] >= 2
+# rel 3: GLibUnix SIGINT patch — GLib >= 2.87 removed
+# GLib.unix_signal_source_new from the introspection namespace and
+# every blueman app crashed at startup on GLib 2.90
+# (iso-enlightenment GUI 49560688530/49568578214).
+assert blueman["package"]["rel"] >= 3
+assert "assets/patches/glibunix-signal-source.patch" in \
+    blueman["assets"]["include"]
+assert "glibunix-signal-source.patch" in blueman["build"]["prepare"]
 require_deps("peripherals", "blueman", "build", {"cython", "pygobject", "bluez"})
 require_deps("peripherals", "blueman", "run", {
     "python", "pygobject", "pycairo", "gtk3", "bluez", "polkit",

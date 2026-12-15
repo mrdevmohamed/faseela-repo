@@ -862,6 +862,12 @@ assert "cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf" not in 
     "mate/mate-session: must not own or rewrite the shared fragment"
 )
 
+# Budgie seat service (iso-budgie GUI run 49445142602): once the
+# greeter could receive input, login reached startbudgielabwc and
+# labwc died instantly — libseat here is seatd-only (logind backend
+# disabled) and nothing enabled seatd.service, so no backend could
+# open a seat. The session package must depend on seatd-systemd,
+# like gui-session (Sway) and hyprland-session do.
 # Budgie greeter input driver (iso-budgie GUI runs 49415357750,
 # 49427578077, 49430591248, 49432389227): the Budgie session is
 # Wayland-only (labwc), so its session package omitted
@@ -874,10 +880,16 @@ assert "cat > %{pkgdir}/etc/lightdm/lightdm.conf.d/50-faseela-xfce.conf" not in 
 # above; the session package must depend on the driver for its
 # greeter even though the desktop itself never uses Xorg.
 budgie_session = recipe("budgie", "budgie-desktop-session")
-assert budgie_session["package"]["rel"] >= 4, (
-    "Bump budgie-desktop-session rel when adding the greeter input driver"
+assert budgie_session["package"]["rel"] >= 5, (
+    "Bump budgie-desktop-session rel when adding the greeter input driver "
+    "and the seatd service"
 )
-require_deps("budgie", "budgie-desktop-session", "run", {"xf86-input-libinput"})
+require_deps(
+    "budgie",
+    "budgie-desktop-session",
+    "run",
+    {"xf86-input-libinput", "seatd-systemd"},
+)
 
 # The IBus typelib only exists when the ibus recipe builds with introspection.
 ibus = recipe("desktop", "ibus")

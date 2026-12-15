@@ -564,13 +564,18 @@ end)
 -- {{{ Autostart: AwesomeWM runs no XDG autostart, so the session
 -- helpers start here (each guarded so a restart does not duplicate).
 local function spawn_once(cmd, match)
-    -- Bracket the first character so pgrep -f cannot match this
-    -- shell's own command line (which contains the pattern): an
-    -- unbracketed pattern always "found" itself, so no helper
-    -- ever spawned (iso-awesome GUI 49659137052, 22/23).
-    local pat = "[" .. match:sub(1, 1) .. "]" .. match:sub(2)
-    awful.spawn.with_shell(
-        "pgrep -u \"$USER\" -f '" .. pat .. "' >/dev/null || " .. cmd)
+    -- Probe with an argv pgrep, never a shell line: a shell running
+    -- "pgrep -f '<pat>' || <cmd>" has <cmd> (which contains <match>)
+    -- in its own command line, so pgrep -f always matches the shell
+    -- itself and no helper ever spawns. Bracketing the pattern did
+    -- not help for the same reason (iso-awesome GUI 49659137052 and
+    -- 49674021858, both 22/23). pgrep never matches itself, and
+    -- Awesome's own command line contains none of the match strings.
+    awful.spawn.easy_async(
+        { "pgrep", "-u", os.getenv("USER") or "", "-f", match },
+        function(_, _, _, exitcode)
+            if exitcode ~= 0 then awful.spawn(cmd) end
+        end)
 end
 -- US + Arabic keyboard, Alt+Shift toggles. The Xorg InputClass
 -- (01-faseela-keyboard.conf) already sets this at server start; this

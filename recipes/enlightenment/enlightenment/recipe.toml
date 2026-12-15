@@ -4,11 +4,22 @@
 # absorbed into the Sway image (hyprland precedent).
 #
 # Faseela defaults come from assets/patches/faseela-profile.patch:
-#   profile.src "default" -> "standard"  first boot is the full
-#     desktop (shelf, pager, ibar, systray, mixer, battery, clock,
-#     network, bluetooth, xkbswitch), NOT the first-run wizard —
-#     usable with no config editing, per Jana's UX directive. The
-#     wizard module stays built for users who reset their profile.
+#   profile.src "default" -> "standard", AND prepare copies the
+#     patched standard profile over the default profile. The copy
+#     is load-bearing: iso-enlightenment GUI run 49525016265 booted
+#     a fresh live user straight into the first-run wizard
+#     (Language/Compositing pages, ~/.e/e/config/default/e.cfg, no
+#     Faseela wallpaper, polkit module off, blueman-applet dead
+#     with no systray) even though the shipped profile.cfg reads
+#     "standard" and standard/e.cfg carries the Faseela defaults.
+#     A fresh config evidently still resolves to the default
+#     profile, whose upstream e.src enables only the wizard
+#     module. Making default == standard means first boot is the
+#     full desktop (shelf, pager, ibar, systray, mixer, battery,
+#     clock, network, bluetooth, xkbswitch) whichever profile
+#     name resolves — usable with no config editing, per Jana's
+#     UX directive. The wizard module stays built but no shipped
+#     profile enables it.
 #   Faseela wallpaper as desktop_default_background, Faseela icon
 #     theme, no forced language (the installer's ar_EG/en_US choice
 #     wins), Terminology as the exebuf terminal, 10-minute
@@ -47,7 +58,7 @@
 [package]
 name = "enlightenment"
 version = "0.28.0"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 summary = "Enlightenment desktop environment (X11 session)"
 license = ["BSD-2-Clause"]
@@ -89,6 +100,26 @@ if grep -q '"connman"' data/config/standard/e.src; then
     echo "connman gadget/module still in standard profile" >&2
     exit 1
 fi
+# Default profile := standard profile (GUI run 49525016265: fresh
+# config booted the wizard-only default profile despite
+# profile.cfg=standard). Copy the patched standard sources over
+# default and give default/meson.build the same src list so the
+# module configs install under data/config/default too.
+cp data/config/standard/e.src data/config/default/e.src
+cp data/config/standard/e_bindings.src data/config/default/e_bindings.src
+cp data/config/standard/module.*.src data/config/default/
+sed -i "s/^dir = 'standard'$/dir = 'default'/" data/config/standard/meson.build
+cp data/config/standard/meson.build data/config/default/meson.build
+sed -i "s/^dir = 'default'$/dir = 'standard'/" data/config/standard/meson.build
+grep -Fqx "dir = 'default'" data/config/default/meson.build
+grep -Fqx "dir = 'standard'" data/config/standard/meson.build
+grep -Fq '/usr/share/backgrounds/faseela/default.png' data/config/default/e.src
+grep -Fq '"polkit"' data/config/default/e.src
+grep -Fq '"systray"' data/config/default/e.src
+if grep -q '"wizard"' data/config/default/e.src; then
+    echo "wizard module still enabled in default profile" >&2
+    exit 1
+fi
 '''
 configure = "meson setup build --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release -Dwl=false -Dxwayland=false -Dconnman=false -Dpackagekit=false -Dgeolocation=false -Dpolkit=true -Dnetworkmanager=true -Dbluez5=true -Dsystemd=true -Dpam=true -Dlibexif=true -Delput=true -Ddevice-udev=true -Dmount-udisks=true -Dnls=true"
 compile = "ninja -C build"
@@ -117,6 +148,16 @@ test -s %{pkgdir}/usr/share/xsessions/enlightenment.desktop
 grep -Fq 'Exec=/usr/bin/enlightenment_start' %{pkgdir}/usr/share/xsessions/enlightenment.desktop
 test -s %{pkgdir}/usr/share/enlightenment/data/config/profile.cfg
 test -d %{pkgdir}/usr/share/enlightenment/data/config/standard
+# Default profile must ship the full Faseela config, not the
+# wizard-only upstream one (GUI run 49525016265).
+for cfg in e e_bindings module.ibar module.pager module.conf; do
+    test -s %{pkgdir}/usr/share/enlightenment/data/config/default/$cfg.cfg
+done
+grep -aFq '/usr/share/backgrounds/faseela/default.png' %{pkgdir}/usr/share/enlightenment/data/config/default/e.cfg
+if grep -aFq 'wizard' %{pkgdir}/usr/share/enlightenment/data/config/default/e.cfg; then
+    echo "wizard module still in shipped default profile" >&2
+    exit 1
+fi
 for mod in polkit networkmanager bluez5 mixer systray ibar pager start clock battery xkbswitch notification everything shot fileman lokker syscon msgbus clipboard; do
     test -d %{pkgdir}/usr/lib/enlightenment/modules/$mod
 done

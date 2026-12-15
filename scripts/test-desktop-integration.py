@@ -920,6 +920,26 @@ assert budgie_override.count(
     "picture-uri='file:///usr/share/backgrounds/faseela/default.png'"
 ) >= 3, "Faseela picture-uri must cover plain, :Budgie background and :Budgie screensaver"
 
+# Enlightenment first boot (iso-enlightenment GUI run 49525016265):
+# a fresh live user landed in the first-run wizard (default
+# profile, wizard module only: no Faseela wallpaper, polkit module
+# off, blueman-applet dead without a systray) even though the
+# shipped profile.cfg reads "standard". The enlightenment recipe
+# must copy the patched standard profile over the default profile
+# in prepare, so whichever profile name resolves on first boot is
+# the full Faseela desktop.
+_enlightenment = recipe("enlightenment", "enlightenment")
+assert _enlightenment["package"]["rel"] >= 3, (
+    "Bump enlightenment rel when making the default profile the "
+    "Faseela standard profile"
+)
+_e_prepare = _enlightenment["build"]["prepare"]
+assert "cp data/config/standard/e.src data/config/default/e.src" in _e_prepare, (
+    "enlightenment prepare must copy the standard profile over the "
+    "wizard-only default profile, or first boot lands in the wizard"
+)
+assert "data/config/default/meson.build" in _e_prepare
+
 # The IBus typelib only exists when the ibus recipe builds with introspection.
 ibus = recipe("desktop", "ibus")
 assert "-Dintrospection=true" in ibus["build"]["configure"], (

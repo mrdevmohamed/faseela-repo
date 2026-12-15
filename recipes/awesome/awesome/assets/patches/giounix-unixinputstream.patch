@@ -1,6 +1,6 @@
 --- a/lib/awful/spawn.lua
 +++ b/lib/awful/spawn.lua
-@@ -226,6 +226,19 @@
+@@ -226,6 +226,22 @@
  local lgi = require("lgi")
  local Gio = lgi.Gio
  local GLib = lgi.GLib
@@ -14,13 +14,13 @@
 +if not UnixInputStream then
 +    local ok, GioUnix = pcall(function() return lgi.GioUnix end)
 +    if ok and GioUnix then
-+        UnixInputStream = GioUnix.UnixInputStream
++        UnixInputStream = GioUnix.InputStream or GioUnix.UnixInputStream
 +    end
 +end
  local util   = require("awful.util")
  local gtable = require("gears.table")
  local gtimer = require("gears.timer")
-@@ -411,11 +424,11 @@
+@@ -411,11 +427,11 @@
          end
      end
      if have_stdout then

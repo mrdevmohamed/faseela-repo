@@ -58,7 +58,7 @@
 [package]
 name = "enlightenment"
 version = "0.28.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Enlightenment desktop environment (X11 session)"
 license = ["BSD-2-Clause"]
@@ -137,8 +137,16 @@ done
 # SUID helpers (lock-screen password check, system actions): upstream's
 # install script chmods them u+xs; make it explicit so packaging keeps
 # the setuid bit, and restore it in post_install like polkit/shadow do.
+# enlightenment_system included: GUI 49544708656 booted to an "Error in
+# Enlightenment System Service ... can't become group root. Missing
+# setuid bit?" dialog because packaging strips the bit and only
+# sys/ckpasswd were restored.
 chmod 4755 %{pkgdir}/usr/lib/enlightenment/utils/enlightenment_sys
 chmod 4755 %{pkgdir}/usr/lib/enlightenment/utils/enlightenment_ckpasswd
+chmod 4755 %{pkgdir}/usr/lib/enlightenment/utils/enlightenment_system
+test -u %{pkgdir}/usr/lib/enlightenment/utils/enlightenment_sys
+test -u %{pkgdir}/usr/lib/enlightenment/utils/enlightenment_ckpasswd
+test -u %{pkgdir}/usr/lib/enlightenment/utils/enlightenment_system
 # Guards: session entry, binaries, profile and the modules the
 # Faseela shelf/polkit/keyboard defaults rely on.
 test -x %{pkgdir}/usr/bin/enlightenment
@@ -170,4 +178,5 @@ test -s "$bg/Squiggle-Dark.edj"
 post_install = '''
 chmod 4755 /usr/lib/enlightenment/utils/enlightenment_sys 2>/dev/null || true
 chmod 4755 /usr/lib/enlightenment/utils/enlightenment_ckpasswd 2>/dev/null || true
+chmod 4755 /usr/lib/enlightenment/utils/enlightenment_system 2>/dev/null || true
 '''

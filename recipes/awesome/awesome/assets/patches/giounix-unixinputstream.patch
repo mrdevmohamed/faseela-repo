@@ -1,0 +1,36 @@
+--- a/lib/awful/spawn.lua
++++ b/lib/awful/spawn.lua
+@@ -226,6 +226,19 @@
+ local lgi = require("lgi")
+ local Gio = lgi.Gio
+ local GLib = lgi.GLib
++-- GLib >= 2.87 split its unix-specific Gio APIs into the GioUnix
++-- introspection namespace: Gio.UnixInputStream no longer exists, so
++-- spawn.with_line_callback (and awful.widget.watch on top of it)
++-- died with "attempt to index a nil value (field
++-- 'UnixInputStream')" and took the whole session config down with
++-- it. Prefer GioUnix, fall back to the old Gio name.
++local UnixInputStream = Gio.UnixInputStream
++if not UnixInputStream then
++    local ok, GioUnix = pcall(function() return lgi.GioUnix end)
++    if ok and GioUnix then
++        UnixInputStream = GioUnix.UnixInputStream
++    end
++end
+ local util   = require("awful.util")
+ local gtable = require("gears.table")
+ local gtimer = require("gears.timer")
+@@ -411,11 +424,11 @@
+         end
+     end
+     if have_stdout then
+-        spawn.read_lines(Gio.UnixInputStream.new(stdout, true),
++        spawn.read_lines(UnixInputStream.new(stdout, true),
+                 stdout_callback, step_done, true)
+     end
+     if have_stderr then
+-        spawn.read_lines(Gio.UnixInputStream.new(stderr, true),
++        spawn.read_lines(UnixInputStream.new(stderr, true),
+                 stderr_callback, step_done, true)
+     end
+     assert(stdin == nil)

@@ -26,6 +26,12 @@
 # exited rc=1 back to the greeter. assets/patches/
 # giounix-unixinputstream.patch resolves UnixInputStream from GioUnix
 # with the old Gio name as fallback (blueman GLibUnix precedent).
+# GioUnix drops the Unix prefix: the class is GioUnix.InputStream
+# (verified in the published glib-gir 2.90.2-4 GioUnix-2.0.gir:
+# <class name="InputStream" c:type="GUnixInputStream">); rel 3 looked
+# up GioUnix.UnixInputStream, stayed nil, and the session died the
+# same way on GUI 49647247118 ("index a nil value (upvalue
+# 'UnixInputStream')", spawn.lua:427). rel 4 resolves InputStream.
 #
 # The upstream /etc/xdg/awesome/rc.lua and xsessions/awesome.desktop
 # are removed at install: awesome-session owns the Faseela rc.lua and
@@ -35,7 +41,7 @@
 [package]
 name = "awesome"
 version = "4.3"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "AwesomeWM — tiling window manager for X11 (Lua-configured)"
 license = ["GPL-2.0-or-later"]
@@ -70,7 +76,7 @@ prepare = '''
 patch -p1 < %{assetsdir}/assets/patches/giounix-unixinputstream.patch
 # Guards: the GioUnix resolution must be in spawn.lua and no call site
 # may use the removed Gio.UnixInputStream name again.
-grep -Fq 'GioUnix.UnixInputStream' lib/awful/spawn.lua
+grep -Fq 'GioUnix.InputStream' lib/awful/spawn.lua
 if grep -Fq 'Gio.UnixInputStream.new' lib/awful/spawn.lua; then
     echo "removed Gio.UnixInputStream still called" >&2
     exit 1
@@ -116,7 +122,7 @@ test -x %{pkgdir}/usr/bin/awesome
 test -x %{pkgdir}/usr/bin/awesome-client
 test -f %{pkgdir}/usr/share/awesome/lib/awful/init.lua
 # The GioUnix fix must be in the staged Lua library.
-grep -Fq 'GioUnix.UnixInputStream' %{pkgdir}/usr/share/awesome/lib/awful/spawn.lua
+grep -Fq 'GioUnix.InputStream' %{pkgdir}/usr/share/awesome/lib/awful/spawn.lua
 test ! -e %{pkgdir}/etc/xdg/awesome/rc.lua
 test ! -e %{pkgdir}/usr/share/xsessions/awesome.desktop
 '''

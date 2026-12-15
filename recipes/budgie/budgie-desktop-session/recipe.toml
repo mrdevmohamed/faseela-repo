@@ -29,10 +29,21 @@
 # First boot needs no config editing: dark Faseela theme/icons,
 # wallpaper, us/ara Alt+Shift, pinned panel launchers and default
 # apps all come from the gschema override + mimeapps in assets/.
+# The wallpaper defaults must be repeated as :Budgie vendor
+# sections in that override: budgie-desktop ships its own vendor
+# override ([org.gnome.desktop.background:Budgie] ->
+# backgrounds/budgie/default.jpg, same for the screensaver), and
+# GLib vendor overrides beat plain overrides when
+# XDG_CURRENT_DESKTOP=Budgie. Without the vendor sections
+# budgie-daemon ran swaybg on default.jpg, which this tree's
+# swaybg (no gdk-pixbuf, PNG only) cannot load: panel painted
+# over a pure-black wallpaper (iso-budgie GUI runs 49473059430,
+# 49478540815 diagnostics: swaybg -i .../budgie/default.jpg,
+# "Sway was compiled without gdk_pixbuf support").
 [package]
 name = "budgie-desktop-session"
 version = "0.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Budgie 10.10 Wayland session integration for Faseela (LightDM + labwc)"
@@ -71,6 +82,10 @@ install -Dm644 %{assetsdir}/assets/90-faseela-budgie.gschema.override %{pkgdir}/
 grep -Fqx "gtk-theme='Faseela-Dark'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-budgie.gschema.override
 grep -Fqx "icon-theme='Faseela'" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-budgie.gschema.override
 grep -Fqx "sources=[('xkb', 'us'), ('xkb', 'ara')]" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-budgie.gschema.override
+# Vendor sections must exist or budgie-desktop's own :Budgie vendor
+# override (default.jpg) wins in-session and swaybg paints black.
+grep -Fqx "[org.gnome.desktop.background:Budgie]" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-budgie.gschema.override
+grep -Fqx "[org.gnome.desktop.screensaver:Budgie]" %{pkgdir}/usr/share/glib-2.0/schemas/90-faseela-budgie.gschema.override
 
 # Default applications (same two XDG spots as every session package).
 install -Dm644 %{assetsdir}/assets/mimeapps.list %{pkgdir}/etc/xdg/mimeapps.list

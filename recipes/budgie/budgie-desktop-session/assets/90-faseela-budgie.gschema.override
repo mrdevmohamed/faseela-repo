@@ -17,3 +17,24 @@ xkb-options=['grp:alt_shift_toggle']
 button-layout=':minimize,maximize,close'
 [com.solus-project.icon-tasklist]
 pinned-launchers=['firefox.desktop', 'thunar.desktop', 'xfce4-terminal.desktop', 'org.faseela.Store.desktop']
+# Vendor overrides: budgie-desktop ships
+# 20_solus-project.budgie.wm.gschema.override with
+# [org.gnome.desktop.background:Budgie] picture-uri=default.jpg
+# (and the same for the screensaver). GLib vendor overrides beat
+# plain overrides whenever XDG_CURRENT_DESKTOP=Budgie, so the
+# plain sections above never reached budgie-daemon: swaybg ran
+# with /usr/share/backgrounds/budgie/default.jpg, which this
+# tree's swaybg (built without gdk-pixbuf, PNG only) cannot load
+# -> black wallpaper, no Faseela image (iso-budgie GUI runs
+# 49473059430, 49478540815; gsettings from a shell without
+# XDG_CURRENT_DESKTOP misleadingly showed the Faseela PNG).
+# Repeat the Faseela defaults as :Budgie vendor sections so they
+# win in the Budgie session itself.
+[org.gnome.desktop.background:Budgie]
+picture-uri='file:///usr/share/backgrounds/faseela/default.png'
+picture-uri-dark='file:///usr/share/backgrounds/faseela/default.png'
+picture-options='zoom'
+[org.gnome.desktop.screensaver:Budgie]
+picture-uri='file:///usr/share/backgrounds/faseela/default.png'
+[org.gnome.desktop.wm.preferences:Budgie]
+button-layout=':minimize,maximize,close'

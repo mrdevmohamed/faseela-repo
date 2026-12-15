@@ -890,6 +890,35 @@ require_deps(
     "run",
     {"xf86-input-libinput", "seatd-systemd"},
 )
+# Budgie wallpaper vendor override (iso-budgie GUI runs 49473059430,
+# 49478540815): budgie-desktop ships
+# [org.gnome.desktop.background:Budgie] picture-uri=default.jpg
+# (screensaver too) in its own gschema override, and GLib vendor
+# overrides beat plain overrides when XDG_CURRENT_DESKTOP=Budgie.
+# Faseela's plain picture-uri therefore never reached
+# budgie-daemon: swaybg ran on backgrounds/budgie/default.jpg,
+# which this tree's swaybg (no gdk-pixbuf, PNG only) cannot load,
+# so the panel painted over a pure-black wallpaper. The session
+# override must repeat the Faseela wallpaper as :Budgie vendor
+# sections (background + screensaver).
+assert budgie_session["package"]["rel"] >= 6, (
+    "Bump budgie-desktop-session rel when adding the :Budgie vendor "
+    "wallpaper override sections"
+)
+budgie_override = (
+    ROOT / "recipes" / "budgie" / "budgie-desktop-session" / "assets"
+    / "90-faseela-budgie.gschema.override"
+).read_text(encoding="utf-8")
+for section in ("[org.gnome.desktop.background:Budgie]",
+                "[org.gnome.desktop.screensaver:Budgie]"):
+    assert section in budgie_override, (
+        f"90-faseela-budgie.gschema.override must carry {section} with "
+        "the Faseela wallpaper, or budgie-desktop's vendor override "
+        "(default.jpg) wins in-session and swaybg paints black"
+    )
+assert budgie_override.count(
+    "picture-uri='file:///usr/share/backgrounds/faseela/default.png'"
+) >= 3, "Faseela picture-uri must cover plain, :Budgie background and :Budgie screensaver"
 
 # The IBus typelib only exists when the ibus recipe builds with introspection.
 ibus = recipe("desktop", "ibus")

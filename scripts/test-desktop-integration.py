@@ -2107,4 +2107,33 @@ assert "gtk-icon-theme-name=Faseela" in (_i3_assets / "gtk-settings.ini").read_t
 # Audio fallback must recognise the i3 session.
 assert "*i3*) session_process=i3" in recipe("desktop", "audio-session")["build"]["install"]
 
+
+# Shortcut help must not live under /usr/share/doc (iso-openbox GUI
+# run 49599722861, 17/18): nawa splits /usr/share/doc into a -doc
+# subpackage the ISO does not install, so the Openbox/LXQt help
+# entries opened a missing file. The guide ships in the session
+# package itself under /usr/share/faseela/<flavor>/.
+for _cat, _name, _rel, _flavor in (
+    ("openbox", "openbox-session", 3, "openbox"),
+    ("lxqt", "lxqt-desktop-session", 4, "lxqt"),
+):
+    _session = recipe(_cat, _name)
+    assert _session["package"]["rel"] >= _rel, (
+        f"Bump {_name} rel when moving shortcuts.txt out of "
+        "/usr/share/doc"
+    )
+    _install = _session["build"]["install"]
+    assert f"/usr/share/faseela/{_flavor}/shortcuts.txt" in _install
+    assert "/usr/share/doc/faseela-" not in _install, (
+        f"{_name} must not install shortcuts.txt under /usr/share/doc "
+        "(split into an uninstalled -doc subpackage)"
+    )
+    _assets = ROOT / "recipes" / _cat / _name / "assets"
+    for _asset in _assets.iterdir():
+        if _asset.is_file():
+            assert "/usr/share/doc/faseela-" not in _asset.read_text(
+                encoding="utf-8", errors="ignore"), (
+                f"{_asset} still points at the -doc shortcuts.txt path"
+            )
+
 print("DESKTOP INTEGRATION VALIDATION PASSED")

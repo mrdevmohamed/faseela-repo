@@ -87,7 +87,7 @@
       <action name="Execute"><command>pcmanfm</command></action>
     </keybind>
     <keybind key="W-h">
-      <action name="Execute"><command>xfce4-terminal --title="Faseela Openbox shortcuts" -e "less /usr/share/doc/faseela-openbox/shortcuts.txt"</command></action>
+      <action name="Execute"><command>xfce4-terminal --title="Faseela Openbox shortcuts" -e "less /usr/share/faseela/openbox/shortcuts.txt"</command></action>
     </keybind>
     <keybind key="W-q">
       <action name="Close"/>

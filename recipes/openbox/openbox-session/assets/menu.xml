@@ -47,7 +47,7 @@
       </item>
     </menu>
     <item label="Keyboard Shortcuts / اختصارات لوحة المفاتيح">
-      <action name="Execute"><command>xfce4-terminal --title="Faseela Openbox shortcuts" -e "less /usr/share/doc/faseela-openbox/shortcuts.txt"</command></action>
+      <action name="Execute"><command>xfce4-terminal --title="Faseela Openbox shortcuts" -e "less /usr/share/faseela/openbox/shortcuts.txt"</command></action>
     </item>
     <separator/>
     <item label="Lock Screen / قفل الشاشة">

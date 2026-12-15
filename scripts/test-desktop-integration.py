@@ -2035,6 +2035,11 @@ assert 'spawn_once("blueman-applet", "blueman-applet")' in _rc
 assert "polkit-mate-authentication-agent-1" in _rc
 assert "faseela-audio-session" in _rc
 assert "grp:alt_shift_toggle" in _rc
+# spawn_once must bracket the pgrep pattern's first character: the
+# unbracketed pattern matched the spawning shell's own command line,
+# so polkit/nm/blueman/screensaver never started (GUI 49659137052).
+assert 'local pat = "[" .. match:sub(1, 1) .. "]" .. match:sub(2)' in _rc
+assert recipe("awesome", "awesome-session")["package"]["rel"] >= 4
 # IceWM runs no XDG autostart either: the session wrapper asset must
 # exec the applet (and the polkit agent, whose autostart entry is
 # OnlyShowIn=MATE;COSMIC).

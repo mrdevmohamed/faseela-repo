@@ -276,7 +276,7 @@ local globalkeys = gears.table.join(
         { description = "show keybind help / عرض مساعدة الاختصارات",
           group = "help / المساعدة" }),
     awful.key({ modkey }, "F1", function()
-            awful.spawn(editor .. " /usr/share/doc/faseela-awesome/keybinds.txt")
+            awful.spawn(editor .. " /usr/share/faseela/awesome/keybinds.txt")
         end,
         { description = "open keybind list / فتح قائمة الاختصارات",
           group = "help / المساعدة" }),

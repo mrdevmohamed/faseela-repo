@@ -17,7 +17,7 @@
 [package]
 name = "awesome-session"
 version = "0.1"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "AwesomeWM X11 session: Faseela rc.lua, bar, keybinds (EN/AR), LightDM wiring"
@@ -59,6 +59,10 @@ grep -Fq 'faseela-install.desktop' %{pkgdir}/usr/share/faseela/awesome/rc.lua
 grep -Fq 'polkit-mate-authentication-agent-1' %{pkgdir}/usr/share/faseela/awesome/rc.lua
 grep -Fq 'blueman-applet' %{pkgdir}/usr/share/faseela/awesome/rc.lua
 grep -Fq 'faseela-audio-session' %{pkgdir}/usr/share/faseela/awesome/rc.lua
+# spawn_once must bracket the pgrep pattern's first char, else the
+# shell matches its own command line and no autostart helper spawns
+# (iso-awesome GUI 49659137052).
+grep -Fq 'local pat = "[" .. match:sub(1, 1) .. "]" .. match:sub(2)' %{pkgdir}/usr/share/faseela/awesome/rc.lua
 
 # --- start-awesome: session entry point (LightDM and tty) ---------------------
 install -d -m755 %{pkgdir}/usr/bin

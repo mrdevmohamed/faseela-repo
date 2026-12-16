@@ -2124,7 +2124,7 @@ _i3_install = _i3_session["build"]["install"]
 assert "%{pkgdir}/etc/xdg/rofi.rasi" in _i3_install, (
     "rofi system config must install as /etc/xdg/rofi.rasi"
 )
-assert "/etc/xdg/rofi/config.rasi" not in _i3_install, (
+assert "%{pkgdir}/etc/xdg/rofi/config.rasi" not in _i3_install, (
     "rofi never reads /etc/xdg/rofi/config.rasi"
 )
 for help_file in ("keybinds-en.txt", "keybinds-ar.txt"):

@@ -60,4 +60,4 @@ Customising
 Defaults live in /etc/xdg/i3/config. Copy it to
 ~/.config/i3/config and edit the copy — your copy always wins.
 Status bar: /etc/xdg/i3status/config -> ~/.config/i3status/config
-Launcher:   /etc/xdg/rofi/config.rasi -> ~/.config/rofi/config.rasi
+Launcher:   /etc/xdg/rofi.rasi -> ~/.config/rofi/config.rasi

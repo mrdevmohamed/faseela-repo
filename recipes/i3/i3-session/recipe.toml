@@ -16,7 +16,7 @@
 [package]
 name = "i3-session"
 version = "0.1"
-rel = 2
+rel = 3
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "i3 X11 session: LightDM login, Faseela defaults, i3bar/i3status, rofi, dunst"
@@ -65,18 +65,22 @@ install = '''
 # i3 config: /etc/xdg/i3/config is in i3's search path
 # (XDG_CONFIG_DIRS) below ~/.config/i3/config, so Faseela defaults
 # apply on first boot with no config editing and a user config
-# always wins. Same rule for i3status (/etc/xdg/i3status/config)
-# and rofi (/etc/xdg/rofi/config.rasi).
+# always wins. Same rule for i3status (/etc/xdg/i3status/config).
+# Rofi is the odd one out: its system config is
+# $XDG_CONFIG_DIRS/rofi.rasi (source/rofi.c), so the Faseela
+# defaults install as /etc/xdg/rofi.rasi; /etc/xdg/rofi/config.rasi
+# is never read and left icon-theme empty (iso-i3 GUI 49709335529).
+# A user ~/.config/rofi/config.rasi still wins over both.
 install -Dm0644 %{assetsdir}/assets/i3-config %{pkgdir}/etc/xdg/i3/config
 install -Dm0644 %{assetsdir}/assets/i3status-config %{pkgdir}/etc/xdg/i3status/config
-install -Dm0644 %{assetsdir}/assets/rofi-config.rasi %{pkgdir}/etc/xdg/rofi/config.rasi
+install -Dm0644 %{assetsdir}/assets/rofi-config.rasi %{pkgdir}/etc/xdg/rofi.rasi
 grep -Fq 'xwallpaper --zoom /usr/share/backgrounds/faseela/default.png' %{pkgdir}/etc/xdg/i3/config
 grep -Fq 'polkit-mate-authentication-agent-1' %{pkgdir}/etc/xdg/i3/config
 grep -Fq 'exec --no-startup-id blueman-applet' %{pkgdir}/etc/xdg/i3/config
 grep -Fq 'setxkbmap -layout us,ara -option grp:alt_shift_toggle' %{pkgdir}/etc/xdg/i3/config
 grep -Fq 'status_command i3status' %{pkgdir}/etc/xdg/i3/config
 grep -Fqx '    colors = true' %{pkgdir}/etc/xdg/i3status/config
-grep -Fq 'icon-theme: "Faseela"' %{pkgdir}/etc/xdg/rofi/config.rasi
+grep -Fq 'icon-theme: "Faseela"' %{pkgdir}/etc/xdg/rofi.rasi
 
 # dunst config: dunst reads one file and /etc/xdg/dunst/dunstrc is
 # owned by the dunst package, so the Faseela config lives under

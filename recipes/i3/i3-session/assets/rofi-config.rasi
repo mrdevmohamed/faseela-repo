@@ -1,5 +1,7 @@
-/* Faseela rofi defaults (system config in /etc/xdg/rofi/; copy to
- * ~/.config/rofi/config.rasi to customise — a user config wins).
+/* Faseela rofi defaults (system config /etc/xdg/rofi.rasi — rofi's
+ * system path is $XDG_CONFIG_DIRS/rofi.rasi, NOT rofi/config.rasi,
+ * which it never reads; copy to ~/.config/rofi/config.rasi to
+ * customise — a user config wins).
  * Dark lapis, gold selection, Faseela icons. */
 configuration {
     modi: "drun,run,window";

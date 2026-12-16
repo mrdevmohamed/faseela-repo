@@ -2106,7 +2106,27 @@ for needle in (
     assert needle in _i3_config, f"i3 config missing {needle!r}"
 _i3status = (_i3_assets / "i3status-config").read_text(encoding="utf-8")
 assert "colors = true" in _i3status, "i3status must be colored"
-assert "keyboard_layout" in _i3status, "i3status must show US/AR layout"
+# iso-i3 GUI run 49709335529 (20/22): i3status exited 1 and i3bar
+# showed "status_command process exited unexpectedly" — the config
+# named a keyboard_layout module upstream i3status does not have
+# (that name is i3status-rust), a fatal parse error. Rofi likewise
+# never loaded /etc/xdg/rofi/config.rasi (icon-theme stayed empty):
+# its system-config path is $XDG_CONFIG_DIRS/rofi.rasi.
+assert 'order += "keyboard_layout"' not in _i3status, (
+    "i3status has no keyboard_layout module; naming it kills the bar"
+)
+assert "\nkeyboard_layout {" not in _i3status
+_i3_session = recipe("i3", "i3-session")
+assert _i3_session["package"]["rel"] >= 3, (
+    "Bump i3-session rel when fixing the i3status/rofi config paths"
+)
+_i3_install = _i3_session["build"]["install"]
+assert "%{pkgdir}/etc/xdg/rofi.rasi" in _i3_install, (
+    "rofi system config must install as /etc/xdg/rofi.rasi"
+)
+assert "%{pkgdir}/etc/xdg/rofi/config.rasi" not in _i3_install, (
+    "rofi never reads /etc/xdg/rofi/config.rasi"
+)
 for help_file in ("keybinds-en.txt", "keybinds-ar.txt"):
     assert (_i3_assets / help_file).is_file(), f"missing {help_file}"
 assert "user-session=i3" in (_i3_assets / "60-faseela-i3.conf").read_text(encoding="utf-8")

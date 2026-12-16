@@ -60,4 +60,4 @@ Super + Shift + D   تشغيل أمر بالاسم
 الإعدادات الافتراضية في /etc/xdg/i3/config. انسخها إلى
 ~/.config/i3/config وعدّل النسخة — نسختك دائمًا هي التي تُستخدم.
 شريط الحالة: /etc/xdg/i3status/config إلى ~/.config/i3status/config
-المشغّل:      /etc/xdg/rofi/config.rasi إلى ~/.config/rofi/config.rasi
+المشغّل:      /etc/xdg/rofi.rasi إلى ~/.config/rofi/config.rasi

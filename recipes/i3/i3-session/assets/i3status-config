@@ -13,7 +13,6 @@ general {
     output_format = "i3bar"
 }
 
-order += "keyboard_layout"
 order += "ethernet _first_"
 order += "wireless _first_"
 order += "volume master"
@@ -23,11 +22,11 @@ order += "disk /"
 order += "battery all"
 order += "tztime local"
 
-# US/Arabic layout indicator (Alt+Shift toggles; see i3 config)
-keyboard_layout {
-    format = "⌨ %layout"
-    layouts = ["us", "ara"]
-}
+# No keyboard-layout block: upstream i3status has no such module
+# (the name belongs to i3status-rust); naming one here is a fatal
+# config parse error and i3bar shows "status_command process
+# exited unexpectedly" instead of the status line (iso-i3 GUI run
+# 49709335529). Alt+Shift still toggles us/ara (see i3 config).
 
 ethernet _first_ {
     format_up = "🌐 %ip"

@@ -72,7 +72,7 @@
 #         kernel was built without SQUASHFS_XATTR and logged "SQUASHFS error: Xattrs
 #         in filesystem, these will be ignored" on every live boot, dropping them
 #         from the live root. Now enabled and asserted.
-# 6.18.71 rel 2: kernel/Mesa version mismatch made every AMD desktop
+# 6.18.71 rel 28: kernel/Mesa version mismatch made every AMD desktop
 #         software-render. Mesa 26.3.1's radeonsi refuses an amdgpu DRM older
 #         than 3.59.0 (kernel 6.11.2+): on the 6.10 kernel (DRM 3.57.0)
 #         eglinfo on an AMD Lexa PRO (RX 550) printed "amdgpu: DRM version
@@ -89,7 +89,7 @@
 [package]
 name = "linux"
 version = "6.18.71"
-rel = 2
+rel = 28
 arch = ["x86_64"]
 summary = "Generic x86_64 Linux kernel for desktop, laptop, workstation and virtual machines"
 license = ["GPL-2.0"]

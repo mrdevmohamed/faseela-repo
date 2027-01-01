@@ -41,7 +41,7 @@
 [package]
 name = "gdm"
 version = "51.2"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "GNOME Display Manager"
 license = ["GPL-2.0-or-later"]
@@ -107,6 +107,8 @@ if grep -rq "^[^#]*\(system-auth\|password-auth\|fingerprint-auth\|smartcard-aut
 # Guard: the compiled greeter defaults must carry the Faseela
 # wallpaper, or the login screen silently falls back to stock.
 grep -aq "backgrounds/faseela/default.png" %{pkgdir}/usr/share/gdm/greeter-dconf-defaults || { echo "gdm: greeter defaults missing Faseela wallpaper" >&2; exit 1; }
+# rel 4: gold palm logo above the login prompt, same guard style.
+grep -aq "pixmaps/faseela.png" %{pkgdir}/usr/share/gdm/greeter-dconf-defaults || { echo "gdm: greeter defaults missing Faseela logo" >&2; exit 1; }
 # Directories the daemon and greeter write into.
 install -d -m755 %{pkgdir}/var/lib/gdm
 install -d -m755 %{pkgdir}/var/log/gdm

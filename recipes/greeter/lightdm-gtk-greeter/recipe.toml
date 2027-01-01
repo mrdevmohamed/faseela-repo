@@ -5,7 +5,7 @@
 [package]
 name = "lightdm-gtk-greeter"
 version = "2.0.9"
-rel = 9
+rel = 10
 arch = ["x86_64"]
 summary = "LightDM GTK+ greeter (login screen for LightDM)"
 license = ["GPL-2.0-or-later"]
@@ -49,10 +49,17 @@ theme-name=Faseela-Dark
 icon-theme-name=Faseela
 cursor-theme-name=Adwaita
 default-user-image=#faseela
+indicators=~host;~spacer;~clock;~spacer;~language;~session;~a11y;~power
 GREETER
 chmod 644 %{pkgdir}/etc/lightdm/lightdm-gtk-greeter.conf.d/50-faseela.conf
 grep -Fqx 'theme-name=Faseela-Dark' %{pkgdir}/etc/lightdm/lightdm-gtk-greeter.conf.d/50-faseela.conf
 grep -Fqx 'icon-theme-name=Faseela' %{pkgdir}/etc/lightdm/lightdm-gtk-greeter.conf.d/50-faseela.conf
+# rel 10: ~language shows the keyboard layout (EN/AR) in the greeter top
+# bar and switches it on click. The default indicator set has no language
+# entry, so Arabic users could not see or change the layout at login
+# (the Xorg us,ara layout itself comes from the session packages'
+# 01-faseela-keyboard.conf, which LightDM's X server also reads).
+grep -Fqx 'indicators=~host;~spacer;~clock;~spacer;~language;~session;~a11y;~power' %{pkgdir}/etc/lightdm/lightdm-gtk-greeter.conf.d/50-faseela.conf
 # The greeter-session fragment lives HERE, not in the lightdm package: a
 # fragment in /etc/lightdm/lightdm.conf.d overrides the greeter's own
 # /usr/share/lightdm/lightdm.conf.d/ fragment, so if lightdm owned this

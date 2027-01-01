@@ -29,6 +29,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dgl_provider=gl"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

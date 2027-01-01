@@ -1,0 +1,34 @@
+# desktop recipe: glu — Mesa OpenGL Utility Library (libGLU).
+# mesa-demos' util library includes GL/glu.h unconditionally, so
+# mesa-utils (eglinfo/glxinfo/es2_info) cannot build without it.
+[package]
+name = "glu"
+version = "9.0.3"
+rel = 2
+arch = ["x86_64"]
+summary = "Mesa OpenGL Utility Library (libGLU)"
+license = ["SGI-B-2.0", "MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "glu"
+url = "https://archive.mesa3d.org/glu/glu-%{version}.tar.xz"
+sha256 = "bd43fe12f374b1192eb15fe20e45ff456b9bc26ab57f0eee919f96ca0f8a330f"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "mesa"]
+run = ["mesa"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release"
+compile = "ninja -C build"
+install = "DESTDIR=%{pkgdir} meson install -C build"

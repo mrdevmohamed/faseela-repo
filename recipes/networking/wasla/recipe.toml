@@ -8,7 +8,7 @@
 [package]
 name = "wasla"
 version = "2.0.7"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Wasla desktop proxy client powered by sing-box"
@@ -70,6 +70,16 @@ fi
 dest="%{pkgdir}/usr/lib/wasla"
 install -d -m755 "$dest" "%{pkgdir}/usr/bin" "%{pkgdir}/usr/share/applications"
 cp -a "$appdir/." "$dest/"
+# --appimage-extract creates the AppDir tree with mode 700 directories,
+# and cp -a preserves them: /usr/lib/wasla itself landed 700 root-owned,
+# so normal users got "AppRun: Permission denied". Normalise the whole
+# bundle: directories traversable, files readable, executables stay +x.
+chmod -R a+rX "$dest"
+chmod 755 "$dest/AppRun" "$dest/wasla" "$dest/wasla_core" "$dest/naiveproxy"
+if [ ! -x "$dest/AppRun" ] || [ "$(stat -c %a "$dest")" != "755" ]; then
+    echo "wasla: installed AppDir is not traversable/executable" >&2
+    exit 1
+fi
 cat > "%{pkgdir}/usr/bin/wasla" <<'RUN'
 #!/bin/sh
 set -eu

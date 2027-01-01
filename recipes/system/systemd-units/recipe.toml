@@ -21,7 +21,7 @@
 [package]
 name = "systemd-units"
 version = "0.5"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Faseela systemd presets, network/time/journal defaults and PAM service"
@@ -171,6 +171,32 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 EOF
+
+# --- efivarfs on UEFI systems (rel 7) ----------------------------------------------
+# Nothing mounted efivarfs by default, so grub-install/efibootmgr failed with
+# "EFI variables are not supported on this system" until a manual
+# mount -t efivarfs (Jana, 2027-01-02). Ship the standard mount unit and pull
+# it into local-fs.target; the condition keeps BIOS systems untouched.
+install -d -m755 %{pkgdir}/usr/lib/systemd/system/local-fs.target.wants
+cat > %{pkgdir}/usr/lib/systemd/system/sys-firmware-efi-efivars.mount <<'EOF'
+[Unit]
+Description=EFI Variables File System
+Documentation=https://www.kernel.org/doc/html/latest/filesystems/efivarfs.html
+ConditionPathExists=/sys/firmware/efi/efivars
+DefaultDependencies=no
+Conflicts=umount.target
+Before=local-fs.target umount.target
+
+[Mount]
+What=efivarfs
+Where=/sys/firmware/efi/efivars
+Type=efivarfs
+Options=nosuid,nodev,noexec
+EOF
+ln -s ../sys-firmware-efi-efivars.mount %{pkgdir}/usr/lib/systemd/system/local-fs.target.wants/sys-firmware-efi-efivars.mount
+test -L %{pkgdir}/usr/lib/systemd/system/local-fs.target.wants/sys-firmware-efi-efivars.mount
+grep -Fqx 'ConditionPathExists=/sys/firmware/efi/efivars' %{pkgdir}/usr/lib/systemd/system/sys-firmware-efi-efivars.mount
+grep -Fqx 'Type=efivarfs' %{pkgdir}/usr/lib/systemd/system/sys-firmware-efi-efivars.mount
 
 # --- compatibility links ------------------------------------------------------------
 # util-linux installs agetty and sulogin in /usr/sbin, but /sbin is a link to

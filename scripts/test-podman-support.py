@@ -28,7 +28,11 @@ for helper in ("newuidmap", "newgidmap"):
 assert "chmod 4755" in shadow_install
 
 linux = recipe("recipes/boot/linux/recipe.toml")
-assert linux["package"]["rel"] == 27
+# 6.18.71 rel 28: kernel upgraded from 6.10 because Mesa 26.3.1's radeonsi
+# refuses amdgpu DRM older than 3.59.0 (kernel 6.11.2+). Keep the pin in
+# step with the recipe.
+assert linux["package"]["version"] == "6.18.71"
+assert linux["package"]["rel"] == 28
 kernel_config = linux["build"]["configure"]
 for option in (
     "PID_NS", "NET_NS", "IPC_NS", "UTS_NS", "CGROUPS", "CGROUP_PIDS",

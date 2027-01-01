@@ -10,6 +10,8 @@ Checks (no network, no cargo needed):
   * relation-only recipes (schema marker, no external sources) pin
     package.source_date_epoch (Nawa rejects them otherwise)
   * linux-firmware-lite / -extra carry the same KEEP list
+  * the kernel is new enough for Mesa's GPU drivers (version skew here
+    does not fail a build; it silently software-renders real hardware)
 
 Usage:
   python3 scripts/check-recipes.py              # whole tree
@@ -235,6 +237,43 @@ def assetsdir_policy(recs):
     return errors
 
 
+# Mesa's radeonsi refuses an amdgpu DRM older than 3.59.0 (kernel 6.11.2+):
+# on Faseela's old 6.10 kernel (DRM 3.57.0) eglinfo on an AMD RX 550 failed
+# with "this driver is only compatible with 3.59.0 (kernel 6.11.2+) or
+# later" and KWin fell back to llvmpipe pinned on every core (2027-01-01).
+# Nothing in the build noticed, because the skew only bites on real AMD
+# hardware. Raise this floor whenever a Mesa bump raises its minimum.
+MESA_MIN_KERNEL = (6, 11, 2)
+
+
+def _version_tuple(raw):
+    parts = []
+    for piece in str(raw).split("."):
+        digits = ""
+        for ch in piece:
+            if not ch.isdigit():
+                break
+            digits += ch
+        parts.append(int(digits) if digits else 0)
+    return tuple(parts)
+
+
+def mesa_kernel_skew(recs):
+    """The kernel must satisfy Mesa's GPU-driver minimum (see above)."""
+    linux, mesa = recs.get("linux"), recs.get("mesa")
+    if not (linux and mesa):
+        return []
+    kernel = _version_tuple(linux["package"].get("version", "0"))
+    if kernel < MESA_MIN_KERNEL:
+        return [
+            f"{linux['_path']}: kernel {linux['package'].get('version')} is older "
+            f"than {'.'.join(map(str, MESA_MIN_KERNEL))}, the minimum Mesa "
+            f"{mesa['package'].get('version')}'s radeonsi accepts (amdgpu DRM "
+            "3.59.0); AMD desktops would silently fall back to llvmpipe"
+        ]
+    return []
+
+
 def main():
     recs, errors = load()
     placeholders = []
@@ -261,6 +300,7 @@ def main():
     errors += relation_only_epoch(recs)
     errors += service_hook_policy(recs)
     errors += assetsdir_policy(recs)
+    errors += mesa_kernel_skew(recs)
     if not errors:
         try:
             order(recs, list(recs))

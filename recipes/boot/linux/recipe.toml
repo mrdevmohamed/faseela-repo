@@ -29,7 +29,7 @@
 #         x86_64_defconfig intentionally leaves many optional drivers unset
 # rel 15: tolerate staging installs where the runtime saq dependency is absent
 # rel 16: use KERNELRELEASE for /boot names and /lib/modules; the recipe
-#         package version (6.10) is not necessarily the kernel release (6.10.0)
+#         package version is not necessarily the kernel release
 # rel 17: black screen on real hardware after native GPU drivers became modules:
 #         there was no built-in display driver, so nothing was drawn (not even
 #         the initramfs rescue shell) until udev loaded i915/amdgpu. Now
@@ -72,20 +72,34 @@
 #         kernel was built without SQUASHFS_XATTR and logged "SQUASHFS error: Xattrs
 #         in filesystem, these will be ignored" on every live boot, dropping them
 #         from the live root. Now enabled and asserted.
+# 6.18.71 rel 28: kernel/Mesa version mismatch made every AMD desktop
+#         software-render. Mesa 26.3.1's radeonsi refuses an amdgpu DRM older
+#         than 3.59.0 (kernel 6.11.2+): on the 6.10 kernel (DRM 3.57.0)
+#         eglinfo on an AMD Lexa PRO (RX 550) printed "amdgpu: DRM version
+#         is 3.57.0, but this driver is only compatible with 3.59.0 (kernel
+#         6.11.2+) or later", ac_query_gpu_info failed, and KWin fell back
+#         to llvmpipe pinned on every core (2027-01-01). Mesa, libdrm and
+#         linux-firmware were all late-2026 while the kernel stayed at
+#         6.10. Move to the current 6.18 longterm series, era-matched with
+#         the rest of the graphics stack and maintained for the gcc 16
+#         toolchain; scripts/check-recipes.py now fails CI if the kernel
+#         drops below Mesa's amdgpu minimum again. The Huion HS64
+#         device-table backport below is still needed on 6.18 (0x006f is
+#         not upstream there either) and its anchors are unchanged.
 [package]
 name = "linux"
-version = "6.10"
-rel = 27
+version = "6.18.71"
+rel = 28
 arch = ["x86_64"]
 summary = "Generic x86_64 Linux kernel for desktop, laptop, workstation and virtual machines"
 license = ["GPL-2.0"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
-workdir = "linux-6.10"
+workdir = "linux-6.18.71"
 
 [[package.sources]]
 name = "linux"
 url = "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-%{version}.tar.xz"
-sha256 = "774698422ee54c5f1e704456f37c65c06b51b4e9a8b0866f34580d86fef8e226"
+sha256 = "d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536"
 
 [depends]
 build = ["bison", "flex", "perl", "bc", "openssl", "elfutils", "kmod"]
@@ -120,7 +134,7 @@ def insert_after_once(path, anchor, addition):
 
 # DIGImend v13 added Huion PID 0x006f to the same parameter initialization
 # path as the earlier Huion 0x006d/0x006e devices. Backport only these three
-# device-table additions to Faseela's pinned Linux 6.10 source.
+# device-table additions to Faseela's pinned Linux source.
 insert_after_once(
     "drivers/hid/hid-ids.h",
     "#define USB_DEVICE_ID_HUION_TABLET2\t0x006d",
@@ -182,12 +196,16 @@ scripts/config \
 # TUN is built in so /dev/net/tun is available without relying on a module
 # load race when a proxy service starts. Policy routing is required by the
 # fwmark/table-100 rules used by both the iptables and nftables TPROXY paths.
+# 6.18 gates the legacy iptables tables (IP_NF_MANGLE/NAT and the TPROXY
+# target's dependency on them) behind NETFILTER_XTABLES_LEGACY; without it
+# olddefconfig silently drops them and require_config fails the build.
 scripts/config \
     --enable IPV6 \
     --enable IP_ADVANCED_ROUTER --enable IP_MULTIPLE_TABLES \
     --enable IPV6_MULTIPLE_TABLES \
     --enable NETFILTER --enable NETFILTER_ADVANCED \
     --enable TUN \
+    --enable NETFILTER_XTABLES_LEGACY \
     --module NETFILTER_XTABLES \
     --module NF_CONNTRACK --module NF_NAT \
     --module IP_NF_IPTABLES --module IP_NF_MANGLE --module IP_NF_NAT \
@@ -206,7 +224,7 @@ scripts/config \
     --module NFT_SOCKET --module NFT_TPROXY \
     --module NFT_REDIR --module NFT_NAT
 
-# Identify the build: uname -r is 6.10.0-faseela, not a bare 6.10.0.
+# Identify the build: uname -r carries the -faseela suffix.
 scripts/config --set-str LOCALVERSION "-faseela" --disable LOCALVERSION_AUTO
 
 # x86_64_defconfig is a developer config and sets CONFIG_WERROR=y. With the much
@@ -327,6 +345,7 @@ scripts/config \
 # them. Sensor hubs, Fn-key/WMI platform drivers, card readers and webcams.
 scripts/config \
     --module MFD_INTEL_LPSS_PCI --module MFD_INTEL_LPSS_ACPI \
+    --enable COMMON_CLK --module I2C_DESIGNWARE_CORE \
     --module I2C_DESIGNWARE_PLATFORM --module I2C_DESIGNWARE_PCI \
     --module SPI_PXA2XX --enable PINCTRL_AMD \
     --module PINCTRL_ALDERLAKE --module PINCTRL_TIGERLAKE \

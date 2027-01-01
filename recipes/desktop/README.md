@@ -222,19 +222,17 @@ keyring during a tty login.
 
 ## Limitations / next steps
 
-* **Mesa graphics**: Gallium provides AMD `radeonsi`, CPU `llvmpipe`/`softpipe`,
-  and QEMU `virgl`. Vulkan provides AMD `RADV` (`amd`) and Intel `ANV` (`intel`)
+* **Mesa graphics**: Gallium provides AMD `radeonsi`/`r300`/`r600`, Intel
+  `iris`/`crocus`/`i915`, NVIDIA `nouveau`, VMware `svga`, CPU
+  `llvmpipe`/`softpipe`, and QEMU `virgl`. Vulkan provides AMD `RADV` (`amd`) and Intel `ANV` (`intel`)
   plus legacy `HasVK` (`intel_hasvk`), with lavapipe (`swrast`) as a CPU fallback.
   The kernel has `amdgpu` and `i915` as modules and firmware is in
   `linux-firmware-lite`. Users need membership in `render` to access DRM render
   nodes such as `/dev/dri/renderD128` (and `video` where the primary node requires it).
-* **Intel OpenGL remains software-rendered for now**: the `iris` Gallium driver
-  is not part of the selected `gallium-drivers` set. This is separate from
-  Intel ANV Vulkan: its internal build-time compiler and libclc SPIR-V builtins
-  are now packaged, so ANV remains enabled for hardware Vulkan.
-* **NVIDIA Vulkan is not enabled yet**: this Mesa build does not include NVK
-  (`nouveau`), which needs additional Rust/bindgen build dependencies. NVIDIA
-  users need a separately packaged compatible driver before Zed can use the GPU.
+* **NVIDIA Vulkan is not enabled yet**: this Mesa build does not include NVK,
+  which needs additional Rust/bindgen build dependencies. NVIDIA OpenGL uses
+  the Gallium `nouveau` driver; Zed still needs a separately packaged
+  compatible Vulkan driver to use an NVIDIA GPU.
 * Hardware **video** decode/encode (VA-API): mesa provides `radeonsi_drv_video.so`
   for AMD (`-D gallium-va`), and `recipes/media/intel-media-driver` provides
   `iHD_drv_video.so` for Intel.

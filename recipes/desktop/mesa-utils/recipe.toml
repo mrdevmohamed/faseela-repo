@@ -6,7 +6,7 @@
 [package]
 name = "mesa-utils"
 version = "9.0.0"
-rel = 1
+rel = 2
 arch = ["x86_64"]
 summary = "Mesa diagnostic tools: eglinfo, glxinfo, es2_info"
 license = ["MIT"]

@@ -2,7 +2,7 @@
 [package]
 name = "libdrm"
 version = "2.4.134"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Userspace interface to the kernel DRM subsystem"
 license = ["MIT"]
@@ -15,8 +15,8 @@ sha256 = "ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf"]
-run = []
+build = ["meson", "ninja", "pkgconf", "libpciaccess"]
+run = ["libpciaccess"]
 
 [capabilities]
 provides = []
@@ -27,6 +27,6 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D udev=false -D intel=disabled -D radeon=enabled -D amdgpu=enabled -D nouveau=enabled -D vmwgfx=enabled -D freedreno=disabled -D etnaviv=disabled -D exynos=disabled -D vc4=disabled -D tests=false -D man-pages=disabled -D valgrind=disabled -D cairo-tests=disabled"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -D udev=false -D intel=enabled -D radeon=enabled -D amdgpu=enabled -D nouveau=enabled -D vmwgfx=enabled -D freedreno=disabled -D etnaviv=disabled -D exynos=disabled -D vc4=disabled -D tests=false -D man-pages=disabled -D valgrind=disabled -D cairo-tests=disabled"
 compile = "ninja -C build"
 install = "DESTDIR=%{pkgdir} meson install -C build"

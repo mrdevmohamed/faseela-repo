@@ -9,7 +9,7 @@
 [package]
 name = "linux-firmware-lite"
 version = "20261124"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 summary = "Curated subset of the Linux kernel firmware (GPU, wifi, bluetooth, NICs, audio DSP)"
 license = ["Redistributable-firmware"]
@@ -40,7 +40,7 @@ replaces = []
 install = """
 KEEP='
 amdgpu radeon amd-ucode
-i915 xe
+i915 xe nvidia
 iwlwifi-* rtw88 rtw89 rtlwifi ath9k_htc ath10k ath11k brcm cypress mediatek regulatory.db regulatory.db.p7s
 rtl_nic rtl_bt bnx2 qca
 intel/ibt-* intel/iwlwifi

@@ -15,8 +15,8 @@ sha256 = "ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf"]
-run = []
+build = ["meson", "ninja", "pkgconf", "libpciaccess"]
+run = ["libpciaccess"]
 
 [capabilities]
 provides = []

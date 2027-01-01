@@ -5,7 +5,7 @@
 [package]
 name = "base-files"
 version = "0.4"
-rel = 18
+rel = 19
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "FHS skeleton, merged-usr symlinks and core /etc files"
@@ -195,6 +195,24 @@ if [[ $- == *i* ]] && [[ -r /etc/profile.d/bash_completion.sh ]]; then
 fi
 EOF
 cp %{pkgdir}/etc/skel/.bashrc %{pkgdir}/root/.bashrc
+
+# System-wide interactive defaults (rel 19): bash is built with
+# SYS_BASHRC=/etc/bash.bashrc, so every interactive shell gets a sane
+# colored prompt and Tab completion even when the user has no ~/.bashrc
+# (previously only login shells via /etc/profile and new users via skel
+# got a PS1; existing users saw bare bash-5.3$ and no completion).
+cat > %{pkgdir}/etc/bash.bashrc <<'EOF'
+# /etc/bash.bashrc — system-wide interactive bash defaults
+case $- in *i*) ;; *) return;; esac
+PS1='\[\e[1;32m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]\$ '
+alias ls='ls --color=auto'
+alias ll='ls -l'
+if [ -r /usr/share/bash-completion/bash_completion ]; then
+    . /usr/share/bash-completion/bash_completion
+elif [ -r /etc/profile.d/bash_completion.sh ]; then
+    . /etc/profile.d/bash_completion.sh
+fi
+EOF
 
 # The vendor copy lives in /usr (the distribution's identity, replaced with the
 # package); /etc/os-release is only the link systemd and every tool look for.

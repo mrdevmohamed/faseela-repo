@@ -196,12 +196,16 @@ scripts/config \
 # TUN is built in so /dev/net/tun is available without relying on a module
 # load race when a proxy service starts. Policy routing is required by the
 # fwmark/table-100 rules used by both the iptables and nftables TPROXY paths.
+# 6.18 gates the legacy iptables tables (IP_NF_MANGLE/NAT and the TPROXY
+# target's dependency on them) behind NETFILTER_XTABLES_LEGACY; without it
+# olddefconfig silently drops them and require_config fails the build.
 scripts/config \
     --enable IPV6 \
     --enable IP_ADVANCED_ROUTER --enable IP_MULTIPLE_TABLES \
     --enable IPV6_MULTIPLE_TABLES \
     --enable NETFILTER --enable NETFILTER_ADVANCED \
     --enable TUN \
+    --enable NETFILTER_XTABLES_LEGACY \
     --module NETFILTER_XTABLES \
     --module NF_CONNTRACK --module NF_NAT \
     --module IP_NF_IPTABLES --module IP_NF_MANGLE --module IP_NF_NAT \
@@ -341,6 +345,7 @@ scripts/config \
 # them. Sensor hubs, Fn-key/WMI platform drivers, card readers and webcams.
 scripts/config \
     --module MFD_INTEL_LPSS_PCI --module MFD_INTEL_LPSS_ACPI \
+    --enable COMMON_CLK --module I2C_DESIGNWARE_CORE \
     --module I2C_DESIGNWARE_PLATFORM --module I2C_DESIGNWARE_PCI \
     --module SPI_PXA2XX --enable PINCTRL_AMD \
     --module PINCTRL_ALDERLAKE --module PINCTRL_TIGERLAKE \

@@ -1,4 +1,4 @@
-# desktop recipe: mesa-utils — eglinfo/glxinfo/es2_info from mesa-demos.
+# desktop recipe: mesa-utils — eglinfo/es2_info from mesa-demos.
 # Diagnosis tools for the graphics stack: on 2027-01-01 the KDE live ISO
 # software-rendered on an AMD Lexa card (kwin_wayland pinned every core)
 # and there was no eglinfo/glxinfo on the image to ask Mesa which renderer
@@ -8,7 +8,7 @@ name = "mesa-utils"
 version = "9.0.0"
 rel = 2
 arch = ["x86_64"]
-summary = "Mesa diagnostic tools: eglinfo, glxinfo, es2_info"
+summary = "Mesa diagnostic tools: eglinfo, es2_info"
 license = ["MIT"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
 
@@ -31,7 +31,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Degl=enabled -Dgles1=disabled -Dgles2=enabled -Dglut=disabled -Dosmesa=disabled -Dlibdrm=enabled -Dx11=enabled -Dvulkan=disabled -Dwayland=disabled"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Degl=enabled -Dgles1=disabled -Dgles2=enabled -Dglut=disabled -Dosmesa=disabled -Dlibdrm=enabled -Dx11=disabled -Dvulkan=disabled -Dwayland=disabled"
 compile = "ninja -C build"
 install = """
 DESTDIR=%{pkgdir} meson install -C build
@@ -40,10 +40,10 @@ DESTDIR=%{pkgdir} meson install -C build
 cd %{pkgdir}/usr/bin
 for f in *; do
     case "$f" in
-        eglinfo|glxinfo|es2_info) ;;
+        eglinfo|es2_info) ;;
         *) rm -f "$f" ;;
     esac
 done
-test -x eglinfo && test -x glxinfo && test -x es2_info
+test -x eglinfo && test -x es2_info
 rm -rf %{pkgdir}/usr/share/mesa-demos %{pkgdir}/usr/share/doc
 """

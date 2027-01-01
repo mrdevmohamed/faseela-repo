@@ -19,8 +19,8 @@ sha256 = "3046a3d26a7b051af7ebdd257a5f23bfeb160cad6ed952329cdff1e9f1ed496b"
 strip_components = 1
 
 [depends]
-build = ["meson", "ninja", "pkgconf", "mesa", "libdrm", "libX11", "libXext", "wayland", "libxkbcommon"]
-run = ["mesa", "libdrm", "libX11", "libXext", "wayland", "libxkbcommon"]
+build = ["meson", "ninja", "pkgconf", "mesa", "libdrm", "libX11", "libXext"]
+run = ["mesa", "libdrm", "libX11", "libXext"]
 
 [capabilities]
 provides = []
@@ -31,7 +31,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Degl=enabled -Dgles1=disabled -Dgles2=enabled -Dglut=disabled -Dosmesa=disabled -Dlibdrm=enabled -Dx11=enabled -Dvulkan=disabled -Dwayland=enabled"
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Degl=enabled -Dgles1=disabled -Dgles2=enabled -Dglut=disabled -Dosmesa=disabled -Dlibdrm=enabled -Dx11=enabled -Dvulkan=disabled -Dwayland=disabled"
 compile = "ninja -C build"
 install = """
 DESTDIR=%{pkgdir} meson install -C build

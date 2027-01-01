@@ -3,7 +3,7 @@
 [package]
 name = "v2raya"
 version = "2.5.16"
-rel = 4
+rel = 5
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "v2rayA web-managed proxy client (local UI on 127.0.0.1:2017)"
@@ -31,8 +31,22 @@ replaces = []
 [build]
 install = '''
 set -eu
-install -Dm755 v2raya_linux_x64_%{version} %{pkgdir}/usr/bin/v2raya
-install -d -m755 %{pkgdir}/usr/lib/systemd/system
+install -Dm755 v2raya_linux_x64_%{version} %{pkgdir}/usr/lib/v2raya/v2raya
+install -d -m755 %{pkgdir}/usr/bin %{pkgdir}/usr/lib/systemd/system
+# Wrapper: point v2rayA at the packaged core and geo assets by default.
+# Without this, a manual (non-service) run auto-detects the core and
+# looks for geoip.dat/geosite.dat outside /usr/share/v2raya, tries to
+# download them, and the core then exits right after starting when the
+# assets are missing. Explicit environment still wins.
+cat > %{pkgdir}/usr/bin/v2raya <<'WRAP'
+#!/bin/sh
+set -eu
+: "${V2RAYA_V2RAY_BIN:=/usr/bin/v2raya_core}"
+: "${V2RAYA_V2RAY_ASSETSDIR:=/usr/share/v2raya}"
+export V2RAYA_V2RAY_BIN V2RAYA_V2RAY_ASSETSDIR
+exec /usr/lib/v2raya/v2raya "$@"
+WRAP
+chmod 755 %{pkgdir}/usr/bin/v2raya
 # Transparent proxy setup requires root. The admin UI is loopback-only by default;
 # change V2RAYA_ADDRESS (systemctl edit v2raya) if remote browser access is
 # intentionally required.

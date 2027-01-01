@@ -8,15 +8,28 @@
 # Service management on Faseela is exclusively through systemctl:
 #   systemctl enable --now sshd
 #   journalctl -b
+#
+# rel 6: faseela-gpu-wait.service, ordered Before=display-manager.service.
+# Native GPU drivers are modules loaded by udev coldplug after switch_root
+# (no GPU module/firmware in the live or saq initramfs) while simpledrm is
+# built in, and no display-manager unit waits for udev — so a compositor
+# starting in that window binds simpledrm alone and software-renders the
+# desktop through llvmpipe forever (KDE live ISO on an AMD RX 550,
+# 2027-01-01: kwin_wayland pinned at ~98% on every core). The oneshot waits,
+# bounded, for a DRM render node or for coldplug to settle; see
+# assets/faseela-gpu-wait for the full story.
 [package]
 name = "systemd-units"
 version = "0.5"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Faseela systemd presets, network/time/journal defaults and PAM service"
 license = ["MIT"]
 source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[assets]
+include = ["assets/faseela-gpu-wait", "assets/faseela-gpu-wait.service"]
 
 [depends]
 build = []
@@ -166,4 +179,25 @@ install -d -m755 %{pkgdir}/usr/bin
 for t in agetty sulogin; do
     ln -s ../sbin/$t %{pkgdir}/usr/bin/$t
 done
+
+# --- GPU driver must win the race against the display manager (rel 6) -------
+# The vendor graphical.target.wants symlink pulls the oneshot into every
+# graphical boot (package updates preserve administrator choices, so a
+# preset alone would never reach installed systems); the unit's
+# ConditionPathExists keeps it a no-op where no display manager is enabled,
+# and Before=display-manager.service covers every flavor because sddm, gdm,
+# lightdm, cosmic-greeter and emptty all alias that name.
+install -Dm755 %{assetsdir}/assets/faseela-gpu-wait %{pkgdir}/usr/libexec/faseela/gpu-wait
+install -Dm644 %{assetsdir}/assets/faseela-gpu-wait.service %{pkgdir}/usr/lib/systemd/system/faseela-gpu-wait.service
+install -d -m755 %{pkgdir}/usr/lib/systemd/system/graphical.target.wants
+ln -s ../faseela-gpu-wait.service %{pkgdir}/usr/lib/systemd/system/graphical.target.wants/faseela-gpu-wait.service
+sh -n %{pkgdir}/usr/libexec/faseela/gpu-wait
+test -x %{pkgdir}/usr/libexec/faseela/gpu-wait
+test -L %{pkgdir}/usr/lib/systemd/system/graphical.target.wants/faseela-gpu-wait.service
+grep -Fqx 'Before=display-manager.service' %{pkgdir}/usr/lib/systemd/system/faseela-gpu-wait.service
+grep -Fqx 'After=systemd-udev-trigger.service' %{pkgdir}/usr/lib/systemd/system/faseela-gpu-wait.service
+grep -Fqx 'ConditionPathExists=/etc/systemd/system/display-manager.service' %{pkgdir}/usr/lib/systemd/system/faseela-gpu-wait.service
+grep -Fqx 'ExecStart=/usr/libexec/faseela/gpu-wait' %{pkgdir}/usr/lib/systemd/system/faseela-gpu-wait.service
+grep -Fq '"$UDEVADM" settle' %{pkgdir}/usr/libexec/faseela/gpu-wait
+grep -Fq 'renderD' %{pkgdir}/usr/libexec/faseela/gpu-wait
 '''

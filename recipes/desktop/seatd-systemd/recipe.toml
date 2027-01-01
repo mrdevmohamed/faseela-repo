@@ -1,10 +1,15 @@
 # gui recipe: seatd-systemd — shared seatd unit and DRM device permissions.
 # Both Sway and COSMIC use libseat with the seatd backend. Keeping the service
 # and render-node rule here avoids desktop-specific duplicate file ownership.
+# rel 6: seatd is ordered Before=display-manager.service. The unit was only
+# WantedBy=multi-user.target with no ordering against the display manager,
+# so a Wayland compositor (kwin_wayland via SDDM, sway, cosmic-comp) could
+# start before seatd was accepting libseat clients — the same boot-race
+# class as faseela-gpu-wait in systemd-units rel 6.
 [package]
 name = "seatd-systemd"
 version = "0.1"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 source_date_epoch = 1767225600
 summary = "Shared systemd unit and DRM permissions for seatd-based Wayland desktops"
@@ -31,6 +36,7 @@ cat > %{pkgdir}/usr/lib/systemd/system/seatd.service <<'EOF'
 [Unit]
 Description=Seat management daemon
 Documentation=man:seatd(1)
+Before=display-manager.service
 
 [Service]
 Type=simple
@@ -42,6 +48,7 @@ RestartSec=1
 WantedBy=multi-user.target
 EOF
 chmod 644 %{pkgdir}/usr/lib/systemd/system/seatd.service
+grep -Fqx 'Before=display-manager.service' %{pkgdir}/usr/lib/systemd/system/seatd.service
 install -d -m755 %{pkgdir}/usr/lib/systemd/system-preset
 printf '%s\n' 'enable seatd.service' > %{pkgdir}/usr/lib/systemd/system-preset/85-seatd.preset
 

@@ -1,0 +1,63 @@
+#!/bin/sh
+# faseela-gpu-wait — do not let the display manager race the GPU driver.
+#
+# Faseela builds the native GPU drivers (amdgpu, i915, xe, nouveau) as
+# modules and simpledrm into the kernel, and neither the live initramfs
+# (bootstrap/initramfs.sh: storage/HID/filesystem modules only) nor the
+# installed-system initramfs (saq) carries a GPU module or its firmware.
+# The native driver therefore loads through udev coldplug after switch_root,
+# in parallel with the display manager, whose upstream unit is ordered after
+# logind but not after udev. A compositor that enumerates DRM devices in
+# that window sees only simpledrm (card0) and software-renders the whole
+# desktop through llvmpipe — one thread per core, pinned — even after the
+# real GPU appears as card1 with its render node. Reported 2027-01-01 on
+# the KDE live ISO with an AMD Lexa PRO (RX 550): kwin_wayland at ~98% on
+# all four cores since boot, /dev/dri holding card1 + renderD128, no card0.
+#
+# This helper runs as a oneshot ordered Before=display-manager.service and
+# waits, bounded, until the native driver is actually usable:
+#   * a DRM render node exists (amdgpu/i915/xe/nouveau/virtio-gpu bound), or
+#   * the udev queue is settled (coldplug finished; whatever GPU this
+#     machine has is loaded, or has failed to load, or has no render node
+#     at all — QEMU std VGA/bochs, simpledrm-only hardware), or
+#   * the timeout expires.
+# It always exits 0: a missing or broken GPU driver must degrade to the
+# simpledrm desktop, never to no login screen. Hardware whose driver is
+# already bound when the unit runs (built-in virtio-gpu, early KMS on an
+# installed system) exits immediately and adds no boot delay.
+#
+# The FASEELA_GPU_WAIT_* overrides exist for the recipe's own tests.
+set -u
+
+SYS_DRM=${FASEELA_GPU_WAIT_SYS_DRM:-/sys/class/drm}
+TIMEOUT=${FASEELA_GPU_WAIT_TIMEOUT:-15}
+UDEVADM=${FASEELA_GPU_WAIT_UDEVADM:-udevadm}
+
+render_node_present() {
+    for node in "$SYS_DRM"/renderD[0-9]*; do
+        [ -e "$node" ] && return 0
+    done
+    return 1
+}
+
+render_node_present && exit 0
+command -v "$UDEVADM" >/dev/null 2>&1 || exit 0
+
+# Poll four times a second; each settle call itself waits up to a second
+# for the queue to drain, so the loop is bounded by roughly TIMEOUT + 1s
+# even if udev never settles (a hung firmware load must not hang login).
+attempts=$((TIMEOUT * 4))
+i=0
+while [ "$i" -lt "$attempts" ]; do
+    if "$UDEVADM" settle --timeout=1 >/dev/null 2>&1; then
+        # Coldplug is done. One last look, then let the display manager
+        # start with whatever DRM devices exist.
+        render_node_present && exit 0
+        exit 0
+    fi
+    render_node_present && exit 0
+    sleep 0.25
+    i=$((i + 1))
+done
+
+exit 0

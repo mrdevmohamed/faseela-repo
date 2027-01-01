@@ -19,15 +19,19 @@
 # -DCMAKE_POLICY_VERSION_MINIMUM=3.5: SDDM's cmake_minimum_required is 3.4
 # and the tree's CMake removed compatibility with CMake < 3.5 (json-c
 # precedent in this repo).
-# The bundled `maya` theme's metadata defaults to QtVersion=5 (upstream
-# metadata has no QtVersion key), which would make the daemon look for the
-# Qt5 greeter binary and fall back to the embedded theme; the install step
-# patches QtVersion=6 into the installed metadata so maya runs under
-# sddm-greeter-qt6.
+# The greeter theme is Faseela's own (assets/themes/faseela, rel 4): the
+# bundled `maya` theme is a solid-colour material theme with no
+# background-image support (the rel 3 theme.conf.user wallpaper override
+# never showed — plain blue), pink accent reboot/shutdown buttons, and a
+# layout box that renders its "zz" fallback because SDDM's Wayland
+# keyboard backend returns an empty layout list. The Faseela theme shows
+# the gold palm logo and wallpaper on deep lapis, gold power/reboot
+# buttons, and an EN / Arabic layout row; its metadata declares
+# QtVersion=6 so the daemon starts sddm-greeter-qt6.
 [package]
 name = "sddm"
 version = "0.21.0"
-rel = 3
+rel = 4
 arch = ["x86_64"]
 summary = "Simple Desktop Display Manager (Wayland greeter for Plasma)"
 license = ["GPL-2.0-or-later"]
@@ -46,11 +50,15 @@ strip_components = 1
 # built with --enable-xkb). qtwayland is a run dep only: the Wayland greeter
 # is the Qt Wayland platform plugin, nothing links WaylandClient at build time.
 build = ["cmake", "ninja", "pkgconf", "qtbase", "qtdeclarative", "qttools", "linux-pam", "libXau", "libxcb", "systemd"]
-run = ["qtbase", "qtdeclarative", "qtwayland", "linux-pam", "libxcb", "libXau", "dbus-system", "systemd", "shadow", "faseela-branding"]
+# qtsvg: the Faseela theme's power/reboot/arrow icons are SVG. noto-fonts
+# + noto-fonts-arabic: the theme renders English and Arabic text, and the
+# greeter runs before any session package's fonts are guaranteed.
+run = ["qtbase", "qtdeclarative", "qtwayland", "qtsvg", "linux-pam", "libxcb", "libXau", "dbus-system", "systemd", "shadow", "faseela-branding", "noto-fonts", "noto-fonts-arabic"]
 
 [assets]
 # rel 2: self-contained PAM services + the Faseela KDE vendor config.
-include = ["assets/pam.d/sddm", "assets/pam.d/sddm-autologin", "assets/pam.d/sddm-greeter", "assets/sddm.conf.d/10-faseela-kde.conf"]
+# rel 4: the Faseela greeter theme.
+include = ["assets/pam.d/sddm", "assets/pam.d/sddm-autologin", "assets/pam.d/sddm-greeter", "assets/sddm.conf.d/10-faseela-kde.conf", "assets/themes/faseela/Main.qml", "assets/themes/faseela/metadata.desktop", "assets/themes/faseela/theme.conf", "assets/themes/faseela/images/power.svg", "assets/themes/faseela/images/reboot.svg", "assets/themes/faseela/images/angle-down.svg"]
 
 [capabilities]
 provides = []
@@ -94,29 +102,55 @@ install -Dm644 %{assetsdir}/assets/sddm.conf.d/10-faseela-kde.conf %{pkgdir}/usr
 grep -Fqx 'DisplayServer=wayland' %{pkgdir}/usr/lib/sddm/sddm.conf.d/10-faseela-kde.conf
 grep -Fqx 'User=live' %{pkgdir}/usr/lib/sddm/sddm.conf.d/10-faseela-kde.conf
 grep -Fqx 'Session=plasma' %{pkgdir}/usr/lib/sddm/sddm.conf.d/10-faseela-kde.conf
-grep -Fqx 'CompositorCommand=kwin_wayland --no-lockscreen' %{pkgdir}/usr/lib/sddm/sddm.conf.d/10-faseela-kde.conf
+grep -Fqx 'Current=faseela' %{pkgdir}/usr/lib/sddm/sddm.conf.d/10-faseela-kde.conf
+grep -Fqx 'CompositorCommand=kwin_wayland --no-global-shortcuts --no-lockscreen --locale1' %{pkgdir}/usr/lib/sddm/sddm.conf.d/10-faseela-kde.conf
 
-# --- Greeter theme: maya under the Qt6 greeter ------------------------------
-# maya's upstream metadata has no QtVersion key, so the daemon defaults it to
-# 5 and would look for the (nonexistent) Qt5 greeter binary, then fall back
-# to the embedded theme. Declare Qt 6 so maya runs under sddm-greeter-qt6.
-meta=%{pkgdir}/usr/share/sddm/themes/maya/metadata.desktop
-test -f "$meta" || { echo "sddm: missing bundled maya theme metadata" >&2; exit 1; }
-if ! grep -Fq 'QtVersion=6' "$meta"; then
-    printf '%s\n' 'QtVersion=6' >> "$meta"
-fi
-grep -Fqx 'QtVersion=6' "$meta" || { echo "sddm: maya theme metadata must declare QtVersion=6" >&2; exit 1; }
+# --- Greeter keyboard layouts: US + Arabic, Alt+Shift toggles ---------------
+# kwin_wayland --locale1 (above) takes the greeter layouts from
+# systemd-localed, which reads exactly this file. Without it the login
+# screen only had the default US layout. The Calamares installer writes
+# the same path with the chosen layout on installed systems (and nawa
+# then diverts package updates of it to .nawa-new, preserving the
+# installer's choice); kde-session's 01-faseela-keyboard.conf is the
+# session/XWayland layer and does not collide with this file.
+install -d -m755 %{pkgdir}/etc/X11/xorg.conf.d
+cat > %{pkgdir}/etc/X11/xorg.conf.d/00-keyboard.conf <<'KBD'
+Section "InputClass"
+    Identifier "faseela-keyboard"
+    MatchIsKeyboard "on"
+    Option "XkbLayout" "us,ara"
+    Option "XkbOptions" "grp:alt_shift_toggle"
+EndSection
+KBD
+chmod 644 %{pkgdir}/etc/X11/xorg.conf.d/00-keyboard.conf
+grep -Fq 'Option "XkbLayout" "us,ara"' %{pkgdir}/etc/X11/xorg.conf.d/00-keyboard.conf
+grep -Fq 'Option "XkbOptions" "grp:alt_shift_toggle"' %{pkgdir}/etc/X11/xorg.conf.d/00-keyboard.conf
 
-# --- Login wallpaper: Faseela gold palm on lapis (rel 3) ------------------
-# theme.conf.user overrides maya's bundled background without editing
-# upstream theme.conf; the image comes from faseela-branding (run dep).
-cat > %{pkgdir}/usr/share/sddm/themes/maya/theme.conf.user <<'THEME'
-[General]
-background=/usr/share/backgrounds/faseela/default.png
-type=image
-THEME
-chmod 644 %{pkgdir}/usr/share/sddm/themes/maya/theme.conf.user
-grep -Fqx 'background=/usr/share/backgrounds/faseela/default.png' %{pkgdir}/usr/share/sddm/themes/maya/theme.conf.user || { echo "sddm: maya theme.conf.user missing Faseela wallpaper" >&2; exit 1; }
+# --- Greeter theme: Faseela (rel 4) -----------------------------------------
+# Gold palm logo + Faseela wallpaper on deep lapis, gold power/reboot
+# buttons, EN / Arabic layout row. Replaces the bundled maya theme, which
+# has no background-image support (plain blue, rel 3's theme.conf.user
+# override was a no-op), pink accent buttons, and a layout box that
+# renders its "zz" fallback on the Wayland greeter. QtVersion=6 in the
+# metadata makes the daemon start sddm-greeter-qt6 instead of looking for
+# a Qt5 greeter binary and falling back to the embedded theme.
+theme=%{pkgdir}/usr/share/sddm/themes/faseela
+install -Dm644 %{assetsdir}/assets/themes/faseela/Main.qml "$theme/Main.qml"
+install -Dm644 %{assetsdir}/assets/themes/faseela/metadata.desktop "$theme/metadata.desktop"
+install -Dm644 %{assetsdir}/assets/themes/faseela/theme.conf "$theme/theme.conf"
+for icon in power reboot angle-down; do
+    install -Dm644 "%{assetsdir}/assets/themes/faseela/images/$icon.svg" "$theme/images/$icon.svg"
+    test -s "$theme/images/$icon.svg" || { echo "sddm: missing faseela theme icon $icon" >&2; exit 1; }
+done
+grep -Fqx 'QtVersion=6' "$theme/metadata.desktop" || { echo "sddm: faseela theme metadata must declare QtVersion=6" >&2; exit 1; }
+grep -Fqx 'MainScript=Main.qml' "$theme/metadata.desktop" || { echo "sddm: faseela theme metadata must name Main.qml" >&2; exit 1; }
+grep -Fqx 'background=/usr/share/backgrounds/faseela/default.png' "$theme/theme.conf" || { echo "sddm: faseela theme missing Faseela wallpaper" >&2; exit 1; }
+grep -Fq '/usr/share/pixmaps/faseela.png' "$theme/Main.qml" || { echo "sddm: faseela theme missing palm logo" >&2; exit 1; }
+grep -Fq '#0F196C' "$theme/Main.qml" || { echo "sddm: faseela theme missing lapis" >&2; exit 1; }
+grep -Fq '#EBC156' "$theme/Main.qml" || { echo "sddm: faseela theme missing gold" >&2; exit 1; }
+grep -Fq '#F4EBD3' "$theme/Main.qml" || { echo "sddm: faseela theme missing cream" >&2; exit 1; }
+grep -Fq 'keyboard.layouts.length == 0' "$theme/Main.qml" || { echo "sddm: faseela theme must hide LayoutBox when SDDM has no layouts (zz fallback)" >&2; exit 1; }
+if grep -Fqi 'FF4081' "$theme/Main.qml"; then echo "sddm: faseela theme must not use maya pink" >&2; exit 1; fi
 
 # State directory for the sddm greeter account (upstream's tmpfiles fragment
 # creates it at boot too; the post_install hook owns it to the account).

@@ -6,7 +6,7 @@
 // solid-colour material theme with no background-image support at all, so
 // the rel 3 theme.conf.user wallpaper override never showed (plain blue
 // #303F9F), and its accent colours painted the reboot/shutdown buttons
-// pink (#FF4081 / #FF80AB). Maya also always shows SDDM's LayoutBox;
+// pink. Maya also always shows SDDM's LayoutBox;
 // on the Wayland greeter SDDM's keyboard backend returns an empty layout
 // list (waylandkeyboardbackend.cpp init() is a stub), so the box fell
 // back to a broken flag and the literal text "zz". Here the layout row

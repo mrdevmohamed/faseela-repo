@@ -235,6 +235,7 @@ summary = "Live system with KDE Plasma 6 on Wayland and SDDM"
 extends = ["iso-nogui"]
 include = [
     "kde-session",
+    "mesa-utils",
     "sddm",
     "dolphin",
     "konsole",

@@ -1,0 +1,49 @@
+# desktop recipe: mesa-utils — eglinfo/es2_info from mesa-demos.
+# Diagnosis tools for the graphics stack: on 2027-01-01 the KDE live ISO
+# software-rendered on an AMD Lexa card (kwin_wayland pinned every core)
+# and there was no eglinfo/glxinfo on the image to ask Mesa which renderer
+# it had picked. Ship only the three info tools, not the demo programs.
+[package]
+name = "mesa-utils"
+version = "9.0.0"
+rel = 2
+arch = ["x86_64"]
+summary = "Mesa diagnostic tools: eglinfo, glxinfo, es2_info"
+license = ["MIT"]
+source = "local:/nawa-package-relations-1-requires-a-newer-nawa"
+
+[[package.sources]]
+name = "mesa-demos"
+url = "https://archive.mesa3d.org/demos/mesa-demos-%{version}.tar.xz"
+sha256 = "3046a3d26a7b051af7ebdd257a5f23bfeb160cad6ed952329cdff1e9f1ed496b"
+strip_components = 1
+
+[depends]
+build = ["meson", "ninja", "pkgconf", "mesa", "glu", "libdrm", "libX11", "libXext"]
+run = ["mesa", "glu", "libdrm", "libX11", "libXext"]
+
+[capabilities]
+provides = []
+
+[relations]
+schema = 1
+conflicts = []
+replaces = []
+
+[build]
+configure = "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Degl=enabled -Dgles1=disabled -Dgles2=enabled -Dglut=disabled -Dosmesa=disabled -Dlibdrm=enabled -Dx11=enabled -Dvulkan=disabled -Dwayland=disabled"
+compile = "ninja -C build"
+install = """
+DESTDIR=%{pkgdir} meson install -C build
+# Keep only the diagnostic tools; the demo programs and their data files
+# are not shipped.
+cd %{pkgdir}/usr/bin
+for f in *; do
+    case "$f" in
+        eglinfo|glxinfo|es2_info) ;;
+        *) rm -f "$f" ;;
+    esac
+done
+test -x eglinfo && test -x glxinfo && test -x es2_info
+rm -rf %{pkgdir}/usr/share/mesa-demos %{pkgdir}/usr/share/doc
+"""

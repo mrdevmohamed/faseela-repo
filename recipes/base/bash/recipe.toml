@@ -27,7 +27,7 @@ conflicts = []
 replaces = []
 
 [build]
-configure = "./configure --prefix=/usr --without-bash-malloc CFLAGS='-DSYS_BASHRC=\\\"/etc/bash.bashrc\\\"'"
+configure = "./configure --prefix=/usr --without-bash-malloc CFLAGS='-DSYS_BASHRC=\\\"/usr/share/faseela/bash.bashrc\\\"'"
 compile = "make -j%{jobs}"
 install = '''
 make DESTDIR=%{pkgdir} install

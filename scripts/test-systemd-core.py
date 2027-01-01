@@ -382,6 +382,52 @@ require(
     "systemd-units must ship preset files, not apply service policy from a package hook",
 )
 
+# rel 6: the display manager must not race the native GPU driver. Native
+# drivers are modules loaded by udev coldplug after switch_root (no GPU
+# module/firmware in either initramfs) while simpledrm is built in, and no
+# display-manager unit waits for udev; a compositor starting in that window
+# binds simpledrm alone and software-renders through llvmpipe forever
+# (KDE live ISO, AMD RX 550, 2027-01-01). faseela-gpu-wait.service is the
+# bounded oneshot ordered before display-manager.service (every Faseela
+# display manager aliases that name); seatd gets the same ordering.
+require(units["package"]["rel"] >= 6, "systemd-units rel must include faseela-gpu-wait")
+require(
+    set(units.get("assets", {}).get("include", []))
+    == {"assets/faseela-gpu-wait", "assets/faseela-gpu-wait.service"},
+    "systemd-units must ship the gpu-wait script and unit as assets",
+)
+gpu_wait_unit = (
+    ROOT / "recipes/system/systemd-units/assets/faseela-gpu-wait.service"
+).read_text(encoding="utf-8")
+for marker in (
+    "Before=display-manager.service",
+    "After=systemd-udev-trigger.service",
+    "ConditionPathExists=/etc/systemd/system/display-manager.service",
+    "Type=oneshot",
+    "TimeoutStartSec=30",
+    "ExecStart=/usr/libexec/faseela/gpu-wait",
+    "WantedBy=graphical.target",
+):
+    require(marker in gpu_wait_unit, f"faseela-gpu-wait.service is missing: {marker}")
+gpu_wait_script = (
+    ROOT / "recipes/system/systemd-units/assets/faseela-gpu-wait"
+).read_text(encoding="utf-8")
+for marker in ("renderD", "settle --timeout=1", "exit 0"):
+    require(marker in gpu_wait_script, f"faseela-gpu-wait script is missing: {marker}")
+require(
+    "graphical.target.wants/faseela-gpu-wait.service" in units_install,
+    "systemd-units must pull gpu-wait into graphical boots via vendor wants symlink",
+)
+seatd_systemd = recipe("desktop", "seatd-systemd")
+require(
+    seatd_systemd["package"]["rel"] >= 6,
+    "seatd-systemd rel must include display-manager ordering",
+)
+require(
+    "Before=display-manager.service" in seatd_systemd["build"]["install"],
+    "seatd.service must be ordered before display-manager.service",
+)
+
 dbus_system = recipe("desktop", "dbus-system")
 dbus_run = set(dbus_system["depends"]["run"])
 require({"dbus", "base-files"} <= dbus_run, "dbus-system runtime closure is incomplete")

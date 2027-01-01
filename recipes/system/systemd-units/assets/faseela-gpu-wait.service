@@ -1,0 +1,24 @@
+[Unit]
+Description=Wait for the native GPU driver before the display manager
+Documentation=man:systemd-udev-settle.service(8)
+# Native GPU drivers are modules loaded by udev coldplug after switch_root
+# while simpledrm is built in; without this ordering the display manager's
+# compositor can bind simpledrm alone and software-render forever (see
+# /usr/libexec/faseela/gpu-wait). Every Faseela display manager (sddm, gdm,
+# lightdm, cosmic-greeter, emptty) aliases display-manager.service, so one
+# ordering covers all flavors. The condition keeps nogui images, which
+# enable no display manager, from waiting at all.
+After=systemd-udev-trigger.service
+Before=display-manager.service
+ConditionPathExists=/etc/systemd/system/display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# The script bounds itself to ~16s and always exits 0; TimeoutStartSec is
+# only a backstop so a wedged udev can never wedge the login screen.
+TimeoutStartSec=30
+ExecStart=/usr/libexec/faseela/gpu-wait
+
+[Install]
+WantedBy=graphical.target

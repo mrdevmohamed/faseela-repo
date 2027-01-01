@@ -59,7 +59,18 @@
 #     Without the policy the en-US build would stay English regardless
 #     of the system locale.
 #   * /usr/bin/firefox, a desktop entry (with Arabic Name/GenericName/
-#     Comment) and the hicolor icons
+#     Comment) and the hicolor icons. The desktop entry carries
+#     StartupWMClass=firefox-esr: this is the ESR build, so its
+#     application.ini RemotingName (the Wayland app_id / X11 WM_CLASS
+#     Firefox reports) is "firefox-esr", not "firefox". Without the
+#     key, Plasma's task manager cannot match the running window to
+#     firefox.desktop and shows the generic "?" icon in the panel
+#     (Jana's KDE photo, 2027-01-02), even though Icon=firefox
+#     resolves fine in the Faseela/Papirus/hicolor themes. This is
+#     the same key Mozilla's own packaging sets
+#     (StartupWMClass=@MOZ_APP_REMOTINGNAME@). Guards below pin both
+#     the shipped RemotingName and the key, so an upstream rename
+#     fails the build instead of silently breaking the panel icon.
 # A guard in `install` runs ldd on every shipped ELF file and fails the build if a
 # library is missing, so a dependency this recipe forgot shows up in the build log
 # of the first run, not as a crash on a user's machine.
@@ -71,7 +82,7 @@
 [package]
 name = "firefox"
 version = "153.8.0"
-rel = 6
+rel = 7
 arch = ["x86_64"]
 summary = "Mozilla Firefox web browser (ESR, official binary)"
 license = ["MPL-2.0"]
@@ -205,9 +216,16 @@ Comment=Browse the World Wide Web
 Comment[ar]=تصفح شبكة الويب العالمية
 Exec=firefox %u
 Icon=firefox
+StartupWMClass=firefox-esr
 Terminal=false
 StartupNotify=true
 Categories=Network;WebBrowser;
 MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
 EOF
+# The ESR tarball must still report the remoting name the desktop
+# entry's StartupWMClass claims, or Plasma/GNOME window matching
+# (and the panel icon) breaks again.
+grep -Fqx 'RemotingName=firefox-esr' "$d/application.ini"
+grep -Fqx 'StartupWMClass=firefox-esr' %{pkgdir}/usr/share/applications/firefox.desktop
+grep -Fqx 'Icon=firefox' %{pkgdir}/usr/share/applications/firefox.desktop
 '''

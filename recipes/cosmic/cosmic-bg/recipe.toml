@@ -2,7 +2,7 @@
 [package]
 name = "cosmic-bg"
 version = "1.12.0"
-rel = 5
+rel = 6
 arch = ["x86_64"]
 summary = "COSMIC wallpaper/background daemon"
 license = ["MPL-2.0"]
@@ -16,7 +16,7 @@ strip_components = 1
 
 [depends]
 build = ["rust", "pkgconf", "wayland", "libxkbcommon", "dav1d"]
-run = ["wayland", "mesa", "dbus", "dav1d"]
+run = ["wayland", "mesa", "dbus", "dav1d", "faseela-branding"]
 
 [capabilities]
 provides = []
@@ -33,11 +33,32 @@ dir = "."
 compile = "cargo build --release --offline --locked --bin cosmic-bg"
 install = '''
 install -Dm755 target/release/cosmic-bg %{pkgdir}/usr/bin/cosmic-bg
-# Epoch 1.11.0 ships the wallpaper schema only (no desktop/metainfo assets).
-# Point the default at Faseela's branded wallpaper directory.
-install -Dm644 data/v1/all \
-    %{pkgdir}/usr/share/cosmic/com.system76.CosmicBackground/v1/all
-sed -i 's|/usr/share/backgrounds/cosmic/orion_nebula_nasa_heic0601a.jpg|/usr/share/backgrounds/faseela/default.png|' \
-    %{pkgdir}/usr/share/cosmic/com.system76.CosmicBackground/v1/all
-test -f %{pkgdir}/usr/share/cosmic/com.system76.CosmicBackground/v1/all
+# Epoch 1.12.0 splits the wallpaper default into per-mode cosmic-config
+# schemas (com.system76.CosmicBackground.Dark / .Light, read by cosmic-bg
+# for the active theme mode) plus the shared pre-1.12 schema. Install all
+# three, upstream data/justfile style, and point every default at
+# Faseela's branded wallpaper (faseela-branding, a run dependency, ships
+# /usr/share/backgrounds/faseela/default.png for live and installed users).
+# rel 5 installed only the shared schema and sed'ed the 1.11.0 filename
+# (orion_nebula_nasa_heic0601a.jpg); 1.12.0 renamed it to
+# system76-cosmic-dark.png, the sed silently no-opped, the Dark schema
+# was missing, and cosmic-bg fell back to that unshipped System76 image
+# -- a plain dark-grey desktop. Rewrite any upstream cosmic/ wallpaper
+# path generically and guard it, so the next rename fails this build
+# instead of silently greying the desktop again.
+for mode in "" ".Dark" ".Light"; do
+    case "$mode" in
+        "") src=data/v1/all ;;
+        ".Dark") src=data/dark/v1/all ;;
+        ".Light") src=data/light/v1/all ;;
+    esac
+    dst="%{pkgdir}/usr/share/cosmic/com.system76.CosmicBackground$mode/v1/all"
+    install -Dm644 "$src" "$dst"
+    sed -i -E 's|/usr/share/backgrounds/cosmic/[^"]+|/usr/share/backgrounds/faseela/default.png|' "$dst"
+    grep -Fq 'Path("/usr/share/backgrounds/faseela/default.png")' "$dst"
+    if grep -Fq '/usr/share/backgrounds/cosmic/' "$dst"; then
+        echo "cosmic-bg: upstream wallpaper path left in $dst" >&2
+        exit 1
+    fi
+done
 '''

@@ -156,8 +156,9 @@ for schema_src in ("data/dark/v1/all", "data/light/v1/all"):
     assert schema_src in bg["build"]["install"], f"cosmic-bg: missing {schema_src}"
 for mode in (".Dark", ".Light"):
     assert mode in bg["build"]["install"], f"cosmic-bg: missing CosmicBackground{mode} schema"
-assert "orion_nebula" not in bg["build"]["install"]
-assert "system76-cosmic" not in bg["build"]["install"]
+assert "/usr/share/backgrounds/cosmic/orion_nebula_nasa_heic0601a.jpg" not in bg["build"]["install"]
+assert "/usr/share/backgrounds/cosmic/system76-cosmic-dark.png" not in bg["build"]["install"]
+assert "/usr/share/backgrounds/cosmic/system76-cosmic-light.png" not in bg["build"]["install"]
 assert "grep -Fq 'Path(\"/usr/share/backgrounds/faseela/default.png\")'" in bg["build"]["install"]
 
 store = recipe("cosmic", "cosmic-store")

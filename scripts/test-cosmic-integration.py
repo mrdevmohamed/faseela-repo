@@ -144,6 +144,22 @@ assert "data/v1/all" in bg["build"]["install"]
 assert "data/v1/backgrounds" not in bg["build"]["install"]
 assert "/usr/share/backgrounds/faseela/default.png" in bg["build"]["install"]
 assert "CosmicBackground.desktop" not in bg["build"]["install"]
+# Epoch 1.12.0 reads the per-mode Dark/Light background schemas, not only
+# the shared one, and renamed the upstream default image; installing only
+# the shared schema with a 1.11.0-filename sed left the desktop plain
+# grey. All three schemas must ship, rewritten to the Faseela wallpaper
+# with a build guard, and faseela-branding must be a run dependency so
+# the target file always exists.
+assert bg["package"]["rel"] >= 6, "Bump cosmic-bg rel for the per-mode wallpaper schemas"
+assert "faseela-branding" in bg["depends"]["run"]
+for schema_src in ("data/dark/v1/all", "data/light/v1/all"):
+    assert schema_src in bg["build"]["install"], f"cosmic-bg: missing {schema_src}"
+for mode in (".Dark", ".Light"):
+    assert mode in bg["build"]["install"], f"cosmic-bg: missing CosmicBackground{mode} schema"
+assert "/usr/share/backgrounds/cosmic/orion_nebula_nasa_heic0601a.jpg" not in bg["build"]["install"]
+assert "/usr/share/backgrounds/cosmic/system76-cosmic-dark.png" not in bg["build"]["install"]
+assert "/usr/share/backgrounds/cosmic/system76-cosmic-light.png" not in bg["build"]["install"]
+assert "grep -Fq 'Path(\"/usr/share/backgrounds/faseela/default.png\")'" in bg["build"]["install"]
 
 store = recipe("cosmic", "cosmic-store")
 assert "FuturesUnordered::<tokio::sync::oneshot::Receiver" in store["build"]["compile"]

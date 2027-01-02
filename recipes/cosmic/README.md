@@ -38,8 +38,10 @@ infrastructure:
 - **Portals:** the COSMIC backend is activated by the session D-Bus; its
   `cosmic-portals.conf` prefers COSMIC and falls back to GTK, and routes Secret
   requests to GNOME Keyring.
-- **Wallpaper:** the default COSMIC background schema points to
-  `/usr/share/backgrounds/faseela/`, provided by Faseela branding.
+- **Wallpaper:** the shared and per-mode (`.Dark` / `.Light`, Epoch
+  1.12.0) COSMIC background schemas all point to
+  `/usr/share/backgrounds/faseela/default.png`, provided by Faseela
+  branding (a `cosmic-bg` run dependency).
 
 The desktop meta-package is a normal opt-in package. It does not enable a
 login manager, take over a virtual terminal, or install a greeter service.
